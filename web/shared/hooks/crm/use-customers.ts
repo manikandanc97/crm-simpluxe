@@ -7,6 +7,8 @@ import {
   fetchCustomersData,
   createCustomer,
   updateCustomer,
+  deleteCustomer,
+  bulkDeleteCustomers,
 } from "@/shared/lib/api/crm";
 
 export function useCustomers(
@@ -58,7 +60,7 @@ export function useUpdateCustomer() {
 export function useDeleteCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => import("@/shared/lib/api/crm").then(m => m.deleteCustomer(id)),
+    mutationFn: (id: string) => deleteCustomer(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ["customers"] });
       const previousData = queryClient.getQueriesData({ queryKey: ["customers"] });
@@ -93,7 +95,7 @@ export function useDeleteCustomer() {
 export function useBulkDeleteCustomers() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: string[]) => import("@/shared/lib/api/crm").then(m => m.bulkDeleteCustomers(ids)),
+    mutationFn: (ids: string[]) => bulkDeleteCustomers(ids),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: ["customers"] });
       const previousData = queryClient.getQueriesData({ queryKey: ["customers"] });

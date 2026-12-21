@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import dynamic from "next/dynamic";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { toast } from "sonner";
@@ -17,10 +18,31 @@ import {
   ImportFailedRow,
 } from "./import/import-types";
 import { ImportUploadStep } from "./import/ImportUploadStep";
-import { ImportMappingStep } from "./import/ImportMappingStep";
-import { ImportValidationStep } from "./import/ImportValidationStep";
-import { ImportProgressStep } from "./import/ImportProgressStep";
-import { ImportSummaryStep } from "./import/ImportSummaryStep";
+import { Loader2 } from "lucide-react";
+
+const ImportStepFallback = () => (
+  <div className="flex items-center justify-center py-16 text-muted-foreground gap-2 text-xs font-medium">
+    <Loader2 className="w-4 h-4 animate-spin" />
+    <span>Loading step...</span>
+  </div>
+);
+
+const ImportMappingStep = dynamic(
+  () => import("./import/ImportMappingStep").then((m) => ({ default: m.ImportMappingStep })),
+  { ssr: false, loading: () => <ImportStepFallback /> }
+);
+const ImportValidationStep = dynamic(
+  () => import("./import/ImportValidationStep").then((m) => ({ default: m.ImportValidationStep })),
+  { ssr: false, loading: () => <ImportStepFallback /> }
+);
+const ImportProgressStep = dynamic(
+  () => import("./import/ImportProgressStep").then((m) => ({ default: m.ImportProgressStep })),
+  { ssr: false, loading: () => <ImportStepFallback /> }
+);
+const ImportSummaryStep = dynamic(
+  () => import("./import/ImportSummaryStep").then((m) => ({ default: m.ImportSummaryStep })),
+  { ssr: false, loading: () => <ImportStepFallback /> }
+);
 
 interface BulkImportModalProps {
   isOpen: boolean;

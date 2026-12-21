@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ImageCropperModal } from "@/shared/components/ImageCropperModal";
+import dynamic from "next/dynamic";
 import { useImageCropper } from "@/shared/hooks/use-image-cropper";
 import { getInitials } from "@/shared/utils/formatters";
 import {
@@ -23,7 +23,15 @@ import { toast } from "sonner";
 import { getApiErrorMessage } from "@/shared/lib/api/error";
 import { WorkspaceIdentityCard } from "./workspace/WorkspaceIdentityCard";
 import { WorkspaceOverviewCard } from "./workspace/WorkspaceOverviewCard";
-import { WorkspaceEditModal } from "./workspace/WorkspaceEditModal";
+
+const ImageCropperModal = dynamic(
+  () => import("@/shared/components/ImageCropperModal").then((m) => ({ default: m.ImageCropperModal })),
+  { ssr: false }
+);
+const WorkspaceEditModal = dynamic(
+  () => import("./workspace/WorkspaceEditModal").then((m) => ({ default: m.WorkspaceEditModal })),
+  { ssr: false }
+);
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -69,7 +77,16 @@ const WorkspaceSettings = () => {
     handleDrop,
   } = useImageCropper();
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [hasOpenedCropper, setHasOpenedCropper] = useState(false);
+  const [hasOpenedEditModal, setHasOpenedEditModal] = useState(false);
   const [logoColors, setLogoColors] = useState<string[]>([]);
+
+  if (cropModalOpen && !hasOpenedCropper) {
+    setHasOpenedCropper(true);
+  }
+  if (editModalOpen && !hasOpenedEditModal) {
+    setHasOpenedEditModal(true);
+  }
 
   const [formData, setFormData] = useState({
     name: "",
@@ -249,16 +266,18 @@ const WorkspaceSettings = () => {
       />
 
       {/* Image Cropper Modal */}
-      <ImageCropperModal
-        open={cropModalOpen}
-        onOpenChange={setCropModalOpen}
-        imageFile={selectedRawFile}
-        onCropComplete={(croppedFile) => {
-          void handleCropComplete(croppedFile);
-        }}
-        title="Crop Workspace Logo"
-        description="Position and crop your company logo for crisp display across CRM, invoices, and quotations."
-      />
+      {hasOpenedCropper && (
+        <ImageCropperModal
+          open={cropModalOpen}
+          onOpenChange={setCropModalOpen}
+          imageFile={selectedRawFile}
+          onCropComplete={(croppedFile) => {
+            void handleCropComplete(croppedFile);
+          }}
+          title="Crop Workspace Logo"
+          description="Position and crop your company logo for crisp display across CRM, invoices, and quotations."
+        />
+      )}
 
       {/* Workspace Identity Card */}
       <WorkspaceIdentityCard
@@ -281,17 +300,19 @@ const WorkspaceSettings = () => {
       />
 
       {/* Edit Workspace Details Popup Modal */}
-      <WorkspaceEditModal
-        editModalOpen={editModalOpen}
-        setEditModalOpen={setEditModalOpen}
-        formData={formData}
-        setFormData={setFormData}
-        handleColorChange={handleColorChange}
-        displaySwatches={displaySwatches}
-        CurrencyIcon={CurrencyIcon}
-        handleSaveModal={handleSaveModal}
-        isSaving={mutation.isPending}
-      />
+      {hasOpenedEditModal && (
+        <WorkspaceEditModal
+          editModalOpen={editModalOpen}
+          setEditModalOpen={setEditModalOpen}
+          formData={formData}
+          setFormData={setFormData}
+          handleColorChange={handleColorChange}
+          displaySwatches={displaySwatches}
+          CurrencyIcon={CurrencyIcon}
+          handleSaveModal={handleSaveModal}
+          isSaving={mutation.isPending}
+        />
+      )}
     </div>
   );
 };

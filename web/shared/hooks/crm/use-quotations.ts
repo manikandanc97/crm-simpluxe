@@ -8,6 +8,7 @@ import {
   createQuotation,
   updateQuotation,
   updateQuotationStatus,
+  deleteQuotation,
 } from "@/shared/lib/api/crm";
 
 export function useQuotations() {
@@ -70,7 +71,7 @@ export function useUpdateQuotationStatus() {
 export function useDeleteQuotation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => import("@/shared/lib/api/crm").then(m => m.deleteQuotation(id)),
+    mutationFn: (id: string) => deleteQuotation(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quotations"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });

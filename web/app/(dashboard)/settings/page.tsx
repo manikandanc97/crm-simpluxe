@@ -1,12 +1,30 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import SettingsHeader from "@/features/settings/components/SettingsHeader";
-import ProfileSettings from "@/features/settings/components/ProfileSettings";
-import NotificationsSettings from "@/features/settings/components/NotificationsSettings";
-import WorkspaceSettings from "@/features/settings/components/WorkspaceSettings";
-import SecuritySettings from "@/features/settings/components/SecuritySettings";
+import {
+  WorkspaceSettingsSkeleton,
+  SecuritySettingsSkeleton,
+} from "@/features/settings/components/SettingsSkeletons";
+
+const ProfileSettings = dynamic(
+  () => import("@/features/settings/components/ProfileSettings"),
+  { loading: () => <WorkspaceSettingsSkeleton /> }
+);
+const NotificationsSettings = dynamic(
+  () => import("@/features/settings/components/NotificationsSettings"),
+  { loading: () => <WorkspaceSettingsSkeleton /> }
+);
+const WorkspaceSettings = dynamic(
+  () => import("@/features/settings/components/WorkspaceSettings"),
+  { loading: () => <WorkspaceSettingsSkeleton /> }
+);
+const SecuritySettings = dynamic(
+  () => import("@/features/settings/components/SecuritySettings"),
+  { loading: () => <SecuritySettingsSkeleton /> }
+);
 
 import { motion, AnimatePresence } from "framer-motion";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";

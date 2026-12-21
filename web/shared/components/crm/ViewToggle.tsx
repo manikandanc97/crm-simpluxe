@@ -29,7 +29,7 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({
   const normalizedMode = viewMode === "table" ? "list" : viewMode;
 
   return (
-    <div className={cn("crm-segment flex items-center gap-0.5 p-1 bg-muted/50 rounded-xl border border-border/50", className)}>
+    <div className={cn("crm-segment flex items-center gap-0.5 p-1 bg-muted/50 rounded-md border border-border/50", className)}>
       {options.map(({ id, icon: Icon, label }) => {
         const isActive =
           normalizedMode === id ||
@@ -44,7 +44,7 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({
             title={`${label} View`}
             aria-label={`${label} View`}
             className={cn(
-              "relative h-8 px-2.5 rounded-lg text-xs font-semibold transition-all duration-200 gap-1.5",
+              "relative h-8 px-2.5 rounded-sm text-xs font-semibold transition-all duration-200 gap-1.5",
               isActive
                 ? "bg-background text-foreground shadow-sm font-bold border border-border/40"
                 : "text-muted-foreground hover:text-foreground hover:bg-background/40"

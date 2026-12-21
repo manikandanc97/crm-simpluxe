@@ -7,6 +7,8 @@ import {
   fetchDealsData,
   createDeal,
   updateDeal,
+  deleteDeal,
+  bulkDeleteDeals,
 } from "@/shared/lib/api/crm";
 
 export function useDeals() {
@@ -24,7 +26,7 @@ export function useDeals() {
 export function useDeleteDeal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => import("@/shared/lib/api/crm").then(m => m.deleteDeal(id)),
+    mutationFn: (id: string) => deleteDeal(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ["deals"] });
       await queryClient.cancelQueries({ queryKey: ["pipeline"] });
@@ -73,7 +75,7 @@ export function useDeleteDeal() {
 export function useBulkDeleteDeals() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: string[]) => import("@/shared/lib/api/crm").then(m => m.bulkDeleteDeals(ids)),
+    mutationFn: (ids: string[]) => bulkDeleteDeals(ids),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: ["deals"] });
       await queryClient.cancelQueries({ queryKey: ["pipeline"] });

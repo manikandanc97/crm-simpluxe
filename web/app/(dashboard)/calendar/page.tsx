@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, addDays, subDays } from "date-fns";
 import { CalendarHeader } from "@/features/calendar/components/CalendarHeader";
 import { CalendarSidebar } from "@/features/calendar/components/CalendarSidebar";
 import { CalendarGrid } from "@/features/calendar/components/CalendarGrid";
 import { CalendarFilterBar, CalendarFilters } from "@/features/calendar/components/CalendarFilterBar";
-import { EventModal } from "@/features/calendar/components/EventModal";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
+
+const EventModal = dynamic(
+  () => import("@/features/calendar/components/EventModal").then((m) => ({ default: m.EventModal })),
+  { ssr: false }
+);
 import { toast } from "sonner";
 import { CalendarSkeleton } from "@/features/calendar/components/CalendarSkeleton";
 import {
@@ -22,7 +27,12 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<ViewType>("month");
   const [selectedEvent, setSelectedEvent] = useState<CalendarEventRecord | null>(null);
+  const [hasOpenedEventModal, setHasOpenedEventModal] = useState(false);
   const [filters, setFilters] = useState<CalendarFilters>({ meetings: true, calls: true, tasks: true, leaves: true });
+
+  if (selectedEvent && !hasOpenedEventModal) {
+    setHasOpenedEventModal(true);
+  }
 
   const { startIso, endIso } = useMemo(() => {
     let start: Date, end: Date;
@@ -117,12 +127,14 @@ export default function CalendarPage() {
           />
         </div>
       </div>
-      <EventModal
-        event={selectedEvent}
-        onClose={() => setSelectedEvent(null)}
-        onEdit={() => toast.info("Event edit coming soon!")}
-        onDelete={handleDelete}
-      />
+      {hasOpenedEventModal && (
+        <EventModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onEdit={() => toast.info("Event edit coming soon!")}
+          onDelete={handleDelete}
+        />
+      )}
     </CRMPageContainer>
   );
 }

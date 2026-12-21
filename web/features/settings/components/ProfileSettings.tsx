@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { 
   Loader2, 
   Camera,
@@ -30,8 +31,12 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { useMutation } from "@tanstack/react-query";
 import { updateProfile, uploadUserAvatar } from "@/shared/lib/api/auth";
-import { ImageCropperModal } from "@/shared/components/ImageCropperModal";
 import { DeleteAccountModal } from "./DeleteAccountModal";
+
+const ImageCropperModal = dynamic(
+  () => import("@/shared/components/ImageCropperModal").then((m) => ({ default: m.ImageCropperModal })),
+  { ssr: false }
+);
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/shared/lib/api/error";
@@ -64,6 +69,11 @@ const ProfileSettings = () => {
     handleDragLeave,
     handleDrop,
   } = useImageCropper();
+  const [hasOpenedCropper, setHasOpenedCropper] = useState(false);
+
+  if (cropModalOpen && !hasOpenedCropper) {
+    setHasOpenedCropper(true);
+  }
   
   const [formData, setFormData] = useState({
     name: user?.name || "",
@@ -161,16 +171,18 @@ const ProfileSettings = () => {
       />
 
       {/* Image Cropper Modal */}
-      <ImageCropperModal
-        open={cropModalOpen}
-        onOpenChange={setCropModalOpen}
-        imageFile={selectedRawFile}
-        onCropComplete={(croppedFile) => {
-          void handleCropComplete(croppedFile);
-        }}
-        title="Crop & Align Profile Photo"
-        description="Position and crop your photo with proper 1:1 aspect ratio for optimal display across the CRM."
-      />
+      {hasOpenedCropper && (
+        <ImageCropperModal
+          open={cropModalOpen}
+          onOpenChange={setCropModalOpen}
+          imageFile={selectedRawFile}
+          onCropComplete={(croppedFile) => {
+            void handleCropComplete(croppedFile);
+          }}
+          title="Crop & Align Profile Photo"
+          description="Position and crop your photo with proper 1:1 aspect ratio for optimal display across the CRM."
+        />
+      )}
 
       {/* Profile Identity Card */}
       <CRMCard className="p-3.5 sm:p-4.5">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { 
   DndContext, 
   DragOverlay, 
@@ -26,9 +27,13 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
-import { DealDrawer } from "./DealDrawer";
 import { WonLostModal, WonLostSubmitData } from "./WonLostModal";
 import { ConfirmMoveModal } from "./ConfirmMoveModal";
+
+const DealDrawer = dynamic(
+  () => import("./DealDrawer").then((m) => ({ default: m.DealDrawer })),
+  { ssr: false }
+);
 
 const stages: PipelineLeadType["stage"][] = [DealStage.NEW, DealStage.PROPOSAL, DealStage.NEGOTIATION, DealStage.WON, DealStage.LOST];
 
@@ -44,6 +49,11 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
 
   const [activeItem, setActiveItem] = useState<PipelineLeadType | null>(null);
   const [selectedDeal, setSelectedDeal] = useState<PipelineLeadType | null>(null);
+  const [hasOpenedDealDrawer, setHasOpenedDealDrawer] = useState(false);
+
+  if (selectedDeal && !hasOpenedDealDrawer) {
+    setHasOpenedDealDrawer(true);
+  }
   const [wonLostModal, setWonLostModal] = useState<{ isOpen: boolean; type: DealStage.WON | DealStage.LOST | null; deal: PipelineLeadType | null; originalStage: PipelineLeadType["stage"] | null }>({
     isOpen: false,
     type: null,
@@ -364,16 +374,18 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
         </DragOverlay>
       </DndContext>
       
-      <DealDrawer 
-        item={selectedDeal} 
-        isOpen={!!selectedDeal} 
-        onClose={() => setSelectedDeal(null)} 
-        onStageChange={(deal, targetStage) => {
-          setSelectedDeal(null);
-          // Briefly timeout to allow drawer to close before opening the modal
-          setTimeout(() => handleStageChange(deal, targetStage, deal.stage), 150);
-        }}
-      />
+      {hasOpenedDealDrawer && (
+        <DealDrawer 
+          item={selectedDeal} 
+          isOpen={!!selectedDeal} 
+          onClose={() => setSelectedDeal(null)} 
+          onStageChange={(deal, targetStage) => {
+            setSelectedDeal(null);
+            // Briefly timeout to allow drawer to close before opening the modal
+            setTimeout(() => handleStageChange(deal, targetStage, deal.stage), 150);
+          }}
+        />
+      )}
       
       <ConfirmMoveModal 
         isOpen={confirmMoveModal.isOpen}

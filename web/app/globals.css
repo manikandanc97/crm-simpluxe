@@ -141,10 +141,10 @@
   --shadow-overlay: 0 25px 50px -12px oklch(0 0 0 / 0.25);
 
   /* CRM Specific Tokens */
-  --crm-radius-card: 12px;
-  --crm-radius-control: 8px;
-  --crm-radius-modal: 14px;
-  --crm-radius-pill: 9999px;
+  --crm-radius-card: var(--radius-xl);
+  --crm-radius-control: var(--radius-md);
+  --crm-radius-modal: var(--radius-2xl);
+  --crm-radius-pill: var(--radius-full);
   --crm-control-height: 2.25rem;
   --crm-control-height-sm: 2.25rem;
   --crm-control-height-lg: 2.75rem;
@@ -258,10 +258,10 @@
   --scrollbar-track-hover: color-mix(in srgb, var(--foreground) 3%, transparent);
 
   /* CRM Specific Tokens Dark */
-  --crm-radius-card: 12px;
-  --crm-radius-control: 8px;
-  --crm-radius-modal: 14px;
-  --crm-radius-pill: 9999px;
+  --crm-radius-card: var(--radius-xl);
+  --crm-radius-control: var(--radius-md);
+  --crm-radius-modal: var(--radius-2xl);
+  --crm-radius-pill: var(--radius-full);
   --crm-card-radius: var(--crm-radius-card);
   --crm-card-shadow: 0 1px 3px 0 oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.25);
   --crm-card-hover-shadow: 0 4px 16px -2px oklch(0 0 0 / 0.50), 0 2px 6px -2px oklch(0 0 0 / 0.35);

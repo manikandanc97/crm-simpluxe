@@ -206,25 +206,25 @@ const sizeConfig: Record<
   { container: string; icon: string; dot: string; text: string }
 > = {
   xs: {
-    container: "h-5 px-2 py-0.5 gap-1 rounded-md text-[10px]",
+    container: "h-5 px-2 py-0.5 gap-1 rounded-full text-[10px]",
     icon: "w-2.5 h-2.5",
     dot: "w-1 h-1",
     text: "text-[10px] font-semibold tracking-tight",
   },
   sm: {
-    container: "h-6 px-2.5 py-0.5 gap-1.5 rounded-lg text-xs",
+    container: "h-6 px-2.5 py-0.5 gap-1.5 rounded-full text-xs",
     icon: "w-3 h-3",
     dot: "w-1.5 h-1.5",
     text: "text-xs font-semibold tracking-tight",
   },
   md: {
-    container: "h-7 px-3 py-1 gap-1.5 rounded-lg text-xs",
+    container: "h-7 px-3 py-1 gap-1.5 rounded-full text-xs",
     icon: "w-3.5 h-3.5",
     dot: "w-1.5 h-1.5",
     text: "text-xs font-semibold tracking-tight",
   },
   lg: {
-    container: "h-8 px-3.5 py-1.5 gap-2 rounded-xl text-sm",
+    container: "h-8 px-3.5 py-1.5 gap-2 rounded-full text-sm",
     icon: "w-4 h-4",
     dot: "w-2 h-2",
     text: "text-sm font-bold tracking-tight",

@@ -9,6 +9,7 @@ import {
   createLead,
   updateLead,
   deleteLead,
+  bulkDeleteLeads,
   fetchLeadNotes,
   createLeadNote,
   fetchLeadTimeline,
@@ -122,7 +123,7 @@ export function useDeleteLead() {
 export function useBulkDeleteLeads() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: string[]) => import("@/shared/lib/api/crm").then(m => m.bulkDeleteLeads(ids)),
+    mutationFn: (ids: string[]) => bulkDeleteLeads(ids),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: ["leads"] });
       const previousLeadsData = queryClient.getQueriesData({ queryKey: ["leads"] });

@@ -80,7 +80,7 @@ export function CRMActionMenu({
       aria-label={ariaLabel}
       title={triggerTooltip}
       className={cn(
-        "h-8 w-8 p-0 rounded-xl text-muted-foreground/80 hover:text-foreground hover:bg-muted/80",
+        "h-8 w-8 p-0 text-muted-foreground/80 hover:text-foreground hover:bg-muted/80",
         "transition-all duration-150 cursor-pointer",
         "data-[state=open]:bg-primary/12 data-[state=open]:text-primary data-[state=open]:border-primary/25 data-[state=open]:shadow-xs",
         triggerClassName
@@ -118,7 +118,7 @@ export function CRMActionMenu({
           avoidCollisions={true}
           collisionPadding={8}
           className={cn(
-            "z-50 min-w-[168px] p-1.5 rounded-xl border border-border bg-popover text-popover-foreground shadow-md",
+            "z-50 min-w-[168px] p-1.5 border border-border bg-popover text-popover-foreground shadow-md",
             width,
             className
           )}
@@ -144,7 +144,7 @@ export function CRMActionMenu({
                           }
                         }}
                         className={cn(
-                          "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 rounded-lg cursor-pointer",
+                          "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
                           "transition-colors duration-150 outline-hidden select-none",
                           "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
                           isPrimary && "text-primary font-medium hover:bg-primary/10 focus:bg-primary/10",
@@ -237,7 +237,7 @@ export function CRMActionMenuItem({
         if (!disabled && onClick) onClick(e);
       }}
       className={cn(
-        "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 rounded-lg cursor-pointer",
+        "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
         "transition-colors duration-150 outline-hidden select-none",
         "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
         isPrimary && "text-primary font-medium hover:bg-primary/10 focus:bg-primary/10",

@@ -46,7 +46,8 @@ This document defines the canonical component system for ClixProCRM. Every UI el
 
 ### 2.2 `CRMDialog` & `FormModal`
 - **Backdrop**: `bg-black/40 backdrop-blur-xs` (standardized across all light/dark themes).
-- **Surface**: `bg-popover border border-border shadow-elevated rounded-xl`.
+- **Surface**: `bg-popover border border-border shadow-elevated rounded-2xl` (`16px`).
+- **Floating Menus (`DropdownMenu`, `Popover`, `SelectContent`)**: Outer surface `rounded-xl` (`12px`), inner items `rounded-md` (`8px`).
 - **Padding**: Header `p-6 pb-2`, Body `p-6 py-4`, Footer `p-4 sm:px-6 bg-muted/20 border-t border-border`.
 - **Keyboard & A11y**: Full ESC key support, focus trap, VisuallyHidden title fallback.
 

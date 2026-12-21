@@ -17,7 +17,7 @@ function Avatar({
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "group/avatar relative flex shadow-sm hover:shadow-md border border-border rounded-lg size-8 data-[size=lg]:size-10 data-[size=sm]:size-6 transition-all select-none shrink-0",
+        "group/avatar relative flex shadow-sm hover:shadow-md border border-border rounded-full size-8 data-[size=lg]:size-10 data-[size=sm]:size-6 transition-all select-none shrink-0",
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ function AvatarImage({
     <AvatarPrimitive.Image
       data-slot="avatar-image"
       className={cn(
-        "rounded-lg size-full object-cover aspect-square",
+        "rounded-full size-full object-cover aspect-square",
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex justify-center items-center bg-gradient-to-br from-primary/10 to-secondary/10 rounded-lg size-full font-semibold text-foreground group-data-[size=sm]/avatar:text-xs text-sm",
+        "flex justify-center items-center bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full size-full font-semibold text-foreground group-data-[size=sm]/avatar:text-xs text-sm",
         className,
       )}
       {...props}

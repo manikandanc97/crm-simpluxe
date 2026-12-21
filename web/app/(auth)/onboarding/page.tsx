@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Loader2, ArrowRight, UploadCloud, ImagePlus, X, Sparkles, Crop } from "lucide-react";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,8 +15,12 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { fetchDashboardData } from "@/shared/lib/api/crm";
 import { extractErrorMessage, getApiErrorMessage } from "@/shared/lib/api/error";
 import { extractDominantColorClient } from "@/shared/lib/utils/color-utils";
-import { ImageCropperModal } from "@/shared/components/ImageCropperModal";
 import { useImageCropper } from "@/shared/hooks/use-image-cropper";
+
+const ImageCropperModal = dynamic(
+  () => import("@/shared/components/ImageCropperModal").then((m) => ({ default: m.ImageCropperModal })),
+  { ssr: false }
+);
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -44,6 +49,11 @@ export default function OnboardingPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasOpenedCropper, setHasOpenedCropper] = useState(false);
+
+  if (cropModalOpen && !hasOpenedCropper) {
+    setHasOpenedCropper(true);
+  }
 
   const handleCropComplete = async (croppedFile: File, previewUrl: string) => {
     setLogoFile(croppedFile);
@@ -297,15 +307,17 @@ export default function OnboardingPage() {
           )}
 
           {/* Image Cropper Modal */}
-          <ImageCropperModal
-            open={cropModalOpen}
-            onOpenChange={setCropModalOpen}
-            imageFile={selectedRawFile}
-            imageSrc={logoPreview}
-            onCropComplete={handleCropComplete}
-            title="Crop Company Logo"
-            description="Adjust framing, zoom and aspect ratio to ensure your company logo looks sharp."
-          />
+          {hasOpenedCropper && (
+            <ImageCropperModal
+              open={cropModalOpen}
+              onOpenChange={setCropModalOpen}
+              imageFile={selectedRawFile}
+              imageSrc={logoPreview}
+              onCropComplete={handleCropComplete}
+              title="Crop Company Logo"
+              description="Adjust framing, zoom and aspect ratio to ensure your company logo looks sharp."
+            />
+          )}
         </div>
 
         {/* Submit Action */}

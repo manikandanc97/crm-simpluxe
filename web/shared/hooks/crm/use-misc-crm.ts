@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import {
   fetchEmployees,
   fetchReportsData,
+  createMeeting,
 } from "@/shared/lib/api/crm";
 
 export function useEmployees() {
@@ -35,7 +36,7 @@ export function useReports(params?: Record<string, ReturnType<typeof JSON.parse>
 export function useCreateMeeting() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: ReturnType<typeof JSON.parse>) => import("@/shared/lib/api/crm").then(m => m.createMeeting(data)),
+    mutationFn: (data: ReturnType<typeof JSON.parse>) => createMeeting(data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
       if (variables.taskId) {

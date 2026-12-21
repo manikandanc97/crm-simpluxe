@@ -12,12 +12,14 @@
 // Radius
 // ---------------------------------------------------------------------------
 export const crmRadius = {
-  card: "rounded-xl",     // 12px — primary cards, content modules
+  card: "rounded-xl",     // 12px — cards, tables, floating menus
   modal: "rounded-2xl",   // 16px — modals, drawers
-  control: "rounded-md",  // 8px  — buttons, inputs, selects
+  panel: "rounded-lg",    // 10px — secondary panels, icon boxes
+  control: "rounded-md",  // 8px  — buttons, inputs, selects, textareas, menu items
   item: "rounded-md",     // 8px  — secondary controls
-  tag: "rounded-sm",      // 6px  — tags, sub-controls
-  pill: "rounded-full",   // 9999px — avatars, status pills
+  tag: "rounded-sm",      // 6px  — sub-controls, segment inner items
+  micro: "rounded-xs",    // 4px  — checkboxes, micro-badges
+  pill: "rounded-full",   // 9999px — avatars, status pills, badges
 } as const;
 
 // ---------------------------------------------------------------------------

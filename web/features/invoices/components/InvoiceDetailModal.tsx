@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Printer,
   Mail,
@@ -32,11 +33,15 @@ import {
   useSendInvoiceEmail,
 } from "@/shared/hooks/use-invoices";
 import { InvoiceType } from "@/shared/types/invoice";
-import { RecordPaymentModal } from "./RecordPaymentModal";
 import { InvoiceDocumentTab } from "./invoice-detail/InvoiceDocumentTab";
 import { InvoicePaymentsTab } from "./invoice-detail/InvoicePaymentsTab";
 import { InvoiceTimelineTab } from "./invoice-detail/InvoiceTimelineTab";
 import { toast } from "sonner";
+
+const RecordPaymentModal = dynamic(
+  () => import("./RecordPaymentModal").then((m) => ({ default: m.RecordPaymentModal })),
+  { ssr: false }
+);
 
 interface InvoiceDetailModalProps {
   invoiceId: string | null;
@@ -58,8 +63,13 @@ export function InvoiceDetailModal({
 
   const [activeTab, setActiveTab] = useState<"document" | "payments" | "timeline">("document");
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [hasOpenedRecordPayment, setHasOpenedRecordPayment] = useState(false);
   const [isDeleteInvoiceOpen, setIsDeleteInvoiceOpen] = useState(false);
   const [paymentToDelete, setPaymentToDelete] = useState<{ id: string; paymentNumber?: string } | null>(null);
+
+  if (isRecordPaymentOpen && !hasOpenedRecordPayment) {
+    setHasOpenedRecordPayment(true);
+  }
 
   if (!isOpen || !invoiceId) return null;
 
@@ -312,7 +322,7 @@ export function InvoiceDetailModal({
       />
 
       {/* Record Payment Sub-Modal */}
-      {invoice && (
+      {invoice && hasOpenedRecordPayment && (
         <RecordPaymentModal
           isOpen={isRecordPaymentOpen}
           onClose={() => {

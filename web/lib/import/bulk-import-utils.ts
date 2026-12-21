@@ -15,11 +15,14 @@ import type {
   SpreadsheetWorkerRequest,
   SpreadsheetWorkerResponse,
 } from "./spreadsheet.worker";
+import { escapeCsvValue, triggerBlobDownload } from "@/shared/utils/download";
 
 export {
+  escapeCsvValue,
   loadExcelReader,
   loadPapaParse,
   sanitizeCsvCell,
+  triggerBlobDownload,
 };
 export { validateSpreadsheetFile } from "./spreadsheet-security";
 
@@ -103,17 +106,6 @@ export async function loadExcelWriter(): Promise<typeof WriteExcelType> {
 export function resetSpreadsheetLoadersForTest(): void {
   resetParserLoaders();
   excelWriterPromise = null;
-}
-
-export function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
 }
 
 function triggerCsvDownload(csvContent: string, filename: string): void {

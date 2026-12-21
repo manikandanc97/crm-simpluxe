@@ -85,7 +85,7 @@ export function CRMPagination({
           >
             <SelectTrigger
               aria-label="Rows per page"
-              className="h-8 w-[72px] px-2.5 rounded-lg border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
+              className="h-8 w-[72px] px-2.5 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
             >
               <SelectValue placeholder={String(rowsPerPage)} />
             </SelectTrigger>
@@ -113,7 +113,7 @@ export function CRMPagination({
               size="icon"
               disabled={currentPage <= 1 || totalItems === 0}
               onClick={() => onPageChange(1)}
-              className="group h-8 w-8 rounded-lg border-border/60 cursor-pointer disabled:opacity-40"
+              className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="First page"
               aria-label="First page"
             >
@@ -126,7 +126,7 @@ export function CRMPagination({
               size="icon"
               disabled={currentPage <= 1 || totalItems === 0}
               onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-              className="group h-8 w-8 rounded-lg border-border/60 cursor-pointer disabled:opacity-40"
+              className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Previous page"
               aria-label="Previous page"
             >
@@ -139,7 +139,7 @@ export function CRMPagination({
               size="icon"
               disabled={currentPage >= safeTotalPages || totalItems === 0}
               onClick={() => onPageChange(Math.min(safeTotalPages, currentPage + 1))}
-              className="group h-8 w-8 rounded-lg border-border/60 cursor-pointer disabled:opacity-40"
+              className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Next page"
               aria-label="Next page"
             >
@@ -152,7 +152,7 @@ export function CRMPagination({
               size="icon"
               disabled={currentPage >= safeTotalPages || totalItems === 0}
               onClick={() => onPageChange(safeTotalPages)}
-              className="group h-8 w-8 rounded-lg border-border/60 cursor-pointer disabled:opacity-40"
+              className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Last page"
               aria-label="Last page"
             >
