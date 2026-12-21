@@ -158,7 +158,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                   </span>
                 </div>
                 <p className="text-[11px] font-medium leading-none text-muted-foreground truncate">
-                  {user?.email || "user@clixprocrm.com"}
+                  {user?.email || "No email"}
                 </p>
               </div>
             </div>

@@ -13,7 +13,7 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
-  const companyName = workspace?.name || user?.companyName || "Clixpro Workspace";
+  const companyName = workspace?.name || user?.companyName || "crm.simpluxe Workspace";
   const companyLogo = workspace?.logo ?? user?.companyLogo;
 
   const logoElement = companyLogo ? (
@@ -50,7 +50,7 @@ export default function Sidebar() {
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
-  const companyName = workspace?.name || user?.companyName || "Clixpro Workspace";
+  const companyName = workspace?.name || user?.companyName || "crm.simpluxe Workspace";
   const companyLogo = workspace?.logo ?? user?.companyLogo;
 
   const logoElement = companyLogo ? (

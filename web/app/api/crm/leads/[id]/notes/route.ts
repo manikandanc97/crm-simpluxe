@@ -15,21 +15,23 @@ export async function GET(
     const ctx = await requireAuthContext(request);
     const { id: leadId } = await context.params;
 
-    const lead = await prisma.lead.findFirst({
-      where: { id: leadId, tenantId: ctx.tenantId, deletedAt: null },
-      select: { id: true },
-    });
+    const [lead, notes] = await Promise.all([
+      prisma.lead.findFirst({
+        where: { id: leadId, tenantId: ctx.tenantId, deletedAt: null },
+        select: { id: true },
+      }),
+      prisma.note.findMany({
+        where: { tenantId: ctx.tenantId, leadId },
+        include: {
+          user: { select: { name: true, email: true, id: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+      }),
+    ]);
     if (!lead) {
       throw new ApiError(404, "Lead not found.");
     }
-
-    const notes = await prisma.note.findMany({
-      where: { tenantId: ctx.tenantId, leadId },
-      include: {
-        user: { select: { name: true, email: true, id: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
 
     return NextResponse.json({
       success: true,

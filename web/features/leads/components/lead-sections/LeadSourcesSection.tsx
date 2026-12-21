@@ -105,10 +105,8 @@ export function LeadSourcesSection({
           />
           <Button
             type="submit"
-            size="sm"
             variant="secondary"
-            className="text-xs font-semibold gap-1.5 h-9 w-full sm:w-auto shrink-0"
-          >
+            className="text-xs font-semibold gap-1.5 w-full sm:w-auto shrink-0" >
             <Plus className="w-3.5 h-3.5" /> Add Channel
           </Button>
         </form>

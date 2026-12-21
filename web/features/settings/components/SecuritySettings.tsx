@@ -142,7 +142,7 @@ export default function SecuritySettings() {
       // 1. Enroll TOTP factor in Supabase Auth
       const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "ClixProCRM Authenticator",
+        friendlyName: "crm.simpluxe Authenticator",
       });
 
       if (enrollErr || !data) {
@@ -256,7 +256,7 @@ export default function SecuritySettings() {
       const downloadAnchor = document.createElement("a");
       const timestamp = new Date().toISOString().split("T")[0];
       downloadAnchor.setAttribute("href", jsonString);
-      downloadAnchor.setAttribute("download", `clixprocrm-personal-data-${timestamp}.json`);
+      downloadAnchor.setAttribute("download", `crm-simpluxe-personal-data-${timestamp}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -284,7 +284,7 @@ export default function SecuritySettings() {
     const element = document.createElement("a");
     const file = new Blob([generatedCodes.join("\n")], { type: "text/plain" });
     element.href = URL.createObjectURL(file);
-    element.download = "clixprocrm-recovery-codes.txt";
+    element.download = "crm-simpluxe-recovery-codes.txt";
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);

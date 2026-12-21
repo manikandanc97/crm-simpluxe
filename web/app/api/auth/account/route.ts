@@ -116,18 +116,33 @@ export async function DELETE(request: NextRequest) {
 
           await tx.tenant.delete({ where: { id: tenantId } });
 
-          for (const uid of userIdsInTenant) {
-            const userObj = await tx.user.findUnique({
-              where: { id: uid },
-              select: { isSuperAdmin: true },
+          if (userIdsInTenant.length > 0) {
+            const candidateUsers = await tx.user.findMany({
+              where: { id: { in: userIdsInTenant }, isSuperAdmin: false },
+              select: { id: true },
             });
-            if (userObj?.isSuperAdmin) continue;
+            const candidateIds = candidateUsers.map((u) => u.id);
 
-            const otherMemberships = await tx.tenantUser.count({
-              where: { userId: uid },
-            });
-            if (otherMemberships === 0) {
-              await tx.user.delete({ where: { id: uid } });
+            if (candidateIds.length > 0) {
+              const remainingMemberships = await tx.tenantUser.groupBy({
+                by: ["userId"],
+                where: { userId: { in: candidateIds } },
+                _count: { id: true },
+              });
+              const usersWithOtherMemberships = new Set(
+                remainingMemberships
+                  .filter((r) => r._count.id > 0)
+                  .map((r) => r.userId)
+              );
+              const orphanUserIds = candidateIds.filter(
+                (id) => !usersWithOtherMemberships.has(id)
+              );
+
+              if (orphanUserIds.length > 0) {
+                await tx.user.deleteMany({
+                  where: { id: { in: orphanUserIds }, isSuperAdmin: false },
+                });
+              }
             }
           }
         } else {

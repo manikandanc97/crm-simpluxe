@@ -273,7 +273,7 @@ export function useInvoicesData(): UseInvoicesDataReturn {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `clixpro_invoices_${new Date().toISOString().slice(0, 10)}.csv`
+      `crm_simpluxe_invoices_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();

@@ -261,10 +261,8 @@ export const QuoteForm = ({ initialData, onSuccess, onCancel }: QuoteFormProps) 
             <Button 
               type="button" 
               variant="outline" 
-              size="sm" 
-              className="w-full h-9 border-dashed mt-2"
-              onClick={() => append({ name: "", quantity: 1, price: 0, discount: 0 })}
-            >
+              className="w-full border-dashed mt-2"
+              onClick={() => append({ name: "", quantity: 1, price: 0, discount: 0 })} >
               <AppIcon name="plus" size={16} className="mr-2" /> Add Item
             </Button>
 

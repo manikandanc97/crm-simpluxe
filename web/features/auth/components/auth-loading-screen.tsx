@@ -7,7 +7,7 @@
  * Designed to feel like Linear, Stripe, Notion, and HubSpot.
  *
  * Features:
- * - Crisp ClixPro brand emblem and logo entrance animation
+ * - Crisp crm.simpluxe brand emblem and logo entrance animation
  * - Clean enterprise typography and visual hierarchy
  * - Dynamic initialization status driven by the actual auth & workspace lifecycle
  * - Ultra-thin, subtle brand accent progress indicator
@@ -196,7 +196,7 @@ export default function AuthLoadingScreen({
               transition={{ duration: 0.25, ease: "easeOut" }}
               className="flex w-full flex-col items-center"
             >
-              {/* 1. ClixPro Brand Emblem */}
+              {/* 1. Brand Emblem */}
               <motion.div
                 variants={itemVariants}
                 className="relative mb-6 flex items-center justify-center"
@@ -303,9 +303,7 @@ export default function AuthLoadingScreen({
                 <Button
                   onClick={handleRetry}
                   disabled={isRetrying}
-                  size="sm"
-                  className="w-full flex items-center justify-center gap-2 h-9 text-xs font-medium"
-                >
+                  className="w-full flex items-center justify-center gap-2 text-xs font-medium" >
                   <RotateCcw className={`h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`} />
                   {isRetrying ? "Retrying…" : "Try again"}
                 </Button>
@@ -328,7 +326,7 @@ export default function AuthLoadingScreen({
       {/* Subtle brand attribution at bottom for high-trust enterprise feel */}
       <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center pointer-events-none opacity-40">
         <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
-          ClixPro Enterprise CRM
+          crm.simpluxe
         </span>
       </div>
     </div>

@@ -151,14 +151,12 @@ export function MfaEnrollModal({
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowEnrollModal(false)} className="h-9">
+              <Button variant="outline" onClick={() => setShowEnrollModal(false)} >
                 Cancel
               </Button>
               <Button
-                size="sm"
                 onClick={() => setEnrollStep("codes")}
-                className="font-bold text-xs gap-1.5 h-9"
-              >
+                className="font-bold text-xs gap-1.5" >
                 Next: Backup Codes
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
@@ -251,10 +249,8 @@ export function MfaEnrollModal({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => setEnrollStep("codes")}
-                className="h-9 font-bold text-xs"
-              >
+                className="font-bold text-xs" >
                 Back
               </Button>
               <Button

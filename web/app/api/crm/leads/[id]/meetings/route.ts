@@ -22,6 +22,7 @@ export async function GET(
         assignedTo: { select: { name: true, email: true, id: true } },
       },
       orderBy: { startTime: "desc" },
+      take: 200,
     });
 
     return NextResponse.json({

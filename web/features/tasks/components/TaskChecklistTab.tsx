@@ -69,11 +69,9 @@ export function TaskChecklistTab({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={handleAdd}
             aria-label="Add subtask"
-            className="h-9 px-3 text-xs font-bold gap-1"
-          >
+            className="px-3 text-xs font-bold gap-1" >
             <Plus className="size-3.5" />
             <span>Add</span>
           </Button>
@@ -118,10 +116,8 @@ export function TaskChecklistTab({
         <Button
           type="button"
           variant="outline"
-          size="sm"
-          className="w-full h-9 border-dashed text-xs text-muted-foreground gap-2 font-semibold hover:text-foreground"
-          onClick={() => document.getElementById("task-file-input")?.click()}
-        >
+          className="w-full border-dashed text-xs text-muted-foreground gap-2 font-semibold hover:text-foreground"
+          onClick={() => document.getElementById("task-file-input")?.click()} >
           <Paperclip className="size-3.5" /> Attach Files
         </Button>
         <input

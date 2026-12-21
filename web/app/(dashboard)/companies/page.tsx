@@ -306,10 +306,8 @@ export default function CompaniesPage() {
               {hasActiveFilters && (
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleClearFilters}
-                  className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-                >
+                  className="gap-1.5 text-xs font-semibold cursor-pointer" >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>Reset</span>
                 </Button>
@@ -317,10 +315,8 @@ export default function CompaniesPage() {
 
               <Button
                 variant="outline"
-                size="sm"
                 onClick={exportCSV}
-                className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-              >
+                className="gap-1.5 text-xs font-semibold cursor-pointer" >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Export</span>
               </Button>

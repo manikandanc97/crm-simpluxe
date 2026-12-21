@@ -47,7 +47,7 @@ export default function DashboardFilterMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="rounded-full h-9 px-3 sm:px-4 text-xs font-bold gap-2 group">
+        <Button variant="outline" className="rounded-full px-3 sm:px-4 text-xs font-bold gap-2 group">
           <AppIcon icon={Filter} name="filter" size={14} />
           <span className="hidden sm:inline">Filters</span>
         </Button>

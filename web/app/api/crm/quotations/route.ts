@@ -84,8 +84,8 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
+    // Compute EXPIRED status purely in memory on read so GET avoids mutating rows.
     const now = new Date();
-    const expiredIds: string[] = [];
     for (const q of quotations) {
       if (
         (q.status === QuotationStatus.DRAFT ||
@@ -94,15 +94,7 @@ export async function GET(request: NextRequest) {
         q.validTill < now
       ) {
         q.status = QuotationStatus.EXPIRED;
-        expiredIds.push(q.id);
       }
-    }
-
-    if (expiredIds.length > 0) {
-      await prisma.quotation.updateMany({
-        where: { id: { in: expiredIds }, tenantId: ctx.tenantId },
-        data: { status: QuotationStatus.EXPIRED },
-      });
     }
 
     const totalCount = allStats.reduce((s, r) => s + r._count.id, 0);

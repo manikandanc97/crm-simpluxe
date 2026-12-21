@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
         },
       },
       orderBy: { createdAt: "asc" },
+      take: 500,
     });
 
     const employees = members.map((m) => ({

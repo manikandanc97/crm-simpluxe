@@ -86,11 +86,9 @@ export function CompanyIndustriesSection({
             />
             <Button
               type="submit"
-              size="sm"
               variant="secondary"
-              className="text-xs font-semibold h-9 shrink-0 gap-1"
-              disabled={!newIndustry.trim()}
-            >
+              className="text-xs font-semibold shrink-0 gap-1"
+              disabled={!newIndustry.trim()} >
               <Plus className="w-3.5 h-3.5" /> Add Industry
             </Button>
           </form>

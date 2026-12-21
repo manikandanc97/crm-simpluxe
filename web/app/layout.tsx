@@ -3,9 +3,9 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "ClixProCRM",
+  title: "crm.simpluxe",
   description:
-    "ClixProCRM dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
+    "crm.simpluxe dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
 };
 
 export default function RootLayout({

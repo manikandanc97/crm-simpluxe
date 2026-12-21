@@ -20,6 +20,7 @@ export async function GET(
         user: { select: { name: true, email: true, id: true } },
       },
       orderBy: { createdAt: "desc" },
+      take: 200,
     });
 
     return NextResponse.json({

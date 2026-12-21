@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
     const deals = await prisma.deal.findMany({
       where: { tenantId: ctx.tenantId, deletedAt: null },
       orderBy: [{ stage: "asc" }, { updatedAt: "desc" }],
+      take: 500,
       select: {
         id: true,
         name: true,
@@ -41,17 +42,9 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    const stageBulkUpdates = new Map<string, string[]>();
-    const individualUpdates: Array<{
-      id: string;
-      name?: string;
-      stage?: DealStage;
-    }> = [];
-
+    // Normalize legacy encrypted names and stale deal stages purely in memory
+    // so GET remains read-only and never triggers write-on-read amplification.
     for (const d of deals) {
-      let nameNeedsUpdate = false;
-      let newName = d.name;
-
       if (d.name && d.name.length > 20) {
         const nameToDecrypt = d.name.endsWith(" Deal")
           ? d.name.slice(0, -5)
@@ -59,67 +52,21 @@ export async function GET(request: NextRequest) {
         if (!nameToDecrypt.includes(" ")) {
           const decrypted = decryptField(nameToDecrypt);
           if (decrypted && decrypted !== nameToDecrypt) {
-            newName = d.name.endsWith(" Deal")
+            d.name = d.name.endsWith(" Deal")
               ? `${decrypted} Deal`
               : decrypted;
-            nameNeedsUpdate = true;
           }
         }
       }
 
-      let stageNeedsUpdate = false;
-      let newStage: DealStage = d.stage;
       if (d.stage === DealStage.QUALIFIED) {
-        newStage = DealStage.NEGOTIATION;
-        stageNeedsUpdate = true;
+        d.stage = DealStage.NEGOTIATION;
       } else if (d.lead && d.stage === DealStage.NEW) {
-        if (d.lead.stage === "CONTACTED") newStage = DealStage.NEGOTIATION;
+        if (d.lead.stage === "CONTACTED") d.stage = DealStage.NEGOTIATION;
         else if (d.lead.stage === "PROPOSAL_SENT") {
-          newStage = DealStage.PROPOSAL;
-        } else if (d.lead.stage === "WON") newStage = DealStage.WON;
-        else if (d.lead.stage === "LOST") newStage = DealStage.LOST;
-
-        if (newStage !== d.stage) stageNeedsUpdate = true;
-      }
-
-      if (nameNeedsUpdate) d.name = newName;
-      if (stageNeedsUpdate) d.stage = newStage;
-
-      if (nameNeedsUpdate) {
-        individualUpdates.push({
-          id: d.id,
-          name: newName,
-          ...(stageNeedsUpdate ? { stage: newStage } : {}),
-        });
-      } else if (stageNeedsUpdate) {
-        const ids = stageBulkUpdates.get(newStage) || [];
-        ids.push(d.id);
-        stageBulkUpdates.set(newStage, ids);
-      }
-    }
-
-    if (stageBulkUpdates.size > 0 || individualUpdates.length > 0) {
-      for (const [stage, ids] of stageBulkUpdates.entries()) {
-        await prisma.deal.updateMany({
-          where: { id: { in: ids }, tenantId: ctx.tenantId },
-          data: { stage: stage as DealStage },
-        });
-      }
-
-      const CONCURRENCY = 5;
-      for (let i = 0; i < individualUpdates.length; i += CONCURRENCY) {
-        const chunk = individualUpdates.slice(i, i + CONCURRENCY);
-        await Promise.all(
-          chunk.map((u) =>
-            prisma.deal.update({
-              where: { id: u.id },
-              data: {
-                ...(u.name !== undefined ? { name: u.name } : {}),
-                ...(u.stage !== undefined ? { stage: u.stage } : {}),
-              },
-            })
-          )
-        );
+          d.stage = DealStage.PROPOSAL;
+        } else if (d.lead.stage === "WON") d.stage = DealStage.WON;
+        else if (d.lead.stage === "LOST") d.stage = DealStage.LOST;
       }
     }
 

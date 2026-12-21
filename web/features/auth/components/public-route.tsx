@@ -27,16 +27,7 @@ export default function PublicRoute({ children }: PublicRouteProps) {
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated && user) {
-      const isSuperAdmin =
-        user.role?.toUpperCase() === "SUPER_ADMIN" ||
-        user.role?.toUpperCase() === "SUPER ADMIN" ||
-        user.isSuperAdmin === true;
-
-      if (isSuperAdmin) {
-        router.replace("/super-admin");
-      } else {
-        router.replace("/dashboard");
-      }
+      router.replace("/dashboard");
     }
   }, [isAuthenticated, isInitializing, router, user]);
 

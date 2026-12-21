@@ -75,7 +75,7 @@ export function useRealtimeNotifications() {
             if (newNotif.title) {
               sendBrowserDesktopNotification(
                 newNotif.title,
-                newNotif.message || "You have a new update in ClixProCRM",
+                newNotif.message || "You have a new update in crm.simpluxe",
                 "/dashboard"
               );
             }

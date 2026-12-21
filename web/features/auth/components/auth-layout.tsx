@@ -2,8 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ClixProLogo } from "@/shared/ui/logo";
 import { SimpleBrandLogo } from "./simple-brand-logo";
 import AuthFormTransition from "./auth-form-transition";
 
@@ -61,8 +59,6 @@ export default function AuthLayout({
   footerLinkText,
 }: AuthLayoutProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pathname = usePathname();
-  const isLoginPage = pathname === "/login";
 
   /* ── Full-Screen Animated Particle Constellation (continuous, uninterrupted) ── */
   useEffect(() => {
@@ -220,11 +216,7 @@ export default function AuthLayout({
         <div className="auth-left-panel">
           <div className="auth-left-content">
             <div className="auth-brand">
-              {isLoginPage ? (
-                <SimpleBrandLogo size="xl" className="auth-logo" textClassName="text-white" />
-              ) : (
-                <ClixProLogo size="xl" animated className="auth-logo" textClassName="!text-white" />
-              )}
+              <SimpleBrandLogo size="xl" className="auth-logo" textClassName="text-white" />
             </div>
 
             <div className="auth-hero-text">
@@ -249,21 +241,6 @@ export default function AuthLayout({
               ))}
             </ul>
 
-            {!isLoginPage && (
-              <div className="auth-social-proof">
-                <div className="auth-avatars">
-                  {["A", "B", "C", "D"].map((l, i) => (
-                    <span key={i} className="auth-avatar" style={{ zIndex: 4 - i }}>
-                      {l}
-                    </span>
-                  ))}
-                </div>
-                <p className="auth-proof-text">
-                  <strong>2,400+ teams</strong> trust ClixPro
-                </p>
-              </div>
-            )}
-
             <div className="auth-security-badge">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -276,11 +253,7 @@ export default function AuthLayout({
         <div className="auth-right-panel">
           <div className="auth-form-wrapper">
             <div className="auth-mobile-logo">
-              {isLoginPage ? (
-                <SimpleBrandLogo size="lg" textClassName="text-white" />
-              ) : (
-                <ClixProLogo size="lg" animated textClassName="!text-white" />
-              )}
+              <SimpleBrandLogo size="lg" textClassName="text-white" />
             </div>
 
             <div className="auth-card">

@@ -73,19 +73,15 @@ export function ImportSummaryStep({
           {summary.failedRows.length > 0 && (
             <Button
               variant="outline"
-              size="sm"
               onClick={() => downloadFailedRows(summary.failedRows, "csv")}
-              className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 font-bold px-4 h-9 cursor-pointer gap-1.5 text-xs w-full sm:w-auto"
-            >
+              className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 font-bold px-4 cursor-pointer gap-1.5 text-xs w-full sm:w-auto" >
               <AppIcon name="download" size={14} />
               <span>Download Failed Rows</span>
             </Button>
           )}
           <Button
             onClick={onClose}
-            size="sm"
-            className="rounded-xl font-bold px-8 h-9 shadow-sm hover:shadow shadow-primary/20 w-full sm:w-auto cursor-pointer gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
-          >
+            className="rounded-xl font-bold px-8 shadow-sm hover:shadow shadow-primary/20 w-full sm:w-auto cursor-pointer gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90" >
             <span>Go to Dashboard</span>
             <AppIcon name="dashboard" size={14} />
           </Button>

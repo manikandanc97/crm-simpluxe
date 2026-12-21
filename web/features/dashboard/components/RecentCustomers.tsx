@@ -38,7 +38,7 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
           </div>
           <Button
             variant="ghost"
-            onClick={() => router.push("/customers")}
+            onClick={() => router.push("/contacts")}
             className="text-primary font-semibold text-xs hover:bg-primary/10 rounded-lg px-3.5 h-8 cursor-pointer"
           >
             View All
@@ -50,7 +50,7 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
               icon={Users}
               title="No customers yet"
               description="Start converting leads into customers."
-              action={{ label: "Add Customer", onClick: () => router.push("/customers?new=true") }}
+              action={{ label: "Add Customer", onClick: () => router.push("/contacts?type=customer&new=true") }}
               className="border-none bg-transparent shadow-none"
             />
           ) : (
@@ -69,7 +69,7 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
                     key={customer.id}
                     style={{ animationDelay: `${100 + index * 50}ms` }}
                     className="group flex items-center justify-between cursor-pointer animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both p-1.5 -mx-1.5 rounded-lg hover:bg-muted/40 transition-colors"
-                    onClick={() => router.push("/customers")}
+                    onClick={() => router.push("/contacts")}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div

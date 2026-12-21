@@ -27,8 +27,7 @@ export default function CalendarWidget() {
     return data.meetings.map(m => ({
       ...m,
       date: parseISO(m.date),
-      color: m.color === 'emerald' ? 'bg-emerald-500' : 
-             m.color === 'blue' ? 'bg-blue-500' : 'bg-primary'
+      color: m.color === 'emerald' ? 'bg-emerald-500' : 'bg-primary'
     }));
   }, [data]);
 

@@ -69,8 +69,6 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
       select: {
         value: true,
         updatedAt: true,
-        assignedToId: true,
-        assignedTo: { select: { name: true } },
       },
     }),
     prisma.lead.aggregate({

@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
             status: dbUser.status,
             mustResetPassword: Boolean(dbUser.mustResetPassword),
             tenantId: null,
-            companyName: "ClixProCRM Platform",
+            companyName: "crm.simpluxe Platform",
             role: "SUPER_ADMIN",
             isSuperAdmin: true,
             permissions: ["*"],

@@ -107,10 +107,8 @@ export function LeadStatusesSection({
           />
           <Button
             type="submit"
-            size="sm"
             variant="secondary"
-            className="text-xs font-semibold gap-1.5 h-9 shrink-0"
-          >
+            className="text-xs font-semibold gap-1.5 shrink-0" >
             <Plus className="w-3.5 h-3.5" /> Add Status
           </Button>
         </form>

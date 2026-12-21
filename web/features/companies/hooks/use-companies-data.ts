@@ -185,7 +185,7 @@ export function useCompaniesData({
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `clixpro_companies_${new Date().toISOString().slice(0, 10)}.csv`
+      `crm_simpluxe_companies_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();

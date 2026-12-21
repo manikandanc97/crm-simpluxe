@@ -114,7 +114,7 @@ export default function DashboardKPIs() {
       color: "orange" as const,
       loading: dashboardLoading || pipelineLoading,
       sparklineData: dashboardActiveDeals?.sparklineData || (pipelineActiveDeals as ReturnType<typeof JSON.parse>)?.sparklineData || [],
-      href: "/pipeline",
+      href: "/deals",
       tooltip: "Number of active deals currently in the pipeline.",
     },
     {

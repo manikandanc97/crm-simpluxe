@@ -53,6 +53,7 @@ export default function RevenueTargetSettings() {
   const { data: targets, isLoading } = useQuery({
     queryKey: ["revenue-targets"],
     queryFn: fetchRevenueTargets,
+    staleTime: 5 * 60 * 1000,
   });
 
   const createTarget = useMutation({

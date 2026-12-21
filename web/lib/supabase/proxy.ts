@@ -67,7 +67,6 @@ export async function updateSession(request: NextRequest) {
     isPublicAuthRoute ||
     isPublicApiRoute ||
     request.nextUrl.pathname.startsWith('/onboarding') ||
-    request.nextUrl.pathname.startsWith('/invite') ||
     request.nextUrl.pathname.startsWith('/account-deleted')
 
   // Safety net: if an OAuth authorization code or error lands on `/` or `/login`

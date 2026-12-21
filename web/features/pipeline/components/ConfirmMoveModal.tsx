@@ -69,11 +69,11 @@ export function ConfirmMoveModal({ isOpen, onClose, deal, targetStage, onSubmit,
         </div>
 
         <DialogFooter className="mt-2 gap-2">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={showLoading} className="h-9 text-xs font-semibold cursor-pointer">
+          <Button variant="outline" onClick={onClose} disabled={showLoading} className="text-xs font-semibold cursor-pointer">
             <X className="w-3.5 h-3.5 mr-1.5" />
             Cancel
           </Button>
-          <Button variant="default" size="sm" onClick={handleLocalSubmit} disabled={showLoading} className="h-9 text-xs font-semibold gap-1.5 cursor-pointer">
+          <Button variant="default" onClick={handleLocalSubmit} disabled={showLoading} className="text-xs font-semibold gap-1.5 cursor-pointer">
             {showLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
             {showLoading ? "Moving..." : "Confirm Move"}
           </Button>

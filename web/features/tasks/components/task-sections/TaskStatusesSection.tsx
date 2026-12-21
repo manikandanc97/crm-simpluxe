@@ -249,11 +249,9 @@ export function TaskStatusesSection({
               </Select>
               <Button
                 type="submit"
-                size="sm"
                 variant="secondary"
                 disabled={!newStatusName.trim()}
-                className="text-xs font-semibold h-9 shrink-0"
-              >
+                className="text-xs font-semibold shrink-0" >
                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Status
               </Button>
             </div>

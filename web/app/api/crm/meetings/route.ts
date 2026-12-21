@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
           endTime: { lte: end },
         },
         orderBy: { startTime: "asc" },
+        take: 500,
         select: {
           id: true,
           title: true,
@@ -48,6 +49,7 @@ export async function GET(request: NextRequest) {
           dueDate: { gte: start, lte: end },
           deletedAt: null,
         },
+        take: 500,
         select: {
           id: true,
           title: true,
@@ -71,7 +73,7 @@ export async function GET(request: NextRequest) {
       type: m.type,
       isToday: false,
       attendees: m.assignedTo ? [m.assignedTo] : [],
-      color: m.status === "CANCELLED" ? "#ef4444" : "#2563eb",
+      color: m.status === "CANCELLED" ? "#ef4444" : "#32bd87",
       isTask: false,
     }));
 

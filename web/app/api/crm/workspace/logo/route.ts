@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         logo: updated.logo,
         brandPrimaryColor,
         workspace: {
-          name: updated.name || "ClixProCRM Workspace",
+          name: updated.name || "crm.simpluxe Workspace",
           taxId: decryptField(updated.taxId) || "",
           address: decryptField(updated.address) || "",
           currency: updated.currency || "INR",

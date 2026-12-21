@@ -127,10 +127,8 @@ export default function SessionsSettings() {
             {sessionsData?.sessions && sessionsData.sessions.filter((s) => !s.isCurrent && !s.isRevoked).length > 0 && (
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => setShowRevokeAllModal(true)}
-                className="text-xs font-semibold gap-1.5 h-9 text-destructive hover:text-destructive hover:bg-destructive/10"
-              >
+                className="text-xs font-semibold gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10" >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out Others
               </Button>

@@ -315,10 +315,8 @@ export default function TasksPage() {
               {hasActiveFilters && (
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleClearFilters}
-                  className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-                >
+                  className="gap-1.5 text-xs font-semibold cursor-pointer" >
                   <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
                   <span>Reset Filters</span>
                 </Button>
@@ -327,10 +325,8 @@ export default function TasksPage() {
               {/* Export Button */}
               <Button
                 variant="outline"
-                size="sm"
                 onClick={exportCSV}
-                className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-              >
+                className="gap-1.5 text-xs font-semibold cursor-pointer" >
                 <Download className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>Export</span>
               </Button>

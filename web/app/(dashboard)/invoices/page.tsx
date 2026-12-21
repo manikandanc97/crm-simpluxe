@@ -251,20 +251,16 @@ export default function InvoicesPage() {
               {hasActiveFilters && (
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleClearFilters}
-                  className="h-9 gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150"
-                >
+                  className="gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150" >
                   <RotateCcw className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <span>Reset Filters</span>
                 </Button>
               )}
               <Button
                 variant="outline"
-                size="sm"
                 onClick={exportCSV}
-                className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-              >
+                className="gap-1.5 text-xs font-semibold cursor-pointer" >
                 <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span>Export</span>
               </Button>

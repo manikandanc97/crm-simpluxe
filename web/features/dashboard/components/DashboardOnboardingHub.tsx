@@ -62,7 +62,7 @@ export default function DashboardOnboardingHub() {
               Workspace Setup
             </div>
             <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              Welcome to ClixProCRM,{" "}
+              Welcome to crm.simpluxe,{" "}
               <span className="text-primary">{user?.displayName || user?.name || "there"}</span>!
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">

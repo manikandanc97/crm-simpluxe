@@ -590,11 +590,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
                     onClick={() => handleOpenChange(false)}
                     disabled={isPending}
-                    className="h-9 px-4 text-xs font-semibold"
-                  >
+                    className="px-4 text-xs font-semibold" >
                     <AppIcon name="close" size={15} className="mr-1.5" />
                     Cancel
                   </Button>

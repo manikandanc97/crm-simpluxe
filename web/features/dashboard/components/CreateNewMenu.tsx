@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Plus, UserPlus, Users, FileText, CheckCheck, Handshake, CalendarDays, BriefcaseBusiness, ShieldCheck } from "lucide-react";
+import { ArrowRight, Plus, UserPlus, Users, FileText, CheckCheck, Handshake, CalendarDays, ShieldCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,12 +23,11 @@ export default function CreateNewMenu() {
 
   const actions = [
     { label: "New Lead", icon: UserPlus, iconName: "userPlus", iconColor: "text-success", path: "/leads?new=true", permission: PERMISSIONS.LEADS_CREATE },
-    { label: "New Customer", icon: Users, iconName: "contacts", iconColor: "text-blue-500", path: "/customers?new=true", permission: PERMISSIONS.CUSTOMERS_CREATE },
+    { label: "New Customer", icon: Users, iconName: "contacts", iconColor: "text-primary", path: "/contacts?type=customer&new=true", permission: PERMISSIONS.CUSTOMERS_CREATE },
     { label: "New Quote", icon: FileText, iconName: "quotations", iconColor: "text-violet-500", path: "/quotations?new=true", permission: PERMISSIONS.QUOTATIONS_CREATE },
-    { label: "New Task", icon: CheckCheck, iconName: "tasks", iconColor: "text-amber-500", path: "/tasks?new=true", permission: PERMISSIONS.TASKS_CREATE },
-    { label: "New Deal", icon: Handshake, iconName: "deals", iconColor: "text-rose-500", path: "/pipeline?new=true", permission: PERMISSIONS.PIPELINE_CREATE },
+    { label: "New Task", icon: CheckCheck, iconName: "tasks", iconColor: "text-emerald-600", path: "/tasks?new=true", permission: PERMISSIONS.TASKS_CREATE },
+    { label: "New Deal", icon: Handshake, iconName: "deals", iconColor: "text-rose-500", path: "/deals?new=true", permission: PERMISSIONS.PIPELINE_CREATE },
     { label: "New Meeting", icon: CalendarDays, iconName: "calendar", iconColor: "text-orange-500", onClick: () => openModal("meeting"), permission: "leads.view" },
-    { label: "New Employee", icon: BriefcaseBusiness, iconName: "employees", iconColor: "text-indigo-500", path: "/employees?new=true", permission: PERMISSIONS.EMPLOYEES_MANAGE },
     { label: "New Role", icon: ShieldCheck, iconName: "roles", iconColor: "text-slate-500", path: "/settings?section=roles&new=true", permission: PERMISSIONS.ROLES_MANAGE },
   ].filter((action) => hasPermission(action.permission));
 
@@ -40,9 +39,7 @@ export default function CreateNewMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          size="sm"
-          className="gap-1.5 font-semibold text-xs sm:text-sm px-3 sm:px-3.5 h-9 cursor-pointer"
-        >
+          className="gap-1.5 font-semibold text-xs sm:text-sm px-3 sm:px-3.5 cursor-pointer" >
           <AppIcon icon={Plus} name="plus" size={15} />
           <span className="hidden sm:inline font-semibold">Create New</span>
         </Button>

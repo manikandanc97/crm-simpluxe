@@ -92,7 +92,7 @@ const WIDGETS_BY_ROLE: Record<string, string[]> = {
     // Widgets
     "salesChart", "upcomingMeetings", "hotLeads", "teamPerformance",
     "leadFunnel", "revenueTracker", "recentActivities", "pendingFollowups",
-    "aiInsights", "calendarWidget", "revenueChart", "revenueTarget",
+    "calendarWidget", "revenueChart", "revenueTarget",
     "recentCustomers",
   ],
   [CRM_ROLES.ADMIN]: [
@@ -101,7 +101,7 @@ const WIDGETS_BY_ROLE: Record<string, string[]> = {
     // Widgets
     "salesChart", "upcomingMeetings", "hotLeads", "teamPerformance",
     "leadFunnel", "revenueTracker", "recentActivities", "pendingFollowups",
-    "aiInsights", "calendarWidget", "revenueChart", "revenueTarget",
+    "calendarWidget", "revenueChart", "revenueTarget",
     "recentCustomers",
   ],
   [CRM_ROLES.MANAGER]: [
@@ -148,27 +148,6 @@ function buildAccess(user: AuthUser | null): RoleAccess {
     : user.permissions && user.permissions.length > 0 
     ? user.permissions 
     : getRolePermissions(roleKey);
-    
-  if (!allowedRoutes.includes("/ai")) {
-    allowedRoutes.push("/ai");
-  }
-
-  if (!allowedRoutes.includes("/upgrade")) {
-    allowedRoutes.push("/upgrade");
-  }
-
-  if (!allowedRoutes.includes("/pricing")) {
-    allowedRoutes.push("/pricing");
-  }
-
-  if (resolvedPermissions.includes("Help Center") || resolvedPermissions.includes("Support") || roleKey === CRM_ROLES.ADMIN || isSuperAdmin) {
-    if (!allowedRoutes.includes("/help")) {
-      allowedRoutes.push("/help");
-    }
-    if (!allowedRoutes.includes("/support")) {
-      allowedRoutes.push("/support");
-    }
-  }
 
   // Ensure all permitted module routes are dynamically authorized
   for (const perm of resolvedPermissions) {
@@ -333,20 +312,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return currentUser;
      
     } catch (error: unknown) {
-      if (error instanceof Error && error.message === "INVITATION_REQUIRED") {
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/invite")) {
-          window.location.href = "/invite";
-          return null;
-        }
-        setStatus("unauthenticated");
-        return null;
-      }
       if (error instanceof Error && error.message === "NEEDS_ONBOARDING") {
-        if (
-          typeof window !== "undefined" &&
-          window.location.pathname !== "/onboarding" &&
-          !window.location.pathname.startsWith("/invite")
-        ) {
+        if (typeof window !== "undefined" && window.location.pathname !== "/onboarding") {
           window.location.href = "/onboarding";
           return null;
         }

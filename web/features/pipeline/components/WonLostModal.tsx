@@ -167,11 +167,11 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
           </div>
 
           <DialogFooter className="pt-3 gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={showLoading} className="w-full sm:w-auto h-9 text-xs font-semibold cursor-pointer">
+            <Button type="button" variant="outline" onClick={onClose} disabled={showLoading} className="w-full sm:w-auto text-xs font-semibold cursor-pointer">
               <X className="w-3.5 h-3.5 mr-1.5" />
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={showLoading} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto h-9 text-xs font-semibold gap-1.5 cursor-pointer">
+            <Button type="submit" disabled={showLoading} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto text-xs font-semibold gap-1.5 cursor-pointer">
               {showLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : type === DealStage.WON ? <Star className="w-3.5 h-3.5 fill-current" /> : <XCircle className="w-3.5 h-3.5" />}
               {showLoading ? "Saving..." : "Save"}
             </Button>

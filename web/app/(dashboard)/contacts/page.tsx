@@ -280,7 +280,7 @@ export default function ContactsPage() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `clixpro_contacts_${new Date().toISOString().slice(0, 10)}.csv`
+      `crm_simpluxe_contacts_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -321,9 +321,7 @@ export default function ContactsPage() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              size="sm"
-              className="text-xs font-semibold h-9 px-3.5 gap-1.5 shadow-xs cursor-pointer"
-            >
+              className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer" >
               <UserPlus className="w-3.5 h-3.5 shrink-0" />
               <span>Add Contact</span>
               <ChevronDown className="w-3 h-3 opacity-70" />
@@ -424,20 +422,16 @@ export default function ContactsPage() {
               {hasActiveFilters && (
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={handleClearFilters}
-                  className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-                >
+                  className="gap-1.5 text-xs font-semibold cursor-pointer" >
                   <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
                   <span>Reset Filters</span>
                 </Button>
               )}
               <Button
                 variant="outline"
-                size="sm"
                 onClick={exportCSV}
-                className="h-9 gap-1.5 text-xs font-semibold cursor-pointer"
-              >
+                className="gap-1.5 text-xs font-semibold cursor-pointer" >
                 <Download className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>Export</span>
               </Button>

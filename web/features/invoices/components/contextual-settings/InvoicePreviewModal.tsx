@@ -103,7 +103,7 @@ export function InvoicePreviewModal({
                 <img src={workspace.logo} alt="Logo" className="h-10 object-contain mb-2" />
               )}
               <h2 className="text-base font-extrabold text-slate-950">
-                {legalName || workspace?.name || "ClixPro Technologies Pvt Ltd"}
+                {legalName || workspace?.name || "Your Business Name"}
               </h2>
               <p className="text-[11px] text-slate-600 max-w-xs leading-relaxed">
                 {billingAddress || "Level 4, Corporate Cyber Tower, Phase 2"}, {city || "Bengaluru"}, {state} - {postalCode || "560100"}

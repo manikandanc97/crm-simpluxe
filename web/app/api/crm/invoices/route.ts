@@ -56,62 +56,63 @@ export async function GET(request: NextRequest) {
         : {}),
     };
 
-    const [invoices, total, currency, allForStats] = await Promise.all([
-      prisma.invoice.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
-        select: INVOICE_LIST_SELECT,
-      }),
-      prisma.invoice.count({ where }),
-      getTenantCurrency(ctx.tenantId),
-      prisma.invoice.findMany({
-        where: { tenantId: ctx.tenantId },
-        select: {
-          totalAmount: true,
-          amount: true,
-          paidAmount: true,
-          balanceAmount: true,
-          status: true,
-          dueDate: true,
-        },
-      }),
-    ]);
-
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
-    let totalInvoiced = 0;
-    let totalPaid = 0;
-    let totalPending = 0;
-    let totalOverdue = 0;
-    let paidCount = 0;
-    let pendingCount = 0;
-    let overdueCount = 0;
+    const openStatusFilter: Prisma.InvoiceWhereInput = {
+      tenantId: ctx.tenantId,
+      status: { notIn: ["PAID", "CANCELLED", "VOID", "REFUNDED"] },
+    };
 
-    for (const inv of allForStats) {
-      const tot = toNumber(inv.totalAmount || inv.amount);
-      const pd = toNumber(inv.paidAmount);
-      const bal = toNumber(inv.balanceAmount) || tot - pd;
-      totalInvoiced += tot;
-      totalPaid += pd;
+    const [invoices, total, currency, totalsAgg, paidCount, overdueAgg, pendingAgg] =
+      await Promise.all([
+        prisma.invoice.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: limit,
+          select: INVOICE_LIST_SELECT,
+        }),
+        prisma.invoice.count({ where }),
+        getTenantCurrency(ctx.tenantId),
+        prisma.invoice.aggregate({
+          where: { tenantId: ctx.tenantId },
+          _count: { id: true },
+          _sum: { totalAmount: true, amount: true, paidAmount: true },
+        }),
+        prisma.invoice.count({
+          where: { tenantId: ctx.tenantId, status: "PAID" },
+        }),
+        prisma.invoice.aggregate({
+          where: {
+            ...openStatusFilter,
+            dueDate: { lt: todayStart },
+            balanceAmount: { gt: 0 },
+          },
+          _count: { id: true },
+          _sum: { balanceAmount: true },
+        }),
+        prisma.invoice.aggregate({
+          where: {
+            ...openStatusFilter,
+            OR: [
+              { dueDate: null },
+              { dueDate: { gte: todayStart } },
+              { balanceAmount: { lte: 0 } },
+            ],
+          },
+          _count: { id: true },
+          _sum: { balanceAmount: true },
+        }),
+      ]);
 
-      const isOverdue = checkIsInvoiceOverdue(inv.dueDate, bal, inv.status);
-      if (inv.status === "PAID") {
-        paidCount++;
-      } else if (isOverdue) {
-        overdueCount++;
-        totalOverdue += bal;
-      } else if (
-        inv.status !== "CANCELLED" &&
-        inv.status !== "VOID" &&
-        inv.status !== "REFUNDED"
-      ) {
-        pendingCount++;
-        totalPending += bal;
-      }
-    }
+    const totalInvoiced =
+      toNumber(totalsAgg._sum.totalAmount) || toNumber(totalsAgg._sum.amount);
+    const totalPaid = toNumber(totalsAgg._sum.paidAmount);
+    const totalOverdue = toNumber(overdueAgg._sum.balanceAmount);
+    const totalPending = toNumber(pendingAgg._sum.balanceAmount);
+    const overdueCount = overdueAgg._count.id;
+    const pendingCount = pendingAgg._count.id;
 
     const stats = {
       totalInvoiced,
@@ -125,7 +126,7 @@ export async function GET(request: NextRequest) {
       paidCount,
       pendingCount,
       overdueCount,
-      totalCount: allForStats.length,
+      totalCount: totalsAgg._count.id,
     };
 
     const mappedInvoices = invoices.map((inv) => {

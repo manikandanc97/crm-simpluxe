@@ -55,16 +55,14 @@ export function DisableMfaModal({
         )}
 
         <div className="flex justify-end gap-2 pt-3">
-          <Button variant="outline" size="sm" onClick={() => setShowDisableModal(false)} className="h-9">
+          <Button variant="outline" onClick={() => setShowDisableModal(false)} >
             Cancel
           </Button>
           <Button
             variant="destructive"
-            size="sm"
             onClick={handleDisableMfa}
             disabled={disableLoading}
-            className="font-bold text-xs gap-1.5 h-9"
-          >
+            className="font-bold text-xs gap-1.5" >
             {disableLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             Confirm &amp; Disable
           </Button>
@@ -103,18 +101,14 @@ export function RegenerateConfirmModal({
         <DialogFooter className="pt-3">
           <Button
             variant="outline"
-            size="sm"
             onClick={() => setShowRegenerateConfirmModal(false)}
-            className="h-9 text-xs"
-          >
+            className="text-xs" >
             Cancel
           </Button>
           <Button
-            size="sm"
             onClick={handleRegenerateCodes}
             disabled={enrollLoading}
-            className="font-bold text-xs gap-1.5 h-9"
-          >
+            className="font-bold text-xs gap-1.5" >
             {enrollLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             Regenerate Codes
           </Button>

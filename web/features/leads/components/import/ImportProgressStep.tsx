@@ -94,11 +94,9 @@ export function ImportProgressStep({
       </div>
       <Button
         variant="outline"
-        size="sm"
         disabled={isCancelling}
         onClick={onCancel}
-        className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 font-bold px-6 h-9 cursor-pointer gap-1.5 text-xs"
-      >
+        className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 font-bold px-6 cursor-pointer gap-1.5 text-xs" >
         <AppIcon name="close" size={13} />
         <span>{isCancelling ? "Finishing current batch..." : "Cancel Import"}</span>
       </Button>

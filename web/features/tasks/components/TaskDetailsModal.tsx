@@ -493,10 +493,8 @@ const TaskDetailsModal = ({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => onScheduleMeeting?.(task)}
-                className="h-9 px-3.5 text-xs font-semibold gap-1.5"
-              >
+                className="px-3.5 text-xs font-semibold gap-1.5" >
                 <Calendar className="size-3.5" />
                 <span>Schedule Meeting</span>
               </Button>
@@ -504,8 +502,7 @@ const TaskDetailsModal = ({
               <Button
                 type="button"
                 variant={isCompleted ? "outline" : "default"}
-                size="sm"
-                className="h-9 px-4 text-xs font-semibold gap-1.5"
+                className="px-4 text-xs font-semibold gap-1.5"
                 disabled={isUpdating || !canEditTask}
                 onClick={() => {
                   if (isCompleted) {
@@ -517,8 +514,7 @@ const TaskDetailsModal = ({
                   } else {
                     setShowCompletionDialog(true);
                   }
-                }}
-              >
+                }} >
                 {isUpdating ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : isCompleted ? (

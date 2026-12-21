@@ -64,21 +64,23 @@ export async function GET(
     const ctx = await requireAuthContext(request);
     const { id: leadId } = await context.params;
 
-    const lead = await prisma.lead.findFirst({
-      where: { id: leadId, tenantId: ctx.tenantId, deletedAt: null },
-      select: { id: true },
-    });
+    const [lead, attachments] = await Promise.all([
+      prisma.lead.findFirst({
+        where: { id: leadId, tenantId: ctx.tenantId, deletedAt: null },
+        select: { id: true },
+      }),
+      prisma.attachment.findMany({
+        where: { tenantId: ctx.tenantId, leadId },
+        include: {
+          user: { select: { name: true, email: true, id: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+      }),
+    ]);
     if (!lead) {
       throw new ApiError(404, "Lead not found.");
     }
-
-    const attachments = await prisma.attachment.findMany({
-      where: { tenantId: ctx.tenantId, leadId },
-      include: {
-        user: { select: { name: true, email: true, id: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
 
     return NextResponse.json({
       success: true,

@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuotations } from "@/shared/hooks/use-crm";
 import { QuoteForm } from "@/features/forms/QuoteForm";
-import { QuotationType } from "@/shared/types/quotation";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { FileText } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -16,15 +15,10 @@ export default function EditQuotationPage() {
   const router = useRouter();
   const quoteId = params.id as string;
   const { data, isLoading } = useQuotations();
-  const [quotation, setQuotation] = useState<QuotationType | null>(null);
-
-  useEffect(() => {
-    if (data?.quotations) {
-      const q = data.quotations.find((q) => q.id === quoteId || q.quoteId === quoteId);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (q) setQuotation(q);
-    }
-  }, [data, quoteId]);
+  const quotation = useMemo(
+    () => data?.quotations?.find((q) => q.id === quoteId || q.quoteId === quoteId) ?? null,
+    [data?.quotations, quoteId]
+  );
 
   if (isLoading) {
     return (
