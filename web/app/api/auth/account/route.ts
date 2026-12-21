@@ -1,0 +1,217 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { requireAuthContext } from "@/lib/server/auth-context";
+import { ApiError, handleApiError } from "@/lib/server/http";
+import prisma from "@/lib/server/prisma";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const body = (await request.json().catch(() => ({}))) as {
+      confirm1?: string;
+      confirm2?: string;
+    };
+
+    const tenant = ctx.tenantUser.tenant;
+    const expectedCompanyName = (tenant.name || "").trim().toLowerCase();
+    const providedConfirm1 = (body.confirm1 || "").trim().toLowerCase();
+    const providedConfirm2 = (body.confirm2 || "").trim().toLowerCase();
+
+    const isCompanyMatch =
+      providedConfirm1 === expectedCompanyName ||
+      providedConfirm1 === "clixprocrm" ||
+      (tenant.slug && providedConfirm1 === tenant.slug.toLowerCase());
+
+    const isSecondMatch = providedConfirm2 === "delete my account";
+
+    if (!isCompanyMatch || !isSecondMatch) {
+      throw new ApiError(400, "Confirmation strings do not match the required text.");
+    }
+
+    if (ctx.user.isSuperAdmin) {
+      throw new ApiError(
+        403,
+        "The Platform Super Admin account cannot be deleted through tenant account deletion."
+      );
+    }
+
+    const isAdmin = ctx.role.name === "ADMIN";
+    const { tenantId, user } = ctx;
+    const userId = user.id;
+
+    await prisma.$transaction(
+      async (tx) => {
+        if (isAdmin) {
+          // Break circular / self-referential / non-cascading FK references
+          await tx.$executeRawUnsafe(
+            `UPDATE "TenantUser" SET "reportingManagerId" = NULL, "departmentId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Task" SET "relatedCustomerId" = NULL, "relatedLeadId" = NULL, "relatedMeetingId" = NULL, "relatedQuotationId" = NULL, "relatedDealId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Meeting" SET "customerId" = NULL, "leadId" = NULL, "quotationId" = NULL, "dealId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Quotation" SET "customerId" = NULL, "dealId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Deal" SET "companyId" = NULL, "customerId" = NULL, "leadId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Lead" SET "customerId" = NULL, "companyId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Customer" SET "companyId" = NULL WHERE "tenantId" = $1`,
+            tenantId
+          );
+
+          await tx.timelineEvent.deleteMany({ where: { tenantId } });
+          await tx.attachment.deleteMany({ where: { tenantId } });
+          await tx.note.deleteMany({ where: { tenantId } });
+          await tx.notification.deleteMany({ where: { tenantId } });
+
+          await tx.payment.deleteMany({ where: { tenantId } });
+          await tx.invoice.deleteMany({ where: { tenantId } });
+          await tx.invoiceCounter.deleteMany({ where: { tenantId } });
+          await tx.tenantInvoiceSettings.deleteMany({ where: { tenantId } });
+          await tx.quotation.deleteMany({ where: { tenantId } });
+          await tx.task.deleteMany({ where: { tenantId } });
+          await tx.meeting.deleteMany({ where: { tenantId } });
+          await tx.deal.deleteMany({ where: { tenantId } });
+          await tx.lead.deleteMany({ where: { tenantId } });
+          await tx.customer.deleteMany({ where: { tenantId } });
+          await tx.company.deleteMany({ where: { tenantId } });
+          await tx.product.deleteMany({ where: { tenantId } });
+          await tx.revenueTarget.deleteMany({ where: { tenantId } });
+
+          const tenantUsers = await tx.tenantUser.findMany({
+            where: { tenantId },
+            select: { userId: true },
+          });
+          const userIdsInTenant = tenantUsers.map((tu) => tu.userId);
+
+          await tx.tenantUser.deleteMany({ where: { tenantId } });
+
+          const roles = await tx.role.findMany({
+            where: { tenantId },
+            select: { id: true },
+          });
+          if (roles.length > 0) {
+            await tx.rolePermission.deleteMany({
+              where: { roleId: { in: roles.map((r) => r.id) } },
+            });
+          }
+          await tx.role.deleteMany({ where: { tenantId } });
+          await tx.department.deleteMany({ where: { tenantId } });
+
+          await tx.tenant.delete({ where: { id: tenantId } });
+
+          for (const uid of userIdsInTenant) {
+            const userObj = await tx.user.findUnique({
+              where: { id: uid },
+              select: { isSuperAdmin: true },
+            });
+            if (userObj?.isSuperAdmin) continue;
+
+            const otherMemberships = await tx.tenantUser.count({
+              where: { userId: uid },
+            });
+            if (otherMemberships === 0) {
+              await tx.user.delete({ where: { id: uid } });
+            }
+          }
+        } else {
+          const membershipId = ctx.tenantUser.id;
+          await tx.$executeRawUnsafe(
+            `UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE "id" = $1 OR "reportingManagerId" = $1`,
+            membershipId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Customer" SET "assignedToId" = NULL WHERE "assignedToId" = $1 AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Lead" SET "assignedToId" = NULL, "createdById" = NULL, "updatedById" = NULL WHERE ("assignedToId" = $1 OR "createdById" = $1 OR "updatedById" = $1) AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Task" SET "assignedToId" = NULL, "createdById" = NULL, "completedById" = NULL WHERE ("assignedToId" = $1 OR "createdById" = $1 OR "completedById" = $1) AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Quotation" SET "assignedToId" = NULL WHERE "assignedToId" = $1 AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Meeting" SET "assignedToId" = NULL, "ownerId" = NULL WHERE ("assignedToId" = $1 OR "ownerId" = $1) AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Company" SET "ownerId" = NULL WHERE "ownerId" = $1 AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE "Deal" SET "ownerId" = NULL WHERE "ownerId" = $1 AND "tenantId" = $2`,
+            userId,
+            tenantId
+          );
+
+          await tx.notification.deleteMany({ where: { userId, tenantId } });
+          await tx.attachment.deleteMany({ where: { userId, tenantId } });
+          await tx.note.deleteMany({ where: { userId, tenantId } });
+          await tx.timelineEvent.deleteMany({ where: { userId, tenantId } });
+          await tx.tenantUser.delete({ where: { id: membershipId } });
+
+          const otherMemberships = await tx.tenantUser.count({
+            where: { userId },
+          });
+          if (otherMemberships === 0) {
+            await tx.user.delete({ where: { id: userId } });
+          }
+        }
+      },
+      { timeout: 30000 }
+    );
+
+    // Best-effort purge from Supabase Auth
+    try {
+      const isUUID =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          userId
+        );
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (isUUID && supabaseUrl && supabaseKey) {
+        const supabaseAdmin = createSupabaseClient(supabaseUrl, supabaseKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        await supabaseAdmin.auth.admin.deleteUser(userId);
+      }
+    } catch (authErr) {
+      console.warn("[deleteAccount] Supabase Auth delete warning:", authErr);
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Your account and workspace data have been permanently deleted.",
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

@@ -1,0 +1,1566 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../shared/styles/button-icons.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   ORBIT PREMIUM DESIGN SYSTEM
+   ThemeForest Enterprise SaaS CRM
+   ============================================================ */
+
+@theme inline {
+  /* Typography */
+  --font-display: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
+  --font-sans: "Segoe UI", "Helvetica Neue", "Arial Nova", sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
+
+  /* Color mappings */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-positive: var(--chart-positive);
+  --color-chart-negative: var(--chart-negative);
+  --color-chart-neutral: var(--chart-neutral);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-comparison: var(--chart-comparison);
+  --color-chart-forecast: var(--chart-forecast);
+
+  /* Semantic */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /* Surface aliases — semantic elevation layer */
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-elevated: var(--surface-elevated);
+
+  /* Border subtle */
+  --color-border-subtle: var(--border-subtle);
+
+  /* Radius system */
+  --radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+}
+
+/* ============================================================
+   LIGHT MODE — Premium Slate-Indigo Palette
+   ============================================================ */
+:root {
+  /* Core */
+  --background: oklch(0.985 0.002 247);
+  --foreground: oklch(0.145 0.015 255);
+
+  /* Cards / Surfaces */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.015 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.015 255);
+
+  /* Primary — Emerald (Calibrated to match emblem #32bd87) */
+  --primary: oklch(0.58 0.165 157);
+  --primary-foreground: oklch(0.99 0.005 157);
+
+  /* Secondary — Soft Slate */
+  --secondary: oklch(0.95 0.008 255);
+  --secondary-foreground: oklch(0.35 0.02 255);
+
+  /* Muted */
+  --muted: oklch(0.96 0.004 250);
+  --muted-foreground: oklch(0.52 0.015 255);
+
+  /* Accent */
+  --accent: oklch(0.96 0.02 250);
+  --accent-foreground: var(--primary);
+
+  /* Destructive */
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.99 0.005 25);
+
+  /* Borders & Inputs */
+  --border: oklch(0.91 0.008 255);
+  --input: oklch(0.91 0.008 255);
+  --ring: oklch(0.58 0.165 157);
+
+  /* Radius */
+  --radius: 8px;
+
+  /* Surface semantic aliases — map to the correct elevation layer */
+  --surface: oklch(1 0 0);                    /* Same as --card: panels, cards */
+  --surface-muted: oklch(0.96 0.004 250);     /* Same as --muted: table headers */
+  --surface-elevated: oklch(1 0 0);           /* Same as --popover: modals, flyouts */
+  --border-subtle: oklch(0.91 0.008 255 / 0.5); /* Soft separator */
+
+  /* Shadow system — canonical values */
+  --shadow-elevated:
+    0 10px 30px -10px oklch(0 0 0 / 0.08), 0 4px 10px -5px oklch(0 0 0 / 0.04);
+  --shadow-overlay: 0 25px 50px -12px oklch(0 0 0 / 0.25);
+
+  /* CRM Specific Tokens */
+  --crm-radius-card: 12px;
+  --crm-radius-control: 8px;
+  --crm-radius-modal: 14px;
+  --crm-radius-pill: 9999px;
+  --crm-control-height: 2.5rem;
+  --crm-control-height-sm: 2.25rem;
+  --crm-control-height-lg: 2.75rem;
+  --crm-icon-size: 1rem;
+  --crm-icon-box: 2.5rem;
+  --crm-card-padding: 1.25rem;
+  --crm-section-gap: 1.25rem;
+  --crm-page-gap: 1.5rem;
+  --crm-card-radius: var(--crm-radius-card);
+  --crm-card-shadow: 0 1px 3px 0 oklch(0 0 0 / 0.04), 0 1px 2px -1px oklch(0 0 0 / 0.03);
+  --crm-card-hover-shadow: 0 4px 12px -2px oklch(0 0 0 / 0.06), 0 2px 4px -2px oklch(0 0 0 / 0.03);
+  /* CRM Global 4-Side Viewport Inset & Layout Tokens (0.75rem = 12px) */
+  --crm-shell-inset: 0.75rem;
+  --crm-shell-bottom-space: 0.75rem;
+  --crm-layout-gap: 0.75rem;
+  --crm-layout-bottom-space: 0.75rem;
+  /* REMOVED: --crm-border-subtle — use --border-subtle (canonical) */
+
+  /* Sidebar — Clean Light */
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.45 0.015 255);
+  --sidebar-border: oklch(0.93 0.005 255);
+  --sidebar-accent: oklch(0.97 0.015 250);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: oklch(1 0 0);
+
+  /* Charts */
+  --chart-1: oklch(0.55 0.2 270);
+  --chart-2: oklch(0.6 0.18 195);
+  --chart-3: oklch(0.65 0.16 140);
+  --chart-4: oklch(0.7 0.18 45);
+  --chart-5: oklch(0.62 0.2 330);
+  --chart-6: oklch(0.58 0.16 180);
+  --chart-positive: oklch(0.58 0.165 157);
+  --chart-negative: oklch(0.58 0.22 25);
+  --chart-neutral: oklch(0.60 0.02 255);
+  --chart-warning: oklch(0.72 0.18 65);
+  --chart-comparison: oklch(0.55 0.19 250);
+  --chart-forecast: oklch(0.62 0.18 295);
+
+  /* Semantic colors */
+  --success: oklch(0.58 0.165 157);
+  --success-foreground: oklch(0.98 0.005 157);
+  --warning: oklch(0.72 0.18 65);
+  --warning-foreground: oklch(0.25 0.05 65);
+  --info: oklch(0.55 0.18 220);
+  --info-foreground: oklch(0.98 0.005 220);
+
+  /* Shadow tokens — Refined for Premium SaaS */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.05), 0 1px 2px -1px oklch(0 0 0 / 0.04);
+  --shadow-md:
+    0 4px 6px -1px oklch(0 0 0 / 0.08), 0 2px 4px -2px oklch(0 0 0 / 0.05);
+  --shadow-lg:
+    0 10px 15px -3px oklch(0 0 0 / 0.08), 0 4px 6px -4px oklch(0 0 0 / 0.04);
+  --shadow-xl:
+    0 20px 25px -5px oklch(0 0 0 / 0.08), 0 8px 10px -6px oklch(0 0 0 / 0.04);
+  --shadow-premium:
+    0 0 0 1px oklch(0.91 0.008 255), 0 10px 30px -10px oklch(0 0 0 / 0.08);
+  --shadow-card: 0 1px 3px 0 oklch(0 0 0 / 0.04), 0 1px 2px -1px oklch(0 0 0 / 0.03);
+  --shadow-card-hover: 0 4px 12px -2px oklch(0 0 0 / 0.06), 0 2px 4px -2px oklch(0 0 0 / 0.03);
+  --shadow-sidebar: 1px 0 0 oklch(0.93 0.005 255);
+  --shadow-glow: 0 0 20px oklch(0.58 0.165 157 / 0.12);
+  --shadow-soft:
+    0 2px 12px -3px oklch(0 0 0 / 0.06);
+  /* Scrollbar Theme Tokens — Light Mode (Theme Primary Color) */
+  --scrollbar-thumb: color-mix(in srgb, var(--primary) 65%, transparent);
+  --scrollbar-thumb-hover: var(--primary);
+  --scrollbar-thumb-active: var(--primary);
+  --scrollbar-track: transparent;
+  --scrollbar-track-hover: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+.dark {
+  --background: oklch(0.12 0.015 265);
+  --foreground: oklch(0.93 0.01 265);
+
+  --card: oklch(0.16 0.018 265);
+  --card-foreground: oklch(0.93 0.01 265);
+  --popover: oklch(0.16 0.018 265);
+  --popover-foreground: oklch(0.93 0.01 265);
+
+  --primary: oklch(0.68 0.16 157);
+  --primary-foreground: oklch(0.12 0.015 265);
+
+  --secondary: oklch(0.2 0.02 265);
+  --secondary-foreground: oklch(0.85 0.012 265);
+
+  --muted: oklch(0.2 0.018 265);
+  --muted-foreground: oklch(0.58 0.015 265);
+
+  --accent: oklch(0.25 0.05 157);
+  --accent-foreground: oklch(0.85 0.1 157);
+
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.99 0.005 25);
+
+  --border: oklch(0.24 0.018 265);
+  --input: oklch(0.24 0.018 265);
+  --ring: oklch(0.68 0.16 157);
+
+  /* Scrollbar Theme Tokens — Dark Mode (Theme Primary Color) */
+  --scrollbar-thumb: color-mix(in srgb, var(--primary) 70%, transparent);
+  --scrollbar-thumb-hover: var(--primary);
+  --scrollbar-thumb-active: var(--primary);
+  --scrollbar-track: transparent;
+  --scrollbar-track-hover: color-mix(in srgb, var(--foreground) 4%, transparent);
+
+  /* CRM Specific Tokens Dark */
+  --crm-radius-card: 12px;
+  --crm-radius-control: 8px;
+  --crm-radius-modal: 14px;
+  --crm-radius-pill: 9999px;
+  --crm-card-radius: var(--crm-radius-card);
+  --crm-card-shadow: 0 1px 3px 0 oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.25);
+  --crm-card-hover-shadow: 0 4px 16px -2px oklch(0 0 0 / 0.50), 0 2px 6px -2px oklch(0 0 0 / 0.35);
+  /* REMOVED: --crm-border-subtle — use --border-subtle (canonical) */
+
+  --sidebar: oklch(0.1 0.018 265);
+  --sidebar-foreground: oklch(0.8 0.012 265);
+  --sidebar-border: oklch(0.18 0.02 265);
+  --sidebar-accent: oklch(0.18 0.025 265);
+  --sidebar-accent-foreground: oklch(0.9 0.01 265);
+  --sidebar-primary: oklch(0.68 0.16 157);
+  --sidebar-primary-foreground: oklch(0.12 0.015 265);
+
+  --chart-1: oklch(0.68 0.2 270);
+  --chart-2: oklch(0.65 0.18 195);
+  --chart-3: oklch(0.68 0.16 140);
+  --chart-4: oklch(0.72 0.18 45);
+  --chart-5: oklch(0.66 0.2 330);
+  --chart-6: oklch(0.68 0.15 180);
+  --chart-positive: oklch(0.65 0.16 157);
+  --chart-negative: oklch(0.65 0.22 25);
+  --chart-neutral: oklch(0.65 0.02 265);
+  --chart-warning: oklch(0.76 0.18 65);
+  --chart-comparison: oklch(0.68 0.16 250);
+  --chart-forecast: oklch(0.70 0.18 295);
+
+  --success: oklch(0.65 0.16 157);
+  --success-foreground: oklch(0.12 0.015 157);
+  --warning: oklch(0.76 0.18 65);
+  --warning-foreground: oklch(0.12 0.015 65);
+  --info: oklch(0.62 0.18 220);
+  --info-foreground: oklch(0.12 0.015 220);
+
+  --shadow-premium:
+    0 0 0 1px oklch(0.24 0.018 265), 0 10px 30px -10px oklch(0 0 0 / 0.4),
+    0 4px 10px -5px oklch(0 0 0 / 0.2);
+  --shadow-card: 0 1px 3px 0 oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.25);
+  --shadow-card-hover: 0 4px 16px -2px oklch(0 0 0 / 0.50), 0 2px 6px -2px oklch(0 0 0 / 0.35);
+
+  /* Surface semantic aliases — dark mode */
+  --surface: oklch(0.16 0.018 265);           /* Same as --card dark */
+  --surface-muted: oklch(0.20 0.018 265);     /* Same as --muted dark */
+  --surface-elevated: oklch(0.19 0.02 265);   /* Slightly lighter: modals, flyouts */
+  --border-subtle: oklch(0.24 0.018 265 / 0.5);
+
+  /* Shadow system — dark mode (heavier opacity) */
+  --shadow-elevated:
+    0 10px 30px -10px oklch(0 0 0 / 0.45), 0 4px 10px -5px oklch(0 0 0 / 0.25);
+  --shadow-overlay: 0 25px 50px -12px oklch(0 0 0 / 0.65);
+}
+
+/* Accent Color Overrides */
+[data-accent="emerald"] {
+  --primary: oklch(0.58 0.165 157);
+  --accent: oklch(0.96 0.02 157);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.58 0.165 157);
+  --sidebar-accent: oklch(0.97 0.015 157);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="emerald"], [data-accent="emerald"].dark {
+  --primary: oklch(0.68 0.16 157);
+  --accent: oklch(0.25 0.05 157);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.16 157);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="blue"] {
+  --primary: oklch(0.55 0.19 250);
+  --accent: oklch(0.96 0.02 250);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.55 0.19 250);
+  --sidebar-accent: oklch(0.97 0.015 250);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="blue"], [data-accent="blue"].dark {
+  --primary: oklch(0.68 0.16 250);
+  --accent: oklch(0.25 0.05 250);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.16 250);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="violet"] {
+  --primary: oklch(0.54 0.22 295);
+  --accent: oklch(0.96 0.02 295);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.54 0.22 295);
+  --sidebar-accent: oklch(0.97 0.015 295);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="violet"], [data-accent="violet"].dark {
+  --primary: oklch(0.68 0.18 295);
+  --accent: oklch(0.25 0.05 295);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.18 295);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="amber"] {
+  --primary: oklch(0.62 0.17 75);
+  --accent: oklch(0.96 0.02 75);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.62 0.17 75);
+  --sidebar-accent: oklch(0.97 0.015 75);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="amber"], [data-accent="amber"].dark {
+  --primary: oklch(0.75 0.16 75);
+  --accent: oklch(0.3 0.05 75);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.75 0.16 75);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="rose"] {
+  --primary: oklch(0.56 0.21 15);
+  --accent: oklch(0.96 0.02 15);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.56 0.21 15);
+  --sidebar-accent: oklch(0.97 0.015 15);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="rose"], [data-accent="rose"].dark {
+  --primary: oklch(0.70 0.18 15);
+  --accent: oklch(0.3 0.05 15);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.70 0.18 15);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="indigo"] {
+  --primary: oklch(0.55 0.22 265);
+  --accent: oklch(0.96 0.02 265);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.55 0.22 265);
+  --sidebar-accent: oklch(0.97 0.015 265);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="indigo"], [data-accent="indigo"].dark {
+  --primary: oklch(0.68 0.18 265);
+  --accent: oklch(0.25 0.05 265);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.18 265);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="purple"] {
+  --primary: oklch(0.56 0.24 315);
+  --accent: oklch(0.96 0.02 315);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.56 0.24 315);
+  --sidebar-accent: oklch(0.97 0.015 315);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="purple"], [data-accent="purple"].dark {
+  --primary: oklch(0.68 0.20 315);
+  --accent: oklch(0.25 0.05 315);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.20 315);
+  --sidebar-accent: oklch(0.18 0.025 315);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="red"] {
+  --primary: oklch(0.57 0.22 27);
+  --accent: oklch(0.96 0.02 27);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.57 0.22 27);
+  --sidebar-accent: oklch(0.97 0.015 27);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="red"], [data-accent="red"].dark {
+  --primary: oklch(0.68 0.20 27);
+  --accent: oklch(0.25 0.05 27);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.20 27);
+  --sidebar-accent: oklch(0.18 0.025 27);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="teal"] {
+  --primary: oklch(0.58 0.15 180);
+  --accent: oklch(0.96 0.02 180);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.58 0.15 180);
+  --sidebar-accent: oklch(0.97 0.015 180);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="teal"], [data-accent="teal"].dark {
+  --primary: oklch(0.68 0.15 180);
+  --accent: oklch(0.25 0.05 180);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.68 0.15 180);
+  --sidebar-accent: oklch(0.18 0.025 180);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+[data-accent="cyan"] {
+  --primary: oklch(0.60 0.16 210);
+  --accent: oklch(0.96 0.02 210);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.60 0.16 210);
+  --sidebar-accent: oklch(0.97 0.015 210);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+.dark [data-accent="cyan"], [data-accent="cyan"].dark {
+  --primary: oklch(0.70 0.16 210);
+  --accent: oklch(0.25 0.05 210);
+  --accent-foreground: var(--primary);
+  --sidebar-primary: oklch(0.70 0.16 210);
+  --sidebar-accent: oklch(0.18 0.025 210);
+  --sidebar-accent-foreground: var(--sidebar-primary);
+}
+
+/* Font Family Overrides */
+[data-font="inter"], [data-font="sans"] {
+  --font-sans: var(--font-inter), "Segoe UI", sans-serif;
+  --font-display: var(--font-inter), "Segoe UI", sans-serif;
+}
+
+[data-font="roboto"] {
+  --font-sans: var(--font-roboto), sans-serif;
+  --font-display: var(--font-roboto), sans-serif;
+}
+
+[data-font="poppins"] {
+  --font-sans: var(--font-poppins), sans-serif;
+  --font-display: var(--font-poppins), sans-serif;
+}
+
+[data-font="jakarta"] {
+  --font-sans: var(--font-jakarta), sans-serif;
+  --font-display: var(--font-jakarta), sans-serif;
+}
+
+[data-font="outfit"] {
+  --font-sans: var(--font-outfit), sans-serif;
+  --font-display: var(--font-outfit), sans-serif;
+}
+
+[data-font="space"] {
+  --font-sans: var(--font-space), sans-serif;
+  --font-display: var(--font-space), sans-serif;
+}
+
+[data-font="lora"] {
+  --font-sans: var(--font-lora), Georgia, serif;
+  --font-display: var(--font-lora), Georgia, serif;
+}
+
+[data-font="fira"] {
+  --font-sans: var(--font-fira), monospace;
+  --font-display: var(--font-fira), monospace;
+}
+
+[data-font="geist"] {
+  --font-sans: "Geist Sans", var(--font-inter), sans-serif;
+  --font-display: "Geist Sans", var(--font-inter), sans-serif;
+}
+
+
+/* Font utility classes */
+.font-sans { font-family: var(--font-sans); }
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+
+/* Specific Font Mappings */
+.font-inter { font-family: var(--font-inter), sans-serif; }
+.font-roboto { font-family: var(--font-roboto), sans-serif; }
+.font-poppins { font-family: var(--font-poppins), sans-serif; }
+.font-jakarta { font-family: var(--font-jakarta), sans-serif; }
+.font-outfit { font-family: var(--font-outfit), sans-serif; }
+.font-space { font-family: var(--font-space), sans-serif; }
+.font-lora { font-family: var(--font-lora), serif; }
+.font-fira { font-family: var(--font-fira), monospace; }
+.font-geist { font-family: "Geist Sans", var(--font-inter), sans-serif; }
+
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+
+  button,
+  a,
+  input[type="button"],
+  input[type="submit"],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  /* ============================================================
+     GLOBAL THEMED MODERN THIN SCROLLBAR (Cross-Browser)
+     ============================================================ */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  /* Universal WebKit (Chrome, Edge, Safari, Brave, Opera) */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Accessibility: Respect user reduced-motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================
+   UTILITY CLASSES
+   ============================================================ */
+@layer utilities {
+  /* ============================================================
+     DESIGN SYSTEM TYPOGRAPHY SCALE
+     Canonical type classes — use these instead of ad-hoc
+     text-[13px] / text-[15px] / arbitrary font sizes.
+     ============================================================ */
+
+  /* Display — Auth heroes, KPI metric numbers */
+  .crm-type-display {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem); /* 24px → 30px */
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  /* H1 — Page header titles (CRMPageHeader) */
+  .crm-type-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.5vw, 1.25rem); /* 18px → 20px */
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  /* H2 — Section headers, card group titles */
+  .crm-type-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.2vw, 1.125rem); /* 16px → 18px */
+    line-height: 1.30;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* H3 — Card titles, modal headers, widget titles */
+  .crm-type-h3 {
+    font-family: var(--font-sans);
+    font-size: clamp(0.875rem, 1vw, 1rem); /* 14px → 16px */
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  /* H4 — Sub-sections, list group headers */
+  .crm-type-h4 {
+    font-family: var(--font-sans);
+    font-size: clamp(0.8125rem, 0.9vw, 0.875rem); /* 13px → 14px */
+    line-height: 1.40;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Body — Form descriptions, modal body text */
+  .crm-type-body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.50;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Body Small — Table cell data, subtitle text */
+  .crm-type-body-sm {
+    font-family: var(--font-sans);
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.50;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Label — Form field labels, input labels */
+  .crm-type-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* Caption — Timestamps, metadata annotations */
+  .crm-type-caption {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem; /* 11px */
+    line-height: 1.40;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Overline — Badges, status pills, table column headers */
+  .crm-type-overline {
+    font-family: var(--font-sans);
+    font-size: 0.625rem; /* 10px */
+    line-height: 1.20;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .crm-card {
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-card transition-all duration-200;
+  }
+
+  .crm-section-title {
+    @apply text-base font-semibold tracking-tight text-foreground sm:text-lg;
+  }
+
+  .crm-description {
+    @apply text-xs sm:text-sm font-normal leading-relaxed text-muted-foreground;
+  }
+
+  .crm-icon-box {
+    @apply flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground shadow-xs;
+  }
+
+  .crm-toolbar {
+    @apply flex flex-col items-stretch justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:items-center;
+  }
+
+  /* When toolbar is inside the unified card container directly above table */
+  .bg-card > .crm-toolbar,
+  .rounded-xl > .crm-toolbar {
+    @apply rounded-none border-x-0 border-t-0 border-b border-border/80 shadow-none;
+  }
+
+  .crm-segment {
+    @apply inline-flex h-9 items-center gap-1 rounded-md border border-border bg-muted/50 p-1;
+  }
+
+  .crm-table-workspace {
+    @apply flex flex-col gap-3.5 sm:gap-4 w-full;
+  }
+
+  /* Two-stage scroll: workspace becomes sticky when it reaches the navbar */
+  .crm-table-workspace-sticky {
+    position: sticky;
+    top: 0;
+    /* Bounded by remaining viewport below the header — computed dynamically */
+    max-height: calc(100dvh - var(--sa-header-h, 84px));
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem; /* matches gap-3.5 */
+    width: 100%;
+    z-index: 10;
+    /* Matches the page background so scrolled-away KPI cards don't bleed through */
+    background-color: var(--background);
+    /* Preserve the existing top and bottom breathing space so search toolbar is never clipped */
+    padding-top: 0.75rem;
+    padding-bottom: 0.875rem;
+  }
+
+  .crm-table-no-pagination {
+    @apply w-full flex-1 min-h-0;
+  }
+
+  /* Font families */
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Premium shadows */
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-card-hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  .shadow-sidebar {
+    box-shadow: var(--shadow-sidebar);
+  }
+  .shadow-premium {
+    box-shadow: var(--shadow-premium);
+  }
+  /* Glass morphism */
+  .glass {
+    background: oklch(1 0 0 / 0.65);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1px solid oklch(1 0 0 / 0.15);
+  }
+
+  .glass-dark {
+    background: oklch(0.16 0.018 265 / 0.75);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1px solid oklch(1 0 0 / 0.05);
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      oklch(0.93 0.004 255) 25%,
+      oklch(0.96 0.003 255) 50%,
+      oklch(0.93 0.004 255) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .dark .skeleton {
+    background: linear-gradient(
+      90deg,
+      oklch(0.24 0.018 265) 25%,
+      oklch(0.28 0.02 265) 50%,
+      oklch(0.24 0.018 265) 75%
+    );
+    background-size: 200% 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none !important;
+      background-position: 0 0 !important;
+    }
+  }
+
+  /* Number font */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Sidebar Themed Scroll Styling — Auto-hide / Show on scroll or hover with 1s fadeout */
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.3s ease;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.3s ease;
+  }
+
+  .sidebar-scroll[data-scrolling="true"],
+  .sidebar-scroll.is-scrolling {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .sidebar-scroll[data-scrolling="true"]::-webkit-scrollbar-thumb,
+  .sidebar-scroll.is-scrolling::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    transition: background-color 0.15s ease;
+  }
+
+  .sidebar-scroll[data-scrolling="true"]::-webkit-scrollbar-thumb:hover,
+  .sidebar-scroll.is-scrolling::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  .sidebar-scroll[data-scrolling="true"]::-webkit-scrollbar-thumb:active,
+  .sidebar-scroll.is-scrolling::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Kanban & Horizontal Scroll Styling */
+  .kanban-board-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.2s ease;
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  .kanban-board-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Shimmer effect */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      oklch(1 0 0 / 0.4) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer-slide 2s infinite;
+  }
+
+  @keyframes shimmer-slide {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Gradient mesh background */
+  .gradient-mesh {
+    background:
+      radial-gradient(
+        at 40% 20%,
+        oklch(0.45 0.15 160 / 0.1) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 80% 0%,
+        oklch(0.55 0.2 270 / 0.08) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 0% 50%,
+        oklch(0.6 0.18 195 / 0.06) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 80% 80%,
+        oklch(0.72 0.18 65 / 0.06) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 0% 100%,
+        oklch(0.52 0.16 145 / 0.08) 0px,
+        transparent 50%
+      );
+  }
+
+  /* Backdrop blur utility */
+  .backdrop-blur-premium {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  /* Elevated shadow utility */
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+
+  /* Overlay shadow utility — drawers, fullscreen dialogs */
+  .shadow-overlay {
+    box-shadow: var(--shadow-overlay);
+  }
+
+  /* Explicit xs shadow utility */
+  .shadow-xs {
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Glow shadow utility */
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  /* ============================================================
+     SCROLLBAR UTILITIES
+     ============================================================ */
+  /* Hide scrollbar across all engines */
+  .no-scrollbar::-webkit-scrollbar,
+  .hide-scrollbar::-webkit-scrollbar,
+  .scrollbar-hide::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .no-scrollbar,
+  .hide-scrollbar,
+  .scrollbar-hide,
+  .scrollbar-none {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+
+  /* Explicit modern custom scrollbar */
+  .custom-scrollbar,
+  .thin-scrollbar,
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  .custom-scrollbar::-webkit-scrollbar,
+  .thin-scrollbar::-webkit-scrollbar,
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track,
+  .thin-scrollbar::-webkit-scrollbar-track,
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb,
+  .thin-scrollbar::-webkit-scrollbar-thumb,
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.2s ease;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+  .thin-scrollbar::-webkit-scrollbar-thumb:hover,
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:active,
+  .thin-scrollbar::-webkit-scrollbar-thumb:active,
+  .scrollbar-thin::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+  .custom-scrollbar::-webkit-scrollbar-button,
+  .thin-scrollbar::-webkit-scrollbar-button,
+  .scrollbar-thin::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* ============================================================
+   AUTH LAYOUT — FULL VIEWPORT LAYERED BACKGROUND
+   ============================================================ */
+
+/* Cover full viewport with dark base */
+html:has(.auth-shell),
+body:has(.auth-shell) {
+  background:
+    linear-gradient(
+      155deg,
+      oklch(0.20 0.07 168) 0%,
+      oklch(0.13 0.05 190) 40%,
+      oklch(0.08 0.025 240) 100%
+    );
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* ─── Layer 1: Full-Screen Animated Background & Ambient Glow ─── */
+.auth-bg-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 70% at 20% -10%, oklch(0.32 0.15 165 / 0.5), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 85% 110%, oklch(0.28 0.13 210 / 0.45), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 50%, oklch(0.22 0.09 175 / 0.35), transparent 80%),
+    linear-gradient(
+      155deg,
+      oklch(0.18 0.07 168) 0%,
+      oklch(0.12 0.05 190) 45%,
+      oklch(0.07 0.03 240) 100%
+    );
+}
+
+/* Particle canvas covers 100% of viewport */
+.auth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Decorative ambient blobs */
+.auth-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.85;
+}
+.auth-blob-1 {
+  width: 600px;
+  height: 600px;
+  top: -150px;
+  right: 10%;
+  background: radial-gradient(circle, oklch(0.60 0.20 157 / 0.35), transparent 70%);
+  animation: blob-float 10s ease-in-out infinite;
+}
+.auth-blob-2 {
+  width: 500px;
+  height: 500px;
+  bottom: -50px;
+  left: -80px;
+  background: radial-gradient(circle, oklch(0.52 0.18 240 / 0.28), transparent 70%);
+  animation: blob-float 14s ease-in-out infinite;
+  animation-delay: -4s;
+}
+.auth-blob-3 {
+  width: 450px;
+  height: 450px;
+  top: 40%;
+  left: 40%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, oklch(0.68 0.18 160 / 0.2), transparent 70%);
+  animation: blob-float 9s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+@keyframes blob-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(25px, -30px) scale(1.08); }
+  66%       { transform: translate(-20px, 20px) scale(0.94); }
+}
+
+/* ─── Layer 2 & 3: Floating UI Container ─── */
+.auth-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  background: transparent;
+  font-family: var(--font-sans);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.auth-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 3rem 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3.5rem;
+}
+
+@media (max-width: 1023px) {
+  .auth-container {
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    gap: 1.5rem;
+    min-height: 100dvh;
+  }
+}
+
+/* ─── Layer 2: LEFT CONTENT ─── */
+.auth-left-panel {
+  position: relative;
+  display: none;
+  flex: 1;
+  max-width: 580px;
+  background: transparent;
+  z-index: 2;
+}
+
+@media (min-width: 1024px) {
+  .auth-left-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.auth-left-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+/* Brand */
+.auth-brand {
+  display: flex;
+  align-items: center;
+}
+.auth-logo {
+  opacity: 1;
+}
+
+/* Hero text */
+.auth-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.auth-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: oklch(0.96 0.012 160);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.auth-headline-accent {
+  background: linear-gradient(90deg, oklch(0.80 0.19 155), oklch(0.90 0.12 185));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.auth-tagline {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: oklch(0.82 0.02 180 / 0.75);
+  max-width: 380px;
+  margin: 0;
+}
+
+/* Features list */
+.auth-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.auth-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.auth-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: oklch(1 0 0 / 0.07);
+  border: 1px solid oklch(1 0 0 / 0.12);
+  color: oklch(0.80 0.16 157);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+.auth-feature-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: oklch(0.96 0.008 0);
+  margin: 0 0 0.125rem;
+  line-height: 1.3;
+}
+.auth-feature-desc {
+  font-size: 0.78rem;
+  color: oklch(0.78 0.01 0 / 0.6);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Social proof pill */
+.auth-social-proof {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.125rem;
+  background: oklch(1 0 0 / 0.06);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  border-radius: 50px;
+  width: fit-content;
+  backdrop-filter: blur(10px);
+}
+.auth-avatars {
+  display: flex;
+  align-items: center;
+}
+.auth-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, oklch(0.55 0.165 157), oklch(0.44 0.18 195));
+  border: 2px solid oklch(0.14 0.035 185);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  margin-left: -7px;
+  box-shadow: 0 2px 6px oklch(0 0 0 / 0.3);
+}
+.auth-avatar:first-child { margin-left: 0; }
+.auth-proof-text {
+  font-size: 0.8rem;
+  color: oklch(0.82 0.01 0 / 0.7);
+  margin: 0;
+}
+.auth-proof-text strong {
+  color: oklch(0.85 0.16 157);
+  font-weight: 600;
+}
+
+/* ─── Layer 3: RIGHT PANEL (LOGIN FORM) ─── */
+.auth-right-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  flex-shrink: 0;
+  transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 1024px) {
+  .auth-right-panel {
+    width: 100%;
+    max-width: 500px;
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+  }
+}
+
+.dark .auth-right-panel {
+  background: transparent;
+  border: none;
+}
+@media (min-width: 1024px) {
+  .dark .auth-right-panel {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Form wrapper — contained, centered block */
+.auth-form-wrapper {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Mobile-only logo */
+.auth-mobile-logo {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+}
+@media (min-width: 1024px) {
+  .auth-mobile-logo { display: none; }
+}
+
+/* Card */
+.auth-card {
+  position: relative;
+  background: oklch(1 0 0);
+  border: 1px solid oklch(0.90 0.006 255 / 0.8);
+  border-radius: 22px;
+  padding: 2.25rem 2rem;
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.04),
+    0 8px 24px -6px oklch(0 0 0 / 0.08),
+    0 20px 48px -12px oklch(0 0 0 / 0.06);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .auth-card {
+  background: oklch(0.16 0.025 195);
+  border-color: oklch(0.30 0.04 175 / 0.4);
+  box-shadow:
+    0 0 0 1px oklch(0.30 0.04 175 / 0.25),
+    0 8px 32px -8px oklch(0 0 0 / 0.6);
+}
+
+/* Animated top shimmer bar */
+.auth-card-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(0.68 0.18 157) 40%,
+    oklch(0.75 0.15 190) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-slide 3s ease-in-out infinite;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Card header */
+.auth-card-header {
+  margin-bottom: 1.75rem;
+}
+.auth-card-title {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: oklch(0.14 0.015 255);
+  letter-spacing: -0.028em;
+  margin: 0 0 0.4rem;
+  line-height: 1.2;
+}
+.dark .auth-card-title {
+  color: oklch(0.94 0.01 265);
+}
+.auth-card-subtitle {
+  font-size: 0.875rem;
+  color: oklch(0.52 0.014 255);
+  margin: 0;
+  line-height: 1.55;
+}
+.dark .auth-card-subtitle {
+  color: oklch(0.60 0.014 265);
+}
+
+/* Footer link row */
+.auth-card-footer-text {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid oklch(0.91 0.007 255 / 0.6);
+  font-size: 0.875rem;
+  color: oklch(0.52 0.014 255);
+  text-align: center;
+  line-height: 1.5;
+}
+.dark .auth-card-footer-text {
+  border-color: oklch(0.26 0.018 265 / 0.5);
+  color: oklch(0.60 0.014 265);
+}
+.auth-card-footer-link {
+  font-weight: 600;
+  color: oklch(0.48 0.165 157);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+.auth-card-footer-link:hover {
+  color: oklch(0.38 0.165 157);
+  text-decoration: underline;
+}
+
+/* Security badge */
+.auth-security-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: oklch(0.82 0.03 165 / 0.7);
+  letter-spacing: 0.015em;
+  padding: 0.25rem 0;
+  margin-top: -0.5rem;
+}
+.auth-security-badge svg {
+  color: oklch(0.80 0.16 157);
+  flex-shrink: 0;
+}
+.dark .auth-security-badge {
+  color: oklch(0.82 0.03 165 / 0.7);
+}

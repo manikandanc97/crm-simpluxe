@@ -1,0 +1,300 @@
+import { Prisma } from "@prisma/client";
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAuthContext } from "@/lib/server/auth-context";
+import { toNumber } from "@/lib/server/crm/formatters";
+import { calculateInvoiceTotals } from "@/lib/server/finance/invoice-calculation";
+import {
+  assertRelatedRecordsBelongToTenant,
+  getInvoiceByIdForTenant,
+} from "@/lib/server/finance/invoice-helpers";
+import { ApiError, handleApiError } from "@/lib/server/http";
+import prisma from "@/lib/server/prisma";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const VALID_INVOICE_STATUSES = [
+  "DRAFT",
+  "SENT",
+  "VIEWED",
+  "PARTIALLY_PAID",
+  "PAID",
+  "OVERDUE",
+  "CANCELLED",
+  "VOID",
+  "REFUNDED",
+];
+
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { id } = await context.params;
+
+    const invoice = await getInvoiceByIdForTenant(ctx.tenantId, id);
+    if (!invoice) {
+      return NextResponse.json(
+        { success: false, message: "Invoice not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: invoice,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { id } = await context.params;
+    const body = (await request.json().catch(() => ({}))) as {
+      customerId?: string;
+      companyId?: string;
+      dealId?: string;
+      quotationId?: string;
+      invoiceDate?: string;
+      dueDate?: string;
+      paymentTerms?: string;
+      status?: string;
+      notes?: string;
+      termsAndConditions?: string;
+      discountType?: "PERCENTAGE" | "FIXED";
+      discountValue?: number;
+      customerBillingAddress?: Record<string, unknown>;
+      items?: Array<{
+        productId?: string;
+        name: string;
+        description?: string;
+        quantity: number;
+        unit?: string;
+        unitPrice: number;
+        discountType?: "PERCENTAGE" | "FIXED";
+        discountValue?: number;
+        taxRate?: number;
+        sortOrder?: number;
+      }>;
+    };
+
+    // Fast path: status-only update
+    if (body.status && Object.keys(body).length === 1) {
+      const upper = body.status.toUpperCase();
+      if (!VALID_INVOICE_STATUSES.includes(upper)) {
+        throw new ApiError(
+          400,
+          `Invalid invoice status '${body.status}'. Must be one of: ${VALID_INVOICE_STATUSES.join(", ")}`
+        );
+      }
+
+      const existing = await prisma.invoice.findFirst({
+        where: { id, tenantId: ctx.tenantId },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new ApiError(404, "Invoice not found.");
+      }
+
+      const updated = await prisma.invoice.update({
+        where: { id, tenantId: ctx.tenantId },
+        data: {
+          status: upper,
+          ...(upper === "SENT" ? { sentAt: new Date() } : {}),
+          ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
+          ...(upper === "PAID" ? { paidAt: new Date() } : {}),
+          ...(upper === "CANCELLED" ? { cancelledAt: new Date() } : {}),
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: updated,
+      });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.invoice.findFirst({
+        where: { id, tenantId: ctx.tenantId },
+        include: { items: true, payments: true },
+      });
+      if (!existing) {
+        throw new ApiError(404, "Invoice not found.");
+      }
+      if (existing.status === "PAID") {
+        throw new ApiError(
+          400,
+          "Cannot modify an invoice that is already fully PAID."
+        );
+      }
+
+      await assertRelatedRecordsBelongToTenant(tx, ctx.tenantId, {
+        customerId: body.customerId,
+        companyId: body.companyId,
+        dealId: body.dealId,
+        quotationId: body.quotationId,
+        productIds: body.items?.map((item) => item.productId),
+      });
+
+      let calcUpdate: Prisma.InvoiceUncheckedUpdateInput = {};
+      if (body.items && body.items.length > 0) {
+        const settings = await tx.tenantInvoiceSettings.findUnique({
+          where: { tenantId: ctx.tenantId },
+        });
+        const custState =
+          typeof body.customerBillingAddress?.state === "string"
+            ? body.customerBillingAddress.state
+            : "";
+        const isInterState = Boolean(
+          settings?.state &&
+            custState &&
+            settings.state.trim().toLowerCase() !==
+              custState.trim().toLowerCase()
+        );
+
+        const currentPaid = toNumber(existing.paidAmount);
+        const calc = calculateInvoiceTotals({
+          items: body.items,
+          invoiceDiscountType:
+            body.discountType ||
+            (existing.discountType as "PERCENTAGE" | "FIXED" | undefined),
+          invoiceDiscountValue: body.discountValue ?? existing.discountValue,
+          isInterState,
+          paidAmount: currentPaid,
+        });
+
+        await tx.invoiceItem.deleteMany({ where: { invoiceId: id } });
+
+        calcUpdate = {
+          amount: calc.totalAmount,
+          subtotal: calc.subtotal,
+          discountType: calc.discountType,
+          discountValue: calc.discountValue,
+          discountAmount: calc.discountAmount,
+          taxableAmount: calc.taxableAmount,
+          cgstAmount: calc.cgstAmount,
+          sgstAmount: calc.sgstAmount,
+          igstAmount: calc.igstAmount,
+          otherTaxAmount: calc.otherTaxAmount,
+          roundOff: calc.roundOff,
+          totalAmount: calc.totalAmount,
+          paidAmount: currentPaid,
+          balanceAmount: calc.balanceAmount,
+          items: {
+            create: calc.items.map((it, idx) => ({
+              productId: it.productId || null,
+              name: it.name,
+              description: it.description || null,
+              quantity: it.quantity,
+              unit: it.unit || "unit",
+              unitPrice: it.unitPrice,
+              discountType: it.discountType || null,
+              discountValue: it.discountValue || 0,
+              discountAmount: it.discountAmount,
+              taxRate: it.taxRate,
+              taxAmount: it.taxAmount,
+              lineTotal: it.lineTotal,
+              sortOrder: it.sortOrder ?? idx,
+            })),
+          },
+        };
+      }
+
+      return tx.invoice.update({
+        where: { id, tenantId: ctx.tenantId },
+        data: {
+          ...(body.customerId !== undefined
+            ? { customerId: body.customerId || null }
+            : {}),
+          ...(body.companyId !== undefined
+            ? { companyId: body.companyId || null }
+            : {}),
+          ...(body.dealId !== undefined ? { dealId: body.dealId || null } : {}),
+          ...(body.quotationId !== undefined
+            ? { quotationId: body.quotationId || null }
+            : {}),
+          ...(body.dueDate !== undefined
+            ? { dueDate: body.dueDate ? new Date(body.dueDate) : null }
+            : {}),
+          ...(body.invoiceDate !== undefined
+            ? {
+                invoiceDate: body.invoiceDate
+                  ? new Date(body.invoiceDate)
+                  : undefined,
+              }
+            : {}),
+          ...(body.paymentTerms !== undefined
+            ? { paymentTerms: body.paymentTerms }
+            : {}),
+          ...(body.status ? { status: body.status.toUpperCase() } : {}),
+          ...(body.notes !== undefined ? { notes: body.notes } : {}),
+          ...(body.termsAndConditions !== undefined
+            ? { termsAndConditions: body.termsAndConditions }
+            : {}),
+          ...(body.customerBillingAddress !== undefined
+            ? {
+                customerBillingAddress:
+                  body.customerBillingAddress as Prisma.InputJsonValue,
+              }
+            : {}),
+          ...calcUpdate,
+        },
+        include: {
+          items: true,
+          customer: true,
+          company: true,
+          payments: true,
+        },
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: updated,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { id } = await context.params;
+
+    await prisma.$transaction(async (tx) => {
+      const invoice = await tx.invoice.findFirst({
+        where: { id, tenantId: ctx.tenantId },
+        include: { payments: true },
+      });
+      if (!invoice) {
+        throw new ApiError(404, "Invoice not found.");
+      }
+      if (invoice.payments.length > 0) {
+        throw new ApiError(
+          400,
+          "Cannot delete an invoice with recorded payments. Please void or cancel the invoice instead to maintain financial audit integrity."
+        );
+      }
+
+      await tx.invoice.delete({ where: { id, tenantId: ctx.tenantId } });
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: { id },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

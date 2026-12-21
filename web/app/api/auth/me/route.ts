@@ -1,0 +1,158 @@
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  loadPrismaUserWithMemberships,
+  requireAuthContext,
+  verifySupabaseUser,
+} from "@/lib/server/auth-context";
+import { ApiError, handleApiError } from "@/lib/server/http";
+import prisma from "@/lib/server/prisma";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  try {
+    const supabaseUser = await verifySupabaseUser(request);
+    const dbUser = await loadPrismaUserWithMemberships(supabaseUser);
+
+    if (!dbUser) {
+      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+    }
+
+    if (dbUser.isSuperAdmin) {
+      if (dbUser.status !== "ACTIVE") {
+        throw new ApiError(403, "Your platform administrator account is suspended.");
+      }
+
+      const ownMembership = dbUser.memberships?.[0] ?? null;
+      const ownCompanyWorkspace = ownMembership
+        ? {
+            tenantId: ownMembership.tenantId,
+            companyName: ownMembership.tenant?.name || "My Company",
+            companyLogo: ownMembership.tenant?.logo || null,
+            brandPrimaryColor: ownMembership.tenant?.brandPrimaryColor || null,
+            status: ownMembership.tenant?.status || "ACTIVE",
+            role: ownMembership.role?.name || "ADMIN",
+            isOrgOwner: Boolean(ownMembership.isOrgOwner),
+            permissions: (ownMembership.role?.permissions || [])
+              .filter((rp) => rp.hasAccess)
+              .map((rp) => rp.module),
+          }
+        : null;
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          user: {
+            id: dbUser.id,
+            name: dbUser.name,
+            email: dbUser.email,
+            phone: dbUser.phone,
+            avatar: dbUser.avatar || null,
+            status: dbUser.status,
+            mustResetPassword: Boolean(dbUser.mustResetPassword),
+            tenantId: null,
+            companyName: "ClixProCRM Platform",
+            role: "SUPER_ADMIN",
+            isSuperAdmin: true,
+            permissions: ["*"],
+            ownCompanyWorkspace,
+          },
+        },
+      });
+    }
+
+    if (dbUser.status !== "ACTIVE") {
+      throw new ApiError(
+        403,
+        "Your account has been suspended. Please contact your administrator."
+      );
+    }
+
+    if (!dbUser.memberships || dbUser.memberships.length === 0) {
+      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+    }
+
+    const requestedTenantId =
+      request.headers.get("x-tenant-id")?.trim() ||
+      request.headers.get("X-Tenant-Id")?.trim() ||
+      null;
+
+    const membership = requestedTenantId
+      ? dbUser.memberships.find((m) => m.tenantId === requestedTenantId)
+      : dbUser.memberships[0];
+
+    if (!membership) {
+      throw new ApiError(403, "Invalid or unauthorized tenant");
+    }
+
+    if (!membership.role) {
+      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+    }
+
+    if (membership.tenant?.status === "SUSPENDED") {
+      throw new ApiError(
+        403,
+        "Your organization account is suspended. Please contact platform support."
+      );
+    }
+
+    const permissions = (membership.role.permissions || [])
+      .filter((rp) => rp.hasAccess)
+      .map((rp) => rp.module);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        user: {
+          id: dbUser.id,
+          name: dbUser.name,
+          email: dbUser.email,
+          phone: dbUser.phone,
+          avatar: dbUser.avatar || null,
+          status: dbUser.status,
+          mustResetPassword: Boolean(dbUser.mustResetPassword),
+          tenantId: membership.tenantId,
+          companyName: membership.tenant?.name || "My Workspace",
+          companyLogo: membership.tenant?.logo || null,
+          brandPrimaryColor: membership.tenant?.brandPrimaryColor || null,
+          role: membership.role.name || "MEMBER",
+          isSuperAdmin: false,
+          isOrgOwner: Boolean(membership.isOrgOwner),
+          permissions,
+        },
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      phone?: string | null;
+      avatar?: string | null;
+    };
+
+    const updated = await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: {
+        ...(body.name !== undefined && body.name.trim() ? { name: body.name.trim() } : {}),
+        ...(body.phone !== undefined ? { phone: body.phone } : {}),
+        ...(body.avatar !== undefined ? { avatar: body.avatar } : {}),
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        user: updated,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

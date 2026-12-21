@@ -1,0 +1,153 @@
+import * as dns from 'dns'
+try {
+  dns.setDefaultResultOrder('ipv4first')
+} catch {}
+
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
+import { isApprovedAuthOrigin, sanitizeRedirectPath } from '@/shared/lib/auth/redirect'
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+export const revalidate = 0
+
+function getSafeOrigin(request: NextRequest): string {
+  const requestUrl = new URL(request.url)
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const forwardedProto = request.headers.get('x-forwarded-proto') || 'https'
+
+  if (forwardedHost && /^[a-zA-Z0-9.-]+(:\d+)?$/.test(forwardedHost)) {
+    const proto = forwardedProto.split(',')[0].trim() === 'http' ? 'http' : 'https'
+    const candidate = `${proto}://${forwardedHost}`
+    if (isApprovedAuthOrigin(candidate)) {
+      return candidate
+    }
+  }
+
+  return requestUrl.origin
+}
+
+function redirectToLoginWithError(origin: string, message: string): NextResponse {
+  const loginUrl = new URL('/login', origin)
+  loginUrl.searchParams.set('error', message)
+  const response = NextResponse.redirect(loginUrl)
+  response.headers.set('Cache-Control', 'no-store')
+  return response
+}
+
+function mapOAuthError(errorParam: string | null, errorDescription: string | null): string {
+  const normalized = `${errorParam || ''} ${errorDescription || ''}`.toLowerCase()
+
+  if (normalized.includes('access_denied') || normalized.includes('cancel')) {
+    return 'Google sign-in was cancelled. Please try again.'
+  }
+
+  if (errorDescription) {
+    return errorDescription.slice(0, 200)
+  }
+
+  if (errorParam) {
+    return `Google authentication failed (${errorParam}). Please try again.`
+  }
+
+  return 'Google authentication failed. Please try again.'
+}
+
+function mapExchangeError(message: string): string {
+  const lower = message.toLowerCase()
+  if (lower.includes('fetch failed')) {
+    return 'Unable to communicate with authentication service. Please try again.'
+  }
+  if (
+    lower.includes('code verifier') ||
+    lower.includes('invalid') ||
+    lower.includes('expired') ||
+    lower.includes('already used')
+  ) {
+    return 'Your sign-in session expired or was invalid. Please try signing in again.'
+  }
+  return message.slice(0, 200) || 'Authentication failed. Please try again.'
+}
+
+export async function GET(request: NextRequest) {
+  const origin = getSafeOrigin(request)
+  const requestUrl = new URL(request.url)
+  const code = requestUrl.searchParams.get('code')
+  const errorParam = requestUrl.searchParams.get('error')
+  const errorDescription = requestUrl.searchParams.get('error_description')
+  const nextPath = sanitizeRedirectPath(requestUrl.searchParams.get('next'), '/dashboard')
+
+  if (errorParam || errorDescription) {
+    return redirectToLoginWithError(origin, mapOAuthError(errorParam, errorDescription))
+  }
+
+  if (!code) {
+    return redirectToLoginWithError(
+      origin,
+      'No authentication code was received. Please try signing in again.'
+    )
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return redirectToLoginWithError(
+      origin,
+      'Authentication service is not configured. Please contact support.'
+    )
+  }
+
+  const cookiesToApply: Array<{
+    name: string
+    value: string
+    options?: Record<string, unknown>
+  }> = []
+
+  const isRememberCookie = request.cookies.get('clixpro_remember_me')?.value === '1'
+
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll()
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          const cookieOpts = { ...options }
+          if (cookieOpts.maxAge !== 0) {
+            if (isRememberCookie) {
+              cookieOpts.maxAge = 30 * 24 * 60 * 60
+            } else {
+              delete cookieOpts.maxAge
+              delete cookieOpts.expires
+            }
+          }
+          cookiesToApply.push({ name, value, options: cookieOpts })
+        })
+      },
+    },
+  })
+
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
+
+    if (error) {
+      console.error('OAuth code exchange error:', error.message)
+      return redirectToLoginWithError(origin, mapExchangeError(error.message))
+    }
+
+    const redirectUrl = new URL(nextPath, origin)
+    const response = NextResponse.redirect(redirectUrl)
+    response.headers.set('Cache-Control', 'no-store')
+
+    cookiesToApply.forEach(({ name, value, options }) => {
+      response.cookies.set(name, value, options as Parameters<typeof response.cookies.set>[2])
+    })
+
+    return response
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    console.error('OAuth code exchange exception:', msg)
+    return redirectToLoginWithError(origin, mapExchangeError(msg))
+  }
+}

@@ -1,0 +1,196 @@
+import { Prisma } from "@prisma/client";
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAuthContext } from "@/lib/server/auth-context";
+import { formatCurrency, toNumber } from "@/lib/server/crm/formatters";
+import { ApiError, handleApiError } from "@/lib/server/http";
+import prisma from "@/lib/server/prisma";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function asMoney(
+  value: Prisma.Decimal | string | number | null | undefined
+): Prisma.Decimal {
+  return new Prisma.Decimal(value ?? 0).toDecimalPlaces(
+    2,
+    Prisma.Decimal.ROUND_HALF_UP
+  );
+}
+
+async function allocatePaymentNumber(
+  tenantId: string,
+  tx: Prisma.TransactionClient
+): Promise<string> {
+  const lockKey = `payment_number_${tenantId}`;
+  await tx.$queryRaw<Array<{ locked: null }>>`
+    SELECT pg_advisory_xact_lock(hashtext(${lockKey})) AS "locked"
+  `;
+
+  const year = new Date().getFullYear();
+  const rows = await tx.$queryRaw<Array<{ nextSequence: number }>>`
+    SELECT COALESCE((
+      SELECT MAX(RIGHT("paymentNumber", 6)::int)
+      FROM "Payment"
+      WHERE "tenantId" = ${tenantId}
+        AND "paymentNumber" ~ '^PAY-[0-9]{4}-[0-9]{6}$'
+    ), 0) + 1 AS "nextSequence"
+  `;
+  const seq = Number(rows[0]?.nextSequence || 1);
+  return `PAY-${year}-${String(seq).padStart(6, "0")}`;
+}
+
+export async function POST(
+  request: NextRequest,
+  context: { params: Promise<{ invoiceId: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { invoiceId } = await context.params;
+    const body = (await request.json().catch(() => ({}))) as {
+      amount?: number | string;
+      currency?: string;
+      paymentMethod?: string;
+      paymentDate?: string;
+      referenceNumber?: string;
+      notes?: string;
+      status?: string;
+    };
+
+    if (body.amount === undefined || body.amount === null) {
+      throw new ApiError(400, "Payment amount is required.");
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id"
+        FROM "Invoice"
+        WHERE "id" = ${invoiceId} AND "tenantId" = ${ctx.tenantId}
+        FOR UPDATE
+      `;
+
+      const invoice = await tx.invoice.findFirst({
+        where: { id: invoiceId, tenantId: ctx.tenantId },
+        include: { customer: true, company: true },
+      });
+      if (!invoice) {
+        throw new ApiError(404, "Invoice not found.");
+      }
+
+      if (invoice.status === "CANCELLED" || invoice.status === "VOID") {
+        throw new ApiError(
+          400,
+          `Cannot record payment on a ${invoice.status} invoice.`
+        );
+      }
+
+      const paymentAmount = asMoney(String(body.amount));
+      if (paymentAmount.lte(0)) {
+        throw new ApiError(400, "Payment amount must be greater than 0.");
+      }
+
+      const invoiceTotal = asMoney(invoice.totalAmount || invoice.amount);
+      const successfulPayments = await tx.payment.aggregate({
+        where: { invoiceId, tenantId: ctx.tenantId, status: "SUCCESS" },
+        _sum: { amount: true },
+      });
+      const currentPaid = asMoney(successfulPayments._sum.amount);
+      const currentBalance = Prisma.Decimal.max(
+        0,
+        invoiceTotal.minus(currentPaid)
+      ).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+
+      if (paymentAmount.gt(currentBalance)) {
+        throw new ApiError(
+          400,
+          `Payment amount (${paymentAmount.toFixed(2)}) cannot exceed remaining balance (${currentBalance.toFixed(2)}).`
+        );
+      }
+
+      const paymentNumber = await allocatePaymentNumber(ctx.tenantId, tx);
+
+      const payment = await tx.payment.create({
+        data: {
+          tenantId: ctx.tenantId,
+          invoiceId,
+          paymentNumber,
+          amount: paymentAmount,
+          currency: body.currency || invoice.currency || "INR",
+          paymentMethod: body.paymentMethod || "BANK_TRANSFER",
+          paymentDate: body.paymentDate
+            ? new Date(body.paymentDate)
+            : new Date(),
+          referenceNumber: body.referenceNumber || null,
+          notes: body.notes || null,
+          status: body.status || "SUCCESS",
+          createdById: ctx.user.id,
+        },
+      });
+
+      let newPaid = currentPaid;
+      let newBalance = currentBalance;
+      let newStatus = invoice.status;
+
+      if (payment.status === "SUCCESS") {
+        newPaid = currentPaid.plus(paymentAmount).toDecimalPlaces(2);
+        newBalance = Prisma.Decimal.max(0, invoiceTotal.minus(newPaid));
+        newStatus = newBalance.lte(0) ? "PAID" : "PARTIALLY_PAID";
+
+        await tx.invoice.update({
+          where: { id: invoiceId, tenantId: ctx.tenantId },
+          data: {
+            paidAmount: newPaid,
+            balanceAmount: newBalance,
+            status: newStatus,
+            ...(newStatus === "PAID" ? { paidAt: new Date() } : {}),
+          },
+        });
+      }
+
+      const paymentAmountNumber = toNumber(paymentAmount);
+      const newBalanceNumber = toNumber(newBalance);
+      const formattedAmt = formatCurrency(paymentAmountNumber, payment.currency);
+
+      await tx.timelineEvent.create({
+        data: {
+          tenantId: ctx.tenantId,
+          userId: ctx.user.id,
+          action: "PAYMENT_RECORDED",
+          description: `Payment ${paymentNumber} of ${formattedAmt} received (${payment.paymentMethod}) for invoice ${invoice.invoiceNumber || invoice.id.slice(0, 8)}`,
+          invoiceId: invoice.id,
+          customerId: invoice.customerId,
+          companyId: invoice.companyId,
+          dealId: invoice.dealId,
+          metadata: {
+            paymentId: payment.id,
+            paymentNumber,
+            amount: paymentAmountNumber,
+            remainingBalance: newBalanceNumber,
+            newStatus,
+          },
+        },
+      });
+
+      return {
+        payment: {
+          ...payment,
+          amount: toNumber(payment.amount),
+        },
+        invoice: {
+          id: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          totalAmount: toNumber(invoiceTotal),
+          paidAmount: toNumber(newPaid),
+          balanceAmount: newBalanceNumber,
+          status: newStatus,
+        },
+      };
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

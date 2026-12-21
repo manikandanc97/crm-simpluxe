@@ -1,0 +1,154 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import SettingsHeader from "@/features/settings/components/SettingsHeader";
+import ProfileSettings from "@/features/settings/components/ProfileSettings";
+import NotificationsSettings from "@/features/settings/components/NotificationsSettings";
+import WorkspaceSettings from "@/features/settings/components/WorkspaceSettings";
+import SecuritySettings from "@/features/settings/components/SecuritySettings";
+
+import { motion, AnimatePresence } from "framer-motion";
+import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import {
+  resolveCanonicalSectionId,
+  isSectionAuthorized,
+  getAuthorizedSettingsNav,
+} from "@/features/settings/lib/settings-nav-config";
+
+const SettingsPage = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user, access, isInitializing } = useAuth();
+
+  const isSuperAdmin =
+    user?.role?.toUpperCase() === "SUPER_ADMIN" ||
+    user?.role?.toUpperCase() === "SUPERADMIN" ||
+    user?.isSuperAdmin === true;
+
+  const rawSectionParam = searchParams.get("section");
+  const canonicalInitial = resolveCanonicalSectionId(rawSectionParam);
+
+  const [activeSection, setActiveSection] = useState<string>(
+    canonicalInitial.endsWith("_redirect") ? "profile" : canonicalInitial
+  );
+
+  // Handle backward-compatibility redirects for migrated contextual settings
+  useEffect(() => {
+    if (!rawSectionParam) return;
+    const resolved = resolveCanonicalSectionId(rawSectionParam);
+    if (resolved === "invoicing_redirect") {
+      router.replace("/invoices?customize=true");
+    } else if (resolved === "preferences_redirect") {
+      router.replace("/settings?section=profile");
+    } else if (resolved === "pipelines_redirect") {
+      router.replace("/deals?customize=pipelines");
+    } else if (resolved === "lead_sources_redirect") {
+      router.replace("/contacts?status=lead&customize=sources");
+    } else if (resolved === "sales_preferences_redirect") {
+      router.replace("/deals?customize=probability");
+    } else if (resolved === "revenue_targets_redirect") {
+      router.replace("/reports?customize=targets");
+    }
+  }, [rawSectionParam, router]);
+
+  // Sync state if URL query changes externally
+  const [prevRawSection, setPrevRawSection] = useState(rawSectionParam);
+  if (rawSectionParam !== prevRawSection) {
+    setPrevRawSection(rawSectionParam);
+    if (rawSectionParam) {
+      const canonical = resolveCanonicalSectionId(rawSectionParam);
+      if (!canonical.endsWith("_redirect") && canonical !== activeSection) {
+        setActiveSection(canonical);
+      }
+    } else if (activeSection !== "profile") {
+      setActiveSection("profile");
+    }
+  }
+
+  // Validate permission and fallback to first permitted section if unauthorized
+  const authorized = isSectionAuthorized(
+    activeSection,
+    user?.role,
+    access?.permissions || [],
+    isSuperAdmin
+  );
+
+  useEffect(() => {
+    if (isInitializing) return;
+
+    if (!authorized) {
+      const authorizedNav = getAuthorizedSettingsNav(
+        user?.role,
+        access?.permissions || [],
+        isSuperAdmin
+      );
+      const fallbackSection = authorizedNav[0]?.items[0]?.id || "profile";
+      const newUrl = fallbackSection === "profile" ? "/settings" : `/settings?section=${fallbackSection}`;
+      router.replace(newUrl);
+    }
+  }, [authorized, user?.role, access?.permissions, isSuperAdmin, isInitializing, router]);
+
+  // Sync with browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const s = params.get("section");
+      const canonical = resolveCanonicalSectionId(s);
+      if (!canonical.endsWith("_redirect")) {
+        setActiveSection(canonical);
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const renderSection = () => {
+    switch (activeSection) {
+      case "profile":
+        return <ProfileSettings />;
+      case "notifications":
+        return <NotificationsSettings />;
+      case "general":
+        return <WorkspaceSettings />;
+      case "security-privacy":
+        return <SecuritySettings />;
+      default:
+        return <ProfileSettings />;
+    }
+  };
+
+  const contentRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [activeSection]);
+
+  return (
+    <CRMPageContainer>
+      <div className="shrink-0">
+        <SettingsHeader activeSection={activeSection} />
+      </div>
+
+      <div ref={contentRef} className="w-full sidebar-scroll">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeSection}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.12, ease: "easeOut" }}
+            className="flex flex-col"
+          >
+            {renderSection()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </CRMPageContainer>
+  );
+};
+
+export default SettingsPage;
