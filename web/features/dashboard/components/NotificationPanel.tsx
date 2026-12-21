@@ -140,7 +140,7 @@ export default function NotificationPanel() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative flex items-center justify-center w-9 h-9 hover:bg-sidebar-accent/60 rounded-lg transition-all duration-200 text-sidebar-foreground/70 hover:text-sidebar-foreground group outline-none cursor-pointer"
+          className="relative flex items-center justify-center w-10 h-10 rounded-xl border border-transparent hover:border-border/60 hover:bg-muted/60 transition-all duration-150 text-sidebar-foreground/70 hover:text-sidebar-foreground group outline-none cursor-pointer"
           aria-label="Notifications"
         >
           <AppIcon 
@@ -150,7 +150,7 @@ export default function NotificationPanel() {
             className="transition-transform duration-300 group-hover:rotate-[14deg] group-hover:scale-110" 
           />
           {unreadCount > 0 && (
-            <span className="top-1.5 right-1.5 absolute flex h-2 w-2">
+            <span className="top-2 right-2 absolute flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive/60 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive border border-background"></span>
             </span>

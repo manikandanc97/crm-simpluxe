@@ -48,13 +48,13 @@ export default function Topbar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 w-full h-14 shrink-0 bg-transparent text-sidebar-foreground px-4 md:px-6 flex items-center justify-between gap-3 sm:gap-4"
+      className="sticky top-0 z-30 w-full h-[72px] shrink-0 bg-background/85 backdrop-blur-md text-sidebar-foreground px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-6"
     >
       {/* Left: Mobile Nav Drawer & Search */}
-      <div className="flex flex-1 items-center gap-2.5 max-w-full md:max-w-[460px]">
+      <div className="flex flex-1 items-center gap-3 max-w-full md:max-w-[460px]">
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden shrink-0 w-9 h-9 rounded-md hover:bg-sidebar-accent/60 text-sidebar-foreground/70 cursor-pointer">
+            <Button variant="ghost" size="icon" className="md:hidden shrink-0 w-10 h-10 rounded-xl hover:bg-muted/60 text-sidebar-foreground/75 cursor-pointer">
               <AppIcon icon={Menu} name="menu" size={18} />
               <span className="sr-only">Toggle menu</span>
             </Button>
@@ -69,16 +69,14 @@ export default function Topbar() {
       </div>
 
       {/* Right: Utilities, Profile */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <ThemeToggle />
-          <div className="hidden sm:block h-4 w-px bg-border mx-0.5" />
           <CurrencySwitcher />
-          <div className="h-4 w-px bg-border mx-0.5" />
           <NotificationPanel />
         </div>
 
-        <div className="h-5 w-px bg-border mx-0.5 hidden sm:block" />
+        <div className="h-6 w-px bg-border/70 mx-1 sm:mx-1.5 hidden sm:block" />
 
         <ProfileMenu user={user} initials={initials} />
       </div>

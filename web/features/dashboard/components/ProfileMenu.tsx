@@ -99,7 +99,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
         <DropdownMenuTrigger asChild>
           <button 
             type="button"
-            className="relative flex items-center p-1 rounded-xl hover:bg-sidebar-accent/50 transition-all duration-200 group outline-none cursor-pointer"
+            className="relative flex items-center p-0.5 rounded-xl hover:ring-2 hover:ring-primary/20 transition-all duration-150 group outline-none cursor-pointer"
             aria-label="User Profile Menu"
           >
             <div className="relative shrink-0">

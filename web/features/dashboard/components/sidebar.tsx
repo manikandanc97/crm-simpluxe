@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useSidebar } from "@/features/dashboard/components/SidebarContext";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useWorkspace } from "@/shared/hooks/use-settings";
 import { CORE_NAVIGATION_GROUPS } from "@/shared/lib/auth/rbac";
@@ -9,7 +8,6 @@ import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/Bas
 import { SimpluxeIcon } from "@/shared/ui/logo";
 
 export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
-  const { isCollapsed, toggleSidebar } = useSidebar();
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
@@ -21,7 +19,7 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
     <img
       src={companyLogo}
       alt={companyName}
-      className="w-full h-full object-cover rounded-lg"
+      className="w-full h-full object-cover rounded-xl"
     />
   ) : (
     <SimpluxeIcon pixelSize={20} />
@@ -34,11 +32,8 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
         title: companyName,
         subtitle: "Workspace",
         logo: logoElement,
-        collapsedTag: "CRM",
       }}
       isMobile={isMobile}
-      isCollapsed={isCollapsed}
-      onToggleCollapse={toggleSidebar}
       variant="primary"
       activeLayoutIdPrefix="crm"
     />
@@ -46,7 +41,6 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
 }
 
 export default function Sidebar() {
-  const { isCollapsed, toggleSidebar } = useSidebar();
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
@@ -58,7 +52,7 @@ export default function Sidebar() {
     <img
       src={companyLogo}
       alt={companyName}
-      className="w-full h-full object-cover rounded-lg"
+      className="w-full h-full object-cover rounded-xl"
     />
   ) : (
     <SimpluxeIcon pixelSize={20} />
@@ -71,10 +65,7 @@ export default function Sidebar() {
         title: companyName,
         subtitle: "Workspace",
         logo: logoElement,
-        collapsedTag: "CRM",
       }}
-      isCollapsed={isCollapsed}
-      onToggleCollapse={toggleSidebar}
       variant="primary"
       activeLayoutIdPrefix="crm"
     />

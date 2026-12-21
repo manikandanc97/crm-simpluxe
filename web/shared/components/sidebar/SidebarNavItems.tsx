@@ -36,11 +36,11 @@ function ExpandedNavLink({
         href={item.href || "#"}
         aria-current={isActive ? "page" : undefined}
         className={`w-full flex items-center gap-3 ${
-          isMobile ? "px-3 py-2.5" : "px-2.5 py-2"
-        } rounded-md transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
+          isMobile ? "px-3.5 py-2.5" : "px-3 py-2.5"
+        } rounded-lg transition-all duration-150 text-[13.5px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
           isActive
             ? `${themeClasses.itemActiveText} font-semibold`
-            : "text-sidebar-foreground/70 hover:text-primary hover:bg-primary/10 font-medium"
+            : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-primary/[0.06] font-medium"
         }`}
       >
         {isActive && (
@@ -48,7 +48,7 @@ function ExpandedNavLink({
             <motion.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Bg`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute inset-0 rounded-md ${themeClasses.itemActiveBg}`}
+              className={`absolute inset-0 rounded-lg ${themeClasses.itemActiveBg}`}
             />
             <motion.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Pill`}
@@ -71,7 +71,7 @@ function ExpandedNavLink({
               : "text-sidebar-foreground/50 group-hover:text-primary"
           }`}
         />
-        <span className="truncate flex-1 z-10">{item.title}</span>
+        <span className="truncate flex-1 tracking-[-0.005em] z-10">{item.title}</span>
       </Link>
     </div>
   );
@@ -122,11 +122,11 @@ function ExpandableNavGroupItem({
           setIsOpen((prev) => !prev);
         }}
         className={`w-full flex items-center gap-3 ${
-          isMobile ? "px-3 py-2.5" : "px-2.5 py-2"
-        } rounded-md transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
+          isMobile ? "px-3.5 py-2.5" : "px-3 py-2.5"
+        } rounded-lg transition-all duration-150 text-[13.5px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
           isAnyChildActive
             ? "text-sidebar-foreground font-semibold"
-            : "text-sidebar-foreground/70 hover:text-primary hover:bg-primary/10 font-medium"
+            : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-primary/[0.06] font-medium"
         }`}
       >
         <NavAnimatedIcon

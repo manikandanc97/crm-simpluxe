@@ -17,10 +17,10 @@ export default function ThemeToggle() {
   if (!mounted) {
     return (
       <button
-        className="flex items-center justify-center w-9 h-9 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors"
+        className="flex items-center justify-center w-10 h-10 rounded-xl border border-transparent text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-muted/60 hover:border-border/60 transition-colors"
         aria-label="Toggle theme"
       >
-        <Sun className="h-4 w-4 opacity-50" />
+        <Sun className="h-[17px] w-[17px] opacity-50" />
       </button>
     );
   }
@@ -30,14 +30,14 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex items-center justify-center w-9 h-9 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-all cursor-pointer group outline-none"
+      className="flex items-center justify-center w-10 h-10 rounded-xl border border-transparent text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-muted/60 hover:border-border/60 transition-all duration-150 cursor-pointer group outline-none"
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
       aria-label="Toggle theme"
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-amber-400 transition-all duration-300 group-hover:rotate-90 group-hover:scale-110" />
+        <Sun className="h-[17px] w-[17px] text-amber-400 transition-all duration-300 group-hover:rotate-90 group-hover:scale-110" />
       ) : (
-        <Moon className="h-4 w-4 text-slate-700 dark:text-slate-200 transition-all duration-300 group-hover:-rotate-20 group-hover:scale-110" />
+        <Moon className="h-[17px] w-[17px] text-slate-700 dark:text-slate-200 transition-all duration-300 group-hover:-rotate-20 group-hover:scale-110" />
       )}
     </button>
   );
