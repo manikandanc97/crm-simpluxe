@@ -1,28 +1,43 @@
 /**
- * Google-Only Login Page Component
+ * Login Page Component
  *
- * Single unified login interface for company owners, administrators, managers,
- * employees, and platform administrators via Google OAuth.
+ * Unified login interface supporting Email/Password credentials
+ * and Google OAuth for crm.simpluxe workspaces.
  */
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Loader2, AlertCircle, RotateCcw, ShieldCheck } from "lucide-react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Eye, EyeOff, Loader2, RotateCcw } from "lucide-react";
 
 import { signInWithGoogle } from "@/shared/lib/api/auth";
 import { sanitizeRedirectPath } from "@/shared/lib/auth/redirect";
+import { useAuth } from "@/features/auth/components/auth-provider";
 
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
+import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { toast } from "sonner";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleLoadingText, setGoogleLoadingText] = useState("Continue with Google");
+
   const [staySignedIn, setStaySignedIn] = useState(false);
   const nextPathRef = useRef<string>("");
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const [errorSource, setErrorSource] = useState<"credentials" | "google" | null>(null);
+
+  const isSubmitting = emailLoading || googleLoading;
 
   // Reset loading states on back navigation (bfcache) and surface OAuth callback errors
   useEffect(() => {
@@ -38,6 +53,7 @@ export default function LoginPage() {
     if (oauthError) {
       queueMicrotask(() => {
         setGeneralError(oauthError);
+        setErrorSource("google");
       });
       if (oauthError.toLowerCase().includes("cancelled")) {
         toast.info(oauthError);
@@ -46,14 +62,16 @@ export default function LoginPage() {
       }
       window.history.replaceState({}, "", window.location.pathname);
     } else if (reason === "session_expired") {
-      const msg = "Your session has expired. Please sign in with Google to continue.";
+      const msg = "Your session has expired. Please sign in to continue.";
       queueMicrotask(() => {
         setGeneralError(msg);
+        setErrorSource(null);
       });
     }
 
     const handleResetLoading = (e: PageTransitionEvent) => {
       if (e.persisted) {
+        setEmailLoading(false);
         setGoogleLoading(false);
         setGoogleLoadingText("Continue with Google");
       }
@@ -66,13 +84,55 @@ export default function LoginPage() {
   }, []);
 
   /**
+   * Handles Email + Password sign-in using the existing loginUser flow via AuthProvider.
+   */
+  const handleEmailLogin = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      setGeneralError("Please enter your email address and password.");
+      setErrorSource("credentials");
+      return;
+    }
+
+    try {
+      setEmailLoading(true);
+      setGeneralError(null);
+      setErrorSource(null);
+
+      const user = await login(trimmedEmail, password, staySignedIn);
+      if (user) {
+        const nextPath = sanitizeRedirectPath(nextPathRef.current, "");
+        if (nextPath) {
+          router.replace(nextPath);
+        }
+      }
+    } catch (error: unknown) {
+      const rawMsg =
+        error instanceof Error
+          ? error.message
+          : "Unable to sign in. Please check your credentials and try again.";
+      setGeneralError(rawMsg);
+      setErrorSource("credentials");
+      toast.error(rawMsg);
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  /**
    * Initiates Google OAuth via standard same-tab PKCE redirect.
    */
   const handleGoogleLogin = async () => {
+    if (isSubmitting) return;
+
     try {
       setGoogleLoading(true);
       setGoogleLoadingText("Connecting to Google...");
       setGeneralError(null);
+      setErrorSource(null);
       await signInWithGoogle({
         rememberMe: staySignedIn,
         next: nextPathRef.current || undefined,
@@ -89,9 +149,11 @@ export default function LoginPage() {
         const msg =
           "Unable to connect to Google authentication service. Please try again.";
         setGeneralError(msg);
+        setErrorSource("google");
         toast.error(msg);
       } else {
         setGeneralError(rawMsg);
+        setErrorSource("google");
         toast.error(rawMsg);
       }
     }
@@ -100,7 +162,7 @@ export default function LoginPage() {
   return (
     <>
       <div className="auth-card-header">
-        <h2 className="auth-card-title">Welcome to ClixPro</h2>
+        <h2 className="auth-card-title">Welcome to crm.simpluxe</h2>
         <p className="auth-card-subtitle">Sign in to access your workspace</p>
       </div>
 
@@ -108,32 +170,128 @@ export default function LoginPage() {
         {generalError && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-start gap-2.5"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-start gap-2.5"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <div className="flex-1 space-y-2">
               <p className="font-medium leading-relaxed">{generalError}</p>
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={googleLoading}
-                className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 hover:opacity-80"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Try again
-              </button>
+              {errorSource === "google" && (
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Try again
+                </button>
+              )}
             </div>
           </div>
         )}
 
-        {/* Primary Google OAuth CTA */}
+        {/* Email & Password Login Form */}
+        <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-xs font-medium text-foreground">
+              Email
+            </Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@company.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting}
+              className="h-10 text-sm"
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-xs font-medium text-foreground">
+              Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isSubmitting}
+                className="h-10 pr-10 text-sm"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isSubmitting}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-r-md disabled:opacity-50"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Keep me signed in */}
+          <div className="flex items-center space-x-2 pt-0.5">
+            <Checkbox
+              id="remember"
+              checked={staySignedIn}
+              onCheckedChange={(checked) => setStaySignedIn(checked === true)}
+              disabled={isSubmitting}
+              className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+            />
+            <Label
+              htmlFor="remember"
+              className="font-normal text-muted-foreground text-xs cursor-pointer select-none"
+            >
+              Keep me signed in
+            </Label>
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-10 text-sm font-semibold"
+          >
+            {emailLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign in"
+            )}
+          </Button>
+        </form>
+
+        {/* Subtle divider */}
+        <div className="relative flex items-center" role="separator" aria-label="or">
+          <div className="flex-grow border-t border-border" />
+          <span className="mx-3 shrink-0 text-xs text-muted-foreground">or</span>
+          <div className="flex-grow border-t border-border" />
+        </div>
+
+        {/* Google OAuth CTA */}
         <Button
           type="button"
           variant="outline"
           data-testid="google-login-btn"
-          disabled={googleLoading}
+          disabled={isSubmitting}
           onClick={handleGoogleLogin}
-          className="w-full h-12 rounded-xl flex items-center justify-center gap-3 font-medium border-border bg-background hover:bg-muted/40 transition-all duration-200 shadow-sm"
+          className="w-full h-10 flex items-center justify-center gap-3 font-medium border-border bg-background hover:bg-muted/40 transition-colors"
         >
           {googleLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -168,42 +326,7 @@ export default function LoginPage() {
             {googleLoading ? googleLoadingText : "Continue with Google"}
           </span>
         </Button>
-
-        {/* Keep me signed in */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="remember"
-              checked={staySignedIn}
-              onCheckedChange={(checked) => setStaySignedIn(checked === true)}
-              disabled={googleLoading}
-              className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-            />
-            <Label
-              htmlFor="remember"
-              className="font-normal text-muted-foreground text-xs cursor-pointer select-none"
-            >
-              Keep me signed in
-            </Label>
-          </div>
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary/70" />
-            Google Workspace & Gmail
-          </span>
-        </div>
       </div>
-
-      <p className="auth-card-footer-text text-[11px] leading-relaxed">
-        By continuing, you agree to our{" "}
-        <a href="/terms" className="auth-card-footer-link">
-          Terms of Service
-        </a>{" "}
-        and{" "}
-        <a href="/privacy" className="auth-card-footer-link">
-          Privacy Policy
-        </a>
-        .
-      </p>
     </>
   );
 }
