@@ -4,7 +4,6 @@ import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   formatCurrency,
   formatDate,
-  getTenantCurrency,
   toNumber,
 } from "@/lib/server/crm/formatters";
 import { decryptField, encryptField } from "@/lib/server/encryption";
@@ -22,23 +21,21 @@ export async function GET(
     const ctx = await requireAuthContext(request);
     const { id } = await context.params;
 
-    const [q, currency] = await Promise.all([
-      prisma.quotation.findFirst({
-        where: { id, tenantId: ctx.tenantId, deletedAt: null },
-        include: {
-          lead: {
-            select: {
-              id: true,
-              name: true,
-              company: true,
-              email: true,
-              phone: true,
-            },
+    const currency = ctx.tenantUser.tenant.currency || "INR";
+    const q = await prisma.quotation.findFirst({
+      where: { id, tenantId: ctx.tenantId, deletedAt: null },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            name: true,
+            company: true,
+            email: true,
+            phone: true,
           },
         },
-      }),
-      getTenantCurrency(ctx.tenantId),
-    ]);
+      },
+    });
 
     if (!q) {
       throw new ApiError(404, "Quotation not found.");

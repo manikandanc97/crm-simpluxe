@@ -35,7 +35,6 @@ import {
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { QuoteFormSkeleton } from "@/shared/components/skeletons";
-import { QuotationContextualSettings } from "@/features/quotations/components/QuotationContextualSettings";
 import { QuotationType } from "@/shared/types/quotation";
 import { buildQuotationDuplicatePayload } from "@/features/quotations/utils/quotation-duplicate";
 import { useAuth } from "@/features/auth/components/auth-provider";
@@ -45,7 +44,7 @@ import { toast } from "sonner";
 import { QuotationsDataTable } from "@/features/quotations/components/QuotationsDataTable";
 
 const QuoteForm = dynamic(
-  () => import("@/features/forms/QuoteForm").then((mod) => ({ default: mod.QuoteForm })),
+  () => import("@/features/quotations/components/QuoteForm").then((mod) => ({ default: mod.QuoteForm })),
   {
     loading: () => <QuoteFormSkeleton />,
   }
@@ -53,6 +52,14 @@ const QuoteForm = dynamic(
 
 const QuotationPreview = dynamic(
   () => import("@/features/quotations/components/QuotationPreview"),
+  { ssr: false }
+);
+
+const QuotationContextualSettings = dynamic(
+  () =>
+    import("@/features/quotations/components/QuotationContextualSettings").then(
+      (mod) => mod.QuotationContextualSettings
+    ),
   { ssr: false }
 );
 

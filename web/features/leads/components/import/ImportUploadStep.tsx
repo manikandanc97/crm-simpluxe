@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
-import { downloadSampleTemplate } from "@/lib/bulk-import-utils";
+import { downloadSampleTemplate } from "@/lib/import/bulk-import-utils";
 import { slideVariants } from "./import-types";
 import { toast } from "sonner";
 

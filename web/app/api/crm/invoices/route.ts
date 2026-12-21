@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   formatCurrency,
-  getTenantCurrency,
   parsePagination,
   toNumber,
 } from "@/lib/server/crm/formatters";
@@ -59,60 +58,69 @@ export async function GET(request: NextRequest) {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
-    const openStatusFilter: Prisma.InvoiceWhereInput = {
-      tenantId: ctx.tenantId,
-      status: { notIn: ["PAID", "CANCELLED", "VOID", "REFUNDED"] },
-    };
+    const currency = ctx.tenantUser.tenant.currency || "INR";
+    const [invoices, total, statsRows] = await Promise.all([
+      prisma.invoice.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+        select: INVOICE_LIST_SELECT,
+      }),
+      prisma.invoice.count({ where }),
+      prisma.$queryRaw<
+        Array<{
+          totalCount: number;
+          sumTotalAmount: number;
+          sumAmount: number;
+          sumPaidAmount: number;
+          paidCount: number;
+          overdueCount: number;
+          totalOverdue: number;
+          pendingCount: number;
+          totalPending: number;
+        }>
+      >`
+        SELECT
+          COUNT(*)::int AS "totalCount",
+          COALESCE(SUM("totalAmount"), 0)::double precision AS "sumTotalAmount",
+          COALESCE(SUM("amount"), 0)::double precision AS "sumAmount",
+          COALESCE(SUM("paidAmount"), 0)::double precision AS "sumPaidAmount",
+          COUNT(*) FILTER (WHERE "status" = 'PAID')::int AS "paidCount",
+          COUNT(*) FILTER (
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+              AND "dueDate" IS NOT NULL
+              AND "dueDate" < ${todayStart}
+              AND "balanceAmount" > 0
+          )::int AS "overdueCount",
+          COALESCE(SUM("balanceAmount") FILTER (
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+              AND "dueDate" IS NOT NULL
+              AND "dueDate" < ${todayStart}
+              AND "balanceAmount" > 0
+          ), 0)::double precision AS "totalOverdue",
+          COUNT(*) FILTER (
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart} OR "balanceAmount" <= 0)
+          )::int AS "pendingCount",
+          COALESCE(SUM("balanceAmount") FILTER (
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart} OR "balanceAmount" <= 0)
+          ), 0)::double precision AS "totalPending"
+        FROM "Invoice"
+        WHERE "tenantId" = ${ctx.tenantId}
+      `,
+    ]);
 
-    const [invoices, total, currency, totalsAgg, paidCount, overdueAgg, pendingAgg] =
-      await Promise.all([
-        prisma.invoice.findMany({
-          where,
-          orderBy: { createdAt: "desc" },
-          skip,
-          take: limit,
-          select: INVOICE_LIST_SELECT,
-        }),
-        prisma.invoice.count({ where }),
-        getTenantCurrency(ctx.tenantId),
-        prisma.invoice.aggregate({
-          where: { tenantId: ctx.tenantId },
-          _count: { id: true },
-          _sum: { totalAmount: true, amount: true, paidAmount: true },
-        }),
-        prisma.invoice.count({
-          where: { tenantId: ctx.tenantId, status: "PAID" },
-        }),
-        prisma.invoice.aggregate({
-          where: {
-            ...openStatusFilter,
-            dueDate: { lt: todayStart },
-            balanceAmount: { gt: 0 },
-          },
-          _count: { id: true },
-          _sum: { balanceAmount: true },
-        }),
-        prisma.invoice.aggregate({
-          where: {
-            ...openStatusFilter,
-            OR: [
-              { dueDate: null },
-              { dueDate: { gte: todayStart } },
-              { balanceAmount: { lte: 0 } },
-            ],
-          },
-          _count: { id: true },
-          _sum: { balanceAmount: true },
-        }),
-      ]);
-
+    const statsRow = statsRows[0];
     const totalInvoiced =
-      toNumber(totalsAgg._sum.totalAmount) || toNumber(totalsAgg._sum.amount);
-    const totalPaid = toNumber(totalsAgg._sum.paidAmount);
-    const totalOverdue = toNumber(overdueAgg._sum.balanceAmount);
-    const totalPending = toNumber(pendingAgg._sum.balanceAmount);
-    const overdueCount = overdueAgg._count.id;
-    const pendingCount = pendingAgg._count.id;
+      Number(statsRow?.sumTotalAmount || 0) || Number(statsRow?.sumAmount || 0);
+    const totalPaid = Number(statsRow?.sumPaidAmount || 0);
+    const totalOverdue = Number(statsRow?.totalOverdue || 0);
+    const totalPending = Number(statsRow?.totalPending || 0);
+    const paidCount = Number(statsRow?.paidCount || 0);
+    const overdueCount = Number(statsRow?.overdueCount || 0);
+    const pendingCount = Number(statsRow?.pendingCount || 0);
 
     const stats = {
       totalInvoiced,
@@ -126,7 +134,7 @@ export async function GET(request: NextRequest) {
       paidCount,
       pendingCount,
       overdueCount,
-      totalCount: totalsAgg._count.id,
+      totalCount: Number(statsRow?.totalCount || 0),
     };
 
     const mappedInvoices = invoices.map((inv) => {
@@ -170,7 +178,7 @@ export async function GET(request: NextRequest) {
         company: inv.company,
         deal: inv.deal,
         quotation: inv.quotation,
-        paymentsCount: inv.payments.length,
+        paymentsCount: inv._count.payments,
         notes: inv.notes,
         createdAt: inv.createdAt.toISOString(),
         updatedAt: inv.updatedAt.toISOString(),

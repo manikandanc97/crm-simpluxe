@@ -14,7 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRealtimeNotifications } from "@/shared/hooks/use-realtime-notifications";
 
 const DashboardCelebration = dynamic(
-  () => import("@/components/celebration/DashboardCelebration").then((mod) => mod.DashboardCelebration),
+  () => import("@/shared/components/celebration/DashboardCelebration").then((mod) => mod.DashboardCelebration),
   { ssr: false }
 );
 

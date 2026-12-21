@@ -5,7 +5,7 @@ import { useGlobalModalStore } from "@/shared/store/useGlobalModalStore";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { FormSkeleton } from "@/shared/components/skeletons";
 
-const LeadForm = dynamic(() => import("@/features/forms/LeadForm").then(mod => mod.LeadForm), {
+const LeadForm = dynamic(() => import("@/features/leads/components/LeadForm").then(mod => mod.LeadForm), {
   loading: () => (
     <div className="p-4">
       <FormSkeleton />
@@ -14,7 +14,7 @@ const LeadForm = dynamic(() => import("@/features/forms/LeadForm").then(mod => m
   ssr: false,
 });
 
-const CustomerForm = dynamic(() => import("@/features/forms/CustomerForm").then(mod => mod.CustomerForm), {
+const CustomerForm = dynamic(() => import("@/features/contacts/components/CustomerForm").then(mod => mod.CustomerForm), {
   loading: () => (
     <div className="p-4">
       <FormSkeleton />

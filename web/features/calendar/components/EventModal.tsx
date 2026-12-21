@@ -24,7 +24,7 @@ const TYPE_CONFIG: Record<string, { label: string; bg: string; text: string; bor
   TASK:      { label: "Task",      bg: "bg-indigo-500/10",   text: "text-indigo-700 dark:text-indigo-400",    border: "border-indigo-500/20" },
   FOLLOW_UP: { label: "Follow-up", bg: "bg-violet-500/10",   text: "text-violet-700 dark:text-violet-400",   border: "border-violet-500/20" },
   HOLIDAY:   { label: "Holiday",   bg: "bg-rose-500/10",     text: "text-rose-700 dark:text-rose-400",       border: "border-rose-500/20" },
-  LEAVE:     { label: "Leave",     bg: "bg-slate-500/10",    text: "text-slate-700 dark:text-slate-300",     border: "border-slate-500/20" },
+  LEAVE:     { label: "Leave",     bg: "bg-muted",             text: "text-muted-foreground",                  border: "border-border" },
   BIRTHDAY:  { label: "Birthday",  bg: "bg-pink-500/10",     text: "text-pink-700 dark:text-pink-400",       border: "border-pink-500/20" },
 };
 
@@ -35,7 +35,7 @@ function DetailRow({ icon: Icon, label, value }: { icon: ReturnType<typeof JSON.
         <Icon className="w-4 h-4 text-muted-foreground" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">{label}</p>
+        <p className="crm-type-overline text-muted-foreground/70">{label}</p>
         <div className="text-sm font-medium text-foreground mt-0.5">{value}</div>
       </div>
     </div>
@@ -54,7 +54,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
             <div className="flex flex-col gap-4 px-6 py-5 bg-muted/20 border-b border-border/50">
               <div className="flex items-center justify-between gap-4 pr-6">
                 <span className={cn(
-                  "inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border",
+                  "inline-flex items-center px-2.5 py-1 rounded-lg crm-type-overline border",
                   typeConf?.bg, typeConf?.text, typeConf?.border
                 )}>
                   {typeConf?.label}
@@ -101,7 +101,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
                     label="Assignee"
                     value={
                       <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[9px] font-bold text-primary">
+                        <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center crm-type-overline text-primary">
                           {event.assignedTo.name?.charAt(0).toUpperCase()}
                         </div>
                         {event.assignedTo.name}
@@ -132,7 +132,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
 
               {event.description && (
                 <div className="pt-4 border-t border-border/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-2">Notes</p>
+                  <p className="crm-type-overline text-muted-foreground/70 mb-2">Notes</p>
                   <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap bg-muted/40 rounded-xl p-4 border border-border/40">
                     {event.description}
                   </p>

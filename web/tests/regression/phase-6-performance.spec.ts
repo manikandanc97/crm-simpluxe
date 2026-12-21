@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { parseFile, resetSpreadsheetLoadersForTest } from "../../lib/bulk-import-utils";
+import { parseFile, resetSpreadsheetLoadersForTest } from "../../lib/import/bulk-import-utils";
 
 test.describe("Phase 6: Frontend Rendering, Network & Runtime Performance Regression", () => {
   test.use({ storageState: { cookies: [], origins: [] } });

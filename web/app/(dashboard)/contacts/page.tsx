@@ -65,13 +65,13 @@ const BulkImportModal = dynamic(
 );
 
 const LeadForm = dynamic(
-  () => import("@/features/forms/LeadForm").then((mod) => ({ default: mod.LeadForm })),
+  () => import("@/features/leads/components/LeadForm").then((mod) => ({ default: mod.LeadForm })),
   { loading: () => <FormSkeleton /> }
 );
 
 const CustomerForm = dynamic(
   () =>
-    import("@/features/forms/CustomerForm").then((mod) => ({
+    import("@/features/contacts/components/CustomerForm").then((mod) => ({
       default: mod.CustomerForm,
     })),
   { loading: () => <FormSkeleton /> }

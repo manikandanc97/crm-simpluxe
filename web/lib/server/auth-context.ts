@@ -141,7 +141,48 @@ function extractBearerToken(request: NextRequest): string | null {
   return match?.[1]?.trim() || null;
 }
 
-export async function verifySupabaseUser(request: NextRequest): Promise<SupabaseAuthUser> {
+function requiresLiveSupabaseUser(request: NextRequest): boolean {
+  const pathname = request.nextUrl.pathname;
+  if (AUTH_CACHE_SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    return true;
+  }
+  if (pathname === "/api/auth/me" && request.method !== "GET") {
+    return true;
+  }
+  return false;
+}
+
+function claimsToSupabaseUser(claims: Record<string, unknown>): SupabaseAuthUser {
+  const id = typeof claims.sub === "string" ? claims.sub : "";
+  const email = typeof claims.email === "string" ? claims.email : undefined;
+  const userMetadata =
+    claims.user_metadata && typeof claims.user_metadata === "object"
+      ? (claims.user_metadata as Record<string, unknown>)
+      : {};
+  const appMetadata =
+    claims.app_metadata && typeof claims.app_metadata === "object"
+      ? (claims.app_metadata as Record<string, unknown>)
+      : {};
+  const role = typeof claims.role === "string" ? claims.role : undefined;
+  const aud = typeof claims.aud === "string" ? claims.aud : "authenticated";
+  const phone = typeof claims.phone === "string" ? claims.phone : undefined;
+
+  return {
+    id,
+    email,
+    phone,
+    role,
+    aud,
+    app_metadata: appMetadata,
+    user_metadata: userMetadata,
+    created_at: "",
+  } as SupabaseAuthUser;
+}
+
+export async function verifySupabaseUser(
+  request: NextRequest,
+  options?: { live?: boolean }
+): Promise<SupabaseAuthUser> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const supabaseAnonKey =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -150,26 +191,43 @@ export async function verifySupabaseUser(request: NextRequest): Promise<Supabase
     throw new ApiError(500, "Supabase authentication is not configured.");
   }
 
+  const useLiveUser = options?.live ?? requiresLiveSupabaseUser(request);
   const bearerToken = extractBearerToken(request);
 
   if (bearerToken) {
     const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data, error } = await supabase.auth.getUser(bearerToken);
-    if (error || !data.user) {
+    if (useLiveUser) {
+      const { data, error } = await supabase.auth.getUser(bearerToken);
+      if (error || !data.user) {
+        throw new ApiError(401, "Invalid or expired authentication token.");
+      }
+      return data.user;
+    }
+
+    const { data, error } = await supabase.auth.getClaims(bearerToken);
+    if (error || !data?.claims?.sub) {
       throw new ApiError(401, "Invalid or expired authentication token.");
     }
-    return data.user;
+    return claimsToSupabaseUser(data.claims as Record<string, unknown>);
   }
 
   // Fallback to Supabase SSR session cookie
   const serverSupabase = await createServerSupabaseClient();
-  const { data, error } = await serverSupabase.auth.getUser();
-  if (error || !data.user) {
+  if (useLiveUser) {
+    const { data, error } = await serverSupabase.auth.getUser();
+    if (error || !data.user) {
+      throw new ApiError(401, "Authentication required.");
+    }
+    return data.user;
+  }
+
+  const { data, error } = await serverSupabase.auth.getClaims();
+  if (error || !data?.claims?.sub) {
     throw new ApiError(401, "Authentication required.");
   }
-  return data.user;
+  return claimsToSupabaseUser(data.claims as Record<string, unknown>);
 }
 
 const membershipInclude = {
@@ -237,7 +295,8 @@ export async function resolveVerifiedAuthPair(
     }
   }
 
-  const supabaseUser = await verifySupabaseUser(request);
+  const useLiveUser = Boolean(options?.skipCache) || requiresLiveSupabaseUser(request);
+  const supabaseUser = await verifySupabaseUser(request, { live: useLiveUser });
   const dbUser = await loadPrismaUserWithMemberships(supabaseUser);
 
   if (cacheKey && dbUser) {

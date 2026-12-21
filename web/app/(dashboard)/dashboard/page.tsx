@@ -2,9 +2,7 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 import { 
-  useDashboardInitializer,
   useDashboardData,
   useMeetings,
   useTasks,
@@ -109,7 +107,7 @@ const DashboardPage = () => {
   const activeTimeframe = useCRMStore(state => state.activeTimeframe);
   const setActiveTimeframe = useCRMStore(state => state.setActiveTimeframe);
 
-  const { isInitializing, dashboard } = useDashboardInitializer(activeTimeframe);
+  const dashboard = useDashboardData(activeTimeframe);
   const dashboardData = dashboard.data;
   const isDashboardLoading = dashboard.isLoading;
 
@@ -132,15 +130,6 @@ const DashboardPage = () => {
     isDashboardLoading,
     dashboardData,
   ]);
-
-
-  if (isInitializing) {
-    return (
-      <CRMPageContainer>
-        <DashboardSkeleton />
-      </CRMPageContainer>
-    );
-  }
 
   if (isWorkspaceEmpty) {
     return (

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { escapeCsvValue } from "@/lib/spreadsheet-security";
-import { triggerBlobDownload } from "@/lib/bulk-import-utils";
+import { escapeCsvValue } from "@/lib/import/spreadsheet-security";
+import { triggerBlobDownload } from "@/lib/import/bulk-import-utils";
 import { 
   BarChart3, 
   Download, 

@@ -22,7 +22,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 
 const DealForm = dynamic(
-  () => import("@/features/forms/DealForm").then((mod) => mod.DealForm)
+  () => import("@/features/deals/components/DealForm").then((mod) => mod.DealForm)
 );
 
 const DealContextualSettings = dynamic(

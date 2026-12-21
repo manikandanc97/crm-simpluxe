@@ -116,10 +116,23 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // refreshing the auth token
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Verify JWT claims locally via JWKS when asymmetric signing keys are enabled.
+  // getClaims() calls getSession() first to refresh expiring tokens via cookies
+  // and automatically falls back to getUser() on symmetric HS256 tokens.
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims()
+  let user: { id: string } | null = claimsData?.claims?.sub
+    ? { id: String(claimsData.claims.sub) }
+    : null
+
+  // If auth cookies exist but claims verification returned an error (e.g. expired
+  // token race or transient JWKS issue), fall back to live getUser() so SSR
+  // session refresh can complete without false /login redirects.
+  if (!user && hasAuthCookie && claimsError) {
+    const {
+      data: { user: liveUser },
+    } = await supabase.auth.getUser()
+    user = liveUser
+  }
 
   // Safety net (when cookies exist but user is invalid/null)
   if (!user && isOAuthFallback) {

@@ -42,7 +42,7 @@ import { CompaniesDataTable } from "@/features/companies/components/CompaniesDat
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 const CompanyForm = dynamic(
-  () => import("@/features/forms/CompanyForm").then((mod) => ({ default: mod.CompanyForm })),
+  () => import("@/features/companies/components/CompanyForm").then((mod) => ({ default: mod.CompanyForm })),
   { loading: () => <FormSkeleton /> }
 );
 

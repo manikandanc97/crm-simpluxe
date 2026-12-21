@@ -11,8 +11,8 @@ import {
   resetSpreadsheetLoadersForTest,
   sanitizeCsvCell,
   validateSpreadsheetFile,
-} from "../../lib/bulk-import-utils";
-import { escapeCsvValue } from "../../lib/spreadsheet-security";
+} from "../../lib/import/bulk-import-utils";
+import { escapeCsvValue } from "../../lib/import/spreadsheet-security";
 
 interface CapturedDownload {
   filename: string;

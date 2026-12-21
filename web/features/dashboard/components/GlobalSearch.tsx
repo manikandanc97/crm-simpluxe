@@ -6,6 +6,8 @@ import { Command as CommandIcon, Search, User, Building, CheckSquare, KanbanSqua
 import { useGlobalSearch } from "@/shared/hooks/use-dashboard";
 import { GlobalSearchResult } from "@/shared/lib/api/crm";
 import { AppIcon } from "@/shared/components/icons/app-icon";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 
 export default function GlobalSearch() {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,17 +83,17 @@ export default function GlobalSearch() {
             />
             <span className="text-sidebar-foreground/60 group-hover:text-sidebar-foreground text-xs md:text-sm font-medium tracking-tight truncate">Search leads, customers, tasks...</span>
           </div>
-          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-sidebar-foreground/50 bg-background/60 rounded-md border border-sidebar-border/60">
+          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 crm-type-overline text-sidebar-foreground/50 bg-background/60 rounded-md border border-sidebar-border/60">
             <CommandIcon className="w-2.5 h-2.5" /> K
           </kbd>
         </button>
       ) : (
         <div className="w-full flex items-center bg-background border border-primary px-3 h-9 rounded-lg shadow-[0_0_0_3px_rgba(var(--primary),0.12)] outline-none relative z-50">
           <AppIcon icon={Search} name="search" size={15} className="text-primary shrink-0" />
-          <input
+          <Input
             ref={inputRef}
             autoFocus
-            className="flex-1 bg-transparent border-none outline-none px-2.5 text-xs md:text-sm font-medium placeholder:text-muted-foreground"
+            className="flex-1 h-full bg-transparent border-0 shadow-none outline-none px-2.5 text-xs md:text-sm font-medium placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent"
             placeholder="Type to search..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -101,19 +103,21 @@ export default function GlobalSearch() {
             <Loader2 className="w-4 h-4 text-muted-foreground animate-spin shrink-0" />
           )}
           {query && !isFetching && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => {
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="text-muted-foreground hover:text-foreground focus:outline-none shrink-0"
+              className="size-6 text-muted-foreground hover:text-foreground shrink-0"
             >
               <X className="w-4 h-4" />
               <span className="sr-only">Clear search</span>
-            </button>
+            </Button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-muted-foreground bg-muted/50 rounded-md ml-2 cursor-pointer hover:bg-muted" onClick={() => setIsOpen(false)}>
+          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 crm-type-overline font-medium text-muted-foreground bg-muted/50 rounded-md ml-2 cursor-pointer hover:bg-muted" onClick={() => setIsOpen(false)}>
             ESC
           </kbd>
         </div>
@@ -177,7 +181,7 @@ export default function GlobalSearch() {
                         {highlightText(result.subtitle)}
                       </div>
                     </div>
-                    <span className="text-[10px] font-medium text-muted-foreground uppercase bg-muted/50 px-1.5 py-0.5 rounded">
+                    <span className="crm-type-overline font-medium text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                       {result.type}
                     </span>
                   </button>

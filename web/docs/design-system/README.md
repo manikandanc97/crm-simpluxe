@@ -30,7 +30,7 @@ ALL UI SCREENS
 ## 2. Directory Hierarchy
 
 ```
-web/design-system/
+web/docs/design-system/
 ├── README.md          # System overview, philosophy & architectural principles
 ├── tokens.md          # Canonical token catalog, CSS variables & @theme bindings
 ├── colors.md          # Semantic color palette, contrast standards & accent engine

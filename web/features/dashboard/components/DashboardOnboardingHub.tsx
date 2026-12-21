@@ -21,7 +21,7 @@ const BulkImportModal = dynamic(
 );
 
 const LeadForm = dynamic(
-  () => import("@/features/forms/LeadForm").then((mod) => ({ default: mod.LeadForm })),
+  () => import("@/features/leads/components/LeadForm").then((mod) => ({ default: mod.LeadForm })),
   { loading: () => <FormSkeleton /> }
 );
 

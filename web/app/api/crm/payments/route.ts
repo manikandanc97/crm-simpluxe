@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   formatCurrency,
-  getTenantCurrency,
   parsePagination,
   toNumber,
 } from "@/lib/server/crm/formatters";
@@ -27,7 +26,8 @@ export async function GET(request: NextRequest) {
       ...(status ? { status } : {}),
     };
 
-    const [payments, total, currency] = await Promise.all([
+    const currency = ctx.tenantUser.tenant.currency || "INR";
+    const [payments, total] = await Promise.all([
       prisma.payment.findMany({
         where,
         orderBy: { paymentDate: "desc" },
@@ -49,7 +49,6 @@ export async function GET(request: NextRequest) {
         },
       }),
       prisma.payment.count({ where }),
-      getTenantCurrency(ctx.tenantId),
     ]);
 
     return NextResponse.json({

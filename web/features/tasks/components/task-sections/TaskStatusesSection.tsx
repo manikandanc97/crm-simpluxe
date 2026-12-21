@@ -132,7 +132,7 @@ export function TaskStatusesSection({
                         autoFocus
                       />
                       <Select value={editingStatusColor} onValueChange={setEditingStatusColor}>
-                        <SelectTrigger className="w-24 h-7 text-[11px]">
+                        <SelectTrigger className="w-24 h-7 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -157,22 +157,22 @@ export function TaskStatusesSection({
                     <div className="flex items-center gap-2 truncate">
                       <span className="font-semibold text-foreground truncate">{st.name}</span>
                       {st.isTerminal && (
-                        <Badge variant="outline" className="text-[9.5px] py-0 px-1.5 border-success/30 bg-success/10 text-success shrink-0 font-medium">
+                        <Badge variant="outline" className="crm-type-caption py-0 px-1.5 border-success/30 bg-success/10 text-success shrink-0 font-medium">
                           Terminal
                         </Badge>
                       )}
                       {st.isSystem ? (
-                        <Badge variant="outline" className="text-[9.5px] py-0 px-1.5 border-info/30 bg-info/10 text-info shrink-0 font-medium">
+                        <Badge variant="outline" className="crm-type-caption py-0 px-1.5 border-info/30 bg-info/10 text-info shrink-0 font-medium">
                           System Core
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[9.5px] py-0 px-1.5 border-primary/30 bg-primary/10 text-primary shrink-0 font-medium">
+                        <Badge variant="outline" className="crm-type-caption py-0 px-1.5 border-primary/30 bg-primary/10 text-primary shrink-0 font-medium">
                           Custom
                         </Badge>
                       )}
-                      <span className="text-[10px] text-muted-foreground/70 font-mono hidden md:inline">[{st.key}]</span>
+                      <span className="crm-type-caption text-muted-foreground/70 font-mono hidden md:inline">[{st.key}]</span>
                       {usage > 0 && (
-                        <span className="text-[10.5px] text-muted-foreground">
+                        <span className="crm-type-caption text-muted-foreground">
                           ({usage} {usage === 1 ? "task" : "tasks"})
                         </span>
                       )}
@@ -193,7 +193,7 @@ export function TaskStatusesSection({
                     </Button>
                   )}
                   <div className="flex items-center gap-1.5 pl-1 border-l border-border/50">
-                    <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                    <span className="crm-type-caption text-muted-foreground hidden sm:inline">
                       {st.active ? "Active" : "Archived"}
                     </span>
                     <Switch
@@ -222,7 +222,7 @@ export function TaskStatusesSection({
 
         {isAdmin && (
           <form onSubmit={onAddStatus} className="mt-3.5 p-3 rounded-xl border border-border/60 bg-muted/20 space-y-2.5">
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <div className="crm-type-overline text-muted-foreground">
               Add Custom Status
             </div>
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">

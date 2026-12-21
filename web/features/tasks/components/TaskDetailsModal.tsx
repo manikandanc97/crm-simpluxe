@@ -242,7 +242,7 @@ const TaskDetailsModal = ({
             <Badge
               key="category"
               variant="outline"
-              className="border-border/70 bg-background/60 text-[10px] font-semibold uppercase tracking-wide"
+              className="border-border/70 bg-background/60 crm-type-overline"
             >
               {task.category ?? "General"}
             </Badge>,
@@ -250,7 +250,7 @@ const TaskDetailsModal = ({
               <Badge
                 key="urgent"
                 variant="destructive"
-                className="text-[10px] font-semibold uppercase tracking-wide"
+                className="crm-type-overline"
               >
                 Urgent
               </Badge>
@@ -277,10 +277,11 @@ const TaskDetailsModal = ({
               value: (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild disabled={!canReassign}>
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
                       className={cn(
-                        "inline-flex items-center gap-1.5 font-semibold text-foreground underline-offset-2 hover:underline focus-visible:outline-none",
+                        "h-auto p-0 inline-flex items-center gap-1.5 font-semibold text-foreground underline-offset-2 hover:underline focus-visible:outline-none text-xs",
                         canReassign ? "cursor-pointer" : "cursor-default"
                       )}
                     >
@@ -288,7 +289,7 @@ const TaskDetailsModal = ({
                       {isAssigning && (
                         <Loader2 className="size-3 animate-spin text-muted-foreground" />
                       )}
-                    </button>
+                    </Button>
                   </DropdownMenuTrigger>
                   {canReassign && (
                     <DropdownMenuContent align="start" className="w-48 p-1">
@@ -399,7 +400,7 @@ const TaskDetailsModal = ({
 
                 {task.aiSummary && (
                   <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-primary">
+                    <p className="crm-type-overline text-primary">
                       AI Summary
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-foreground/80">
@@ -414,7 +415,7 @@ const TaskDetailsModal = ({
                       <Badge
                         key={tag}
                         variant="secondary"
-                        className="border-border/70 bg-muted/60 text-[10px] font-medium"
+                        className="border-border/70 bg-muted/60 crm-type-caption font-medium"
                       >
                         #{tag}
                       </Badge>
@@ -596,7 +597,7 @@ interface StatTileProps {
 const StatTile = ({ label, value, icon: Icon }: StatTileProps) => (
   <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
     <div className="mb-1.5 flex items-center justify-between">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <span className="crm-type-overline text-muted-foreground">
         {label}
       </span>
       <Icon className="size-3.5 text-muted-foreground" />

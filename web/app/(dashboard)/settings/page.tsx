@@ -15,7 +15,7 @@ import {
   resolveCanonicalSectionId,
   isSectionAuthorized,
   getAuthorizedSettingsNav,
-} from "@/features/settings/lib/settings-nav-config";
+} from "@/features/settings/constants/settings-nav-config";
 
 const SettingsPage = () => {
   const router = useRouter();

@@ -255,7 +255,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                 <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground">
                   {isRecoveryMode ? "Use Backup Recovery Code" : title}
                 </DialogTitle>
-                <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <span className="crm-type-overline font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
                   AAL2 CORE
                 </span>
               </div>
@@ -289,7 +289,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
               <div className="space-y-3.5 rounded-xl border border-border/80 bg-muted/20 p-4">
                 {/* QR Code Container */}
                 <div className="flex flex-col items-center justify-center gap-2">
-                  <div className="p-3 bg-white rounded-xl shadow-md border border-slate-200 flex items-center justify-center">
+                  <div className="p-3 bg-white rounded-xl shadow-md border border-border flex items-center justify-center">
                     {enrollData.qrCode ? (
                       renderQrCode(enrollData.qrCode)
                     ) : (
@@ -298,7 +298,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground font-medium text-center">
+                  <p className="crm-type-caption text-muted-foreground font-medium text-center">
                     Point your authenticator camera at the QR code
                   </p>
                 </div>
@@ -306,7 +306,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                 {/* Secret manual entry */}
                 <div className="space-y-1.5 pt-1 border-t border-border/60">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[11px] font-semibold text-muted-foreground">
+                    <span className="crm-type-caption font-semibold text-muted-foreground">
                       Can&apos;t scan QR? Manual Key:
                     </span>
                     <Button
@@ -314,7 +314,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                       variant="ghost"
                       size="sm"
                       onClick={handleCopySecret}
-                      className="h-6 px-2 text-[11px] text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10 gap-1"
+                      className="h-6 px-2 crm-type-caption text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10 gap-1"
                     >
                       {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                       <span>{copied ? "Copied!" : "Copy Key"}</span>
@@ -339,7 +339,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                     ? "Enter 6-Digit Code from Authenticator"
                     : "6-Digit Authenticator Security Code"}
                 </label>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                <span className="crm-type-overline text-muted-foreground">
                   {isRecoveryMode ? "Recovery Code" : "TOTP"}
                 </span>
               </div>
@@ -377,14 +377,16 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
               </Button>
 
               {mode === "verify" && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     setIsRecoveryMode(!isRecoveryMode);
                     setCode("");
                     setError(null);
                   }}
-                  className="text-[11px] text-muted-foreground hover:text-emerald-600 transition-colors font-medium text-center py-1 flex items-center justify-center gap-1.5"
+                  className="crm-type-caption text-muted-foreground hover:text-emerald-600 hover:bg-transparent transition-colors font-medium text-center py-1 h-auto gap-1.5"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>
@@ -392,7 +394,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                       ? "Back to Authenticator App Code"
                       : "Lost your authenticator device? Use a backup recovery code"}
                   </span>
-                </button>
+                </Button>
               )}
             </div>
           </form>

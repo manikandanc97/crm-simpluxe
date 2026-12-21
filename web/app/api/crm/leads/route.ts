@@ -4,7 +4,6 @@ import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   formatCurrency,
   getStatusLabel,
-  getTenantCurrency,
   LEAD_STATUS_LABELS,
   parsePagination,
   toNumber,
@@ -35,7 +34,7 @@ export async function GET(request: NextRequest) {
       request.nextUrl.searchParams.get("status")?.trim() ||
       "";
 
-    const currency = await getTenantCurrency(ctx.tenantId);
+    const currency = ctx.tenantUser.tenant.currency || "INR";
 
     const where: Prisma.LeadWhereInput = {
       tenantId: ctx.tenantId,

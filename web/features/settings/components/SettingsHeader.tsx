@@ -1,6 +1,6 @@
 import React, { memo } from "react";
 import { CRMPageHeader } from "@/shared/components/crm/CRMPageHeader";
-import { getSettingsItemMetadata } from "../lib/settings-nav-config";
+import { getSettingsItemMetadata } from "../constants/settings-nav-config";
 
 interface SettingsHeaderProps {
   activeSection: string;

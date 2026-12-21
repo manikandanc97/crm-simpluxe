@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuotations } from "@/shared/hooks/use-crm";
-import { QuoteForm } from "@/features/forms/QuoteForm";
+import { QuoteForm } from "@/features/quotations/components/QuoteForm";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { FileText } from "lucide-react";
 import { Button } from "@/shared/ui/button";

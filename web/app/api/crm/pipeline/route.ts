@@ -7,7 +7,6 @@ import {
   formatDate,
   formatPercentage,
   formatRelativeDate,
-  getTenantCurrency,
   toNumber,
 } from "@/lib/server/crm/formatters";
 import { decryptField } from "@/lib/server/encryption";
@@ -20,7 +19,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
-    const currency = await getTenantCurrency(ctx.tenantId);
+    const currency = ctx.tenantUser.tenant.currency || "INR";
 
     const deals = await prisma.deal.findMany({
       where: { tenantId: ctx.tenantId, deletedAt: null },
@@ -44,6 +43,8 @@ export async function GET(request: NextRequest) {
 
     // Normalize legacy encrypted names and stale deal stages purely in memory
     // so GET remains read-only and never triggers write-on-read amplification.
+    // Cache decrypted names per deal id so decryptField is called at most once per deal.
+    const decryptedDealNames = new Map<string, string>();
     for (const d of deals) {
       if (d.name && d.name.length > 20) {
         const nameToDecrypt = d.name.endsWith(" Deal")
@@ -56,6 +57,7 @@ export async function GET(request: NextRequest) {
               ? `${decrypted} Deal`
               : decrypted;
           }
+          decryptedDealNames.set(d.id, d.name);
         }
       }
 
@@ -173,13 +175,19 @@ export async function GET(request: NextRequest) {
           ? expectedCloseDate
           : new Date(expectedCloseDate);
 
-      let displayName = deal.name;
       const nameToDecrypt = deal.name.endsWith(" Deal")
         ? deal.name.slice(0, -5)
         : deal.name;
-      const dec = decryptField(nameToDecrypt);
-      if (dec && dec !== nameToDecrypt) {
-        displayName = deal.name.endsWith(" Deal") ? `${dec} Deal` : dec;
+      let displayName = decryptedDealNames.get(deal.id);
+      if (displayName === undefined) {
+        const dec = decryptField(nameToDecrypt);
+        displayName =
+          dec && dec !== nameToDecrypt
+            ? deal.name.endsWith(" Deal")
+              ? `${dec} Deal`
+              : dec
+            : deal.name;
+        decryptedDealNames.set(deal.id, displayName);
       }
 
       if (

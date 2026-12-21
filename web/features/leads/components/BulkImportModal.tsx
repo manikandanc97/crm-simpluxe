@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { toast } from "sonner";
-import { parseFile, IMPORT_TEMPLATE_HEADERS } from "@/lib/bulk-import-utils";
+import { parseFile, IMPORT_TEMPLATE_HEADERS } from "@/lib/import/bulk-import-utils";
 import client from "@/shared/lib/api/client";
 import { AnimatePresence } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";

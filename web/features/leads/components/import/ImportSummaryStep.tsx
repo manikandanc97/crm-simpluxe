@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
-import { downloadFailedRows } from "@/lib/bulk-import-utils";
+import { downloadFailedRows } from "@/lib/import/bulk-import-utils";
 import { ImportSummaryData, slideVariants } from "./import-types";
 
 interface ImportSummaryStepProps {

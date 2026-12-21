@@ -19,13 +19,17 @@ export async function GET(request: NextRequest) {
     }
 
     const sp = request.nextUrl.searchParams;
-    const data = await getReportsData(ctx.tenantId, {
-      startDate: sp.get("startDate") || undefined,
-      endDate: sp.get("endDate") || undefined,
-      assignedToId: sp.get("assignedToId") || undefined,
-      teamId: sp.get("teamId") || undefined,
-      pipeline: sp.get("pipeline") || undefined,
-    });
+    const data = await getReportsData(
+      ctx.tenantId,
+      {
+        startDate: sp.get("startDate") || undefined,
+        endDate: sp.get("endDate") || undefined,
+        assignedToId: sp.get("assignedToId") || undefined,
+        teamId: sp.get("teamId") || undefined,
+        pipeline: sp.get("pipeline") || undefined,
+      },
+      ctx.tenantUser.tenant.currency || "INR"
+    );
 
     return NextResponse.json({ success: true, data });
   } catch (error) {

@@ -43,10 +43,10 @@ export function TaskChecklistTab({
       {/* Subtask Checklist */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+          <Label className="crm-type-overline text-muted-foreground">
             Subtasks
           </Label>
-          <span className="text-[11px] font-bold text-muted-foreground">
+          <span className="crm-type-caption font-bold text-muted-foreground">
             {checklistFields.length}{" "}
             {checklistFields.length === 1 ? "item" : "items"}
           </span>
@@ -89,14 +89,16 @@ export function TaskChecklistTab({
                   {item.title}
                 </span>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => onRemoveChecklist(idx)}
                 aria-label="Delete subtask"
-                className="opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                className="size-6 opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive hover:bg-transparent transition-opacity shrink-0"
               >
                 <Trash2 className="size-3.5" />
-              </button>
+              </Button>
             </div>
           ))}
           {checklistFields.length === 0 && (
@@ -109,7 +111,7 @@ export function TaskChecklistTab({
 
       {/* Attachments */}
       <div className="space-y-2.5 pt-4 border-t border-border">
-        <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+        <Label className="crm-type-overline text-muted-foreground flex items-center gap-1.5">
           <Paperclip className="size-3.5" /> Attachments
         </Label>
 
@@ -140,18 +142,20 @@ export function TaskChecklistTab({
                   <span className="text-xs font-medium text-foreground truncate">
                     {att.fileName}
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">
+                  <span className="crm-type-caption text-muted-foreground shrink-0">
                     {Math.round(att.fileSize / 1024)} KB
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => onRemoveAttachment(att.id)}
                   aria-label="Remove attachment"
-                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                  className="size-6 opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive hover:bg-transparent transition-opacity shrink-0"
                 >
                   <X className="size-3.5" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

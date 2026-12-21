@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import client from "@/shared/lib/api/client";
+import React, { useState, useMemo } from "react";
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, addDays, subDays } from "date-fns";
 import { CalendarHeader } from "@/features/calendar/components/CalendarHeader";
 import { CalendarSidebar } from "@/features/calendar/components/CalendarSidebar";
@@ -11,49 +10,37 @@ import { EventModal } from "@/features/calendar/components/EventModal";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
 import { toast } from "sonner";
 import { CalendarSkeleton } from "@/features/calendar/components/CalendarSkeleton";
+import {
+  useCalendarEvents,
+  useDeleteCalendarEvent,
+  type CalendarEventRecord,
+} from "@/features/calendar/hooks/use-calendar-events";
 
 type ViewType = "month" | "week" | "day" | "agenda";
 
 export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<ViewType>("month");
-  const [events, setEvents] = useState<ReturnType<typeof JSON.parse>[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedEvent, setSelectedEvent] = useState<ReturnType<typeof JSON.parse> | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEventRecord | null>(null);
   const [filters, setFilters] = useState<CalendarFilters>({ meetings: true, calls: true, tasks: true, leaves: true });
 
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      let start: Date, end: Date;
-      if (view === "month") {
-        start = startOfWeek(startOfMonth(currentDate));
-        end = endOfWeek(endOfMonth(currentDate));
-      } else if (view === "agenda") {
-        start = currentDate;
-        end = addMonths(currentDate, 3);
-      } else {
-        start = subDays(currentDate, 7);
-        end = addDays(currentDate, 30);
-      }
-
-      const res = await client.get(`/crm/calendar?start=${start.toISOString()}&end=${end.toISOString()}`);
-      const data = res.data?.data || res.data;
-      setEvents(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not load calendar events.");
-      setEvents([]);
-    } finally {
-      setLoading(false);
+  const { startIso, endIso } = useMemo(() => {
+    let start: Date, end: Date;
+    if (view === "month") {
+      start = startOfWeek(startOfMonth(currentDate));
+      end = endOfWeek(endOfMonth(currentDate));
+    } else if (view === "agenda") {
+      start = currentDate;
+      end = addMonths(currentDate, 3);
+    } else {
+      start = subDays(currentDate, 7);
+      end = addDays(currentDate, 30);
     }
-  };
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchEvents();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return { startIso: start.toISOString(), endIso: end.toISOString() };
   }, [currentDate, view]);
+
+  const { data: events = [], isLoading: loading } = useCalendarEvents(startIso, endIso);
+  const { mutateAsync: deleteEvent } = useDeleteCalendarEvent();
 
   const filteredEvents = useMemo(() => {
     return events.filter(e => {
@@ -82,10 +69,9 @@ export default function CalendarPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await client.delete(`/crm/calendar/${id}`);
+      await deleteEvent(id);
       toast.success("Event deleted");
       setSelectedEvent(null);
-      fetchEvents();
     } catch {
       toast.error("Failed to delete event.");
     }

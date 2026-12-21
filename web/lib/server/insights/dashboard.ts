@@ -16,8 +16,12 @@ function getMonthRanges() {
   return { currentMonthStart, previousMonthStart, nextMonthStart };
 }
 
-export async function getDashboardData(tenantId: string, timeframe = "month") {
-  const currency = await getTenantCurrency(tenantId);
+export async function getDashboardData(
+  tenantId: string,
+  timeframe = "month",
+  currencyOverride?: string
+) {
+  const currency = currencyOverride || (await getTenantCurrency(tenantId));
 
   const now = new Date();
   let currentStart = new Date(now);

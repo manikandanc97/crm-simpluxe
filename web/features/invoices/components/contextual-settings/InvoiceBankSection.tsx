@@ -127,12 +127,12 @@ export function InvoiceBankSection({
                       {account.bankName || "Unnamed Bank"}
                     </span>
                     {account.isPrimary && (
-                      <Badge className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0 bg-emerald-600 text-white hover:bg-emerald-600">
+                      <Badge className="crm-type-overline px-1.5 py-0 bg-emerald-600 text-white hover:bg-emerald-600">
                         Primary Payout
                       </Badge>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="crm-type-caption text-muted-foreground">
                     A/C Name: {account.accountHolderName || legalName || "Organization"}
                   </p>
                 </div>
@@ -154,7 +154,7 @@ export function InvoiceBankSection({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSetPrimaryBank(account.id)}
-                      className="text-[11px] h-7 px-2 text-primary hover:text-primary font-semibold"
+                      className="crm-type-caption h-7 px-2 text-primary hover:text-primary font-semibold"
                     >
                       Set Primary
                     </Button>
@@ -175,17 +175,17 @@ export function InvoiceBankSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-border/50 text-xs">
                 <div>
-                  <span className="text-[10.5px] text-muted-foreground block">Account Number</span>
+                  <span className="crm-type-caption text-muted-foreground block">Account Number</span>
                   <span className="font-mono font-bold text-foreground">
                     {showAccountMask ? maskAccountNumber(account.accountNumber) : account.accountNumber || "Not Set"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-muted-foreground block">IFSC Code</span>
+                  <span className="crm-type-caption text-muted-foreground block">IFSC Code</span>
                   <span className="font-mono font-bold text-foreground">{account.ifscCode || "Not Set"}</span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-muted-foreground block">UPI VPA</span>
+                  <span className="crm-type-caption text-muted-foreground block">UPI VPA</span>
                   <span className="font-mono text-primary font-semibold truncate block">
                     {account.upiId || "Not Configured"}
                   </span>
@@ -291,12 +291,12 @@ export function InvoiceBankSection({
                 <QrCode className="w-4 h-4 text-primary" />
                 <div>
                   <p className="font-semibold text-foreground">Active UPI VPA for Invoices</p>
-                  <p className="font-mono text-muted-foreground text-[11px]">
+                  <p className="font-mono text-muted-foreground crm-type-caption">
                     {primaryBank?.upiId || "No UPI ID set for primary bank account"}
                   </p>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary">
+              <Badge variant="outline" className="crm-type-caption font-mono border-primary/30 text-primary">
                 upi://pay format
               </Badge>
             </div>

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronsUpDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip";
+import { Button } from "@/shared/ui/button";
 import { ClixProIcon } from "@/shared/ui/logo";
 import { type NavItem, isNavRouteActive } from "@/shared/lib/auth/rbac";
 import { useAutoFadeScrollbar } from "@/shared/hooks/use-auto-fade-scrollbar";
@@ -86,13 +87,13 @@ export function BaseSidebarContent({
                   {header.badgeElement ? (
                     header.badgeElement
                   ) : header.badge ? (
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider inline-flex items-center gap-1 ${header.badge.className || themeClasses.badge}`}>
+                    <span className={`crm-type-overline px-1.5 py-0.5 rounded-sm inline-flex items-center gap-1 ${header.badge.className || themeClasses.badge}`}>
                       {BadgeIcon && <BadgeIcon className="w-2.5 h-2.5" />}
                       {header.badge.text}
                     </span>
                   ) : null}
                   {header.subtitle && (
-                    <span className="text-sidebar-foreground/50 text-[11px] font-medium truncate max-w-[85px]">
+                    <span className="text-sidebar-foreground/50 crm-type-caption font-medium truncate max-w-[85px]">
                       {header.subtitle}
                     </span>
                   )}
@@ -113,7 +114,7 @@ export function BaseSidebarContent({
               <div key={group.label || groupIdx} className={groupIdx > 0 ? "mt-4" : ""}>
                 {group.label && (
                   <div className="px-3 mb-1.5">
-                    <h4 className="text-[11px] font-semibold text-sidebar-foreground/40 uppercase tracking-wider">
+                    <h4 className="crm-type-caption font-semibold text-sidebar-foreground/40 uppercase tracking-wider">
                       {group.label}
                     </h4>
                   </div>
@@ -203,20 +204,20 @@ export function BaseSidebarContent({
                   transition={{ duration: 0.15 }}
                   className="min-w-0"
                 >
-                  <h1 className="text-sidebar-foreground font-bold text-[13.5px] tracking-tight leading-tight truncate max-w-[130px] capitalize">
+                  <h1 className="text-sidebar-foreground font-bold text-sm tracking-tight leading-tight truncate max-w-[130px] capitalize">
                     {header.title}
                   </h1>
                   <div className="flex items-center mt-0.5 gap-1.5 flex-wrap">
                     {header.badgeElement ? (
                       header.badgeElement
                     ) : header.badge ? (
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider inline-flex items-center gap-1 ${header.badge.className || themeClasses.badge}`}>
+                      <span className={`crm-type-overline px-1.5 py-0.5 rounded-sm inline-flex items-center gap-1 ${header.badge.className || themeClasses.badge}`}>
                         {BadgeIcon && <BadgeIcon className="w-2.5 h-2.5" />}
                         {header.badge.text}
                       </span>
                     ) : null}
                     {header.subtitle && (
-                      <span className="text-sidebar-foreground/50 text-[10.5px] font-medium truncate">
+                      <span className="text-sidebar-foreground/50 crm-type-caption font-medium truncate">
                         {header.subtitle}
                       </span>
                     )}
@@ -226,13 +227,16 @@ export function BaseSidebarContent({
             </div>
             {/* Collapse Toggle */}
             {onToggleCollapse && (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={onToggleCollapse}
                 aria-label="Collapse Sidebar"
-                className={`shrink-0 flex items-center justify-center w-6.5 h-6.5 rounded-lg transition-all duration-200 cursor-pointer ${themeClasses.toggleBtn}`}
+                className={`shrink-0 w-6.5 h-6.5 rounded-lg transition-all duration-200 cursor-pointer ${themeClasses.toggleBtn}`}
               >
                 <ChevronLeft className="w-4 h-4" />
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -254,7 +258,7 @@ export function BaseSidebarContent({
                       exit={{ opacity: 0 }}
                       className="px-2 mb-1.5"
                     >
-                      <h4 className="text-[10.5px] font-semibold text-sidebar-foreground/45 uppercase tracking-wider">
+                      <h4 className="crm-type-caption font-semibold text-sidebar-foreground/45 uppercase tracking-wider">
                         {group.label}
                       </h4>
                     </motion.div>

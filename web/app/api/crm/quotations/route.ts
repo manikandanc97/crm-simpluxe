@@ -4,7 +4,6 @@ import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   formatCurrency,
   formatDate,
-  getTenantCurrency,
   parsePagination,
   toNumber,
 } from "@/lib/server/crm/formatters";
@@ -56,7 +55,8 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const [quotations, total, currency, allStats] = await Promise.all([
+    const currency = ctx.tenantUser.tenant.currency || "INR";
+    const [quotations, total, allStats] = await Promise.all([
       prisma.quotation.findMany({
         where,
         include: {
@@ -75,7 +75,6 @@ export async function GET(request: NextRequest) {
         take: limit,
       }),
       prisma.quotation.count({ where }),
-      getTenantCurrency(ctx.tenantId),
       prisma.quotation.groupBy({
         by: ["status"],
         where: scopeWhere,

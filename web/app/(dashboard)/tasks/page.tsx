@@ -46,7 +46,7 @@ const TaskModal = dynamic(
 );
 
 const MeetingForm = dynamic(
-  () => import("@/features/forms/MeetingForm").then((mod) => mod.MeetingForm)
+  () => import("@/features/calendar/components/MeetingForm").then((mod) => mod.MeetingForm)
 );
 
 // Lazy-loaded: TaskDetailsModal is only needed when a row is opened

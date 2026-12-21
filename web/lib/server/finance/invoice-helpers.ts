@@ -146,7 +146,7 @@ export const INVOICE_LIST_SELECT = {
   company: { select: { id: true, name: true } },
   deal: { select: { id: true, name: true } },
   quotation: { select: { id: true, quoteNumber: true } },
-  payments: { select: { id: true } },
+  _count: { select: { payments: true } },
 } satisfies Prisma.InvoiceSelect;
 
 export async function getInvoiceByIdForTenant(tenantId: string, id: string) {

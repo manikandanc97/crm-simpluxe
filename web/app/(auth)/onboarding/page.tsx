@@ -199,7 +199,7 @@ export default function OnboardingPage() {
                   className="inline-block w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm"
                   style={{ backgroundColor: detectedColor }}
                 />
-                <span className="font-mono text-[11px] font-semibold text-foreground uppercase">
+                <span className="font-mono crm-type-caption font-semibold text-foreground uppercase">
                   {detectedColor}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export default function OnboardingPage() {
                 <p className="text-xs font-bold text-foreground truncate">
                   {logoFile?.name || "logo.png"}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="crm-type-caption text-muted-foreground mt-0.5">
                   {logoFile ? `${(logoFile.size / 1024).toFixed(1)} KB` : "Selected"} • Dominant brand color will be extracted
                 </p>
                 <div className="flex items-center gap-2 mt-1.5">
@@ -238,7 +238,7 @@ export default function OnboardingPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 text-[11px] px-2.5 rounded-lg"
+                    className="h-7 text-xs px-2.5 rounded-lg"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={loading}
                   >
@@ -249,7 +249,7 @@ export default function OnboardingPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 text-[11px] px-2.5 rounded-lg"
+                    className="h-7 text-xs px-2.5 rounded-lg"
                     onClick={handleOpenCropForCurrentLogo}
                     disabled={loading}
                   >
@@ -260,7 +260,7 @@ export default function OnboardingPage() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-7 text-[11px] px-2 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-500/10"
+                    className="h-7 text-xs px-2 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-500/10"
                     onClick={handleRemoveLogo}
                     disabled={loading}
                   >
@@ -289,7 +289,7 @@ export default function OnboardingPage() {
                 <p className="text-xs font-semibold text-foreground">
                   Click to upload or drag and drop
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="crm-type-caption text-muted-foreground mt-0.5">
                   PNG, JPG, or WebP (max. 5MB)
                 </p>
               </div>

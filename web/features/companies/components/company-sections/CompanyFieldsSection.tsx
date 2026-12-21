@@ -46,20 +46,20 @@ export function CompanyFieldsSection({
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] py-0 px-1.5 h-4 font-medium text-muted-foreground"
+                    className="crm-type-caption py-0 px-1.5 h-4 font-medium text-muted-foreground"
                   >
                     {field.type}
                   </Badge>
                   {field.systemLocked && (
                     <Badge
                       variant="secondary"
-                      className="text-[10px] py-0 px-1.5 h-4 gap-1 bg-muted font-semibold text-muted-foreground"
+                      className="crm-type-caption py-0 px-1.5 h-4 gap-1 bg-muted font-semibold text-muted-foreground"
                     >
                       <Lock className="w-2.5 h-2.5" /> System Core
                     </Badge>
                   )}
                 </div>
-                <p className="text-[11.5px] text-muted-foreground leading-normal">
+                <p className="text-xs text-muted-foreground leading-normal">
                   {field.description}
                 </p>
               </div>
@@ -68,7 +68,7 @@ export function CompanyFieldsSection({
                 {field.systemLocked ? (
                   <Badge
                     variant="outline"
-                    className="text-[10px] text-muted-foreground border-border/70"
+                    className="crm-type-caption text-muted-foreground border-border/70"
                   >
                     Always Visible
                   </Badge>
@@ -104,7 +104,7 @@ export function CompanyFieldsSection({
         {customFields.length === 0 ? (
           <div className="text-center py-6 border border-dashed border-border/70 rounded-lg text-muted-foreground text-xs">
             <p>No custom fields defined.</p>
-            <p className="text-[11px] text-muted-foreground/80 mt-0.5">
+            <p className="crm-type-caption text-muted-foreground/80 mt-0.5">
               Click &quot;+ Add Custom Field&quot; to capture custom data points.
             </p>
           </div>
@@ -120,17 +120,17 @@ export function CompanyFieldsSection({
                     <span className="font-semibold text-foreground">
                       {cf.name}
                     </span>
-                    <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 uppercase">
+                    <Badge variant="outline" className="crm-type-overline py-0 px-1.5 h-4">
                       {cf.type}
                     </Badge>
                     {cf.required && (
-                      <Badge variant="destructive" className="text-[10px] py-0 px-1.5 h-4">
+                      <Badge variant="destructive" className="crm-type-caption py-0 px-1.5 h-4">
                         Required
                       </Badge>
                     )}
                   </div>
                   {cf.options && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="crm-type-caption text-muted-foreground">
                       Options: {cf.options}
                     </p>
                   )}
