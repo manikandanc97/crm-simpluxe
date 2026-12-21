@@ -8,32 +8,25 @@ test.describe("Phase 6: Frontend Rendering, Network & Runtime Performance Regres
     resetSpreadsheetLoadersForTest();
   });
 
-  test("brand logo WebP assets are accessible, valid, and significantly smaller than legacy PNGs", async ({
+  test("brand logo renders inline crm.simpluxe mark without legacy image asset requests", async ({
     page,
   }) => {
+    const legacyLogoRequests: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/brand/clixpro-logo")) {
+        legacyLogoRequests.push(req.url());
+      }
+    });
+
     await page.goto("/login", { waitUntil: "domcontentloaded" });
-    const logoImg = page.locator('img[alt="ClixPro Emblem"]').first();
-    await expect(logoImg).toBeVisible();
+    const brandMark = page
+      .locator('[role="img"][aria-label="crm.simpluxe"]')
+      .or(page.getByText("crm.simpluxe", { exact: true }))
+      .first();
+    await expect(brandMark).toBeVisible();
 
-    const src = await logoImg.getAttribute("src");
-    expect(src).toMatch(/\/brand\/clixpro-logo-emerald\.webp$/);
-
-    const variants = [
-      "/brand/clixpro-logo.webp",
-      "/brand/clixpro-logo-emerald.webp",
-      "/brand/clixpro-logo-blue.webp",
-      "/brand/clixpro-logo-violet.webp",
-      "/brand/clixpro-logo-amber.webp",
-      "/brand/clixpro-logo-rose.webp",
-    ];
-
-    for (const variant of variants) {
-      const res = await page.request.get(variant);
-      expect(res.status()).toBe(200);
-      expect(res.headers()["content-type"]).toContain("image/webp");
-      const body = await res.body();
-      expect(body.byteLength).toBeLessThan(15 * 1024);
-    }
+    await expect(page.locator('img[alt="ClixPro Emblem"]')).toHaveCount(0);
+    expect(legacyLogoRequests).toEqual([]);
   });
 
   test("login page initializes without duplicate auth requests or console/hydration errors", async ({
