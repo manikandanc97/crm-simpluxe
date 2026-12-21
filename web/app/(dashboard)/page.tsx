@@ -193,7 +193,7 @@ const DashboardPage = () => {
         </div>
 
         {/* Right Sidebar (Sticky) */}
-        <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-24 self-start">
+        <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-5 self-start">
           <RevenueTargetWidget />
 
           <DashboardWidgetWrapper id="calendarWidget" title="Calendar" skeletonType="calendar" delay={1.3}>

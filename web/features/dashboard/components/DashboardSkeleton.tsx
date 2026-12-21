@@ -116,7 +116,7 @@ export function DashboardSkeleton() {
         </div>
 
         {/* Right Sticky Sidebar (1 Col) */}
-        <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-24 self-start">
+        <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-5 self-start">
           {/* Revenue Target Widget */}
           <CRMCard noPadding className="flex flex-col overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between p-5 border-b border-border/40">

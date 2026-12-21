@@ -73,10 +73,10 @@ export function BaseSidebarContent({
     return (
       <div className="flex flex-col h-full relative overflow-hidden select-none bg-sidebar text-sidebar-foreground">
         {/* Header / Workspace info */}
-        <div className="h-14 shrink-0 px-4 flex items-center">
-          <div className="flex items-center justify-between w-full gap-2 min-w-0 cursor-pointer group/ws">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className={`flex shrink-0 justify-center items-center rounded-lg w-8 h-8 border transition-colors ${themeClasses.logoBox} ${themeClasses.logoBoxHover}`}>
+        <div className="min-h-16 shrink-0 px-4 py-3 flex items-center border-b border-sidebar-border/60">
+          <div className="flex items-center justify-between w-full gap-3 min-w-0 cursor-pointer group/ws">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden transition-colors ${themeClasses.logoBox} ${themeClasses.logoBoxHover}`}>
                 {header.logo || <ClixProIcon pixelSize={20} />}
               </div>
               <div className="overflow-hidden whitespace-nowrap min-w-0">
@@ -105,7 +105,7 @@ export function BaseSidebarContent({
         </div>
 
         <TooltipProvider delayDuration={0}>
-          <div className="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3" {...scrollbarProps}>
+          <div className="flex-1 overflow-y-auto sidebar-scroll px-2.5 pt-3.5 pb-3" {...scrollbarProps}>
             {groups.map((group, groupIdx) => (
               <div key={group.label || groupIdx} className={groupIdx > 0 ? "mt-4" : ""}>
                 {group.label && (
@@ -158,18 +158,20 @@ export function BaseSidebarContent({
 
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden">
-      {/* ── Workspace / Brand Header (56px / h-14) ── */}
-      <div className="relative shrink-0 h-14 flex items-center overflow-hidden">
+      {/* ── Workspace / Brand Header ── */}
+      <div className="relative shrink-0 min-h-16 flex items-center overflow-hidden border-b border-sidebar-border/60">
         {collapsedState ? (
           <TooltipProvider delayDuration={0}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div
                   onClick={onToggleCollapse}
-                  className={`flex flex-col items-center justify-center w-full h-full py-1 gap-0.5 cursor-pointer group/logo transition-colors ${themeClasses.collapsedLogoBox}`}
+                  className="flex flex-col items-center justify-center w-full py-2.5 px-2 gap-1.5 cursor-pointer group/logo transition-colors"
                 >
-                  {header.logo || <ClixProIcon pixelSize={20} />}
-                  <span className={`text-[8.5px] font-extrabold uppercase tracking-wider leading-none ${themeClasses.collapsedTag}`}>
+                  <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden transition-colors ${themeClasses.logoBox} ${themeClasses.collapsedLogoBox}`}>
+                    {header.logo || <ClixProIcon pixelSize={20} />}
+                  </div>
+                  <span className={`text-[9px] font-extrabold uppercase tracking-wider leading-none ${themeClasses.collapsedTag}`}>
                     {header.collapsedTag || "CRM"}
                   </span>
                 </div>
@@ -184,9 +186,9 @@ export function BaseSidebarContent({
             </Tooltip>
           </TooltipProvider>
         ) : (
-          <div className="flex items-center justify-between px-3.5 gap-2 w-full h-full">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className={`flex shrink-0 justify-center items-center rounded-lg w-8 h-8 border ${themeClasses.logoBox}`}>
+          <div className="flex items-center justify-between px-4 py-3 gap-2.5 w-full">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden ${themeClasses.logoBox}`}>
                 {header.logo || <ClixProIcon pixelSize={20} />}
               </div>
               <AnimatePresence mode="wait">
@@ -198,7 +200,7 @@ export function BaseSidebarContent({
                   transition={{ duration: 0.15 }}
                   className="min-w-0"
                 >
-                  <h1 className="text-sidebar-foreground font-bold text-sm tracking-tight leading-tight truncate max-w-[140px] capitalize">
+                  <h1 className="text-sidebar-foreground font-bold text-sm tracking-tight leading-tight truncate max-w-[136px] capitalize">
                     {header.title}
                   </h1>
                   <div className="flex items-center mt-0.5 gap-1.5 flex-wrap">
@@ -239,7 +241,7 @@ export function BaseSidebarContent({
       {/* ── Navigation Menu ── */}
       <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col">
         <TooltipProvider delayDuration={0}>
-          <div className={`flex-1 overflow-y-auto sidebar-scroll py-3 ${collapsedState ? "px-1.5" : "px-2.5"}`} {...scrollbarProps}>
+          <div className={`flex-1 overflow-y-auto sidebar-scroll pt-3.5 pb-3 ${collapsedState ? "px-1.5" : "px-2.5"}`} {...scrollbarProps}>
             {groups.map((group, groupIdx) => (
               <div key={group.label || groupIdx} className={groupIdx > 0 ? "mt-4" : ""}>
                 <AnimatePresence mode="wait">
@@ -348,7 +350,7 @@ export function BaseSidebar(props: BaseSidebarProps) {
       initial={false}
       animate={{ width: isCollapsed ? 72 : 256 }}
       transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className={`hidden md:flex flex-col fixed top-0 left-0 bottom-0 h-dvh z-40 bg-sidebar text-sidebar-foreground overflow-hidden select-none ${props.className || ""}`}
+      className={`hidden md:flex flex-col fixed top-0 left-0 bottom-0 h-dvh z-40 bg-sidebar text-sidebar-foreground border-r border-sidebar-border overflow-hidden select-none ${props.className || ""}`}
     >
       <BaseSidebarContent {...props} />
     </motion.div>

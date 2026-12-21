@@ -48,7 +48,7 @@ export default function Topbar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 w-full h-14 shrink-0 bg-sidebar/95 backdrop-blur-md text-sidebar-foreground px-4 md:px-6 flex items-center justify-between gap-3 sm:gap-4"
+      className="sticky top-0 z-30 w-full h-14 shrink-0 bg-transparent text-sidebar-foreground px-4 md:px-6 flex items-center justify-between gap-3 sm:gap-4"
     >
       {/* Left: Mobile Nav Drawer & Search */}
       <div className="flex flex-1 items-center gap-2.5 max-w-full md:max-w-[460px]">
