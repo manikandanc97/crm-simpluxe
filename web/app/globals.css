@@ -11,8 +11,8 @@
 
 @theme inline {
   /* Typography */
-  --font-display: var(--font-inter), "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-sans: var(--font-inter), "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-display: var(--font-geist), "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-geist), "Segoe UI", "Helvetica Neue", sans-serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
 
   /* Color mappings */
@@ -499,9 +499,14 @@
 }
 
 /* Font Family Overrides */
-[data-font="inter"], [data-font="sans"] {
-  --font-sans: var(--font-inter), "Segoe UI", sans-serif;
-  --font-display: var(--font-inter), "Segoe UI", sans-serif;
+[data-font="geist"], [data-font="sans"] {
+  --font-sans: var(--font-geist), "Segoe UI", sans-serif;
+  --font-display: var(--font-geist), "Segoe UI", sans-serif;
+}
+
+[data-font="inter"] {
+  --font-sans: "Inter", var(--font-geist), "Segoe UI", sans-serif;
+  --font-display: "Inter", var(--font-geist), "Segoe UI", sans-serif;
 }
 
 [data-font="roboto"] {
@@ -539,10 +544,7 @@
   --font-display: var(--font-fira), monospace;
 }
 
-[data-font="geist"] {
-  --font-sans: "Geist Sans", var(--font-inter), sans-serif;
-  --font-display: "Geist Sans", var(--font-inter), sans-serif;
-}
+/* Removed duplicate [data-font="geist"] override */
 
 
 /* Font utility classes */
@@ -551,7 +553,7 @@
 .font-mono { font-family: var(--font-mono); }
 
 /* Specific Font Mappings */
-.font-inter { font-family: var(--font-inter), sans-serif; }
+.font-inter { font-family: "Inter", var(--font-geist), sans-serif; }
 .font-roboto { font-family: var(--font-roboto), sans-serif; }
 .font-poppins { font-family: var(--font-poppins), sans-serif; }
 .font-jakarta { font-family: var(--font-jakarta), sans-serif; }
@@ -559,7 +561,7 @@
 .font-space { font-family: var(--font-space), sans-serif; }
 .font-lora { font-family: var(--font-lora), serif; }
 .font-fira { font-family: var(--font-fira), monospace; }
-.font-geist { font-family: "Geist Sans", var(--font-inter), sans-serif; }
+.font-geist { font-family: var(--font-geist), sans-serif; }
 
 
 /* ============================================================

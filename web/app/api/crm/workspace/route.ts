@@ -18,7 +18,7 @@ function formatWorkspace(tenant: {
   plan: string;
 } | null) {
   return {
-    name: tenant?.name || "crm.simpluxe Workspace",
+    name: tenant?.name || "simpluxeCRM Workspace",
     taxId: decryptField(tenant?.taxId) || "",
     address: decryptField(tenant?.address) || "",
     currency: tenant?.currency || "INR",

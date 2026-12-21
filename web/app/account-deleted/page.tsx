@@ -91,7 +91,7 @@ export default function AccountDeletedPage() {
 
         {/* Security Footer Note */}
         <div className="mt-8 pt-6 border-t border-border/60 w-full flex items-center justify-center gap-2 text-[11px] text-muted-foreground font-medium">
-          <span>crm.simpluxe · Security & Compliance</span>
+          <span>simpluxeCRM · Security & Compliance</span>
         </div>
       </div>
     </div>

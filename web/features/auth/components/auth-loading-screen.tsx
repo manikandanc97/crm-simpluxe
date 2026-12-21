@@ -7,7 +7,7 @@
  * Designed to feel like Linear, Stripe, Notion, and HubSpot.
  *
  * Features:
- * - Crisp crm.simpluxe brand emblem and logo entrance animation
+ * - Crisp simpluxeCRM brand emblem and logo entrance animation
  * - Clean enterprise typography and visual hierarchy
  * - Dynamic initialization status driven by the actual auth & workspace lifecycle
  * - Ultra-thin, subtle brand accent progress indicator
@@ -327,7 +327,7 @@ export default function AuthLoadingScreen({
       {/* Subtle brand attribution at bottom for high-trust enterprise feel */}
       <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center pointer-events-none opacity-40">
         <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
-          crm.simpluxe
+          simpluxeCRM
         </span>
       </div>
     </div>

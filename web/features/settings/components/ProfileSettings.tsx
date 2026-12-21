@@ -212,6 +212,7 @@ const ProfileSettings = () => {
                   <img
                     src={user.avatar}
                     alt={user.name || "Profile Photo"}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white rounded-xl gap-0.5">

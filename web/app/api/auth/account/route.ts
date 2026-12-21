@@ -22,6 +22,7 @@ export async function DELETE(request: NextRequest) {
 
     const isCompanyMatch =
       providedConfirm1 === expectedCompanyName ||
+      providedConfirm1 === "simpluxecrm" ||
       providedConfirm1 === "crm.simpluxe" ||
       (tenant.slug && providedConfirm1 === tenant.slug.toLowerCase());
 

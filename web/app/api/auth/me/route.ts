@@ -15,11 +15,20 @@ export async function GET(request: NextRequest) {
     const skipCache =
       request.headers.get("x-auth-refresh") === "1" ||
       request.nextUrl.searchParams.get("fresh") === "1";
-    const { dbUser } = await resolveVerifiedAuthPair(request, { skipCache });
+    const { dbUser, supabaseUser } = await resolveVerifiedAuthPair(request, { skipCache });
 
     if (!dbUser) {
       throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
     }
+
+    const oauthMeta = (supabaseUser?.user_metadata || {}) as Record<string, unknown>;
+    const rawOauthAvatar =
+      (typeof oauthMeta.avatar_url === "string" && oauthMeta.avatar_url.trim()) ||
+      (typeof oauthMeta.picture === "string" && oauthMeta.picture.trim()) ||
+      null;
+    const oauthAvatar =
+      rawOauthAvatar && /^https:\/\//i.test(rawOauthAvatar) ? rawOauthAvatar : null;
+    const effectiveAvatar = dbUser.avatar || oauthAvatar || null;
 
     if (dbUser.isSuperAdmin) {
       if (dbUser.status !== "ACTIVE") {
@@ -50,11 +59,11 @@ export async function GET(request: NextRequest) {
             name: dbUser.name,
             email: dbUser.email,
             phone: dbUser.phone,
-            avatar: dbUser.avatar || null,
+            avatar: effectiveAvatar,
             status: dbUser.status,
             mustResetPassword: Boolean(dbUser.mustResetPassword),
             tenantId: null,
-            companyName: "crm.simpluxe Platform",
+            companyName: "simpluxeCRM Platform",
             role: "SUPER_ADMIN",
             isSuperAdmin: true,
             permissions: ["*"],
@@ -111,7 +120,7 @@ export async function GET(request: NextRequest) {
           name: dbUser.name,
           email: dbUser.email,
           phone: dbUser.phone,
-          avatar: dbUser.avatar || null,
+          avatar: effectiveAvatar,
           status: dbUser.status,
           mustResetPassword: Boolean(dbUser.mustResetPassword),
           tenantId: membership.tenantId,

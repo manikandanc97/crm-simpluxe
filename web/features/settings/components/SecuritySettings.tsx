@@ -22,6 +22,7 @@ import type { NotificationSettingsDataType } from "@/shared/types/settings";
 import { MfaAccountCard } from "./security/MfaAccountCard";
 import { MfaPolicyCard } from "./security/MfaPolicyCard";
 import { SecurityPreferencesCards } from "./security/SecurityPreferencesCards";
+import { DemoAccountCard } from "./security/DemoAccountCard";
 import { MfaEnrollModal } from "./security/MfaEnrollModal";
 import {
   DisableMfaModal,
@@ -41,11 +42,14 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 export default function SecuritySettings() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const isSuperAdmin =
+    user?.isSuperAdmin === true ||
+    user?.role?.toUpperCase() === "SUPER_ADMIN" ||
+    user?.role?.toUpperCase() === "SUPERADMIN";
   const isAdmin =
     user?.role === "admin" ||
     user?.role === "ADMIN" ||
-    user?.role === "super_admin" ||
-    user?.role === "SUPER_ADMIN";
+    isSuperAdmin;
 
   // Modals state
   const [showEnrollModal, setShowEnrollModal] = useState(false);
@@ -142,7 +146,7 @@ export default function SecuritySettings() {
       // 1. Enroll TOTP factor in Supabase Auth
       const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "crm.simpluxe Authenticator",
+        friendlyName: "simpluxeCRM Authenticator",
       });
 
       if (enrollErr || !data) {
@@ -351,6 +355,12 @@ export default function SecuritySettings() {
         isExporting={isExporting}
         handleExportData={handleExportData}
       />
+
+      {/* 5. Demo Account Control (Main Super Admin Only) */}
+      {(user?.isSuperAdmin === true ||
+        user?.email?.trim().toLowerCase() === "manibct1817@gmail.com") && (
+        <DemoAccountCard />
+      )}
 
       {/* 2FA Enrollment Wizard Modal */}
       <MfaEnrollModal

@@ -31,12 +31,12 @@ export function ensureGoogleFontLoaded(fontName: string) {
     lora: "Lora",
     fira: "Fira Code",
     geist: "Geist",
-    sans: "Inter",
+    sans: "Geist",
   };
 
   const displayName = knownMap[fontName.toLowerCase()] || fontName;
-  // Default "Inter" is already loaded via next/font/google in app/layout.tsx
-  if (displayName.toLowerCase() === "inter") {
+  // Default "Geist" is already loaded via next/font/google in app/layout.tsx
+  if (displayName.toLowerCase() === "geist") {
     return displayName;
   }
   const fontSlug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -141,7 +141,7 @@ export function isFontSelected(currentFont: string, itemFontName: string): boole
   const currentLower = (currentFont || "").toLowerCase().trim();
   const itemLower = itemFontName.toLowerCase().trim();
   if (currentLower === itemLower) return true;
-  if (currentLower === "sans" && itemLower === "inter") return true;
+  if (currentLower === "sans" && itemLower === "geist") return true;
   if (currentLower === "jakarta" && itemLower === "plus jakarta sans") return true;
   if (currentLower === "space" && itemLower === "space grotesk") return true;
   if (currentLower === "fira" && itemLower === "fira code") return true;
@@ -280,7 +280,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
     
     // Handle font family & Google Fonts dynamic loading
-    const targetFont = activeFont || "inter";
+    const targetFont = activeFont || "geist";
     const loadedDisplayName = ensureGoogleFontLoaded(targetFont);
     
     const slug = targetFont.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -288,8 +288,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
     if (loadedDisplayName) {
       const fontFamilyStyle =
-        loadedDisplayName.toLowerCase() === "inter"
-          ? `var(--font-inter), system-ui, -apple-system, sans-serif`
+        loadedDisplayName.toLowerCase() === "geist"
+          ? `var(--font-geist), system-ui, -apple-system, sans-serif`
           : `'${loadedDisplayName}', system-ui, -apple-system, sans-serif`;
       root.style.setProperty("--font-sans", fontFamilyStyle);
       root.style.setProperty("--font-display", fontFamilyStyle);

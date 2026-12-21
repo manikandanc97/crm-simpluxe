@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-inter",
+  variable: "--font-geist",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "crm.simpluxe",
+  title: "simpluxeCRM",
   description:
-    "crm.simpluxe dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
+    "simpluxeCRM dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html 
       lang="en" 
-      className={`h-full antialiased ${inter.variable}`}
+      className={`h-full antialiased ${geist.variable}`}
       suppressHydrationWarning 
       data-scroll-behavior="smooth"
     >

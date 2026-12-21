@@ -6,6 +6,8 @@ try {
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isApprovedAuthOrigin, sanitizeRedirectPath } from '@/shared/lib/auth/redirect'
+import prisma from '@/lib/server/prisma'
+import { invalidateAuthContextCache } from '@/lib/server/auth-context'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -131,11 +133,38 @@ export async function GET(request: NextRequest) {
   })
 
   try {
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (error) {
       console.error('OAuth code exchange error:', error.message)
       return redirectToLoginWithError(origin, mapExchangeError(error.message))
+    }
+
+    // Sync Google/OAuth profile picture into User.avatar if the user doesn't already have one
+    const oauthUser = data?.user
+    if (oauthUser?.id) {
+      const meta = (oauthUser.user_metadata || {}) as Record<string, unknown>
+      const rawAvatar =
+        (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
+        (typeof meta.picture === 'string' && meta.picture.trim()) ||
+        null
+      if (rawAvatar && /^https:\/\//i.test(rawAvatar)) {
+        try {
+          const existing = await prisma.user.findUnique({
+            where: { id: oauthUser.id },
+            select: { id: true, avatar: true },
+          })
+          if (existing && !existing.avatar) {
+            await prisma.user.update({
+              where: { id: existing.id },
+              data: { avatar: rawAvatar },
+            })
+            invalidateAuthContextCache(existing.id)
+          }
+        } catch (syncErr) {
+          console.error('OAuth avatar sync error:', syncErr)
+        }
+      }
     }
 
     const redirectUrl = new URL(nextPath, origin)

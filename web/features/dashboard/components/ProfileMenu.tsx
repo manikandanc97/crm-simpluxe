@@ -108,6 +108,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                 <img
                   src={user.avatar}
                   alt={displayName}
+                  referrerPolicy="no-referrer"
                   className="rounded-xl w-[36px] h-[36px] object-cover shadow-sm border border-white/20"
                 />
               ) : (
@@ -138,6 +139,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                   <img
                     src={user.avatar}
                     alt={displayName}
+                    referrerPolicy="no-referrer"
                     className="rounded-xl w-9 h-9 object-cover shadow-xs border border-border"
                   />
                 ) : (

@@ -1,5 +1,5 @@
 /**
- * Storage migration helper for crm.simpluxe.
+ * Storage migration helper for simpluxeCRM.
  *
  * Reads the new `simpluxe_*` key first; if missing and a legacy key is present,
  * migrates the value to the new key and removes the legacy key automatically.

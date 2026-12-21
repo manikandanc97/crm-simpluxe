@@ -2,7 +2,7 @@
  * Login Page Component
  *
  * Unified login interface supporting Email/Password credentials
- * and Google OAuth for crm.simpluxe workspaces.
+ * and Google OAuth for simpluxeCRM workspaces.
  */
 "use client";
 
@@ -162,7 +162,7 @@ export default function LoginPage() {
   return (
     <>
       <div className="auth-card-header">
-        <h2 className="auth-card-title">Welcome to crm.simpluxe</h2>
+        <h2 className="auth-card-title">Welcome to simpluxeCRM</h2>
         <p className="auth-card-subtitle">Sign in to access your workspace</p>
       </div>
 

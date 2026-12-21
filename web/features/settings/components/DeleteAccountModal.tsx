@@ -36,11 +36,12 @@ export function DeleteAccountModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const queryClient = useQueryClient();
 
-  const companyName = workspace?.name || user?.companyName || "crm.simpluxe";
+  const companyName = workspace?.name || user?.companyName || "simpluxeCRM";
 
   const isFirstValid =
     confirm1.trim().toLowerCase() === companyName.trim().toLowerCase() ||
-    (confirm1.trim().toLowerCase() === "crm.simpluxe");
+    (confirm1.trim().toLowerCase() === "simpluxecrm" ||
+      confirm1.trim().toLowerCase() === "crm.simpluxe");
   const isSecondValid = confirm2.trim().toLowerCase() === "delete my account";
   const canDelete = isFirstValid && isSecondValid;
 
