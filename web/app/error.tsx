@@ -43,7 +43,7 @@ export default function Error({
             variant="outline"
             onClick={() => {
               if (typeof window !== "undefined") {
-                window.location.href = "/dashboard";
+                window.location.href = "/";
               }
             }}
             className="rounded-xl"

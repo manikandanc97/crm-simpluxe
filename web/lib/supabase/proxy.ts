@@ -143,7 +143,7 @@ export async function updateSession(request: NextRequest) {
 
   // If already authenticated and trying to access login/register, redirect to dashboard
   if (user && isPublicAuthRoute) {
-    const url = new URL('/dashboard', request.url)
+    const url = new URL('/', request.url)
     const redirectResponse = NextResponse.redirect(url)
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie)

@@ -136,7 +136,7 @@ export default function OnboardingPage() {
         // Prefetch optimization
       }
 
-      router.push("/dashboard");
+      router.push("/");
     } catch (err: unknown) {
       const msg = getApiErrorMessage(
         err,

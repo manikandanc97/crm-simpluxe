@@ -15,7 +15,7 @@ import { CRM_ROLES, type RoleKey } from "./roles";
 import type { NavGroup, NavItem } from "./types";
 
 export const navLibrary: Record<string, NavItem> = {
-  dashboard: { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
+  dashboard: { title: "Dashboard", href: "/", icon: LayoutDashboard, exact: true },
   contacts: { title: "Contacts", href: "/contacts", icon: Users },
   companies: { title: "Companies", href: "/companies", icon: Building2 },
   leads: { title: "Leads", href: "/contacts?type=lead", icon: UserPlus },

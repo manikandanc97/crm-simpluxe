@@ -14,7 +14,7 @@ export default function NotFound() {
           The page you are looking for doesn&apos;t exist or has been moved.
         </p>
         <Button asChild className="mt-6 w-full">
-          <Link href="/dashboard">Back to Dashboard</Link>
+          <Link href="/">Back to Dashboard</Link>
         </Button>
       </div>
     </div>

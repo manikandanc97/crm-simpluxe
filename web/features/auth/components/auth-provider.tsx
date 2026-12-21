@@ -141,7 +141,7 @@ function buildAccess(user: AuthUser | null): RoleAccess {
     ? ["*", ...(roleRouteConfig[CRM_ROLES.SUPER_ADMIN] || [])]
     : roleRouteConfig[roleKey]
     ? [...roleRouteConfig[roleKey]]
-    : ["/dashboard"];
+    : ["/"];
 
   const resolvedPermissions = isSuperAdmin
     ? ["*"]

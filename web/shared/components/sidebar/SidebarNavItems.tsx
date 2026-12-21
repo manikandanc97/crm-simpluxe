@@ -36,10 +36,10 @@ function ExpandedNavLink({
         href={item.href || "#"}
         aria-current={isActive ? "page" : undefined}
         className={`w-full flex items-center gap-3 ${
-          isMobile ? "px-3.5 py-2.5" : "px-3 py-2"
-        } rounded-xl transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
+          isMobile ? "px-3 py-2.5" : "px-2.5 py-2"
+        } rounded-md transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
           isActive
-            ? `${themeClasses.itemActiveText} font-semibold shadow-sm`
+            ? `${themeClasses.itemActiveText} font-semibold`
             : "text-sidebar-foreground/70 hover:text-primary hover:bg-primary/10 font-medium"
         }`}
       >
@@ -48,12 +48,12 @@ function ExpandedNavLink({
             <motion.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Bg`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute inset-0 rounded-xl ${themeClasses.itemActiveBg} border border-sidebar-primary/15`}
+              className={`absolute inset-0 rounded-md ${themeClasses.itemActiveBg}`}
             />
             <motion.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Pill`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3.5px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}
+              className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}
             />
           </>
         )}
@@ -122,8 +122,8 @@ function ExpandableNavGroupItem({
           setIsOpen((prev) => !prev);
         }}
         className={`w-full flex items-center gap-3 ${
-          isMobile ? "px-3.5 py-2.5" : "px-3 py-2"
-        } rounded-xl transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
+          isMobile ? "px-3 py-2.5" : "px-2.5 py-2"
+        } rounded-md transition-colors duration-150 text-[13.5px] group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
           isAnyChildActive
             ? "text-sidebar-foreground font-semibold"
             : "text-sidebar-foreground/70 hover:text-primary hover:bg-primary/10 font-medium"
@@ -173,9 +173,9 @@ function ExpandableNavGroupItem({
                     isMobile
                       ? "px-3 py-2 text-[13px]"
                       : "px-2.5 py-1.5 text-[12.5px]"
-                  } rounded-lg transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  } rounded-md transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     active
-                      ? `${themeClasses.itemActiveText} font-semibold ${themeClasses.itemActiveBg} shadow-sm`
+                      ? `${themeClasses.itemActiveText} font-semibold ${themeClasses.itemActiveBg}`
                       : "text-sidebar-foreground/70 hover:text-primary hover:bg-primary/10 font-medium"
                   }`}
                 >
@@ -249,9 +249,9 @@ function CollapsedNavLink({
           <Link
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
+            className={`flex flex-col items-center justify-center py-2 px-1 rounded-md transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 ${
               isActive
-                ? `${themeClasses.itemActiveText} font-semibold shadow-sm`
+                ? `${themeClasses.itemActiveText} font-semibold`
                 : "text-sidebar-foreground/60 hover:text-primary hover:bg-primary/10"
             }`}
           >
@@ -260,12 +260,12 @@ function CollapsedNavLink({
                 <motion.div
                   layoutId={`${activeLayoutIdPrefix}CollapsedActiveBg`}
                   transition={MOTION_EASINGS.springGlider}
-                  className={`absolute inset-0 rounded-xl ${themeClasses.itemActiveCollapsedBg}`}
+                  className={`absolute inset-0 rounded-md ${themeClasses.itemActiveCollapsedBg}`}
                 />
                 <motion.div
                   layoutId={`${activeLayoutIdPrefix}CollapsedActiveIndicator`}
                   transition={MOTION_EASINGS.springGlider}
-                  className={`absolute -left-1 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}
+                  className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}
                 />
               </>
             )}

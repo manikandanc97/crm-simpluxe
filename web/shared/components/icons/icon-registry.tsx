@@ -578,7 +578,7 @@ export function resolveIconName(
   if (text.includes("menu")) return "menu";
 
   // Dashboard / Overview
-  if (text.includes("dashboard") || text.includes("overview") || hrefText === "/dashboard" || hrefText === "/super-admin") return "dashboard";
+  if (text.includes("dashboard") || text.includes("overview") || hrefText === "/" || hrefText === "/dashboard" || hrefText === "/super-admin") return "dashboard";
 
   return "default";
 }

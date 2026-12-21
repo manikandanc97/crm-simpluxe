@@ -13,7 +13,7 @@ export default function UnauthorizedPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Your current role does not have permission to open this module.
         </p>
-        <Link href="/dashboard" className="mt-6 block">
+        <Link href="/" className="mt-6 block">
           <Button className="w-full">
             Back to Dashboard
           </Button>

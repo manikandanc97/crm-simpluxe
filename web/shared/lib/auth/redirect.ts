@@ -1,4 +1,4 @@
-const DEFAULT_AUTH_REDIRECT = "/dashboard";
+const DEFAULT_AUTH_REDIRECT = "/";
 
 const DISALLOWED_NEXT_PREFIXES = [
   "/login",

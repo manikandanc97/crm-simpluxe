@@ -15,15 +15,13 @@ export default function DashboardShell({
 
   return (
     <div className="flex h-screen h-dvh bg-background overflow-hidden relative">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent opacity-50" />
-
-      {/* Desktop Sidebar — fixed, sits outside flow */}
+      {/* Desktop Sidebar — fixed, flush to viewport edge */}
       <Sidebar />
 
-      {/* Main Content Column — offset by sidebar width via pure CSS to avoid CLS */}
+      {/* Main Content Column — offset by exact sidebar width via pure CSS to avoid CLS */}
       <div
         className={`flex flex-col flex-1 min-w-0 h-full w-full transition-[padding-left] duration-250 ease-[cubic-bezier(0.4,0,0.2,1)] pl-0 ${
-          isCollapsed ? "md:pl-[86px]" : "md:pl-[270px]"
+          isCollapsed ? "md:pl-[72px]" : "md:pl-64"
         }`}
       >
         <div className="shrink-0">
@@ -33,7 +31,7 @@ export default function DashboardShell({
         {/* Scrollable page content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 flex flex-col kanban-board-scroll">
           <div
-            className="w-full min-h-full flex flex-col animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none"
+            className="w-full min-h-full shrink-0 flex flex-col animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none"
           >
             {children}
           </div>

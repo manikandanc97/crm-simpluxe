@@ -131,7 +131,7 @@ export default function NotificationsPage() {
     else if (type.includes("invoice") || type.includes("quote")) router.push("/invoices");
     else if (type.includes("meeting") || type.includes("calendar")) router.push("/calendar");
     else if (type.includes("security")) router.push("/settings?section=security-privacy");
-    else if (type.includes("ai")) router.push("/dashboard");
+    else if (type.includes("ai")) router.push("/");
   };
 
   const handleDeleteItem = (e: React.MouseEvent, id: string) => {

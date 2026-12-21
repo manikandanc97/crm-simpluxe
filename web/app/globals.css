@@ -802,7 +802,7 @@
     position: sticky;
     top: 0;
     /* Bounded by remaining viewport below the header — computed dynamically */
-    max-height: calc(100dvh - var(--sa-header-h, 84px));
+    max-height: calc(100dvh - var(--sa-header-h, 56px));
     height: auto;
     display: flex;
     flex-direction: column;

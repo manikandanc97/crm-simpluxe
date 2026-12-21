@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
   const code = requestUrl.searchParams.get('code')
   const errorParam = requestUrl.searchParams.get('error')
   const errorDescription = requestUrl.searchParams.get('error_description')
-  const nextPath = sanitizeRedirectPath(requestUrl.searchParams.get('next'), '/dashboard')
+  const nextPath = sanitizeRedirectPath(requestUrl.searchParams.get('next'), '/')
 
   if (errorParam || errorDescription) {
     return redirectToLoginWithError(origin, mapOAuthError(errorParam, errorDescription))

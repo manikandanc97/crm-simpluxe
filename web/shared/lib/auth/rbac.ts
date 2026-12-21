@@ -109,7 +109,7 @@ export const defaultRoleAccess: RoleAccess = {
   roleName: "Employee",
   description: "Limited assigned features only.",
   permissions: [],
-  routes: ["/dashboard"],
+  routes: ["/"],
   dashboardWidgets: [],
   analyticsVisibility: "self",
 };

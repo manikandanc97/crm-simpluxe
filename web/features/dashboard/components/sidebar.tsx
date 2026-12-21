@@ -21,10 +21,10 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
     <img
       src={companyLogo}
       alt={companyName}
-      className="w-full h-full object-cover rounded-xl"
+      className="w-full h-full object-cover rounded-lg"
     />
   ) : (
-    <ClixProIcon pixelSize={isMobile ? 24 : 22} />
+    <ClixProIcon pixelSize={20} />
   );
 
   return (
@@ -58,10 +58,10 @@ export default function Sidebar() {
     <img
       src={companyLogo}
       alt={companyName}
-      className="w-full h-full object-cover rounded-xl"
+      className="w-full h-full object-cover rounded-lg"
     />
   ) : (
-    <ClixProIcon pixelSize={22} />
+    <ClixProIcon pixelSize={20} />
   );
 
   return (

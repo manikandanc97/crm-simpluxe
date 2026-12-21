@@ -76,7 +76,7 @@ export function useRealtimeNotifications() {
               sendBrowserDesktopNotification(
                 newNotif.title,
                 newNotif.message || "You have a new update in crm.simpluxe",
-                "/dashboard"
+                "/"
               );
             }
 

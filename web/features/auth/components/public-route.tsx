@@ -4,7 +4,7 @@
  * PublicRoute
  *
  * Wraps login/register pages. If user is already authenticated,
- * redirect them to /dashboard.
+ * redirect them to /.
  *
  * During "initializing" phase we show nothing (blank) to avoid
  * flashing the login form to users who are already logged in.
@@ -27,7 +27,7 @@ export default function PublicRoute({ children }: PublicRouteProps) {
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated && user) {
-      router.replace("/dashboard");
+      router.replace("/");
     }
   }, [isAuthenticated, isInitializing, router, user]);
 
