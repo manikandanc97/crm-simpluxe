@@ -5,6 +5,13 @@ import { motion } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { CRM_FIELDS, CRMField, slideVariants } from "./import-types";
 
 interface ImportMappingStepProps {
@@ -60,16 +67,16 @@ export function ImportMappingStep({
         <div className="flex justify-between items-center pb-2 border-b border-border/50">
           <div className="flex items-center gap-1.5">
             <AppIcon name="file" size={14} className="text-muted-foreground" />
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <h4 className="crm-type-caption font-bold uppercase tracking-wider text-muted-foreground">
               Record Preview
             </h4>
           </div>
           {hasRequired && (mapping["email"] ? isEmailValid : true) ? (
-            <Badge variant="success" className="font-bold px-2 py-0.5 text-[10px]">
+            <Badge variant="success" className="font-bold px-2 py-0.5 crm-type-overline normal-case tracking-normal">
               ✓ Valid
             </Badge>
           ) : (
-            <Badge variant="warning" className="font-bold px-2 py-0.5 text-[10px]">
+            <Badge variant="warning" className="font-bold px-2 py-0.5 crm-type-overline normal-case tracking-normal">
               ⚠ Needs Fix
             </Badge>
           )}
@@ -77,7 +84,7 @@ export function ImportMappingStep({
 
         <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-xs">
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Full Name
             </p>
             <p
@@ -88,7 +95,7 @@ export function ImportMappingStep({
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Company
             </p>
             <p
@@ -99,7 +106,7 @@ export function ImportMappingStep({
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Email
             </p>
             <p
@@ -110,7 +117,7 @@ export function ImportMappingStep({
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Phone
             </p>
             <p
@@ -121,7 +128,7 @@ export function ImportMappingStep({
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Status
             </p>
             <p
@@ -132,7 +139,7 @@ export function ImportMappingStep({
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-0.5">
+            <p className="crm-type-overline font-semibold text-muted-foreground mb-0.5">
               Deal Value
             </p>
             <p
@@ -193,7 +200,7 @@ export function ImportMappingStep({
                   </span>
                   <Badge
                     variant="secondary"
-                    className="px-1.5 py-0 text-[10px] font-bold bg-primary/10 text-primary border-none"
+                    className="px-1.5 py-0 crm-type-overline normal-case tracking-normal font-bold bg-primary/10 text-primary border-none"
                   >
                     {Object.keys(mapping).length} of {CRM_FIELDS.length}
                   </Badge>
@@ -201,7 +208,7 @@ export function ImportMappingStep({
               </div>
 
               {/* Summary Badges */}
-              <div className="flex items-center gap-3 bg-muted/30 px-3 py-1.5 rounded-full border border-border/70 text-[11px]">
+              <div className="flex items-center gap-3 bg-muted/30 px-3 py-1.5 rounded-full border border-border/70 crm-type-caption">
                 <div className="flex items-center gap-1 font-medium text-muted-foreground">
                   <div className="w-2 h-2 rounded-full bg-success"></div>{" "}
                   Auto Mapped
@@ -308,28 +315,32 @@ export function ImportMappingStep({
                                 )}
                               </td>
                               <td className="px-4 py-2">
-                                <select
-                                  className="w-full max-w-[200px] bg-background border border-destructive/40 rounded-lg px-2.5 py-1 text-xs font-medium focus:ring-1 focus:ring-primary focus:border-primary transition-all shadow-2xs cursor-pointer outline-none"
-                                  value={mapping[field.key] || ""}
-                                  onChange={(e) =>
+                                <Select
+                                  value={mapping[field.key] || "__ignore__"}
+                                  onValueChange={(val) =>
                                     setMapping({
                                       ...mapping,
-                                      [field.key]: e.target.value,
+                                      [field.key]: val === "__ignore__" ? "" : val,
                                     })
                                   }
                                 >
-                                  <option
-                                    value=""
-                                    className="text-muted-foreground"
+                                  <SelectTrigger
+                                    size="sm"
+                                    className="w-full max-w-[200px] border-destructive/40 rounded-lg px-2.5 text-xs font-medium shadow-2xs"
                                   >
-                                    -- Ignore Column --
-                                  </option>
-                                  {fileHeaders.map((h) => (
-                                    <option key={h} value={h}>
-                                      {h}
-                                    </option>
-                                  ))}
-                                </select>
+                                    <SelectValue placeholder="-- Ignore Column --" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="__ignore__" className="text-muted-foreground text-xs">
+                                      -- Ignore Column --
+                                    </SelectItem>
+                                    {fileHeaders.map((h) => (
+                                      <SelectItem key={h} value={h} className="text-xs">
+                                        {h}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
                               </td>
                               <td className="px-4 py-2 text-center">
                                 <div className="w-2.5 h-2.5 rounded-full bg-destructive mx-auto shadow-2xs"></div>
@@ -343,7 +354,7 @@ export function ImportMappingStep({
                               <tr>
                                 <td
                                   colSpan={3}
-                                  className="px-4 py-2 bg-muted/20 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-y border-border/70"
+                                  className="px-4 py-2 bg-muted/20 crm-type-overline text-muted-foreground border-y border-border/70"
                                 >
                                   Optional Mappings
                                 </td>
@@ -367,28 +378,32 @@ export function ImportMappingStep({
                                     )}
                                   </td>
                                   <td className="px-4 py-2">
-                                    <select
-                                      className={`w-full max-w-[200px] bg-background border rounded-lg px-2.5 py-1 text-xs font-medium focus:ring-1 focus:ring-primary focus:border-primary transition-all shadow-2xs cursor-pointer outline-none ${!mapping[field.key] ? "border-border text-muted-foreground" : "border-primary/30 text-foreground"}`}
-                                      value={mapping[field.key] || ""}
-                                      onChange={(e) =>
+                                    <Select
+                                      value={mapping[field.key] || "__ignore__"}
+                                      onValueChange={(val) =>
                                         setMapping({
                                           ...mapping,
-                                          [field.key]: e.target.value,
+                                          [field.key]: val === "__ignore__" ? "" : val,
                                         })
                                       }
                                     >
-                                      <option
-                                        value=""
-                                        className="text-muted-foreground"
+                                      <SelectTrigger
+                                        size="sm"
+                                        className={`w-full max-w-[200px] rounded-lg px-2.5 text-xs font-medium shadow-2xs ${!mapping[field.key] ? "border-border text-muted-foreground" : "border-primary/30 text-foreground"}`}
                                       >
-                                        -- Ignore Column --
-                                      </option>
-                                      {fileHeaders.map((h) => (
-                                        <option key={h} value={h}>
-                                          {h}
-                                        </option>
-                                      ))}
-                                    </select>
+                                        <SelectValue placeholder="-- Ignore Column --" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="__ignore__" className="text-muted-foreground text-xs">
+                                          -- Ignore Column --
+                                        </SelectItem>
+                                        {fileHeaders.map((h) => (
+                                          <SelectItem key={h} value={h} className="text-xs">
+                                            {h}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
                                   </td>
                                   <td className="px-4 py-2 text-center">
                                     {mapping[field.key] ? (
@@ -431,7 +446,7 @@ export function ImportMappingStep({
               <div className="w-full md:w-64 flex-shrink-0 flex flex-col gap-2.5">
                 {renderPreviewCard()}
                 <div className="bg-card p-3 rounded-xl border border-border/70 shadow-2xs">
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+                  <h4 className="crm-type-caption font-bold uppercase tracking-wider text-muted-foreground mb-2">
                     Import Summary
                   </h4>
                   <div className="space-y-1.5 text-xs">
@@ -439,7 +454,7 @@ export function ImportMappingStep({
                       <span className="text-muted-foreground font-medium">
                         Records Found
                       </span>
-                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 text-[11px]">
+                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 crm-type-caption">
                         {parsedData.length}
                       </span>
                     </div>
@@ -447,7 +462,7 @@ export function ImportMappingStep({
                       <span className="text-muted-foreground font-medium">
                         Mapped Columns
                       </span>
-                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 text-[11px]">
+                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 crm-type-caption">
                         {Object.keys(mapping).length} / {CRM_FIELDS.length}
                       </span>
                     </div>
@@ -455,7 +470,7 @@ export function ImportMappingStep({
                       <span className="text-muted-foreground font-medium">
                         Required Fields
                       </span>
-                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 text-[11px]">
+                      <span className="font-bold text-foreground bg-muted/40 px-1.5 py-0.5 rounded border border-border/50 crm-type-caption">
                         {
                           CRM_FIELDS.filter(
                             (f) => f.required && mapping[f.key],

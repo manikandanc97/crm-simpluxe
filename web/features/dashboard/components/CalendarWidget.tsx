@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useMeetings } from "@/shared/hooks/use-dashboard";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { Button } from "@/shared/ui/button";
 
 export default function CalendarWidget() {
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -95,11 +96,14 @@ export default function CalendarWidget() {
                 <CalendarIcon className="h-3.5 w-3.5 text-primary" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70 leading-none mb-0.5">
+                <p className="truncate crm-type-caption font-semibold uppercase tracking-widest text-muted-foreground/70 leading-none mb-0.5">
                   Schedule
                 </p>
-                <h3 className="truncate font-semibold text-[13px] text-foreground leading-none">
-                  {format(month, "MMMM yyyy")}
+                <h3
+                  className="whitespace-nowrap crm-type-h4 text-foreground leading-none"
+                  title={format(month, "MMMM yyyy")}
+                >
+                  {format(month, "MMM yyyy")}
                 </h3>
               </div>
             </div>
@@ -108,30 +112,36 @@ export default function CalendarWidget() {
             <div className="flex items-center gap-1.5 shrink-0">
               {/* Month navigation */}
               <div className="flex items-center rounded-md border border-border/60 bg-muted/30 overflow-hidden">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={handlePrevMonth}
-                  className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted/80 cursor-pointer"
+                  className="h-7 w-7 rounded-none text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80"
                   aria-label="Previous Month"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
+                </Button>
                 <div className="h-4 w-px bg-border/60" />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={handleNextMonth}
-                  className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted/80 cursor-pointer"
+                  className="h-7 w-7 rounded-none text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80"
                   aria-label="Next Month"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
 
               {/* Today button */}
-              <button
+              <Button
+                variant="outline"
+                size="xs"
                 onClick={handleToday}
-                className="h-7 rounded-md border border-border/60 bg-muted/30 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/8 hover:text-primary active:bg-primary/15 cursor-pointer"
+                className="h-7 rounded-md border-border/60 bg-muted/30 px-2.5 crm-type-overline font-semibold tracking-wide text-muted-foreground hover:border-primary/30 hover:bg-primary/8 hover:text-primary active:bg-primary/15 shadow-none"
               >
                 Today
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -155,7 +165,7 @@ export default function CalendarWidget() {
                 nav: "hidden",
                 weekdays: "flex w-full mb-1",
                 weekday:
-                  "flex-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/60 text-center py-1",
+                  "flex-1 crm-type-overline font-semibold tracking-wider text-muted-foreground/60 text-center py-1",
                 week: "flex w-full mt-0.5",
                 day: "relative flex-1 aspect-square rounded-md p-0 text-center select-none transition-colors hover:bg-muted/70 group/day",
                 selected:
@@ -176,17 +186,17 @@ export default function CalendarWidget() {
             {/* Events header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+                <span className="crm-type-overline font-semibold tracking-widest text-muted-foreground/60">
                   Events
                 </span>
                 {date && (
-                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
+                  <span className="rounded bg-primary/10 px-1.5 py-0.5 crm-type-overline normal-case tracking-normal font-bold text-primary">
                     {format(date, "MMM d")}
                   </span>
                 )}
               </div>
               {selectedDayEvents.length > 0 && (
-                <span className="text-[9px] font-medium text-muted-foreground/50">
+                <span className="crm-type-overline normal-case tracking-normal font-medium text-muted-foreground/50">
                   {selectedDayEvents.length} scheduled
                 </span>
               )}
@@ -216,10 +226,10 @@ export default function CalendarWidget() {
 
                       {/* Event info */}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-foreground leading-tight group-hover:text-primary transition-colors">
+                        <p className="truncate crm-type-caption font-semibold text-foreground leading-tight group-hover:text-primary transition-colors">
                           {event.title}
                         </p>
-                        <div className="mt-0.5 flex items-center gap-1 text-[9px] font-medium text-muted-foreground/70">
+                        <div className="mt-0.5 flex items-center gap-1 crm-type-overline normal-case tracking-normal font-medium text-muted-foreground/70">
                           <Clock className="h-2.5 w-2.5" />
                           <span>{event.time}</span>
                         </div>
@@ -230,9 +240,9 @@ export default function CalendarWidget() {
                     </motion.div>
                   ))
                 ) : (
-                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/40 bg-muted/10 py-5">
-                    <CalendarIcon className="h-4 w-4 text-muted-foreground/20" />
-                    <p className="text-[9px] font-medium text-muted-foreground/40">
+                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/60 bg-muted/15 py-5">
+                    <CalendarIcon className="h-4 w-4 text-muted-foreground/60" />
+                    <p className="crm-type-caption font-medium text-muted-foreground">
                       No events for this day
                     </p>
                   </div>

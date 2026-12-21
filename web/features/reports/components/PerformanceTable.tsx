@@ -99,7 +99,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                         <div className="min-w-0">
                           <p className="font-bold text-foreground text-xs truncate">{item.name || "Member"}</p>
                           <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
-                            Sales Representative
+                            {item.role || "Team Member"}
                           </p>
                         </div>
                       </div>

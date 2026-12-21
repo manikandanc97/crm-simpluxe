@@ -22,7 +22,9 @@ export const CRMPageContainer = ({
   const isFullHeight = fullHeight || twoStageScroll;
   const baseClass = cn(
     crmLayout.pageShell,
-    isFullHeight ? "flex-1 min-h-0" : "min-h-full",
+    isFullHeight
+      ? "flex-1 min-h-0 md:h-[calc(100dvh-var(--sa-header-h,84px))] md:min-h-[540px] md:max-h-[calc(100dvh-var(--sa-header-h,84px))]"
+      : "min-h-full",
     maxWidth,
     className
   );

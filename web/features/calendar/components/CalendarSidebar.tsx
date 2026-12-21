@@ -6,6 +6,7 @@ import {
   addDays, isSameMonth, isSameDay, addMonths, subMonths
 } from "date-fns";
 import { ChevronLeft, ChevronRight, Users, Phone, CheckSquare } from "lucide-react";
+import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
 interface Summary {
@@ -42,21 +43,29 @@ function MiniCalendar({ selected, onSelect }: { selected: Date; onSelect: (d: Da
     <div className="select-none">
       {/* Month nav */}
       <div className="flex items-center justify-between mb-3">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Previous month"
           onClick={() => setViewDate(subMonths(viewDate, 1))}
-          className="w-6 h-6 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+          className="size-6 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
-        </button>
+        </Button>
         <span className="text-xs font-semibold text-foreground">
           {format(viewDate, "MMMM yyyy")}
         </span>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Next month"
           onClick={() => setViewDate(addMonths(viewDate, 1))}
-          className="w-6 h-6 rounded hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+          className="size-6 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
         >
           <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        </Button>
       </div>
 
       {/* Day-of-week headers */}

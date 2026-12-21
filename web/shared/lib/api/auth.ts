@@ -106,9 +106,26 @@ export const loginUser = async (data: LoginPayload) => {
   }
 };
 
-export const fetchCurrentUser = async (): Promise<AuthUser | null> => {
+export interface FetchCurrentUserOptions {
+  skipExpiryRedirect?: boolean;
+  fresh?: boolean;
+}
+
+export const fetchCurrentUser = async (
+  options?: FetchCurrentUserOptions
+): Promise<AuthUser | null> => {
   try {
-    const fetchPromise = client.get<AuthResponse>("/auth/me");
+    const headers: Record<string, string> = {};
+    if (options?.skipExpiryRedirect) {
+      headers["X-Skip-Auth-Redirect"] = "1";
+    }
+    if (options?.fresh) {
+      headers["X-Auth-Refresh"] = "1";
+    }
+    const fetchPromise = client.get<AuthResponse>(
+      "/auth/me",
+      Object.keys(headers).length > 0 ? { headers } : undefined
+    );
     const timeoutPromise = new Promise<never>((_, reject) => 
       setTimeout(() => reject(new Error("Request timed out")), 15000)
     );

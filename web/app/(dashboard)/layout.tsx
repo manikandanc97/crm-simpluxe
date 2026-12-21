@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ProtectedRoute from "@/features/auth/components/protected-route";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { SidebarProvider } from "@/features/dashboard/components/SidebarContext";
 import { SettingsProvider } from "@/features/dashboard/components/SettingsContext";
 import DashboardShell from "@/features/dashboard/components/DashboardShell";
@@ -29,6 +30,8 @@ export default function DashboardLayout({
 }) {
   const [showMfaModal, setShowMfaModal] = useState(false);
   const queryClient = useQueryClient();
+  const { isAuthenticated, isInitializing, user } = useAuth();
+  const lastCheckedUserIdRef = useRef<string | null>(null);
 
   // Active Supabase Realtime subscription for live notifications across the dashboard
   useRealtimeNotifications();
@@ -41,13 +44,34 @@ export default function DashboardLayout({
 
     window.addEventListener("clixpro:aal2-required", handleAal2Required);
 
-    // 2. Proactive check: Check if active session is only AAL1 while next level is AAL2
+    return () => {
+      window.removeEventListener("clixpro:aal2-required", handleAal2Required);
+    };
+  }, []);
+
+  useEffect(() => {
+    // 2. Proactive check: Defer until auth hydration completes so it does not
+    // compete with initial /api/auth/me startup; run once per authenticated user.
+    if (isInitializing || !isAuthenticated || !user?.id) {
+      if (!isAuthenticated || !user?.id) {
+        lastCheckedUserIdRef.current = null;
+      }
+      return;
+    }
+
+    if (lastCheckedUserIdRef.current === user.id) {
+      return;
+    }
+    lastCheckedUserIdRef.current = user.id;
+
+    let cancelled = false;
     const checkAal = async () => {
       try {
         const supabase = createClient();
         const { data: aalData } =
           await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (
+          !cancelled &&
           aalData &&
           aalData.currentLevel === "aal1" &&
           aalData.nextLevel === "aal2"
@@ -59,12 +83,12 @@ export default function DashboardLayout({
       }
     };
 
-    checkAal();
+    void checkAal();
 
     return () => {
-      window.removeEventListener("clixpro:aal2-required", handleAal2Required);
+      cancelled = true;
     };
-  }, []);
+  }, [isAuthenticated, isInitializing, user?.id]);
 
   return (
     <ProtectedRoute>

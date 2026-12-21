@@ -47,6 +47,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { getRoleBadge } from "@/shared/lib/auth/rbac";
 import { AppIcon } from "@/shared/components/icons/app-icon";
+import { Input } from "@/shared/ui/input";
 import { cn } from "@/shared/lib/utils";
 import { type OwnCompanyWorkspaceInfo } from "@/shared/lib/auth/tenant-context";
 
@@ -151,13 +152,13 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
               </div>
               <div className="flex flex-col space-y-1 min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <p className="text-[13px] font-semibold leading-none truncate">{displayName}</p>
+                  <p className="crm-type-h4 leading-none truncate">{displayName}</p>
                   <span className={`inline-flex items-center gap-1 text-[8.5px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider border shrink-0 leading-none ${badgeStyle.badge}`}>
                     <RoleIcon className="w-2.5 h-2.5 shrink-0" />
                     {roleDisplay}
                   </span>
                 </div>
-                <p className="text-[11px] font-medium leading-none text-muted-foreground truncate">
+                <p className="crm-type-caption font-medium leading-none text-muted-foreground truncate">
                   {user?.email || "No email"}
                 </p>
               </div>
@@ -167,20 +168,20 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
           
           {/* MY ACCOUNT */}
           <div className="px-2.5 pt-1.5 pb-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+            <span className="crm-type-overline text-muted-foreground/70">
               My Account
             </span>
           </div>
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => router.push("/settings?section=profile")} className="cursor-pointer py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+            <DropdownMenuItem onClick={() => router.push("/settings?section=profile")} className="cursor-pointer py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
               <AppIcon icon={User} name="user" size={16} className="text-muted-foreground transition-colors" />
               <span>My Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings?section=notifications")} className="cursor-pointer py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+            <DropdownMenuItem onClick={() => router.push("/settings?section=notifications")} className="cursor-pointer py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
               <AppIcon icon={Bell} name="notifications" size={16} className="text-muted-foreground transition-colors" />
               <span>Notifications</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings?section=security-privacy")} className="cursor-pointer py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+            <DropdownMenuItem onClick={() => router.push("/settings?section=security-privacy")} className="cursor-pointer py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
               <AppIcon icon={ShieldCheck} name="security" size={16} className="text-muted-foreground transition-colors" />
               <span>Security & Privacy</span>
             </DropdownMenuItem>
@@ -190,12 +191,12 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
 
           {/* WORKSPACE */}
           <div className="px-2.5 pt-1.5 pb-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+            <span className="crm-type-overline text-muted-foreground/70">
               Workspace
             </span>
           </div>
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => router.push("/settings?section=general")} className="cursor-pointer py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+            <DropdownMenuItem onClick={() => router.push("/settings?section=general")} className="cursor-pointer py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
               <AppIcon icon={Building2} name="companies" size={16} className="text-muted-foreground transition-colors" />
               <span>Workspace Settings</span>
             </DropdownMenuItem>
@@ -205,20 +206,20 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
 
           {/* APPEARANCE */}
           <div className="px-2.5 pt-1.5 pb-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+            <span className="crm-type-overline text-muted-foreground/70">
               Appearance
             </span>
           </div>
           <DropdownMenuGroup>
             {/* Accent Color Submenu */}
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+              <DropdownMenuSubTrigger className="py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
                 <AppIcon icon={Palette} name="palette" size={16} className="text-muted-foreground transition-colors" />
                 <span>Accent Color</span>
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent className="w-56 rounded-2xl p-1.5 border border-border/75 dark:border-border/60 bg-popover bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--primary)_5.5%,transparent)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,color-mix(in_srgb,#ef4444_3.5%,transparent)_0%,transparent_45%)] dark:bg-card dark:bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--primary)_8%,transparent)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,color-mix(in_srgb,#ef4444_5.5%,transparent)_0%,transparent_45%)] shadow-[0_12px_32px_-6px_rgba(0,0,0,0.08),0_4px_12px_-2px_rgba(0,0,0,0.04)] max-h-80 overflow-y-auto">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 py-1 mb-1">
+                  <div className="crm-type-overline text-muted-foreground px-2 py-1 mb-1">
                     Color Presets
                   </div>
                   <div className="grid grid-cols-2 gap-1">
@@ -241,7 +242,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
 
                   {/* Color Wheel Custom Picker */}
                   <div className="p-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-1 mb-1.5">
+                    <div className="crm-type-overline text-muted-foreground px-1 mb-1.5">
                       Custom Color Wheel
                     </div>
                     <label className="flex items-center justify-between cursor-pointer rounded-lg p-2 hover:bg-primary/10 hover:text-primary border border-border/50 group transition-colors">
@@ -268,7 +269,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
 
             {/* Typography Submenu (Google Fonts with Search) */}
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5">
+              <DropdownMenuSubTrigger className="py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5">
                 <AppIcon icon={Type} name="typography" size={16} className="text-muted-foreground transition-colors" />
                 <span>Typography</span>
               </DropdownMenuSubTrigger>
@@ -290,7 +291,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                           isHovered={isFontSearchFocused}
                         />
                       </div>
-                      <input
+                      <Input
                         type="text"
                         placeholder="Search Google Fonts..."
                         value={fontSearch}
@@ -304,7 +305,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                           setFontSearchTrigger((prev) => prev + 1);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className="w-full bg-muted/50 hover:bg-muted/70 focus:bg-background text-xs pl-8 pr-2 py-1.5 rounded-lg border border-border/60 outline-none focus:ring-1 focus:ring-primary transition-all placeholder:text-muted-foreground"
+                        className="h-8 w-full bg-muted/50 hover:bg-muted/70 focus-visible:bg-background text-xs pl-8 pr-2 py-1.5 rounded-lg border border-border/60 shadow-none focus-visible:ring-1 focus-visible:ring-primary transition-all placeholder:text-muted-foreground"
                       />
                     </div>
                   </div>
@@ -357,10 +358,10 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
             }}
             onClick={() => setShowLogoutConfirm(true)} 
             variant="destructive" 
-            className="cursor-pointer py-1.5 px-2.5 rounded-xl text-[13px] font-medium leading-none gap-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive group"
+            className="cursor-pointer py-1.5 px-2.5 rounded-xl crm-type-h4 font-medium leading-none gap-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive group"
           >
             <AppIcon icon={LogOut} name="logout" size={16} className="text-destructive transition-colors" />
-            <span className="font-medium text-[13px] transition-colors">Sign out</span>
+            <span className="transition-colors">Sign out</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

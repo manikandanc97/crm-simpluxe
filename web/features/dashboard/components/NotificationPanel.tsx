@@ -20,6 +20,7 @@ import { AppIcon } from "@/shared/components/icons/app-icon";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 
 type Notification = {
   id: string;
@@ -136,7 +137,9 @@ export default function NotificationPanel() {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           className="relative flex items-center justify-center w-9 h-9 hover:bg-sidebar-accent/60 rounded-lg transition-all duration-200 text-sidebar-foreground/70 hover:text-sidebar-foreground group outline-none cursor-pointer"
           aria-label="Notifications"
         >
@@ -152,7 +155,7 @@ export default function NotificationPanel() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive border border-background"></span>
             </span>
           )}
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-84 sm:w-[400px] rounded-2xl p-0 border border-border/75 dark:border-border/60 bg-popover shadow-[0_12px_32px_-6px_rgba(0,0,0,0.08),0_4px_12px_-2px_rgba(0,0,0,0.04)] dark:shadow-[0_16px_36px_-6px_rgba(0,0,0,0.5),0_6px_16px_-2px_rgba(0,0,0,0.35)] overflow-hidden" align="end" sideOffset={8}>
         {/* Header */}
@@ -160,41 +163,47 @@ export default function NotificationPanel() {
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-sm tracking-tight text-foreground">Notifications</h3>
             {unreadCount > 0 && (
-              <Badge variant="default" className="text-[10px] font-black uppercase tracking-wider">
+              <Badge variant="default" className="crm-type-overline font-black tracking-wider">
                 {unreadCount} New
               </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button 
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={markAllAsRead}
               disabled={markAllReadMutation.isPending || unreadCount === 0}
-              className="text-[10px] font-black text-muted-foreground hover:text-primary uppercase tracking-widest transition-colors flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+              className="h-auto px-1 py-0.5 crm-type-overline font-black text-muted-foreground hover:text-primary hover:bg-transparent tracking-widest gap-1"
             >
               <Check className="w-3 h-3" />
               Mark all read
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Quick Filter Tabs */}
         <div className="flex items-center gap-1 px-4 py-1.5 border-b border-border/30 bg-muted/20">
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setFilter("all")}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-              filter === "all" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+            className={`h-auto px-2.5 py-1 rounded-md crm-type-caption font-semibold transition-colors ${
+              filter === "all" ? "bg-background hover:bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground hover:bg-transparent"
             }`}
           >
             All ({rawNotifications.length})
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setFilter("unread")}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-              filter === "unread" ? "bg-background text-primary shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+            className={`h-auto px-2.5 py-1 rounded-md crm-type-caption font-semibold transition-colors ${
+              filter === "unread" ? "bg-background hover:bg-background text-primary shadow-xs font-bold" : "text-muted-foreground hover:text-foreground hover:bg-transparent"
             }`}
           >
             Unread ({unreadCount})
-          </button>
+          </Button>
         </div>
         
         {/* Notification Items List */}
@@ -236,23 +245,25 @@ export default function NotificationPanel() {
                         <p className={`text-xs sm:text-sm tracking-tight truncate ${!notification.read ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'}`}>
                           {notification.title}
                         </p>
-                        <span className="text-[10px] font-medium text-muted-foreground whitespace-nowrap flex items-center gap-1 shrink-0 ml-2">
+                        <span className="crm-type-overline normal-case tracking-normal font-medium text-muted-foreground whitespace-nowrap flex items-center gap-1 shrink-0 ml-2">
                           <Clock className="w-2.5 h-2.5 text-muted-foreground/60" />
                           {safeFormatDistanceToNow(notification.time)}
                         </span>
                       </div>
-                      <p className="text-[11.5px] text-muted-foreground leading-relaxed line-clamp-2">
+                      <p className="crm-type-caption text-muted-foreground leading-relaxed line-clamp-2">
                         {notification.description}
                       </p>
                     </div>
 
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={(e) => handleDelete(e, notification.id)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive shrink-0 self-center cursor-pointer"
+                      className="size-6 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive shrink-0 self-center"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
                   </motion.div>
                 ))
               ) : (
@@ -270,26 +281,30 @@ export default function NotificationPanel() {
         
         {/* Footer */}
         <div className="p-2.5 border-t border-border/50 bg-muted/30 flex items-center justify-between gap-2">
-          <button 
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => {
               setIsOpen(false);
               router.push("/settings?section=notifications");
             }}
-            className="text-[10px] font-bold text-muted-foreground hover:text-foreground uppercase tracking-wider px-2 py-1.5 transition-colors cursor-pointer"
+            className="h-auto crm-type-overline text-muted-foreground hover:text-foreground hover:bg-transparent tracking-wider px-2 py-1.5"
           >
             Settings
-          </button>
+          </Button>
 
-          <button 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => {
               setIsOpen(false);
               router.push("/notifications");
             }}
-            className="flex-1 py-1.5 px-3 rounded-lg border border-border bg-background hover:bg-muted text-[10px] font-black uppercase tracking-[0.15em] transition-all shadow-xs text-center flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 h-auto py-1.5 px-3 rounded-lg crm-type-overline font-black tracking-[0.15em] shadow-xs gap-1.5"
           >
             <span>View All Notifications</span>
             <ArrowRight className="w-3 h-3 text-primary" />
-          </button>
+          </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

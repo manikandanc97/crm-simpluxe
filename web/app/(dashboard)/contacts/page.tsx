@@ -303,7 +303,7 @@ export default function ContactsPage() {
       {/* 1. Page Header */}
       <CRMPageHeader
         title="Contacts"
-        description="Manage leads and customers in one unified view with AI-powered insights."
+        description="Manage leads and customers in one unified view."
         icon={Users}
         secondaryActions={[
           {
@@ -452,26 +452,24 @@ export default function ContactsPage() {
             className="flex-1"
           />
         ) : (
-          <div className="flex-1 min-h-0 overflow-auto flex flex-col">
-            <ContactsDataTable
-              contacts={paginatedContacts}
-              selectedContactIds={selectedContactIds}
-              onToggleSelectAll={handleToggleSelectAll}
-              onToggleSelect={handleToggleSelect}
-              sortConfig={sortConfig}
-              onSort={setSort}
-              currency={currency}
-              contactSettings={contactSettings}
-              isLoading={isLoading}
-              isError={false}
-              onRetry={handleRetry}
-              onEditContact={handleEditContact}
-              onDeleteContact={setContactToDelete}
-              onClearFilters={handleClearFilters}
-              hasActiveFilters={hasActiveFilters}
-              onAddContact={() => setIsLeadModalOpen(true)}
-            />
-          </div>
+          <ContactsDataTable
+            contacts={paginatedContacts}
+            selectedContactIds={selectedContactIds}
+            onToggleSelectAll={handleToggleSelectAll}
+            onToggleSelect={handleToggleSelect}
+            sortConfig={sortConfig}
+            onSort={setSort}
+            currency={currency}
+            contactSettings={contactSettings}
+            isLoading={isLoading}
+            isError={false}
+            onRetry={handleRetry}
+            onEditContact={handleEditContact}
+            onDeleteContact={setContactToDelete}
+            onClearFilters={handleClearFilters}
+            hasActiveFilters={hasActiveFilters}
+            onAddContact={() => setIsLeadModalOpen(true)}
+          />
         )}
 
         {/* 5. Pagination */}

@@ -74,31 +74,32 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       {...attributes}
       {...listeners}
     >
-      {/* Stuck Alert */}
-      {item.isStuck && (
-        <div className="absolute -top-1.5 -left-1.5 z-10">
-           <TooltipProvider>
-             <Tooltip>
-               <TooltipTrigger asChild>
-                 <div className="w-5 h-5 rounded-full bg-destructive text-white flex items-center justify-center shadow-lg animate-bounce">
-                   <Clock className="w-3 h-3" />
-                 </div>
-               </TooltipTrigger>
-               <TooltipContent>
-                 <p className="text-[10px] font-bold">STUCK: No activity for 10 days</p>
-               </TooltipContent>
-             </Tooltip>
-           </TooltipProvider>
+      {/* Header: Priority, Stuck Alert & Options */}
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <StatusBadge
+            status={item.priority || "Low"}
+            variant={getPriorityVariant(item.priority)}
+            className="text-[9px] px-1.5 py-0 h-4 shrink-0"
+          />
+          {item.isStuck && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div
+                    className="w-4 h-4 rounded-full bg-destructive text-white flex items-center justify-center shrink-0 shadow-xs"
+                    aria-label="Overdue deal: no activity for 10 days"
+                  >
+                    <Clock className="w-2.5 h-2.5" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-[10px] font-bold">STUCK: No activity for 10 days</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
         </div>
-      )}
-
-      {/* Header: Priority & Options */}
-      <div className="flex justify-between items-center">
-        <StatusBadge
-          status={item.priority || "Low"}
-          variant={getPriorityVariant(item.priority)}
-          className="text-[9px] px-1.5 py-0 h-4"
-        />
         
         <CRMActionMenu
           triggerOrientation="horizontal"

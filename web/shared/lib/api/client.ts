@@ -372,12 +372,18 @@ client.interceptors.response.use(
           }
         }
       } else if (error?.response?.status === 401) {
+        const rawReqHeaders = (reqConfig?.headers ?? {}) as Record<string, unknown>;
+        const skipExpiryRedirect = Boolean(
+          rawReqHeaders["X-Skip-Auth-Redirect"] ??
+            rawReqHeaders["x-skip-auth-redirect"]
+        );
         const msg = String(error.response?.data?.message || "");
         const isSessionExpiry =
-          msg.includes("expired") ||
-          msg.includes("revoked") ||
-          msg.includes("inactivity") ||
-          msg.includes("duration reached");
+          !skipExpiryRedirect &&
+          (msg.includes("expired") ||
+            msg.includes("revoked") ||
+            msg.includes("inactivity") ||
+            msg.includes("duration reached"));
 
         const pathname = window.location.pathname;
         const isAuthPage =

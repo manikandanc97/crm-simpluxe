@@ -374,19 +374,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 <TabsList className="w-full justify-start rounded-none border-b border-border bg-background px-6 h-auto p-0 gap-0 shrink-0">
                   <TabsTrigger
                     value="general"
-                    className="flex items-center gap-1.5 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border-b-2 rounded-none bg-transparent shadow-none transition-colors border-transparent text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                    className="flex items-center gap-1.5 px-4 py-2.5 crm-type-caption font-bold uppercase tracking-widest border-b-2 rounded-none bg-transparent shadow-none transition-colors border-transparent text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
                     <AppIcon name="file" size={14} />
                     General
                   </TabsTrigger>
                   <TabsTrigger
                     value="checklist"
-                    className="flex items-center gap-1.5 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border-b-2 rounded-none bg-transparent shadow-none transition-colors border-transparent text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                    className="flex items-center gap-1.5 px-4 py-2.5 crm-type-caption font-bold uppercase tracking-widest border-b-2 rounded-none bg-transparent shadow-none transition-colors border-transparent text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
                     <AppIcon name="tasks" size={14} />
                     Checklist
                     {checklistFields.length > 0 && (
-                      <span className="ml-1 text-[9px] font-bold bg-primary/10 text-primary rounded-full size-4 inline-flex items-center justify-center">
+                      <span className="ml-1 crm-type-overline normal-case tracking-normal font-bold bg-primary/10 text-primary rounded-full size-4 inline-flex items-center justify-center">
                         {checklistFields.length}
                       </span>
                     )}
@@ -406,7 +406,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       name="title"
                       render={({ field }) => (
                         <FormItem className="space-y-1.5">
-                          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                          <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                             Task Title <span className="text-destructive">*</span>
                           </Label>
                           <FormControl>
@@ -428,7 +428,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       name="description"
                       render={({ field }) => (
                         <FormItem className="space-y-1.5">
-                          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                          <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                             Description
                           </Label>
                           <FormControl>
@@ -438,7 +438,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                                   ? "Enter task description or context..."
                                   : "Enter task notes or context..."
                               }
-                              className="resize-none min-h-[72px] text-sm"
+                              className="resize-none min-h-18 text-sm"
                               {...field}
                             />
                           </FormControl>
@@ -453,7 +453,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         name="assignedToId"
                         render={({ field }) => (
                           <FormItem className="space-y-1.5">
-                            <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                            <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                               Assign To <span className="text-destructive">*</span>
                             </Label>
                             <Select
@@ -497,7 +497,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         name="priority"
                         render={({ field }) => (
                           <FormItem className="space-y-1.5">
-                            <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                            <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                               Priority
                             </Label>
                             <Select
@@ -531,7 +531,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       name="dueDate"
                       render={({ field }) => (
                         <FormItem className="space-y-1.5">
-                          <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                          <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                             Due Date <span className="text-destructive">*</span>
                           </Label>
                           <FormControl>
@@ -542,7 +542,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                             />
                           </FormControl>
                           {isPastDue && (
-                            <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-semibold">
+                            <p className="crm-type-caption text-amber-600 dark:text-amber-400 flex items-center gap-1 font-semibold">
                               <AlertCircle className="size-3" />
                               This date is in the past
                             </p>

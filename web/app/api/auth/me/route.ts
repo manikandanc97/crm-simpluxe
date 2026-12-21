@@ -1,9 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   invalidateAuthContextCache,
-  loadPrismaUserWithMemberships,
   requireAuthContext,
-  verifySupabaseUser,
+  resolveVerifiedAuthPair,
 } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -13,8 +12,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
-    const supabaseUser = await verifySupabaseUser(request);
-    const dbUser = await loadPrismaUserWithMemberships(supabaseUser);
+    const skipCache =
+      request.headers.get("x-auth-refresh") === "1" ||
+      request.nextUrl.searchParams.get("fresh") === "1";
+    const { dbUser } = await resolveVerifiedAuthPair(request, { skipCache });
 
     if (!dbUser) {
       throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");

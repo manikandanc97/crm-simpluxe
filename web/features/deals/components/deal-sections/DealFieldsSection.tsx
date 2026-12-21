@@ -89,7 +89,7 @@ export function DealFieldsSection({
 
       <SettingsSection title="Standard Deal Fields" description="Configure field visibility and requirement attributes across deal forms and views." icon={Briefcase}>
         <div className="space-y-2">
-          <div className="grid grid-cols-12 px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/60 rounded-lg items-center">
+          <div className="grid grid-cols-12 px-3 py-2 crm-type-caption font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/60 rounded-lg items-center">
             <span className="col-span-5">Field Name</span>
             <span className="col-span-3 text-center">Data Type</span>
             <span className="col-span-2 text-center">Required</span>
@@ -100,21 +100,21 @@ export function DealFieldsSection({
               <div key={field.id} className="grid grid-cols-12 items-center px-3 py-2 border border-border/60 rounded-lg bg-card text-xs hover:border-border transition-colors">
                 <div className="col-span-5 min-w-0 pr-2">
                   <span className="font-semibold text-foreground truncate block">{field.name}</span>
-                  <span className="text-[10px] text-muted-foreground truncate block">{field.description}</span>
+                  <span className="crm-type-overline normal-case tracking-normal font-normal text-muted-foreground truncate block">{field.description}</span>
                 </div>
                 <div className="col-span-3 text-center">
-                  <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-normal">{field.type}</Badge>
+                  <Badge variant="outline" className="crm-type-overline normal-case tracking-normal py-0 px-1.5 font-normal">{field.type}</Badge>
                 </div>
                 <div className="col-span-2 flex justify-center">
                   {field.isSystemRequired ? (
-                    <Badge variant="secondary" className="text-[9px] bg-muted text-muted-foreground">System</Badge>
+                    <Badge variant="secondary" className="crm-type-overline normal-case tracking-normal font-medium bg-muted text-muted-foreground">System</Badge>
                   ) : (
                     <Switch checked={field.required} onCheckedChange={() => onToggleStandardFieldRequired(field.id)} className="data-[state=checked]:bg-emerald-600 scale-75 cursor-pointer" />
                   )}
                 </div>
                 <div className="col-span-2 flex justify-center">
                   {field.isSystemRequired ? (
-                    <Badge variant="secondary" className="text-[9px] bg-muted text-muted-foreground">Always</Badge>
+                    <Badge variant="secondary" className="crm-type-overline normal-case tracking-normal font-medium bg-muted text-muted-foreground">Always</Badge>
                   ) : (
                     <Switch checked={field.visible} onCheckedChange={() => onToggleStandardFieldVisibility(field.id)} className="data-[state=checked]:bg-emerald-600 scale-75 cursor-pointer" />
                   )}
@@ -140,11 +140,11 @@ export function DealFieldsSection({
             <div className="text-xs font-bold text-foreground">New Custom Field Definition</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground">Field Label</label>
+                <label className="crm-type-caption font-semibold text-muted-foreground">Field Label</label>
                 <Input placeholder="Enter field name..." value={newFieldName} onChange={(e) => setNewFieldName(e.target.value)} className="text-xs h-8" required />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground">Type</label>
+                <label className="crm-type-caption font-semibold text-muted-foreground">Type</label>
                 <Select value={newFieldType} onValueChange={(val) => setNewFieldType(val as CustomDealField["type"])}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -181,11 +181,11 @@ export function DealFieldsSection({
                 <div className="flex items-center gap-2">
                   <Tag className="w-3.5 h-3.5 text-muted-foreground" />
                   <span className="font-semibold text-foreground">{cf.name}</span>
-                  <code className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">{cf.key}</code>
+                  <code className="crm-type-overline normal-case tracking-normal font-normal text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">{cf.key}</code>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="text-[10px] uppercase font-mono">{cf.type}</Badge>
-                  {cf.required && <Badge variant="outline" className="text-[9px] border-amber-500/30 bg-amber-500/10 text-amber-600">Required</Badge>}
+                  <Badge variant="outline" className="crm-type-overline font-mono">{cf.type}</Badge>
+                  {cf.required && <Badge variant="outline" className="crm-type-overline normal-case tracking-normal font-semibold border-amber-500/30 bg-amber-500/10 text-amber-600">Required</Badge>}
                   <Button variant="ghost" size="icon-xs" onClick={() => onDeleteCustomField(cf.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>

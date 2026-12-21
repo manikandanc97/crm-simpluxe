@@ -3,6 +3,7 @@
 import React from "react";
 
 import { Users, Phone, CheckSquare, Sparkles, Check, Filter } from "lucide-react";
+import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
 export interface CalendarFilters {
@@ -109,12 +110,14 @@ export function CalendarFilterBar({
             const Icon = item.icon;
 
             return (
-              <button
+              <Button
                 key={item.key}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onFilterChange(item.key, !isActive)}
                 className={cn(
-                  "group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer select-none",
+                  "group relative h-auto gap-2 px-3 py-1.5 text-xs font-medium border shadow-none transition-colors duration-150 select-none",
                   isActive
                     ? item.activeClass
                     : "bg-background/50 text-muted-foreground/60 border-border/40 hover:border-border hover:text-muted-foreground hover:bg-muted/40"
@@ -156,20 +159,22 @@ export function CalendarFilterBar({
                     {count}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
       </div>
 
       {/* Right: Quick Toggle / Reset */}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="xs"
         onClick={toggleAll}
-        className="text-[11px] font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md hover:bg-muted/50 transition-colors ml-auto sm:ml-0 select-none"
+        className="text-[11px] font-medium text-muted-foreground hover:text-foreground px-2 py-1 h-auto hover:bg-muted/50 ml-auto sm:ml-0 select-none"
       >
         {allSelected ? "Hide all" : "Show all"}
-      </button>
+      </Button>
     </div>
   );
 }

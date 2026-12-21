@@ -175,6 +175,18 @@ function buildAccess(user: AuthUser | null): RoleAccess {
   };
 }
 
+function hasSupabaseAuthCookie(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const cookies = document.cookie.split(";").map((c) => c.trim());
+    return cookies.some(
+      (c) => /^sb-[^=]+-auth-token=/.test(c) || /^sb-[^=]+-auth-token\.\d+=/.test(c)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<AuthStatus>("initializing");
@@ -252,39 +264,74 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       let hasSessionLocal = typeof window !== "undefined" ? localStorage.getItem("has_session") : null;
       const isRemembered = typeof window !== "undefined" && localStorage.getItem("clixpro_remember_me") === "1";
-      
-      // Check if Supabase has a valid session (with timeout guard to prevent infinite loading)
-      const sessionResult = await Promise.race([
-        createClient().auth.getSession(),
-        new Promise<{ data: { session: null } }>((resolve) =>
-          setTimeout(() => resolve({ data: { session: null } }), 5000)
-        ),
-      ]);
-      const session = sessionResult.data.session;
-      if (session && !isLoggingOut.current) {
-        if (session.access_token) {
-          setCachedAccessToken(session.access_token);
+      const hasAuthCookie = hasSupabaseAuthCookie();
+
+      const resolveSupabaseSession = async () => {
+        const sessionResult = await Promise.race([
+          createClient().auth.getSession(),
+          new Promise<{ data: { session: null } }>((resolve) =>
+            setTimeout(() => resolve({ data: { session: null } }), 5000)
+          ),
+        ]);
+        return sessionResult.data.session;
+      };
+
+      let session: { access_token?: string } | null = null;
+      let currentUser: AuthUser | null = null;
+
+      if (hasAuthCookie) {
+        // Fast path: auth cookie is present, call /api/auth/me immediately without
+        // blocking on Supabase getSession() (which can stall up to 5s on cold start).
+        setLoading(true);
+        setInitStage("loading_data");
+        currentUser = await fetchCurrentUser({ skipExpiryRedirect: true });
+
+        if (isLoggingOut.current) return null;
+
+        // Expired-token safety: if the cookie token returned 401, fall back once
+        // to getSession() so a valid refresh token can renew it, then retry once.
+        if (!currentUser) {
+          session = await resolveSupabaseSession();
+          if (isLoggingOut.current) return null;
+
+          if (session?.access_token) {
+            setCachedAccessToken(session.access_token);
+            if (isRemembered && typeof window !== "undefined") {
+              localStorage.setItem("has_session", "1");
+            }
+            hasSessionLocal = "1";
+            currentUser = await fetchCurrentUser();
+            if (isLoggingOut.current) return null;
+          }
         }
-        if (isRemembered && typeof window !== "undefined") {
-          localStorage.setItem("has_session", "1");
+      } else {
+        // Fallback path: no auth cookie present, check Supabase session as before.
+        session = await resolveSupabaseSession();
+        if (session && !isLoggingOut.current) {
+          if (session.access_token) {
+            setCachedAccessToken(session.access_token);
+          }
+          if (isRemembered && typeof window !== "undefined") {
+            localStorage.setItem("has_session", "1");
+          }
+          hasSessionLocal = "1";
         }
-        hasSessionLocal = "1";
+
+        if (typeof window !== "undefined" && !session && !hasSessionLocal) {
+          setStatus("unauthenticated");
+          return null;
+        }
+
+        // Double-check logout guard after the async getSession() call
+        if (isLoggingOut.current) return null;
+
+        setLoading(true);
+        setInitStage("loading_data");
+        currentUser = await fetchCurrentUser();
+
+        // Final guard: if logout happened while fetchCurrentUser was in flight, discard result
+        if (isLoggingOut.current) return null;
       }
-
-      if (typeof window !== "undefined" && !session && !hasSessionLocal) {
-        setStatus("unauthenticated");
-        return null;
-      }
-
-      // Double-check logout guard after the async getSession() call
-      if (isLoggingOut.current) return null;
-
-      setLoading(true);
-      setInitStage("loading_data");
-      const currentUser = await fetchCurrentUser();
-
-      // Final guard: if logout happened while fetchCurrentUser was in flight, discard result
-      if (isLoggingOut.current) return null;
 
       if (!currentUser) {
         clearCachedAccessToken();

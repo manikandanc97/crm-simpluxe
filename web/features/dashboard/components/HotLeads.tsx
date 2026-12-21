@@ -27,7 +27,7 @@ export default function HotLeads() {
           </div>
           <Button variant="ghost" onClick={() => router.push("/leads")} className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-9">View All</Button>
         </CardHeader>
-        <CardContent className="pt-0 flex-1 flex flex-col">
+        <CardContent className="pt-0 pb-4 flex flex-col">
           {leads.length === 0 ? (
             <EmptyState 
               icon={Flame}
@@ -37,7 +37,7 @@ export default function HotLeads() {
               className="border-none bg-transparent shadow-none"
             />
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-3">
               {leads.map((lead, index) => (
                 <div
                   key={lead.id}

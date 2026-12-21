@@ -62,14 +62,14 @@ export function ImportValidationStep({
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-success"></div>
           <div className="flex items-center justify-between pl-1">
             <div>
-              <p className="text-[11px] font-bold tracking-wider uppercase text-success mb-0.5">
+              <p className="crm-type-caption font-bold tracking-wider uppercase text-success mb-0.5">
                 Valid Rows
               </p>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black text-foreground">
                   {validationResults.valid.length}
                 </span>
-                <span className="text-[11px] text-muted-foreground font-medium">
+                <span className="crm-type-caption text-muted-foreground font-medium">
                   ready to import
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function ImportValidationStep({
           <div className="flex items-center justify-between pl-1">
             <div>
               <p
-                className={`text-[11px] font-bold tracking-wider uppercase mb-0.5 ${
+                className={`crm-type-caption font-bold tracking-wider uppercase mb-0.5 ${
                   hasInvalid
                     ? "text-destructive"
                     : "text-muted-foreground"
@@ -109,7 +109,7 @@ export function ImportValidationStep({
                 <span className="text-2xl font-black text-foreground">
                   {validationResults.invalid.length}
                 </span>
-                <span className="text-[11px] text-muted-foreground font-medium">
+                <span className="crm-type-caption text-muted-foreground font-medium">
                   {hasInvalid ? "errors found" : "no issues found"}
                 </span>
               </div>
@@ -135,13 +135,13 @@ export function ImportValidationStep({
               <AppIcon name="alert" size={13} />
               Review Issues (Showing up to 50 items)
             </span>
-            <span className="text-[11px] text-muted-foreground font-mono">
+            <span className="crm-type-caption text-muted-foreground font-mono">
               {validationResults.invalid.length} issue(s)
             </span>
           </div>
           <div className="max-h-36 overflow-y-auto custom-scrollbar">
             <table className="w-full text-xs text-left">
-              <thead className="bg-muted/40 sticky top-0 z-10 border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-muted/40 sticky top-0 z-10 border-b border-border crm-type-caption uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-3.5 py-2 font-bold w-1/3">Error Reason</th>
                   <th className="px-3.5 py-2 font-bold">Row Data Snippet</th>
@@ -153,7 +153,7 @@ export function ImportValidationStep({
                     <td className="px-3.5 py-2 text-destructive font-medium align-top">
                       {row._errors}
                     </td>
-                    <td className="px-3.5 py-2 text-muted-foreground font-mono text-[11px] truncate max-w-[320px]">
+                    <td className="px-3.5 py-2 text-muted-foreground font-mono crm-type-caption truncate max-w-[320px]">
                       {JSON.stringify(row).substring(0, 80)}...
                     </td>
                   </tr>
@@ -173,7 +173,7 @@ export function ImportValidationStep({
               Duplicate Handling Strategy
             </h4>
           </div>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="crm-type-caption text-muted-foreground">
             Matched by Lead Email
           </span>
         </div>
@@ -227,7 +227,7 @@ export function ImportValidationStep({
                     {strat.label}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground pl-6 leading-snug">
+                <p className="crm-type-caption text-muted-foreground pl-6 leading-snug">
                   {strat.desc}
                 </p>
               </div>

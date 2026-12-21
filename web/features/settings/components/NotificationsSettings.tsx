@@ -225,7 +225,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Email Notifications</p>
-                <p className="text-[11px] text-muted-foreground">Receive critical alerts, deal stage movements, and digests in your inbox.</p>
+                <p className="crm-type-caption text-muted-foreground">Receive critical alerts, deal stage movements, and digests in your inbox.</p>
               </div>
             </div>
             <Switch
@@ -242,7 +242,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">In-App Banner Alerts</p>
-                <p className="text-[11px] text-muted-foreground">Show real-time toast prompts and notification bell badges while working.</p>
+                <p className="crm-type-caption text-muted-foreground">Show real-time toast prompts and notification bell badges while working.</p>
               </div>
             </div>
             <Switch
@@ -259,7 +259,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Notification Sound Chime</p>
-                <p className="text-[11px] text-muted-foreground">Play a clear audio chime when new leads, messages, or payments arrive.</p>
+                <p className="crm-type-caption text-muted-foreground">Play a clear audio chime when new leads, messages, or payments arrive.</p>
               </div>
             </div>
             <Switch
@@ -276,7 +276,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Desktop Browser Push</p>
-                <p className="text-[11px] text-muted-foreground">Receive instant desktop OS notifications even when the CRM tab is backgrounded.</p>
+                <p className="crm-type-caption text-muted-foreground">Receive instant desktop OS notifications even when the CRM tab is backgrounded.</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export default function NotificationsSettings() {
                   variant="ghost"
                   size="sm"
                   onClick={handleEnableBrowserPush}
-                  className="h-7 text-[11px] font-semibold text-primary px-2 hover:bg-primary/10"
+                  className="h-7 crm-type-caption font-semibold text-primary px-2 hover:bg-primary/10"
                 >
                   Prompt Permission
                 </Button>
@@ -342,7 +342,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Lead Assignments & Inbound Form Leads</p>
-                <p className="text-[11px] text-muted-foreground">Alert immediately when a new lead is assigned to you or captured from web forms.</p>
+                <p className="crm-type-caption text-muted-foreground">Alert immediately when a new lead is assigned to you or captured from web forms.</p>
               </div>
             </div>
             <Switch
@@ -359,7 +359,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Deal Stage Movements & Closed Deals</p>
-                <p className="text-[11px] text-muted-foreground">Notify when monitored deals change pipeline stage or are marked Closed Won / Lost.</p>
+                <p className="crm-type-caption text-muted-foreground">Notify when monitored deals change pipeline stage or are marked Closed Won / Lost.</p>
               </div>
             </div>
             <Switch
@@ -376,7 +376,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Task Reminders & Overdue Escalations</p>
-                <p className="text-[11px] text-muted-foreground">Reminders 15 minutes before tasks and automated overdue escalation warnings.</p>
+                <p className="crm-type-caption text-muted-foreground">Reminders 15 minutes before tasks and automated overdue escalation warnings.</p>
               </div>
             </div>
             <Switch
@@ -393,7 +393,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Quotations & Invoice Payments</p>
-                <p className="text-[11px] text-muted-foreground">Instant alerts when quotes are accepted or invoices receive settlement payments.</p>
+                <p className="crm-type-caption text-muted-foreground">Instant alerts when quotes are accepted or invoices receive settlement payments.</p>
               </div>
             </div>
             <Switch
@@ -410,7 +410,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Meeting & Calendar Reminders</p>
-                <p className="text-[11px] text-muted-foreground">10-minute notifications prior to customer demos, client calls, and team syncs.</p>
+                <p className="crm-type-caption text-muted-foreground">10-minute notifications prior to customer demos, client calls, and team syncs.</p>
               </div>
             </div>
             <Switch
@@ -427,7 +427,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">AI Daily Briefing & Predictive Insights</p>
-                <p className="text-[11px] text-muted-foreground">Receive daily AI executive summaries of top priorities, churn risks, and actionable deals.</p>
+                <p className="crm-type-caption text-muted-foreground">Receive daily AI executive summaries of top priorities, churn risks, and actionable deals.</p>
               </div>
             </div>
             <Switch
@@ -444,7 +444,7 @@ export default function NotificationsSettings() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">Security & Login Audit Alerts</p>
-                <p className="text-[11px] text-muted-foreground">Instant notifications for new unrecognized logins, password modifications, and MFA challenges.</p>
+                <p className="crm-type-caption text-muted-foreground">Instant notifications for new unrecognized logins, password modifications, and MFA challenges.</p>
               </div>
             </div>
             <Switch
@@ -456,7 +456,7 @@ export default function NotificationsSettings() {
 
         {/* Footer Actions */}
         <div className="mt-4 pt-3.5 border-t border-border/50 flex items-center justify-between">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="crm-type-caption text-muted-foreground">
             Changes auto-sync to your account in real-time.
           </p>
           <Button

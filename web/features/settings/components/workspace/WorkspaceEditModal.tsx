@@ -84,7 +84,7 @@ export function WorkspaceEditModal({
               <DialogTitle className="text-base font-bold text-foreground">
                 Edit Workspace Details
               </DialogTitle>
-              <DialogDescription className="text-[11.5px] text-muted-foreground mt-0.5">
+              <DialogDescription className="crm-type-caption text-muted-foreground mt-0.5">
                 Update your organization identity, tax registration, and regional settings.
               </DialogDescription>
             </div>
@@ -94,7 +94,7 @@ export function WorkspaceEditModal({
         <form onSubmit={handleSaveModal} className="px-5 py-4 space-y-3.5">
           {/* Field: Company Name */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+            <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
               Company / Organization Name
             </Label>
             <div className="relative group">
@@ -113,7 +113,7 @@ export function WorkspaceEditModal({
 
           {/* Field: GSTIN / Tax ID */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+            <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
               GSTIN / Tax ID
             </Label>
             <div className="relative group">
@@ -131,7 +131,7 @@ export function WorkspaceEditModal({
 
           {/* Field: Business Address */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+            <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
               Business Address
             </Label>
             <div className="relative group">
@@ -149,7 +149,7 @@ export function WorkspaceEditModal({
 
           {/* Field: Brand Accent Color */}
           <div className="space-y-1.5 pt-1">
-            <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+            <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
               Brand Accent Color
             </Label>
             <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export function WorkspaceEditModal({
           {/* Regional Settings in Modal */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+              <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
                 Default Currency
               </Label>
               <div className="relative group">
@@ -230,7 +230,7 @@ export function WorkspaceEditModal({
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+              <Label className="crm-type-caption font-semibold text-foreground/80 uppercase tracking-wider">
                 Timezone
               </Label>
               <div className="relative group">

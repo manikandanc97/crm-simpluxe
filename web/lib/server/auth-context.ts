@@ -216,11 +216,14 @@ export async function loadPrismaUserWithMemberships(supabaseUser: SupabaseAuthUs
   return dbUser;
 }
 
-async function resolveVerifiedAuthPair(request: NextRequest): Promise<{
+export async function resolveVerifiedAuthPair(
+  request: NextRequest,
+  options?: { skipCache?: boolean }
+): Promise<{
   supabaseUser: SupabaseAuthUser;
   dbUser: PrismaUserWithMemberships;
 }> {
-  const canCache = shouldUseAuthCache(request);
+  const canCache = !options?.skipCache && shouldUseAuthCache(request);
   const cacheKey = canCache ? getCacheKeyFromRequest(request) : null;
   const now = Date.now();
 

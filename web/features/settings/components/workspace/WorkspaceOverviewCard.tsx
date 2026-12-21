@@ -36,12 +36,12 @@ export function WorkspaceOverviewCard({
             </h3>
             <Badge
               variant="neutral"
-              className="text-[9.5px] font-semibold px-1.5 py-0"
+              className="crm-type-overline font-semibold px-1.5 py-0"
             >
               Business Profile
             </Badge>
           </div>
-          <p className="text-[11.5px] text-muted-foreground font-medium mt-0.5">
+          <p className="crm-type-caption text-muted-foreground font-medium mt-0.5">
             Your company identity, tax registration, and regional settings across the CRM.
           </p>
         </div>
@@ -68,11 +68,11 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <AppIcon name="companies" icon={Building2} size={13} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               Company Name
             </span>
           </div>
-          <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+          <p className="crm-type-h4 text-foreground truncate pl-8">
             {workspace?.name || "Not provided"}
           </p>
         </div>
@@ -83,11 +83,11 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <AppIcon name="hash" icon={Hash} size={13} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               GSTIN / Tax ID
             </span>
           </div>
-          <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+          <p className="crm-type-h4 text-foreground truncate pl-8">
             {workspace?.taxId || (
               <span className="text-muted-foreground/60 italic font-normal text-xs">
                 Not registered
@@ -102,7 +102,7 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
               <AppIcon name="palette" icon={Palette} size={13} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               Brand Accent
             </span>
           </div>
@@ -111,7 +111,7 @@ export function WorkspaceOverviewCard({
               className="w-3.5 h-3.5 rounded-full border border-border shadow-xs"
               style={{ backgroundColor: workspace?.brandPrimaryColor || "#10b981" }}
             />
-            <span className="text-xs sm:text-[13px] font-semibold text-foreground font-mono uppercase">
+            <span className="crm-type-h4 text-foreground font-mono uppercase">
               {workspace?.brandPrimaryColor || "#10B981"}
             </span>
           </div>
@@ -123,11 +123,11 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <CurrencyIcon className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               Default Currency
             </span>
           </div>
-          <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+          <p className="crm-type-h4 text-foreground truncate pl-8">
             INR – Indian Rupee (₹)
           </p>
         </div>
@@ -138,11 +138,11 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <AppIcon name="globe" icon={Globe} size={13} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               Timezone
             </span>
           </div>
-          <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+          <p className="crm-type-h4 text-foreground truncate pl-8">
             Asia/Kolkata (IST - UTC+5:30)
           </p>
         </div>
@@ -153,11 +153,11 @@ export function WorkspaceOverviewCard({
             <div className="w-6 h-6 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <AppIcon name="mapPin" icon={MapPin} size={13} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="crm-type-overline text-muted-foreground">
               Business Address
             </span>
           </div>
-          <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+          <p className="crm-type-h4 text-foreground truncate pl-8">
             {workspace?.address || (
               <span className="text-muted-foreground/60 italic font-normal text-xs">
                 Not provided

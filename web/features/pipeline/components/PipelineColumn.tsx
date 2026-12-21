@@ -2,8 +2,9 @@
 
 import { PipelineLeadType } from "@/shared/types/pipeline";
 import PipelineCard from "./PipelineCard";
-import { Plus, TrendingUp, Target } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/shared/lib/utils";
@@ -151,7 +152,7 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
     <div 
       ref={setNodeRef}
       className={cn(
-        "flex flex-col bg-muted/30 rounded-xl min-w-[340px] max-w-[340px] h-full border border-border transition-all duration-300 overflow-hidden shrink-0",
+        "flex flex-col bg-muted/30 rounded-xl min-w-[268px] max-w-[288px] h-full border border-border transition-all duration-300 overflow-hidden shrink-0",
         isOver && cn("ring-2 bg-muted/50 shadow-lg", colors.ring)
       )}
     >
@@ -166,14 +167,17 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
             </Badge>
           </div>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => onAddDeal?.(title)}
-              className={cn("p-1 text-muted-foreground rounded-md transition-colors", colors.hoverText, colors.hoverBg)}
+              className={cn("size-6 p-1 text-muted-foreground rounded-md transition-colors", colors.hoverText, colors.hoverBg)}
               title="Add deal to this stage"
               aria-label="Add deal to this stage"
             >
               <Plus className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </div>
         
@@ -182,18 +186,11 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
               <span className={cn("text-[9px] font-bold uppercase tracking-widest leading-none mb-1", colors.labelColor)}>Total Value</span>
               <span className="text-sm font-bold text-foreground tabular-nums leading-none">{formattedTotal}</span>
            </div>
-           <div className="flex flex-col items-end">
-              <span className={cn("text-[9px] font-bold uppercase tracking-widest leading-none mb-1", colors.labelColor)}>Efficiency</span>
-              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] leading-none">
-                 <TrendingUp className="w-3 h-3" />
-                 84%
-              </div>
-           </div>
         </div>
       </div>
 
       {/* Cards Area */}
-      <div className="flex-1 min-h-0 px-3 pt-3 space-y-4 overflow-y-auto kanban-board-scroll pb-4">
+      <div className="flex-1 min-h-0 px-3 pt-2.5 space-y-3 overflow-y-auto kanban-board-scroll pb-3">
         <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
           {items.length > 0 ? (
             <div className="flex flex-col gap-3 min-h-[50px]">
@@ -208,9 +205,15 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
                 </div>
                 <p className="text-[11px] font-bold text-muted-foreground">No deals in this stage</p>
                 <p className="text-[9px] text-muted-foreground/60 mt-1 uppercase tracking-wider mb-4">Drag deals here</p>
-                <button onClick={() => onAddDeal?.(title)} className={cn("px-4 py-2 rounded-lg font-bold text-[11px] flex items-center gap-2 transition-colors", colors.bg, colors.text, colors.solidBg, colors.solidText)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onAddDeal?.(title)}
+                  className={cn("px-4 py-2 rounded-lg font-bold text-[11px] flex items-center gap-2 transition-colors", colors.bg, colors.text, colors.solidBg, colors.solidText)}
+                >
                   <Plus className="w-3 h-3" /> Add Deal
-                </button>
+                </Button>
              </div>
            )}
          </SortableContext>
@@ -222,7 +225,7 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
             <div className={cn("w-5 h-5 rounded-md flex items-center justify-center", colors.bg, colors.text)}>
                <CurrencyIcon className="w-3 h-3" />
             </div>
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Avg: <span className="text-foreground">{formatCurrency(items.length ? Math.floor(totalValue/items.length) : 0)}</span></span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Avg: <span className="text-foreground">{formatCurrency(items.length ? Math.round(totalValue / items.length) : 0)}</span></span>
          </div>
       </div>
     </div>

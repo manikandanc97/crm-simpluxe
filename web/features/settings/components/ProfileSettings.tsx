@@ -227,7 +227,7 @@ const ProfileSettings = () => {
                   {user?.name || "User Name"}
                 </h2>
                 {completion === 100 && (
-                  <Badge variant="success" className="px-1.5 py-0.2 text-[8.5px] font-bold uppercase tracking-widest">
+                  <Badge variant="success" className="px-1.5 py-0.2 crm-type-overline">
                     Verified
                   </Badge>
                 )}
@@ -239,7 +239,7 @@ const ProfileSettings = () => {
           {/* Right section: Admin Badge + Upload Button + Remove + File format info */}
           <div className="flex flex-col items-start sm:items-end gap-1 shrink-0 w-full sm:w-auto">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary text-[11px] font-semibold tracking-wide border border-primary/15">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary crm-type-caption font-semibold tracking-wide border border-primary/15">
                 <AppIcon name="security" icon={ShieldCheckIcon} size={13} className="text-primary" />
                 {formatRole(user?.role)}
               </div>
@@ -271,7 +271,7 @@ const ProfileSettings = () => {
               )}
             </div>
 
-            <p className="text-[10px] text-muted-foreground/70 pr-0.5">
+            <p className="crm-type-caption text-muted-foreground/70 pr-0.5">
               PNG, JPG, or WebP (max 5MB)
             </p>
           </div>
@@ -284,11 +284,11 @@ const ProfileSettings = () => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm sm:text-base font-bold tracking-tight text-foreground">Personal Information</h3>
-              <Badge variant="neutral" className="text-[9.5px] font-semibold px-1.5 py-0">
+              <Badge variant="neutral" className="crm-type-overline font-semibold px-1.5 py-0">
                 Verified Credentials
               </Badge>
             </div>
-            <p className="text-[11.5px] text-muted-foreground font-medium mt-0.5">
+            <p className="crm-type-caption text-muted-foreground font-medium mt-0.5">
               Your personal credentials and contact details across the CRM.
             </p>
           </div>
@@ -301,8 +301,8 @@ const ProfileSettings = () => {
               </div>
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold text-muted-foreground">Profile</span>
-                  <span className="text-[10px] font-bold text-primary">{completion}%</span>
+                  <span className="crm-type-overline font-semibold text-muted-foreground">Profile</span>
+                  <span className="crm-type-overline text-primary">{completion}%</span>
                 </div>
                 <div className="w-16 h-1 bg-muted rounded-full overflow-hidden">
                   <div
@@ -335,9 +335,9 @@ const ProfileSettings = () => {
               <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <AppIcon name="user" icon={UserIcon} size={13} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Display Name</span>
+              <span className="crm-type-overline text-muted-foreground">Display Name</span>
             </div>
-            <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+            <p className="crm-type-h4 text-foreground truncate pl-8">
               {user?.name || "Not provided"}
             </p>
           </div>
@@ -345,12 +345,12 @@ const ProfileSettings = () => {
           {/* Tile 2: Email Address */}
           <div className="p-3 rounded-xl bg-muted/20 border border-border/60 hover:bg-muted/30 transition-colors space-y-1.5">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <AppIcon name="mail" icon={MailIcon} size={13} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Email Address</span>
+              <span className="crm-type-overline text-muted-foreground">Email Address</span>
             </div>
-            <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8 flex items-center gap-1">
+            <p className="crm-type-h4 text-foreground truncate pl-8 flex items-center gap-1">
               <span className="truncate">{user?.email || "Not configured"}</span>
             </p>
           </div>
@@ -361,9 +361,9 @@ const ProfileSettings = () => {
               <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <AppIcon name="phone" icon={PhoneIcon} size={13} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Phone Number</span>
+              <span className="crm-type-overline text-muted-foreground">Phone Number</span>
             </div>
-            <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate pl-8">
+            <p className="crm-type-h4 text-foreground truncate pl-8">
               {user?.phone || <span className="text-muted-foreground/60 italic font-normal text-xs">Not provided</span>}
             </p>
           </div>
@@ -379,11 +379,11 @@ const ProfileSettings = () => {
                 <AppIcon name="alert" icon={AlertTriangleIcon} size={14} className="text-destructive" />
                 Danger Zone
               </h3>
-              <Badge variant="destructive" className="text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.2">
+              <Badge variant="destructive" className="crm-type-overline px-1.5 py-0.2">
                 Irreversible
               </Badge>
             </div>
-            <p className="text-[11px] text-muted-foreground font-medium">
+            <p className="crm-type-caption text-muted-foreground font-medium">
               Permanently delete your account, workspace, and all associated CRM records.
             </p>
           </div>
@@ -411,7 +411,7 @@ const ProfileSettings = () => {
                 <DialogTitle className="text-base font-bold text-foreground">
                   Edit Personal Details
                 </DialogTitle>
-                <DialogDescription className="text-[11.5px] text-muted-foreground mt-0.5">
+                <DialogDescription className="crm-type-caption text-muted-foreground mt-0.5">
                   Update your personal profile information and contact details.
                 </DialogDescription>
               </div>
@@ -421,7 +421,7 @@ const ProfileSettings = () => {
           <form onSubmit={handleSaveModal} className="px-5 py-4 space-y-3.5">
             {/* Field: Display Name */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+              <Label className="crm-type-overline text-foreground/80">
                 Display Name
               </Label>
               <div className="relative group">
@@ -440,7 +440,7 @@ const ProfileSettings = () => {
 
             {/* Field: Email Address */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+              <Label className="crm-type-overline text-foreground/80">
                 Email Address
               </Label>
               <div className="relative group">
@@ -460,7 +460,7 @@ const ProfileSettings = () => {
 
             {/* Field: Phone Number */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
+              <Label className="crm-type-overline text-foreground/80">
                 Phone Number
               </Label>
               <div className="relative group">

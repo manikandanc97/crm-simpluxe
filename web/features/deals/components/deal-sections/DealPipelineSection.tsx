@@ -74,14 +74,14 @@ export function DealPipelineSection({
         icon={Kanban}
         headerAction={
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] font-semibold bg-primary/5 text-primary border-primary/20">
+            <Badge variant="outline" className="crm-type-overline normal-case tracking-normal font-semibold bg-primary/5 text-primary border-primary/20">
               Default Sales Pipeline
             </Badge>
           </div>
         }
       >
         <div className="space-y-2">
-          <div className="grid grid-cols-12 px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/60 rounded-lg items-center">
+          <div className="grid grid-cols-12 px-3 py-2 crm-type-caption font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/60 rounded-lg items-center">
             <span className="col-span-5">Stage Name & Type</span>
             <span className="col-span-3 text-center">Probability (%)</span>
             <span className="col-span-2 text-center">SLA (Days)</span>
@@ -105,11 +105,11 @@ export function DealPipelineSection({
                     <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-foreground truncate">{stage.name}</span>
                       {isTerminalWon ? (
-                        <Badge variant="outline" className="text-[9px] py-0 px-1 font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">Closed Won</Badge>
+                        <Badge variant="outline" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">Closed Won</Badge>
                       ) : isTerminalLost ? (
-                        <Badge variant="outline" className="text-[9px] py-0 px-1 font-semibold border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">Closed Lost</Badge>
+                        <Badge variant="outline" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">Closed Lost</Badge>
                       ) : (
-                        <Badge variant="secondary" className="text-[9px] py-0 px-1 font-normal bg-muted text-muted-foreground shrink-0">Open</Badge>
+                        <Badge variant="secondary" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-normal bg-muted text-muted-foreground shrink-0">Open</Badge>
                       )}
                     </div>
                   </div>
@@ -123,13 +123,13 @@ export function DealPipelineSection({
                         onChange={(e) => onUpdateProbability(stage.id, parseInt(e.target.value) || 0)}
                         className="w-18 h-7.5 text-center text-xs font-semibold pr-4"
                       />
-                      <span className="absolute right-2 text-[10px] text-muted-foreground pointer-events-none">%</span>
+                      <span className="absolute right-2 crm-type-overline normal-case tracking-normal font-normal text-muted-foreground pointer-events-none">%</span>
                     </div>
                   </div>
 
                   <div className="col-span-2 flex justify-center">
                     {isTerminal ? (
-                      <span className="text-[11px] text-muted-foreground/60 italic">—</span>
+                      <span className="crm-type-caption text-muted-foreground/60 italic">—</span>
                     ) : (
                       <div className="relative flex items-center">
                         <Input
@@ -138,7 +138,7 @@ export function DealPipelineSection({
                           onChange={(e) => onUpdateSla(stage.id, parseInt(e.target.value) || 0)}
                           className="w-16 h-7.5 text-center text-xs pr-4"
                         />
-                        <span className="absolute right-1.5 text-[9px] text-muted-foreground pointer-events-none">d</span>
+                        <span className="absolute right-1.5 crm-type-overline normal-case tracking-normal font-normal text-muted-foreground pointer-events-none">d</span>
                       </div>
                     )}
                   </div>
@@ -160,7 +160,7 @@ export function DealPipelineSection({
                               </Button>
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent className="text-[11px] max-w-xs">System terminal stages cannot be removed</TooltipContent>
+                          <TooltipContent className="crm-type-caption max-w-xs">System terminal stages cannot be removed</TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
                     ) : (
@@ -181,17 +181,17 @@ export function DealPipelineSection({
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative flex items-center">
               <Input type="number" min="0" max="100" placeholder="Win %" value={newStageProb} onChange={(e) => setNewStageProb(e.target.value)} className="w-20 text-xs h-8.5 text-center pr-4" />
-              <span className="absolute right-2 text-[10px] text-muted-foreground pointer-events-none">%</span>
+              <span className="absolute right-2 crm-type-overline normal-case tracking-normal font-normal text-muted-foreground pointer-events-none">%</span>
             </div>
             <div className="relative flex items-center">
               <Input type="number" min="1" max="90" placeholder="SLA" value={newStageSla} onChange={(e) => setNewStageSla(e.target.value)} className="w-18 text-xs h-8.5 text-center pr-4" />
-              <span className="absolute right-1.5 text-[10px] text-muted-foreground pointer-events-none">d</span>
+              <span className="absolute right-1.5 crm-type-overline normal-case tracking-normal font-normal text-muted-foreground pointer-events-none">d</span>
             </div>
             <Select value={newStageColor} onValueChange={setNewStageColor}>
               <SelectTrigger className="w-24 h-8.5 text-xs">
                 <div className="flex items-center gap-1.5">
                   <div className={`w-2.5 h-2.5 rounded-full ${newStageColor}`} />
-                  <span className="text-[11px] capitalize">Color</span>
+                  <span className="crm-type-caption capitalize">Color</span>
                 </div>
               </SelectTrigger>
               <SelectContent>
@@ -217,7 +217,7 @@ export function DealPipelineSection({
             <Clock className="w-4 h-4 text-primary" />
             <span>Estimated Total Pipeline Cycle SLA: <strong className="text-foreground">{totalOpenSlaDays} days</strong></span>
           </div>
-          <div className="flex items-center gap-2 text-[11px]">
+          <div className="flex items-center gap-2 crm-type-caption">
             <span className="inline-flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
               {stages.filter((s) => s.type === "OPEN").length} Open Stages

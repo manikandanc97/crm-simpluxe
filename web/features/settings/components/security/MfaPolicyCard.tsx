@@ -33,10 +33,10 @@ export function MfaPolicyCard({
               </div>
               <div>
                 <h4 className="text-sm font-bold tracking-tight text-foreground">Workspace Policy</h4>
-                <p className="text-[11px] text-muted-foreground font-medium">Organization security status</p>
+                <p className="crm-type-caption text-muted-foreground font-medium">Organization security status</p>
               </div>
             </div>
-            <Badge variant="outline" className="text-[10px] font-bold">
+            <Badge variant="outline" className="crm-type-overline normal-case tracking-normal font-bold">
               {mfaStatus?.orgMfaPolicy === "REQUIRED" ? "MFA Required" : "MFA Optional"}
             </Badge>
           </div>
@@ -47,7 +47,7 @@ export function MfaPolicyCard({
                 ? "Organization-Wide MFA Requirement"
                 : "Standard Workspace Policy"}
             </h5>
-            <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
+            <p className="crm-type-caption text-muted-foreground leading-relaxed font-medium">
               {mfaStatus?.orgMfaPolicy === "REQUIRED"
                 ? "Your workspace administrator has mandated two-factor authentication for all team members to protect CRM data."
                 : "Two-factor authentication is optional for your workspace. You may enable it independently for enhanced personal account safety."}
@@ -55,7 +55,7 @@ export function MfaPolicyCard({
           </div>
         </div>
 
-        <div className="pt-4 mt-4 text-[11px] text-muted-foreground border-t border-border/50">
+        <div className="pt-4 mt-4 crm-type-caption text-muted-foreground border-t border-border/50">
           Contact your workspace administrator to modify organization policies.
         </div>
       </CRMCard>
@@ -72,10 +72,10 @@ export function MfaPolicyCard({
             </div>
             <div>
               <h4 className="text-sm font-bold tracking-tight text-foreground">Organization MFA Policy</h4>
-              <p className="text-[11px] text-muted-foreground font-medium">Workspace-wide authentication rule</p>
+              <p className="crm-type-caption text-muted-foreground font-medium">Workspace-wide authentication rule</p>
             </div>
           </div>
-          <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 text-primary border-primary/20 bg-primary/5">
+          <Badge variant="outline" className="crm-type-overline tracking-wider px-2 py-0.5 text-primary border-primary/20 bg-primary/5">
             Admin Policy
           </Badge>
         </div>
@@ -83,7 +83,7 @@ export function MfaPolicyCard({
         <div className="p-4 bg-muted/30 rounded-xl border border-border/50 space-y-3">
           <div className="space-y-1">
             <h5 className="text-xs font-bold text-foreground">MFA Enforcement Level</h5>
-            <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
+            <p className="crm-type-caption text-muted-foreground leading-relaxed font-medium">
               Select whether workspace members can optionally configure 2FA or are strictly required to use it.
             </p>
           </div>
@@ -105,7 +105,7 @@ export function MfaPolicyCard({
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                 )}
               </span>
-              <span className="text-[10px] font-medium text-muted-foreground leading-snug">
+              <span className="crm-type-overline normal-case tracking-normal font-medium text-muted-foreground leading-snug">
                 Members choose whether to enable 2FA on their own account.
               </span>
             </button>
@@ -126,7 +126,7 @@ export function MfaPolicyCard({
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                 )}
               </span>
-              <span className="text-[10px] font-medium text-muted-foreground leading-snug">
+              <span className="crm-type-overline normal-case tracking-normal font-medium text-muted-foreground leading-snug">
                 Mandatory two-factor enrollment for all workspace members.
               </span>
             </button>

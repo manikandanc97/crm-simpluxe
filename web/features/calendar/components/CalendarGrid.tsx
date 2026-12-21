@@ -25,13 +25,13 @@ const CHIP: Record<string, string> = {
   TASK:      "bg-indigo-100 border-indigo-200 text-indigo-800 dark:bg-indigo-900/30 dark:border-indigo-700/40 dark:text-indigo-300",
   FOLLOW_UP: "bg-violet-100 border-violet-200 text-violet-800 dark:bg-violet-900/30 dark:border-violet-700/40 dark:text-violet-300",
   HOLIDAY:   "bg-rose-100 border-rose-200 text-rose-800 dark:bg-rose-900/30 dark:border-rose-700/40 dark:text-rose-300",
-  LEAVE:     "bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300",
+  LEAVE:     "bg-muted border-border text-muted-foreground",
   BIRTHDAY:  "bg-pink-100 border-pink-200 text-pink-800 dark:bg-pink-900/30 dark:border-pink-700/40 dark:text-pink-300",
 };
 
 const DOT: Record<string, string> = {
   MEETING: "bg-emerald-500", CALL: "bg-orange-500", TASK: "bg-indigo-500",
-  FOLLOW_UP: "bg-violet-500", HOLIDAY: "bg-rose-500", LEAVE: "bg-slate-400", BIRTHDAY: "bg-pink-500",
+  FOLLOW_UP: "bg-violet-500", HOLIDAY: "bg-rose-500", LEAVE: "bg-muted-foreground/60", BIRTHDAY: "bg-pink-500",
 };
 
 const DAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -59,7 +59,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
         {/* Day labels */}
         <div className="grid grid-cols-7 border-b border-border/50 bg-muted/40 flex-shrink-0">
           {DAY_HEADERS.map(dh => (
-            <div key={dh} className="py-2 text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 border-r border-border/30 last:border-r-0">
+            <div key={dh} className="py-2 text-center crm-type-overline text-muted-foreground/60 border-r border-border/30 last:border-r-0">
               {dh}
             </div>
           ))}
@@ -83,7 +83,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                     {/* Date number */}
                     <div className="flex justify-end mb-2">
                       <span className={cn(
-                        "w-6 h-6 text-[11px] flex items-center justify-center rounded-full font-semibold transition-colors",
+                        "w-6 h-6 crm-type-caption flex items-center justify-center rounded-full font-semibold transition-colors",
                         isToday ? "bg-primary text-primary-foreground shadow-sm" : inMonth ? "text-foreground" : "text-muted-foreground/50"
                       )}>
                         {format(day, "d")}
@@ -96,7 +96,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                           key={ev.id}
                           onClick={() => onEventClick(ev)}
                           className={cn(
-                            "w-full text-left text-[10px] font-semibold px-2 py-1 rounded-lg truncate border cursor-pointer",
+                            "w-full text-left crm-type-overline normal-case tracking-normal font-semibold px-2 py-1 rounded-lg truncate border cursor-pointer",
                             "transition-opacity hover:opacity-80 active:opacity-90",
                             CHIP[ev.type] ?? CHIP.MEETING
                           )}
@@ -110,7 +110,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                         </button>
                       ))}
                       {dayEvents.length > 3 && (
-                        <p className="text-[10px] text-muted-foreground font-medium px-1">
+                        <p className="crm-type-overline normal-case tracking-normal text-muted-foreground font-medium px-1">
                           +{dayEvents.length - 3} more
                         </p>
                       )}
@@ -153,11 +153,11 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                   <p className={cn("text-2xl font-extrabold leading-none tabular-nums", isToday ? "text-primary" : "text-foreground/90")}>
                     {format(date, "d")}
                   </p>
-                  <p className={cn("text-[10px] font-bold uppercase tracking-wider mt-1", isToday ? "text-primary" : "text-muted-foreground")}>
+                  <p className={cn("crm-type-overline mt-1", isToday ? "text-primary" : "text-muted-foreground")}>
                     {format(date, "EEE")}
                   </p>
                   {isToday && (
-                    <span className="mt-1 inline-block px-1.5 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[9px] font-bold uppercase tracking-wider rounded-md">
+                    <span className="mt-1 inline-block px-1.5 py-0.5 bg-primary/10 border border-primary/20 text-primary crm-type-overline rounded-md">
                       Today
                     </span>
                   )}
@@ -178,10 +178,10 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                       )} />
                       <div className="bg-card border border-border/60 rounded-xl p-3.5 shadow-sm group-hover:shadow-md group-hover:border-border transition-all">
                         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                          <span className={cn("px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border", CHIP[ev.type] ?? CHIP.MEETING)}>
+                          <span className={cn("px-2 py-0.5 rounded crm-type-overline border", CHIP[ev.type] ?? CHIP.MEETING)}>
                             {ev.type.replace("_", " ")}
                           </span>
-                          <span className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
+                          <span className="flex items-center gap-1 crm-type-caption text-muted-foreground font-medium">
                             <Clock className="w-3 h-3" />
                             {ev.isAllDay ? "All Day" : `${format(parseISO(ev.startTime), "h:mm a")} – ${format(parseISO(ev.endTime), "h:mm a")}`}
                           </span>
@@ -190,7 +190,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                           {ev.title}
                         </p>
                         {ev.relatedLead && (
-                          <p className="text-[11px] text-muted-foreground mt-1 truncate">
+                          <p className="crm-type-caption text-muted-foreground mt-1 truncate">
                             {ev.relatedLead.name} · {ev.relatedLead.company}
                           </p>
                         )}
@@ -207,7 +207,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-card rounded-xl shadow-sm border border-border/50 p-4 lg:p-6">
+    <div className="min-h-[540px] lg:min-h-[600px] h-full flex flex-col overflow-hidden bg-card rounded-xl shadow-sm border border-border/50 p-4 lg:p-6">
       {view === "month" && renderMonthView()}
       {view === "agenda" && renderAgendaView()}
       {(view === "week" || view === "day") && (

@@ -43,6 +43,14 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
   }
   if (filters.assignedToId) meetingWhere.assignedToId = filters.assignedToId;
 
+  const dealWhere: Prisma.DealWhereInput = { tenantId, deletedAt: null };
+  if (filters.startDate || filters.endDate) {
+    dealWhere.createdAt = {};
+    if (filters.startDate) dealWhere.createdAt.gte = new Date(filters.startDate);
+    if (filters.endDate) dealWhere.createdAt.lte = new Date(filters.endDate);
+  }
+  if (filters.assignedToId) dealWhere.ownerId = filters.assignedToId;
+
   const [
     totalLeadsCount,
     wonDealsCount,
@@ -51,7 +59,8 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
     openLeadsAgg,
     funnelCounts,
     leadSourcesData,
-    teamPerformanceData,
+    teamLeadsData,
+    teamDealsData,
     topCustomersData,
     recentActivitiesData,
     upcomingTasksData,
@@ -86,11 +95,13 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
       _count: { id: true },
       orderBy: { _count: { id: "desc" } },
     }),
-    prisma.lead.groupBy({
-      by: ["assignedToId", "stage"],
+    prisma.lead.findMany({
       where: { ...baseWhere, assignedToId: { not: null } },
-      _count: { id: true },
-      _sum: { value: true },
+      select: { id: true, assignedToId: true, stage: true, value: true },
+    }),
+    prisma.deal.findMany({
+      where: { ...dealWhere, ownerId: { not: null } },
+      select: { ownerId: true, stage: true, value: true, leadId: true },
     }),
     prisma.customer.findMany({
       where: { tenantId, deletedAt: null },
@@ -143,7 +154,19 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
     prisma.meeting.count({ where: meetingWhere }),
     prisma.user.findMany({
       where: { memberships: { some: { tenantId } } },
-      select: { id: true, name: true },
+      select: {
+        id: true,
+        name: true,
+        isSuperAdmin: true,
+        memberships: {
+          where: { tenantId },
+          take: 1,
+          select: {
+            isOrgOwner: true,
+            role: { select: { name: true } },
+          },
+        },
+      },
     }),
   ]);
 
@@ -199,11 +222,26 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
     value: ls._count.id,
   }));
 
+  const formatRoleLabel = (user: (typeof allUsers)[number]) => {
+    if (user.isSuperAdmin) return "Super Admin";
+    const membership = user.memberships[0];
+    const roleName = membership?.role?.name?.trim();
+    if (roleName) {
+      return roleName
+        .replace(/[_-]+/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+    if (membership?.isOrgOwner) return "Owner";
+    return "Team Member";
+  };
+
   const teamMap = new Map<
     string,
     {
       id: string;
       name: string;
+      role: string;
       dealsClosed: number;
       revenueValue: number;
       totalDeals: number;
@@ -214,32 +252,57 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
     teamMap.set(user.id, {
       id: user.id,
       name: user.name || "Unknown",
+      role: formatRoleLabel(user),
       dealsClosed: 0,
       revenueValue: 0,
       totalDeals: 0,
     });
   }
 
-  for (const row of teamPerformanceData) {
-    const userId = row.assignedToId;
+  const countedLeadIds = new Set<string>();
+
+  for (const deal of teamDealsData) {
+    const userId = deal.ownerId;
     if (!userId) continue;
+    if (deal.leadId) countedLeadIds.add(deal.leadId);
     if (!teamMap.has(userId)) {
-      const userName = allUsers.find((u) => u.id === userId)?.name || "Unknown";
+      const user = allUsers.find((u) => u.id === userId);
       teamMap.set(userId, {
         id: userId,
-        name: userName,
+        name: user?.name || "Unknown",
+        role: user ? formatRoleLabel(user) : "Team Member",
         dealsClosed: 0,
         revenueValue: 0,
         totalDeals: 0,
       });
     }
     const member = teamMap.get(userId)!;
-    const rowCount = row._count.id;
-    const rowRevenue = toNumber(row._sum.value);
-    member.totalDeals += rowCount;
-    if (row.stage === "WON") {
-      member.dealsClosed += rowCount;
-      member.revenueValue += rowRevenue;
+    member.totalDeals += 1;
+    if (deal.stage === "WON") {
+      member.dealsClosed += 1;
+      member.revenueValue += toNumber(deal.value);
+    }
+  }
+
+  for (const lead of teamLeadsData) {
+    const userId = lead.assignedToId;
+    if (!userId || countedLeadIds.has(lead.id)) continue;
+    if (!teamMap.has(userId)) {
+      const user = allUsers.find((u) => u.id === userId);
+      teamMap.set(userId, {
+        id: userId,
+        name: user?.name || "Unknown",
+        role: user ? formatRoleLabel(user) : "Team Member",
+        dealsClosed: 0,
+        revenueValue: 0,
+        totalDeals: 0,
+      });
+    }
+    const member = teamMap.get(userId)!;
+    member.totalDeals += 1;
+    if (lead.stage === "WON") {
+      member.dealsClosed += 1;
+      member.revenueValue += toNumber(lead.value);
     }
   }
 
@@ -247,6 +310,7 @@ export async function getReportsData(tenantId: string, filters: ReportFilters = 
     .map((member) => ({
       id: member.id,
       name: member.name,
+      role: member.role,
       dealsClosed: member.dealsClosed,
       revenueValue: member.revenueValue,
       revenue: formatCurrency(member.revenueValue, currency),

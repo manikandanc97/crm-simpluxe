@@ -162,6 +162,34 @@ const PRESET_ACCENTS: Record<string, { primary: string; accent: string }> = {
   slate: { primary: "#475569", accent: "rgba(71, 85, 105, 0.12)" },
 };
 
+// Presets backed by native oklch light/dark tokens in app/globals.css
+const CSS_DEFINED_ACCENTS = new Set([
+  "emerald",
+  "blue",
+  "indigo",
+  "violet",
+  "purple",
+  "red",
+  "teal",
+  "cyan",
+  "amber",
+  "rose",
+]);
+
+const RUNTIME_ACCENT_PROPS = [
+  "--primary",
+  "--primary-foreground",
+  "--primary-hover",
+  "--primary-active",
+  "--primary-light",
+  "--sidebar-primary",
+  "--ring",
+  "--accent",
+  "--color-primary",
+  "--color-primary-foreground",
+  "--color-accent",
+] as const;
+
 const AUTH_ROUTES = [
   "/login",
   "/register",
@@ -213,34 +241,43 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     
     // Auth pages (login, register, forgot-password, etc.) always use the default ClixPro emerald theme.
     // Custom account/admin colors only reflect across the dashboard and internal screens.
-    let activeHex = "#10b981";
+    let customHex: string | null = null;
 
     if (isAuthPage) {
-      activeHex = "#10b981";
       root.setAttribute("data-accent", "emerald");
     } else if (activeAccent && activeAccent.startsWith("#")) {
-      activeHex = activeAccent;
+      customHex = activeAccent;
       root.setAttribute("data-accent", "custom");
+    } else if (CSS_DEFINED_ACCENTS.has(activeAccent)) {
+      root.setAttribute("data-accent", activeAccent);
     } else if (PRESET_ACCENTS[activeAccent]) {
-      activeHex = PRESET_ACCENTS[activeAccent].primary;
+      // Fallback for presets without matching oklch tokens in globals.css (e.g. "slate")
+      customHex = PRESET_ACCENTS[activeAccent].primary;
       root.setAttribute("data-accent", activeAccent);
     } else {
       root.setAttribute("data-accent", "emerald");
     }
 
-    const palette = generateBrandPalette(activeHex);
+    if (customHex) {
+      const palette = generateBrandPalette(customHex);
 
-    root.style.setProperty("--primary", palette.primary);
-    root.style.setProperty("--primary-foreground", palette.foreground);
-    root.style.setProperty("--primary-hover", palette.primaryHover);
-    root.style.setProperty("--primary-active", palette.primaryActive);
-    root.style.setProperty("--primary-light", palette.primaryLight);
-    root.style.setProperty("--sidebar-primary", palette.primary);
-    root.style.setProperty("--ring", palette.ring);
-    root.style.setProperty("--accent", palette.accentBg);
-    root.style.setProperty("--color-primary", palette.primary);
-    root.style.setProperty("--color-primary-foreground", palette.foreground);
-    root.style.setProperty("--color-accent", palette.accentBg);
+      root.style.setProperty("--primary", palette.primary);
+      root.style.setProperty("--primary-foreground", palette.foreground);
+      root.style.setProperty("--primary-hover", palette.primaryHover);
+      root.style.setProperty("--primary-active", palette.primaryActive);
+      root.style.setProperty("--primary-light", palette.primaryLight);
+      root.style.setProperty("--sidebar-primary", palette.primary);
+      root.style.setProperty("--ring", palette.ring);
+      root.style.setProperty("--accent", palette.accentBg);
+      root.style.setProperty("--color-primary", palette.primary);
+      root.style.setProperty("--color-primary-foreground", palette.foreground);
+      root.style.setProperty("--color-accent", palette.accentBg);
+    } else {
+      // Clear any prior inline custom-accent overrides so globals.css oklch tokens apply cleanly
+      for (const prop of RUNTIME_ACCENT_PROPS) {
+        root.style.removeProperty(prop);
+      }
+    }
     
     // Handle font family & Google Fonts dynamic loading
     const targetFont = activeFont || "inter";

@@ -50,6 +50,7 @@ export const roleRouteConfig: Record<RoleKey, string[]> = {
   [CRM_ROLES.SALES]: [
     "/dashboard",
     "/contacts",
+    "/leads",
     "/my-leads",
     "/companies",
     "/deals",

@@ -18,7 +18,7 @@ export const navLibrary: Record<string, NavItem> = {
   dashboard: { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
   contacts: { title: "Contacts", href: "/contacts", icon: Users },
   companies: { title: "Companies", href: "/companies", icon: Building2 },
-  leads: { title: "Leads", href: "/leads", icon: UserPlus },
+  leads: { title: "Leads", href: "/contacts?type=lead", icon: UserPlus },
   deals: { title: "Deals", href: "/deals", icon: Handshake },
   tasks: { title: "Tasks", href: "/tasks", icon: CheckSquare },
   calendar: { title: "Calendar", href: "/calendar", icon: CalendarDays },

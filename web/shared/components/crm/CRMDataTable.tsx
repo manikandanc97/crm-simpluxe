@@ -74,9 +74,9 @@ export const crmTableStyles = {
   table: "w-full border-collapse text-left text-xs",
   header: "sticky top-0 z-20 bg-muted border-b border-border shadow-xs",
   body: "divide-y divide-border/40 text-xs",
-  row: "group h-16 border-b border-border/40 align-middle hover:bg-muted/30 transition-colors",
+  row: "group h-14 border-b border-border/40 align-middle hover:bg-muted/30 transition-colors",
   rowInteractive: "cursor-pointer transition-colors duration-150 hover:bg-muted/30",
-  cell: "h-16 px-4 py-3.5 align-middle text-xs",
+  cell: "h-14 px-4 py-2.5 align-middle text-xs",
   headerCell: "h-10 px-4 py-2 text-left text-xs font-bold text-foreground border-r border-border/60 bg-muted whitespace-nowrap last:border-r-0 select-none",
 } as const;
 
@@ -220,7 +220,7 @@ export function CRMDataTable<T = unknown>({
                   ? "h-11"
                   : density === "comfortable"
                   ? "h-16 sm:h-18"
-                  : "h-14 sm:h-16";
+                  : "h-13 sm:h-14";
 
               const rowKey = getRowId
                 ? getRowId(item, rowIndex)

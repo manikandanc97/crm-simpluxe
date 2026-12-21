@@ -63,7 +63,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "group/row border-b border-border/40 hover:bg-muted/30 transition-colors data-[state=selected]:bg-primary/[0.03] has-aria-expanded:bg-muted/30 motion-reduce:transition-none [thead_&]:h-10 [thead_&]:hover:bg-transparent [&:not(thead_*)]:h-14 sm:[&:not(thead_*)]:h-16",
+        "group/row border-b border-border/40 hover:bg-muted/30 transition-colors data-[state=selected]:bg-primary/[0.03] has-aria-expanded:bg-muted/30 motion-reduce:transition-none [thead_&]:h-10 [thead_&]:hover:bg-transparent [&:not(thead_*)]:h-13 sm:[&:not(thead_*)]:h-14",
         className,
       )}
       {...props}
@@ -89,7 +89,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "h-14 sm:h-16 whitespace-nowrap px-4 py-3.5 align-middle text-xs text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-13 sm:h-14 whitespace-nowrap px-4 py-2.5 align-middle text-xs text-foreground [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

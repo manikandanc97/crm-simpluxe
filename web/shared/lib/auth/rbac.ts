@@ -41,20 +41,37 @@ export function isNavRouteActive(
   const target = normalize(targetHref);
   const current = normalize(currentPathname);
 
-  // If target has query params (e.g. /settings?section=general)
+  // If target has query params (e.g. /settings?section=general or /contacts?type=lead)
   if (target.includes("?")) {
-    return activeUrl === target;
+    const [targetPath, targetQuery = ""] = target.split("?");
+    const [activePath, activeQuery = ""] = activeUrl.split("?");
+    if (normalize(activePath) !== normalize(targetPath)) return false;
+    const targetParams = new URLSearchParams(targetQuery);
+    const activeParams = new URLSearchParams(activeQuery);
+    return Array.from(targetParams.entries()).every(
+      ([k, v]) => activeParams.get(k) === v
+    );
   }
 
-  // If activeUrl has query params but target does not (e.g. /settings vs /settings?section=profile)
+  // If activeUrl has query params but target does not (e.g. /contacts vs /contacts?type=lead)
   if (activeUrl.includes("?")) {
-    const [activePath] = activeUrl.split("?");
-    if (activePath === target) {
-      // Check if any other item in allHrefs exactly matches the full activeUrl
-      const hasSpecificQueryMatch = allHrefs.some((h) => normalize(h) === activeUrl);
+    const [activePath, activeQuery = ""] = activeUrl.split("?");
+    if (normalize(activePath) === target) {
+      const activeParams = new URLSearchParams(activeQuery);
+      // Check if any other item in allHrefs matches this path + query params
+      const hasSpecificQueryMatch = allHrefs.some((h) => {
+        if (!h || !h.includes("?")) return false;
+        const [otherPath, otherQuery = ""] = normalize(h).split("?");
+        if (normalize(otherPath) !== normalize(activePath)) return false;
+        const otherParams = new URLSearchParams(otherQuery);
+        return Array.from(otherParams.entries()).every(
+          ([k, v]) => activeParams.get(k) === v
+        );
+      });
       if (!hasSpecificQueryMatch) {
         return true;
       }
+      return false;
     }
   }
 
@@ -145,6 +162,7 @@ export function normalizeRole(role?: string): RoleKey {
 export const MODULE_SYNONYMS: Record<string, string[]> = {
   "Dashboard": ["dashboard", "dashboard.view"],
   "Contacts": ["contacts", "contacts.read", "contacts.create", "contacts.update", "contacts.delete"],
+  "Leads": ["leads", "leads.view", "leads.read", "leads.create", "leads.update", "leads.delete"],
   "Companies": ["companies", "companies.read", "companies.create", "companies.update", "companies.delete"],
   "Deals": ["deals", "deals.read", "deals.create", "deals.update", "deals.delete"],
   "Tasks": ["tasks", "tasks.read", "tasks.create", "tasks.update", "tasks.delete"],

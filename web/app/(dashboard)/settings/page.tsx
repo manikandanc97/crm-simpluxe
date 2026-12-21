@@ -45,7 +45,7 @@ const SettingsPage = () => {
     } else if (resolved === "pipelines_redirect") {
       router.replace("/deals?customize=pipelines");
     } else if (resolved === "lead_sources_redirect") {
-      router.replace("/contacts?status=lead&customize=sources");
+      router.replace("/contacts?type=lead&customize=sources");
     } else if (resolved === "sales_preferences_redirect") {
       router.replace("/deals?customize=probability");
     } else if (resolved === "revenue_targets_redirect") {

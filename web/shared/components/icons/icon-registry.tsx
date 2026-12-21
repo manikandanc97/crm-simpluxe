@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   CreditCard,
   Layers,
-  FileClock,
   Bell,
   Mail,
   Search,
@@ -106,7 +105,6 @@ export type IconName =
   | "support"
   | "help"
   | "modules"
-  | "auditLogs"
   | "sessions"
   | "plans"
   | "notifications"
@@ -214,7 +212,6 @@ const CANONICAL_ICONS: Record<string, IconName> = {
   support: "support",
   help: "help",
   modules: "modules",
-  auditlogs: "auditLogs",
   sessions: "sessions",
   devices: "sessions",
   laptop: "sessions",
@@ -330,7 +327,6 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
   support: Headset,
   help: Headset,
   modules: Layers,
-  auditLogs: FileClock,
   sessions: Laptop,
   plans: CreditCard,
   notifications: Bell,
@@ -434,7 +430,6 @@ export function resolveIconName(
   if (iconDisp.includes("users") || iconDisp.includes("contact")) return "contacts";
   if (iconDisp.includes("user")) return "user";
   if (iconDisp.includes("laptop") || iconDisp.includes("monitor") || iconDisp.includes("device")) return "sessions";
-  if (iconDisp.includes("scroll") || iconDisp.includes("fileclock") || iconDisp.includes("history")) return "auditLogs";
   if (iconDisp.includes("layers") || iconDisp.includes("boxes")) return "modules";
   if (iconDisp.includes("creditcard") || iconDisp.includes("package")) return "plans";
   if (iconDisp.includes("receipt") || iconDisp.includes("banknote")) return "invoices";
@@ -514,9 +509,6 @@ export function resolveIconName(
 
   // Sessions & Devices
   if (text.includes("session") || text.includes("device") || text.includes("laptop") || lastPathPart === "sessions") return "sessions";
-
-  // Audit Logs & Activity History
-  if (text.includes("audit") || text.includes("audit log") || text.includes("activity log") || text.includes("auditlog") || text.includes("scroll") || text.includes("history") || lastPathPart === "audit-logs" || lastPathPart === "audit-log") return "auditLogs";
 
   // Settings
   if (text.includes("setting") || lastPathPart === "settings" || text.includes("preference") || text.includes("config")) return "settings";

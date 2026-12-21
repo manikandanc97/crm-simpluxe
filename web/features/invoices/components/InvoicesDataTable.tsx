@@ -71,6 +71,7 @@ export function InvoicesDataTable({
   toggleSelectInvoice,
   sortConfig,
   setSort,
+  hasActiveFilters,
   formatCurrency,
   getInvoiceColor: getCustomInvoiceColor,
   onOpenDetail,
@@ -388,8 +389,12 @@ export function InvoicesDataTable({
         )
       }
       emptyIcon={Receipt}
-      emptyTitle="No invoices found"
-      emptyDescription="No customer invoices match your current search or filter criteria."
+      emptyTitle={hasActiveFilters ? "No invoices found" : "No invoices yet"}
+      emptyDescription={
+        hasActiveFilters
+          ? "No customer invoices match your current search or filter criteria."
+          : "Create your first invoice to start billing customers."
+      }
     />
   );
 }

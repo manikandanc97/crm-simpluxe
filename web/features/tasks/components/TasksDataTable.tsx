@@ -87,6 +87,7 @@ export function TasksDataTable({
   setSelectedTaskIds,
   sortConfig,
   setSort,
+  hasActiveFilters,
   isTaskOverdue,
   formatDate,
   getTaskColor,
@@ -427,8 +428,12 @@ export function TasksDataTable({
         )
       }
       emptyIcon={CheckSquare}
-      emptyTitle="No tasks found"
-      emptyDescription="No tasks match your current search or filter criteria."
+      emptyTitle={hasActiveFilters ? "No tasks found" : "No tasks yet"}
+      emptyDescription={
+        hasActiveFilters
+          ? "No tasks match your current search or filter criteria."
+          : "Create your first task to start tracking your team's work."
+      }
     />
   );
 }

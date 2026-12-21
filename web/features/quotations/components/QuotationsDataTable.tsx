@@ -51,6 +51,7 @@ export function QuotationsDataTable({
   setSelectedQuoteIds,
   sortConfig,
   setSort,
+  hasActiveFilters,
   formatCurrency,
   onViewQuote,
   onEditQuote,
@@ -344,8 +345,12 @@ export function QuotationsDataTable({
         )
       }
       emptyIcon={FileText}
-      emptyTitle="No quotations found"
-      emptyDescription="No quotations match your current search or filter criteria."
+      emptyTitle={hasActiveFilters ? "No quotations found" : "No quotations yet"}
+      emptyDescription={
+        hasActiveFilters
+          ? "No quotations match your current search or filter criteria."
+          : "Create your first quotation to share pricing with a client."
+      }
     />
   );
 }
