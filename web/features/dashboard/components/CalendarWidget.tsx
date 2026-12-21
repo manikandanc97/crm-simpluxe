@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { CardContent } from "@/shared/ui/card";
 import { Calendar } from "@/shared/ui/calendar";
@@ -204,7 +204,7 @@ export default function CalendarWidget() {
 
             {/* Event list */}
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={date?.toISOString() || "no-date"}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -214,7 +214,7 @@ export default function CalendarWidget() {
               >
                 {selectedDayEvents.length > 0 ? (
                   selectedDayEvents.map((event, i) => (
-                    <motion.div
+                    <m.div
                       key={i}
                       initial={{ opacity: 0, x: -6 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -237,7 +237,7 @@ export default function CalendarWidget() {
 
                       {/* Arrow icon */}
                       <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground/30 opacity-0 transition-opacity group-hover:opacity-100" />
-                    </motion.div>
+                    </m.div>
                   ))
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/60 bg-muted/15 py-5">
@@ -247,7 +247,7 @@ export default function CalendarWidget() {
                     </p>
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { NavAnimatedIcon } from "@/shared/components/sidebar/NavAnimatedIcon";
 import { MOTION_EASINGS } from "@/shared/lib/motion";
@@ -45,12 +45,12 @@ function ExpandedNavLink({
       >
         {isActive && (
           <>
-            <motion.div
+            <m.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Bg`}
               transition={MOTION_EASINGS.springGlider}
               className={`absolute inset-0 rounded-lg ${themeClasses.itemActiveBg}`}
             />
-            <motion.div
+            <m.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Pill`}
               transition={MOTION_EASINGS.springGlider}
               className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}
@@ -153,7 +153,7 @@ function ExpandableNavGroupItem({
 
       <AnimatePresence initial={false}>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -197,7 +197,7 @@ function ExpandableNavGroupItem({
                 </Link>
               );
             })}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -257,12 +257,12 @@ function CollapsedNavLink({
           >
             {isActive && (
               <>
-                <motion.div
+                <m.div
                   layoutId={`${activeLayoutIdPrefix}CollapsedActiveBg`}
                   transition={MOTION_EASINGS.springGlider}
                   className={`absolute inset-0 rounded-md ${themeClasses.itemActiveCollapsedBg}`}
                 />
-                <motion.div
+                <m.div
                   layoutId={`${activeLayoutIdPrefix}CollapsedActiveIndicator`}
                   transition={MOTION_EASINGS.springGlider}
                   className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full z-10 ${themeClasses.activePill}`}

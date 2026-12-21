@@ -1,7 +1,7 @@
 "use client";
 
 import React, { ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -137,7 +137,7 @@ export function DashboardWidgetWrapper({
     >
       <AnimatePresence>
         {isLoading ? (
-          <motion.div
+          <m.div
             key="loading"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -145,9 +145,9 @@ export function DashboardWidgetWrapper({
             className="w-full h-full"
           >
             {skeletonFallback}
-          </motion.div>
+          </m.div>
         ) : isError ? (
-          <motion.div
+          <m.div
             key="error"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -168,9 +168,9 @@ export function DashboardWidgetWrapper({
                 Retry
               </Button>
             )}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="content"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -180,7 +180,7 @@ export function DashboardWidgetWrapper({
             <React.Suspense fallback={skeletonFallback}>
               {children}
             </React.Suspense>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import type { Options as ConfettiOptions } from "canvas-confetti";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sparkles, CheckCircle2 } from "lucide-react";
 
 
@@ -162,7 +162,7 @@ export function DashboardCelebration() {
       {/* Floating "Workspace Activated!" Banner */}
       <AnimatePresence>
         {showSuccessBanner && (
-          <motion.div
+          <m.div
             initial={
               shouldReduceMotion
                 ? { opacity: 0, y: -10 }
@@ -209,7 +209,7 @@ export function DashboardCelebration() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

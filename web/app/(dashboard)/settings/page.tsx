@@ -26,7 +26,7 @@ const SecuritySettings = dynamic(
   { loading: () => <SecuritySettingsSkeleton /> }
 );
 
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import {
@@ -153,7 +153,7 @@ const SettingsPage = () => {
 
       <div ref={contentRef} className="w-full sidebar-scroll">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={activeSection}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
@@ -162,7 +162,7 @@ const SettingsPage = () => {
             className="flex flex-col"
           >
             {renderSection()}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </CRMPageContainer>

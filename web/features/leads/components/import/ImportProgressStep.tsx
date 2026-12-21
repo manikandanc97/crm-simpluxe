@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { slideVariants } from "./import-types";
@@ -28,7 +28,7 @@ export function ImportProgressStep({
   onCancel,
 }: ImportProgressStepProps) {
   return (
-    <motion.div
+    <m.div
       key="step4"
       variants={slideVariants}
       initial="hidden"
@@ -100,6 +100,6 @@ export function ImportProgressStep({
         <AppIcon name="close" size={13} />
         <span>{isCancelling ? "Finishing current batch..." : "Cancel Import"}</span>
       </Button>
-    </motion.div>
+    </m.div>
   );
 }

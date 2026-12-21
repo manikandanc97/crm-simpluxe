@@ -34,7 +34,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { playEnterpriseNotificationChime } from "@/shared/lib/notifications/sound-chime";
 import { toast } from "sonner";
 import { ApiNotification } from "@/shared/types/dashboard-widgets";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow, parseISO } from "date-fns";
 
 type FilterTab = "all" | "unread" | "lead" | "deal" | "task" | "invoice" | "ai" | "security";
@@ -305,7 +305,7 @@ export default function NotificationsPage() {
           ) : filteredNotifications.length > 0 ? (
             <AnimatePresence initial={false}>
               {filteredNotifications.map((n) => (
-                <motion.div
+                <m.div
                   key={n.id}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -383,7 +383,7 @@ export default function NotificationsPage() {
                     </Button>
                     <ArrowRight className="w-4 h-4 text-muted-foreground ml-1" />
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </AnimatePresence>
           ) : (

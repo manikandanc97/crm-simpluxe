@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { downloadSampleTemplate } from "@/lib/import/bulk-import-utils";
@@ -44,7 +44,7 @@ export function ImportUploadStep({
   };
 
   return (
-    <motion.div
+    <m.div
       key="step1"
       variants={slideVariants}
       initial="hidden"
@@ -242,6 +242,6 @@ export function ImportUploadStep({
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

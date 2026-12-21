@@ -6,7 +6,7 @@ import { Filter, Activity } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 
@@ -101,7 +101,7 @@ const RecentActivities = () => {
                 />
               ))
             ) : (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="h-full min-h-[260px] flex flex-col"
@@ -112,7 +112,7 @@ const RecentActivities = () => {
                   description="No recent activity or events logged."
                   className="border-none bg-transparent shadow-none"
                 />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

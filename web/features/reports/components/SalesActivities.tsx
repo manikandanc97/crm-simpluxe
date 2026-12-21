@@ -3,7 +3,7 @@
 import React from "react";
 import { Activity } from "lucide-react";
 import { SalesActivityType } from "@/shared/types/report";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip";
 import { ReportWidgetCard } from "./ReportWidgetCard";
 
@@ -72,7 +72,7 @@ const SalesActivities = ({ data }: SalesActivitiesProps) => {
                     {act.name}
                   </span>
                   <div className={`relative flex-1 h-2 rounded-full overflow-hidden ${act.trackBg}`}>
-                    <motion.div
+                    <m.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min(Math.max(act.pct, act.value > 0 ? 8 : 0), 100)}%` }}
                       transition={{ duration: 0.8, ease: "easeOut" }}

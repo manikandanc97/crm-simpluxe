@@ -17,7 +17,7 @@
  */
 
 import React, { useEffect, useState, useMemo } from "react";
-import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { AlertCircle, RotateCcw, LogOut } from "lucide-react";
 import { SimpluxeIcon } from "@/shared/ui/logo";
 import { Button } from "@/shared/ui/button";
@@ -179,7 +179,7 @@ export default function AuthLoadingScreen({
       />
 
       {/* Main Content Container */}
-      <motion.div
+      <m.div
         variants={containerVariants}
         initial="initial"
         animate="animate"
@@ -189,7 +189,7 @@ export default function AuthLoadingScreen({
         <AnimatePresence mode="wait">
           {!isErrorState ? (
             /* Active Initialization State */
-            <motion.div
+            <m.div
               key="loading-content"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -198,38 +198,38 @@ export default function AuthLoadingScreen({
               className="flex w-full flex-col items-center"
             >
               {/* 1. Brand Emblem */}
-              <motion.div
+              <m.div
                 variants={itemVariants}
                 className="relative mb-6 flex items-center justify-center"
               >
                 <div className="relative flex items-center justify-center p-2 rounded-2xl bg-background/80 dark:bg-card/60 shadow-[0_1px_3px_rgba(0,0,0,0.05),0_10px_20px_-10px_rgba(0,0,0,0.04)] border border-border/60">
                   <SimpluxeIcon size="lg" pixelSize={38} className="transition-transform" />
                 </div>
-              </motion.div>
+              </m.div>
 
               {/* 2. Welcome Back Heading */}
-              <motion.h1
+              <m.h1
                 variants={itemVariants}
                 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
               >
                 {heading}
-              </motion.h1>
+              </m.h1>
 
               {/* 3. Short Supporting Text */}
-              <motion.p
+              <m.p
                 variants={itemVariants}
                 className="mt-1 text-sm font-normal text-muted-foreground"
               >
                 {subheading}
-              </motion.p>
+              </m.p>
 
               {/* 4. Minimal Animated Progress Indicator */}
-              <motion.div
+              <m.div
                 variants={itemVariants}
                 className="mt-6 w-52 sm:w-56"
               >
                 <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-muted/90 dark:bg-muted/50">
-                  <motion.div
+                  <m.div
                     className="h-full rounded-full bg-gradient-to-r from-primary/80 via-primary to-primary/90"
                     initial={{ width: "15%" }}
                     animate={{
@@ -245,15 +245,15 @@ export default function AuthLoadingScreen({
                     }
                   />
                 </div>
-              </motion.div>
+              </m.div>
 
               {/* 5. Dynamic Initialization Status */}
-              <motion.div
+              <m.div
                 variants={itemVariants}
                 className="mt-3.5 h-5 flex items-center justify-center"
               >
                 <AnimatePresence mode="wait">
-                  <motion.span
+                  <m.span
                     key={currentStage}
                     initial={
                       prefersReducedMotion
@@ -270,13 +270,13 @@ export default function AuthLoadingScreen({
                     className="text-xs font-medium text-muted-foreground/80 tracking-normal"
                   >
                     {currentConfig.label}
-                  </motion.span>
+                  </m.span>
                 </AnimatePresence>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           ) : (
             /* Error / Timeout Recovery State */
-            <motion.div
+            <m.div
               key="error-recovery"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -319,10 +319,10 @@ export default function AuthLoadingScreen({
                   Sign out
                 </Button>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </m.div>
 
       {/* Subtle brand attribution at bottom for high-trust enterprise feel */}
       <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center pointer-events-none opacity-40">

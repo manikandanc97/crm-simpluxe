@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { CORE_NAVIGATION_GROUPS, isNavRouteActive } from "@/shared/lib/auth/rbac";
 
 export function MobileBottomNav() {
@@ -36,7 +36,7 @@ export function MobileBottomNav() {
               <div className="relative">
                 <Icon className={`w-6 h-6 transition-colors duration-300 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                 {isActive && (
-                  <motion.div
+                  <m.div
                     layoutId="mobile-nav-indicator"
                     className="absolute -inset-2 bg-primary/10 rounded-xl -z-10"
                     initial={false}

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
@@ -155,7 +155,7 @@ export function ImportMappingStep({
   };
 
   return (
-    <motion.div
+    <m.div
       key="step2"
       variants={slideVariants}
       initial="hidden"
@@ -506,6 +506,6 @@ export function ImportMappingStep({
           </Button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

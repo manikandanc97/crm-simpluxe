@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import ProfileMenu from "./ProfileMenu";
-import NotificationPanel from "./NotificationPanel";
-import { Menu } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/shared/ui/sheet";
 import { SidebarContent } from "./sidebar";
@@ -14,6 +13,30 @@ import GlobalSearch from "./GlobalSearch";
 import CurrencySwitcher from "./CurrencySwitcher";
 import ThemeToggle from "./ThemeToggle";
 import { getInitials } from "@/shared/utils/formatters";
+
+const NotificationPanel = dynamic(() => import("./NotificationPanel"), {
+  ssr: false,
+  loading: () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="relative flex items-center justify-center w-10 h-10 rounded-xl border border-transparent text-sidebar-foreground/70"
+      aria-label="Notifications"
+      disabled
+    >
+      <AppIcon icon={Bell} name="notifications" size={17} />
+    </Button>
+  ),
+});
+
+const ProfileMenu = dynamic(() => import("./ProfileMenu"), {
+  ssr: false,
+  loading: () => (
+    <div className="p-0.5 rounded-xl" aria-hidden="true">
+      <div className="rounded-xl w-[36px] h-[36px] bg-muted/60 animate-pulse border border-border/50" />
+    </div>
+  ),
+});
 
 export default function Topbar() {
   const { user } = useAuth();

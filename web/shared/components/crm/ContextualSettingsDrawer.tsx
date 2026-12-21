@@ -22,7 +22,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { LucideIcon, Save, X, Check, Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 
 export interface ContextualSettingSection {
@@ -198,7 +198,7 @@ export function ContextualSettingsDrawer({
             {/* Active Section Content */}
             <div className="flex-1 min-w-0 h-full overflow-y-auto p-4 sm:p-5 custom-scrollbar bg-background/50">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <m.div
                   key={activeSection?.id || "empty"}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -207,7 +207,7 @@ export function ContextualSettingsDrawer({
                   className="space-y-4 max-w-4xl"
                 >
                   {activeSection?.component}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>

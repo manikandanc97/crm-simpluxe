@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { downloadFailedRows } from "@/lib/import/bulk-import-utils";
@@ -17,7 +17,7 @@ export function ImportSummaryStep({
   onClose,
 }: ImportSummaryStepProps) {
   return (
-    <motion.div
+    <m.div
       key="step5"
       variants={slideVariants}
       initial="hidden"
@@ -87,6 +87,6 @@ export function ImportSummaryStep({
           </Button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

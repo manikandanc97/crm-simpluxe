@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
+import { LazyMotion } from "framer-motion";
 import { AuthProvider } from "@/features/auth/components/auth-provider";
 import { Toaster } from "@/shared/ui/sonner";
+
+const loadMotionFeatures = () =>
+  import("framer-motion").then((mod) => mod.domMax);
 
 // Hack to suppress the React 19 "Encountered a script tag" error from next-themes
 if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
@@ -42,8 +46,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         disableTransitionOnChange={false}
       >
         <AuthProvider>
-          {children}
-          <Toaster richColors position="top-right" />
+          <LazyMotion features={loadMotionFeatures}>
+            {children}
+            <Toaster richColors position="top-right" />
+          </LazyMotion>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

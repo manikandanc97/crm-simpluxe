@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
 import { DuplicateStrategy, slideVariants } from "./import-types";
@@ -27,7 +27,7 @@ export function ImportValidationStep({
   const hasInvalid = validationResults.invalid.length > 0;
 
   return (
-    <motion.div
+    <m.div
       key="step3"
       variants={slideVariants}
       initial="hidden"
@@ -261,6 +261,6 @@ export function ImportValidationStep({
           <AppIcon name="arrowRight" size={14} />
         </Button>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

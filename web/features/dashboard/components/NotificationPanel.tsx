@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { formatDistanceToNow, parseISO } from "date-fns";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -224,7 +224,7 @@ export default function NotificationPanel() {
             <AnimatePresence initial={false}>
               {notifications.length > 0 ? (
                 notifications.map((notification) => (
-                  <motion.div
+                  <m.div
                     key={notification.id}
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -264,7 +264,7 @@ export default function NotificationPanel() {
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
-                  </motion.div>
+                  </m.div>
                 ))
               ) : (
                 <EmptyState 
