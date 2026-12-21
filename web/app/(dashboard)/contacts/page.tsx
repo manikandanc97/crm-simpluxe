@@ -8,18 +8,11 @@ import {
   Download,
   Settings,
   Upload,
-  ChevronDown,
   Trash2,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/shared/ui/button";
 import { toast } from "sonner";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -64,15 +57,10 @@ const BulkImportModal = dynamic(
   { ssr: false }
 );
 
-const LeadForm = dynamic(
-  () => import("@/features/leads/components/LeadForm").then((mod) => ({ default: mod.LeadForm })),
-  { loading: () => <FormSkeleton /> }
-);
-
-const CustomerForm = dynamic(
+const ContactForm = dynamic(
   () =>
-    import("@/features/contacts/components/CustomerForm").then((mod) => ({
-      default: mod.CustomerForm,
+    import("@/features/contacts/components/ContactForm").then((mod) => ({
+      default: mod.ContactForm,
     })),
   { loading: () => <FormSkeleton /> }
 );
@@ -101,13 +89,16 @@ export default function ContactsPage() {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
 
   // Modals & Drawers State
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(() => Boolean(newParam && typeFilter === "lead"));
-  const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(() => Boolean(newParam && typeFilter === "customer"));
+  const [isContactModalOpen, setIsContactModalOpen] = useState(() =>
+    Boolean(newParam && (typeFilter === "lead" || typeFilter === "customer"))
+  );
+  const [contactModalDefaultType, setContactModalDefaultType] = useState<"lead" | "customer">(
+    () => (typeFilter === "customer" ? "customer" : "lead")
+  );
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] = useState(false);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(() => Boolean(customizeParam));
   const customizeDefaultSection = customizeParam && customizeParam !== "true" ? customizeParam : undefined;
-  const [selectedLead, setSelectedLead] = useState<unknown | null>(null);
-  const [selectedCustomer, setSelectedCustomer] = useState<unknown | null>(null);
+  const [selectedContact, setSelectedContact] = useState<ContactItem | null>(null);
 
   // Deletion State
   const [contactToDelete, setContactToDelete] = useState<ContactItem | null>(null);
@@ -289,14 +280,16 @@ export default function ContactsPage() {
   }, [combinedContacts]);
 
   const handleEditContact = useCallback((contact: ContactItem) => {
-    if (contact.type === "Lead") {
-      setSelectedLead(contact.raw);
-      setIsLeadModalOpen(true);
-    } else {
-      setSelectedCustomer(contact.raw);
-      setIsCustomerModalOpen(true);
-    }
+    setSelectedContact(contact);
+    setContactModalDefaultType(contact.type === "Lead" ? "lead" : "customer");
+    setIsContactModalOpen(true);
   }, []);
+
+  const handleOpenAddContact = useCallback(() => {
+    setSelectedContact(null);
+    setContactModalDefaultType(typeFilter === "customer" ? "customer" : "lead");
+    setIsContactModalOpen(true);
+  }, [typeFilter]);
 
   return (
     <CRMPageContainer twoStageScroll>
@@ -318,41 +311,13 @@ export default function ContactsPage() {
           },
         ]}
       >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer" >
-              <UserPlus className="w-3.5 h-3.5 shrink-0" />
-              <span>Add Contact</span>
-              <ChevronDown className="w-3 h-3 opacity-70" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-48 rounded-xl p-1.5 shadow-lg border-border"
-          >
-            <DropdownMenuItem
-              onClick={() => {
-                setSelectedLead(null);
-                setIsLeadModalOpen(true);
-              }}
-              className="cursor-pointer text-xs rounded-lg py-2 px-2.5 font-medium flex items-center gap-2"
-            >
-              <UserPlus className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Create Lead</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                setSelectedCustomer(null);
-                setIsCustomerModalOpen(true);
-              }}
-              className="cursor-pointer text-xs rounded-lg py-2 px-2.5 font-medium flex items-center gap-2"
-            >
-              <Users className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Register Customer</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Button
+          onClick={handleOpenAddContact}
+          className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
+        >
+          <UserPlus className="w-3.5 h-3.5 shrink-0" />
+          <span>Add Contact</span>
+        </Button>
       </CRMPageHeader>
 
       {/* 2. Main Data Card with Toolbar & Table */}
@@ -468,7 +433,7 @@ export default function ContactsPage() {
             onDeleteContact={setContactToDelete}
             onClearFilters={handleClearFilters}
             hasActiveFilters={hasActiveFilters}
-            onAddContact={() => setIsLeadModalOpen(true)}
+            onAddContact={handleOpenAddContact}
           />
         )}
 
@@ -533,52 +498,40 @@ export default function ContactsPage() {
         isDeleting={isBulkDeleting}
       />
 
-      {/* 7. Lead Form Modal */}
+      {/* 7. Unified Contact Form Modal */}
       <FormModal
-        title={selectedLead ? "Edit Lead" : "Create New Lead"}
-        description="Manage your prospect details."
-        isOpen={isLeadModalOpen}
+        title={
+          selectedContact
+            ? selectedContact.type === "Lead"
+              ? "Edit Lead"
+              : "Edit Customer"
+            : "Add Contact"
+        }
+        description={
+          selectedContact
+            ? `Update ${selectedContact.type.toLowerCase()} details.`
+            : "Add a new lead or customer in one unified form."
+        }
+        isOpen={isContactModalOpen}
         onOpenChange={(open) => {
-          setIsLeadModalOpen(open);
-          if (!open) setSelectedLead(null);
+          setIsContactModalOpen(open);
+          if (!open) setSelectedContact(null);
         }}
         size="lg"
       >
-        <LeadForm
+        <ContactForm
+          defaultType={contactModalDefaultType}
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          initialData={(selectedLead as any) || undefined}
+          initialLead={selectedContact?.type === "Lead" ? (selectedContact.raw as any) : undefined}
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          initialCustomer={selectedContact?.type === "Customer" ? (selectedContact.raw as any) : undefined}
           onSuccess={() => {
-            setIsLeadModalOpen(false);
-            setSelectedLead(null);
+            setIsContactModalOpen(false);
+            setSelectedContact(null);
           }}
           onCancel={() => {
-            setIsLeadModalOpen(false);
-            setSelectedLead(null);
-          }}
-        />
-      </FormModal>
-
-      {/* 8. Customer Form Modal */}
-      <FormModal
-        title={selectedCustomer ? "Edit Customer" : "Register New Customer"}
-        description="Manage your client details."
-        isOpen={isCustomerModalOpen}
-        onOpenChange={(open) => {
-          setIsCustomerModalOpen(open);
-          if (!open) setSelectedCustomer(null);
-        }}
-        size="lg"
-      >
-        <CustomerForm
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          initialData={(selectedCustomer as any) || undefined}
-          onSuccess={() => {
-            setIsCustomerModalOpen(false);
-            setSelectedCustomer(null);
-          }}
-          onCancel={() => {
-            setIsCustomerModalOpen(false);
-            setSelectedCustomer(null);
+            setIsContactModalOpen(false);
+            setSelectedContact(null);
           }}
         />
       </FormModal>

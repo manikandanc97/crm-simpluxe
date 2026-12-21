@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import { Filter, Activity } from "lucide-react";
-// import { } from "@/shared/types/dashboard";
 
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -46,53 +45,55 @@ const RecentActivities = () => {
   };
 
   return (
-    <CRMCard 
+    <CRMCard
       animate={false}
-      accentSeed="Recent Activities"
-      noPadding 
-      className="flex flex-col h-full bg-gradient-to-br from-card to-background/50"
+      noPadding
+      className="flex flex-col h-full min-h-[420px] bg-gradient-to-br from-card to-background/50"
     >
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
-              <Activity className="w-5 h-5" />
-            </div>
-            <CardTitle>Recent Activities</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0">
+            <Activity className="w-5 h-5" />
           </div>
-          <div className="flex items-center gap-1">
-            {(["all", "leads", "tasks", "quotations"] as const).map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setFilter(cat)}
-                className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border ${
-                  filter === cat
-                    ? "bg-primary/10 text-primary border-primary/20 shadow-sm"
-                    : "bg-transparent text-muted-foreground border-transparent hover:bg-muted"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="min-w-0">
+            <CardTitle>Recent Activities</CardTitle>
+            <p className="text-muted-foreground text-xs font-medium mt-0.5 truncate">
+              Latest updates across your CRM
+            </p>
           </div>
         </div>
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={handleViewAll}
-          className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4"
+          className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
         >
           View All
         </Button>
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto max-h-[500px] custom-scrollbar">
-        <div className="space-y-5 relative py-2">
+      <div className="px-6 pb-3 flex items-center gap-1 shrink-0 overflow-x-auto">
+        {(["all", "leads", "tasks", "quotations"] as const).map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setFilter(cat)}
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer shrink-0 ${
+              filter === cat
+                ? "bg-primary/10 text-primary border-primary/20 shadow-xs"
+                : "bg-transparent text-muted-foreground border-transparent hover:bg-muted"
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
 
-
+      <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 overflow-y-auto max-h-[500px] custom-scrollbar">
+        <div className="space-y-3 relative py-1">
           <AnimatePresence mode="popLayout">
             {filteredActivities.length > 0 ? (
               filteredActivities.map((activity, index) => (
-                <ActivityItem 
+                <ActivityItem
                   key={activity.id}
                   activity={activity}
                   index={index}
@@ -103,9 +104,9 @@ const RecentActivities = () => {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="h-full min-h-[300px] flex flex-col"
+                className="h-full min-h-[260px] flex flex-col"
               >
-                <EmptyState 
+                <EmptyState
                   icon={Filter}
                   title="No activities recorded"
                   description="No recent activity or events logged."

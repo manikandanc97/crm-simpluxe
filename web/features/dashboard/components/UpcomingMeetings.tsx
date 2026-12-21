@@ -60,38 +60,35 @@ export default function UpcomingMeetings() {
 
 
   return (
-    <div className="w-full">
+    <div className="w-full h-full">
       <CRMCard 
         animate={false}
-        accentSeed="Upcoming Meetings"
         noPadding
         className="bg-gradient-to-br from-card to-background/50 h-[420px] flex flex-col"
       >
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-info/10 text-info rounded-xl shadow-sm border border-info/20">
-              <Calendar className="w-6 h-6" />
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 bg-info/10 text-info rounded-xl border border-info/20 shrink-0">
+              <Calendar className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <CardTitle>Upcoming Meetings</CardTitle>
-              <p className="text-muted-foreground text-sm font-medium">
-                You have {data?.meetings?.filter((m) => m.isToday).length || 0} meetings
-                scheduled for today
+              <p className="text-muted-foreground text-xs font-medium mt-0.5 truncate">
+                {data?.meetings?.filter((m) => m.isToday).length || 0} scheduled for today
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={handleViewCalendar}
-              className="hidden sm:flex rounded-xl border-border bg-background/50 backdrop-blur-md h-9 font-bold text-xs uppercase tracking-wider hover:bg-muted"
-            >
-              View Calendar
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleViewCalendar}
+            className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
+          >
+            View Calendar
+          </Button>
         </CardHeader>
 
-        <CardContent className="pt-0 flex-1 flex flex-col">
+        <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">
           {!hasMeetings ? (
             <EmptyState 
               icon={Calendar}
