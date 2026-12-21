@@ -88,28 +88,67 @@ export async function getDashboardData(tenantId: string, timeframe = "month") {
         prev_period_pending_tasks: number;
       }>
     >`
+      WITH deal_stats AS (
+        SELECT
+          COUNT(*)::int AS total_deals,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_deals,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_deals,
+          COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage"))::int AS active_deals,
+          COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") AND "createdAt" < ${currentStart})::int AS prev_active_deals,
+          COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage")::int AS won_deals_total,
+          COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage")::int AS lost_deals_total,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage"), 0)::float AS total_revenue,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart}), 0)::float AS current_period_revenue,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${currentStart}), 0)::float AS prev_period_revenue
+        FROM "Deal"
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      ),
+      lead_stats AS (
+        SELECT
+          COUNT(*)::int AS total_leads,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_leads,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_leads
+        FROM "Lead"
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      ),
+      customer_stats AS (
+        SELECT
+          COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_customers,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_customers
+        FROM "Customer"
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      ),
+      task_stats AS (
+        SELECT
+          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus")::int AS pending_tasks_total,
+          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_pending_tasks,
+          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_pending_tasks
+        FROM "Task"
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      )
       SELECT
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL) AS total_deals,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart}) AS current_period_deals,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart}) AS prev_period_deals,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")) AS active_deals,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") AND "createdAt" < ${currentStart}) AS prev_active_deals,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage") AS won_deals_total,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'LOST'::"DealStage") AS lost_deals_total,
-        (SELECT COALESCE(SUM("value"), 0)::float FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage") AS total_revenue,
-        (SELECT COALESCE(SUM("value"), 0)::float FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart}) AS current_period_revenue,
-        (SELECT COALESCE(SUM("value"), 0)::float FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${currentStart}) AS prev_period_revenue,
-
-        (SELECT COUNT(*)::int FROM "Lead" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL) AS total_leads,
-        (SELECT COUNT(*)::int FROM "Lead" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart}) AS current_period_leads,
-        (SELECT COUNT(*)::int FROM "Lead" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart}) AS prev_period_leads,
-
-        (SELECT COUNT(*)::int FROM "Customer" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart}) AS current_period_customers,
-        (SELECT COUNT(*)::int FROM "Customer" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart}) AS prev_period_customers,
-
-        (SELECT COUNT(*)::int FROM "Task" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "status" != 'COMPLETED'::"TaskStatus") AS pending_tasks_total,
-        (SELECT COUNT(*)::int FROM "Task" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart}) AS current_period_pending_tasks,
-        (SELECT COUNT(*)::int FROM "Task" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart}) AS prev_period_pending_tasks
+        deal_stats.total_deals,
+        deal_stats.current_period_deals,
+        deal_stats.prev_period_deals,
+        deal_stats.active_deals,
+        deal_stats.prev_active_deals,
+        deal_stats.won_deals_total,
+        deal_stats.lost_deals_total,
+        deal_stats.total_revenue,
+        deal_stats.current_period_revenue,
+        deal_stats.prev_period_revenue,
+        lead_stats.total_leads,
+        lead_stats.current_period_leads,
+        lead_stats.prev_period_leads,
+        customer_stats.current_period_customers,
+        customer_stats.prev_period_customers,
+        task_stats.pending_tasks_total,
+        task_stats.current_period_pending_tasks,
+        task_stats.prev_period_pending_tasks
+      FROM deal_stats
+      CROSS JOIN lead_stats
+      CROSS JOIN customer_stats
+      CROSS JOIN task_stats
     `,
 
     prisma.$queryRaw<Array<{ month_index: number; total: number }>>`
@@ -425,12 +464,47 @@ export async function getEmployeeDashboardData(tenantId: string, userId: string)
         my_assigned_deals: number;
       }>
     >`
+      WITH task_counts AS (
+        SELECT COUNT(*)::int AS my_pending_tasks
+        FROM "Task"
+        WHERE "tenantId" = ${tenantId}
+          AND "assignedToId" = ${userId}
+          AND "deletedAt" IS NULL
+          AND "status" NOT IN ('COMPLETED'::"TaskStatus", 'CANCELLED'::"TaskStatus")
+      ),
+      meeting_counts AS (
+        SELECT
+          COUNT(*) FILTER (WHERE "startTime" >= ${todayStart} AND "startTime" < ${todayEnd})::int AS my_today_meetings,
+          COUNT(*) FILTER (WHERE "startTime" >= ${now})::int AS my_upcoming_meetings
+        FROM "Meeting"
+        WHERE "tenantId" = ${tenantId}
+          AND "assignedToId" = ${userId}
+      ),
+      lead_counts AS (
+        SELECT COUNT(*)::int AS my_assigned_leads
+        FROM "Lead"
+        WHERE "tenantId" = ${tenantId}
+          AND "assignedToId" = ${userId}
+          AND "deletedAt" IS NULL
+      ),
+      deal_counts AS (
+        SELECT COUNT(*)::int AS my_assigned_deals
+        FROM "Deal"
+        WHERE "tenantId" = ${tenantId}
+          AND "ownerId" = ${userId}
+          AND "deletedAt" IS NULL
+          AND "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")
+      )
       SELECT
-        (SELECT COUNT(*)::int FROM "Task" WHERE "tenantId" = ${tenantId} AND "assignedToId" = ${userId} AND "deletedAt" IS NULL AND "status" NOT IN ('COMPLETED'::"TaskStatus", 'CANCELLED'::"TaskStatus")) AS my_pending_tasks,
-        (SELECT COUNT(*)::int FROM "Meeting" WHERE "tenantId" = ${tenantId} AND "assignedToId" = ${userId} AND "startTime" >= ${todayStart} AND "startTime" < ${todayEnd}) AS my_today_meetings,
-        (SELECT COUNT(*)::int FROM "Meeting" WHERE "tenantId" = ${tenantId} AND "assignedToId" = ${userId} AND "startTime" >= ${now}) AS my_upcoming_meetings,
-        (SELECT COUNT(*)::int FROM "Lead" WHERE "tenantId" = ${tenantId} AND "assignedToId" = ${userId} AND "deletedAt" IS NULL) AS my_assigned_leads,
-        (SELECT COUNT(*)::int FROM "Deal" WHERE "tenantId" = ${tenantId} AND "ownerId" = ${userId} AND "deletedAt" IS NULL AND "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")) AS my_assigned_deals
+        task_counts.my_pending_tasks,
+        meeting_counts.my_today_meetings,
+        meeting_counts.my_upcoming_meetings,
+        lead_counts.my_assigned_leads,
+        deal_counts.my_assigned_deals
+      FROM task_counts
+      CROSS JOIN meeting_counts
+      CROSS JOIN lead_counts
+      CROSS JOIN deal_counts
     `,
 
     prisma.task.findMany({

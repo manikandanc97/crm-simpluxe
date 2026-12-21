@@ -35,6 +35,10 @@ export function ensureGoogleFontLoaded(fontName: string) {
   };
 
   const displayName = knownMap[fontName.toLowerCase()] || fontName;
+  // Default "Inter" is already loaded via next/font/google in app/layout.tsx
+  if (displayName.toLowerCase() === "inter") {
+    return displayName;
+  }
   const fontSlug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const elementId = `google-font-css-${fontSlug}`;
 
@@ -246,7 +250,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     root.setAttribute("data-font", slug);
 
     if (loadedDisplayName) {
-      const fontFamilyStyle = `'${loadedDisplayName}', system-ui, -apple-system, sans-serif`;
+      const fontFamilyStyle =
+        loadedDisplayName.toLowerCase() === "inter"
+          ? `var(--font-inter), system-ui, -apple-system, sans-serif`
+          : `'${loadedDisplayName}', system-ui, -apple-system, sans-serif`;
       root.style.setProperty("--font-sans", fontFamilyStyle);
       root.style.setProperty("--font-display", fontFamilyStyle);
       document.body.style.fontFamily = fontFamilyStyle;

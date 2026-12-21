@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  invalidateAuthContextCache,
   loadPrismaUserWithMemberships,
   requireAuthContext,
   verifySupabaseUser,
@@ -145,6 +146,8 @@ export async function PATCH(request: NextRequest) {
         ...(body.avatar !== undefined ? { avatar: body.avatar } : {}),
       },
     });
+
+    invalidateAuthContextCache(ctx.user.id);
 
     return NextResponse.json({
       success: true,

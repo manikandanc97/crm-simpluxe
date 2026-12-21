@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/server/auth/mfa";
-import { requireAuthContext } from "@/lib/server/auth-context";
+import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -48,6 +48,8 @@ export async function POST(request: NextRequest) {
     await prisma.mfaRecoveryCode.deleteMany({
       where: { userId: ctx.user.id },
     });
+
+    invalidateAuthContextCache(ctx.user.id);
 
     return NextResponse.json({
       success: true,

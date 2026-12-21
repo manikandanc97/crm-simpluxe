@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Users,
   User,
-  UserCog,
   UserCheck,
   UserPlus,
   CalendarDays,
@@ -20,9 +19,7 @@ import {
   Headset,
   ShieldCheck,
   CreditCard,
-  Ticket,
   Layers,
-  Activity,
   FileClock,
   Bell,
   Mail,
@@ -70,7 +67,6 @@ import {
   X,
   Menu,
   LogOut,
-  ArrowLeftRight,
   Type,
   Laptop,
   Building2,
@@ -87,7 +83,6 @@ export type IconName =
   | "leads"
   | "user"
   | "userPlus"
-  | "platformUsers"
   | "companies"
   | "building"
   | "organizations"
@@ -110,17 +105,13 @@ export type IconName =
   | "settings"
   | "support"
   | "help"
-  | "supportTickets"
   | "modules"
-  | "telemetry"
   | "auditLogs"
   | "sessions"
   | "plans"
-  | "packages"
   | "notifications"
   | "mail"
   | "logout"
-  | "arrowLeftRight"
   | "type"
   | "palette"
   | "search"
@@ -202,7 +193,6 @@ const CANONICAL_ICONS: Record<string, IconName> = {
   leads: "leads",
   user: "user",
   userplus: "userPlus",
-  platformusers: "platformUsers",
   companies: "companies",
   deals: "deals",
   tasks: "tasks",
@@ -223,15 +213,12 @@ const CANONICAL_ICONS: Record<string, IconName> = {
   settings: "settings",
   support: "support",
   help: "help",
-  supporttickets: "supportTickets",
   modules: "modules",
-  telemetry: "telemetry",
   auditlogs: "auditLogs",
   sessions: "sessions",
   devices: "sessions",
   laptop: "sessions",
   plans: "plans",
-  packages: "packages",
   notifications: "notifications",
   mail: "mail",
   search: "search",
@@ -303,9 +290,6 @@ const CANONICAL_ICONS: Record<string, IconName> = {
   shield: "security",
   logout: "logout",
   signout: "logout",
-  arrowleftright: "arrowLeftRight",
-  switch: "arrowLeftRight",
-  swap: "arrowLeftRight",
   type: "type",
   typography: "type",
   font: "type",
@@ -323,7 +307,6 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
   leads: Users,
   user: User,
   userPlus: UserPlus,
-  platformUsers: UserCog,
   companies: Building2,
   building: Building2,
   organizations: Building2,
@@ -346,17 +329,13 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
   settings: Settings,
   support: Headset,
   help: Headset,
-  supportTickets: Ticket,
   modules: Layers,
-  telemetry: Activity,
   auditLogs: FileClock,
   sessions: Laptop,
   plans: CreditCard,
-  packages: CreditCard,
   notifications: Bell,
   mail: Mail,
   logout: LogOut,
-  arrowLeftRight: ArrowLeftRight,
   type: Type,
   palette: Palette,
   search: Search,
@@ -446,17 +425,14 @@ export function resolveIconName(
 
   // 2. Direct IconComponent name matches
   if (iconDisp.includes("logout") || iconDisp.includes("signout")) return "logout";
-  if (iconDisp.includes("arrowleftright") || iconDisp.includes("switch") || iconDisp.includes("arrowrightleft")) return "arrowLeftRight";
   if (iconDisp.includes("palette") || iconDisp.includes("paint") || iconDisp.includes("theme")) return "palette";
   if (iconDisp.includes("type") || iconDisp.includes("font")) return "type";
   if (iconDisp.includes("trash")) return "trash";
   if (iconDisp.includes("pencil") || iconDisp.includes("edit") || iconDisp.includes("squarepen")) return "edit";
   if (iconDisp.includes("userplus")) return "userPlus";
-  if (iconDisp.includes("usercog") || iconDisp.includes("usersround")) return "platformUsers";
   if (iconDisp.includes("usercheck") || iconDisp.includes("usersquare")) return "employees";
   if (iconDisp.includes("users") || iconDisp.includes("contact")) return "contacts";
   if (iconDisp.includes("user")) return "user";
-  if (iconDisp.includes("activity")) return "telemetry";
   if (iconDisp.includes("laptop") || iconDisp.includes("monitor") || iconDisp.includes("device")) return "sessions";
   if (iconDisp.includes("scroll") || iconDisp.includes("fileclock") || iconDisp.includes("history")) return "auditLogs";
   if (iconDisp.includes("layers") || iconDisp.includes("boxes")) return "modules";
@@ -536,9 +512,6 @@ export function resolveIconName(
   // Modules & Navigation
   if (text.includes("module") || text.includes("layer") || lastPathPart === "modules") return "modules";
 
-  // Telemetry & Operations
-  if (text.includes("telemetry") || text.includes("operation") || text.includes("secops") || lastPathPart === "operations") return "telemetry";
-
   // Sessions & Devices
   if (text.includes("session") || text.includes("device") || text.includes("laptop") || lastPathPart === "sessions") return "sessions";
 
@@ -548,8 +521,7 @@ export function resolveIconName(
   // Settings
   if (text.includes("setting") || lastPathPart === "settings" || text.includes("preference") || text.includes("config")) return "settings";
 
-  // Platform Users & Employee Roles
-  if (text.includes("platform user") || (text.includes("user") && !text.includes("contact") && !text.includes("lead") && lastPathPart === "users")) return "platformUsers";
+  // Employee Roles
   if (text.includes("employee") || text.includes("staff") || text.includes("member") || lastPathPart === "employees") return "employees";
   if (text.includes("user") || text.includes("fullname") || text.includes("full name")) return "user";
 
@@ -567,7 +539,6 @@ export function resolveIconName(
   if (text.includes("report") || text.includes("analytics") || text.includes("performance") || text.includes("stats") || text.includes("metric") || lastPathPart === "reports" || lastPathPart === "analytics" || lastPathPart === "performance") return "reports";
 
   // Support & Help
-  if (text.includes("ticket") || lastPathPart === "support-tickets") return "supportTickets";
   if (text.includes("help") || text.includes("support") || text.includes("buoy") || text.includes("faq") || lastPathPart === "help") return "support";
 
   // Tasks & Calendars
@@ -575,7 +546,6 @@ export function resolveIconName(
   if (text.includes("calendar") || text.includes("meeting") || text.includes("schedule") || text.includes("event") || lastPathPart === "calendar") return "calendar";
 
   if (text.includes("logout") || text.includes("sign out") || text.includes("signout") || text.includes("log out")) return "logout";
-  if (text.includes("switch") || text.includes("swap") || text.includes("arrowleftright") || text.includes("tenant crm")) return "arrowLeftRight";
   if (text.includes("palette") || text.includes("accent") || text.includes("color theme")) return "palette";
   if (text.includes("typography") || text.includes("font") || text.includes("typeface")) return "type";
   if (text.includes("notification") || text.includes("bell")) return "notifications";

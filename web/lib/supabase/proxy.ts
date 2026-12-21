@@ -1,12 +1,79 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+export const PUBLIC_AUTH_PATHS = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+] as const
+
+export const PUBLIC_PATHS = [
+  ...PUBLIC_AUTH_PATHS,
+  '/onboarding',
+  '/account-deleted',
+] as const
+
+export const PUBLIC_API_PATHS = [
+  '/api/auth/callback',
+] as const
+
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-') && cookie.name.includes('auth-token') && cookie.value.length > 0)
+}
+
+function hasBearerAuthHeader(request: NextRequest): boolean {
+  const authHeader = request.headers.get('authorization') || request.headers.get('Authorization')
+  return Boolean(authHeader && /^Bearer\s+.+$/i.test(authHeader))
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request: {
       headers: request.headers,
     },
   })
+
+  const { pathname, searchParams } = request.nextUrl
+
+  const isPublicAuthRoute = PUBLIC_AUTH_PATHS.some((p) => pathname.startsWith(p))
+  const isPublicApiRoute = PUBLIC_API_PATHS.some((p) => pathname.startsWith(p))
+  const isPublicRoute =
+    isPublicApiRoute || PUBLIC_PATHS.some((p) => pathname.startsWith(p))
+
+  const hasAuthCookie = hasSupabaseAuthCookie(request)
+
+  // Safety net: if an OAuth authorization code or error lands on `/` or `/login`
+  // (for example, if Supabase fell back to Site URL), forward it to `/api/auth/callback`.
+  const isOAuthFallback =
+    (searchParams.has('code') ||
+      (pathname === '/' &&
+        (searchParams.has('error') || searchParams.has('error_description')))) &&
+    (pathname === '/' || pathname === '/login')
+
+  if (isOAuthFallback && !hasAuthCookie) {
+    const callbackUrl = request.nextUrl.clone()
+    callbackUrl.pathname = '/api/auth/callback'
+    return NextResponse.redirect(callbackUrl)
+  }
+
+  // Skip remote getUser() for public API routes
+  if (isPublicApiRoute) {
+    return supabaseResponse
+  }
+
+  // Skip redundant proxy getUser() for /api/* requests carrying Authorization: Bearer
+  // (each Route Handler independently verifies the Bearer token)
+  if (pathname.startsWith('/api/') && hasBearerAuthHeader(request)) {
+    return supabaseResponse
+  }
+
+  // Skip remote getUser() for anonymous hits to public auth pages without Supabase auth cookies
+  if (isPublicAuthRoute && !hasAuthCookie) {
+    return supabaseResponse
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -54,31 +121,8 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const isPublicAuthRoute =
-    request.nextUrl.pathname.startsWith('/login') ||
-    request.nextUrl.pathname.startsWith('/register') ||
-    request.nextUrl.pathname.startsWith('/forgot-password') ||
-    request.nextUrl.pathname.startsWith('/reset-password')
-
-  const isPublicApiRoute =
-    request.nextUrl.pathname.startsWith('/api/auth/callback')
-
-  const isPublicRoute =
-    isPublicAuthRoute ||
-    isPublicApiRoute ||
-    request.nextUrl.pathname.startsWith('/onboarding') ||
-    request.nextUrl.pathname.startsWith('/account-deleted')
-
-  // Safety net: if an OAuth authorization code or error lands on `/` or `/login`
-  // (for example, if Supabase fell back to Site URL), forward it to `/api/auth/callback`.
-  if (
-    !user &&
-    (request.nextUrl.searchParams.has('code') ||
-      (request.nextUrl.pathname === '/' &&
-        (request.nextUrl.searchParams.has('error') ||
-          request.nextUrl.searchParams.has('error_description')))) &&
-    (request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/login')
-  ) {
+  // Safety net (when cookies exist but user is invalid/null)
+  if (!user && isOAuthFallback) {
     const callbackUrl = request.nextUrl.clone()
     callbackUrl.pathname = '/api/auth/callback'
     return NextResponse.redirect(callbackUrl)
@@ -95,7 +139,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user && !isPublicRoute) {
-    if (request.nextUrl.pathname.startsWith('/api/')) {
+    if (pathname.startsWith('/api/')) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
     // no user, redirect the unauthenticated user to the login page

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAuthContext } from "@/lib/server/auth-context";
+import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { decryptField, encryptField } from "@/lib/server/encryption";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -99,6 +99,8 @@ export async function PATCH(request: NextRequest) {
         plan: true,
       },
     });
+
+    invalidateAuthContextCache();
 
     return NextResponse.json({
       success: true,

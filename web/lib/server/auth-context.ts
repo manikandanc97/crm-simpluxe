@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { createClient as createSupabaseClient, type User as SupabaseAuthUser } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
@@ -50,6 +51,87 @@ export interface AuthContext {
       hasAccess: boolean;
     }>;
   };
+}
+
+const AUTH_CACHE_TTL_MS = 12_000;
+const AUTH_CACHE_MAX_ENTRIES = 200;
+
+const AUTH_CACHE_SKIP_PREFIXES = [
+  "/api/auth/account",
+  "/api/auth/mfa/",
+  "/api/auth/sessions/",
+  "/api/auth/privacy/",
+  "/api/auth/logout",
+] as const;
+
+type PrismaUserWithMemberships = Awaited<ReturnType<typeof loadPrismaUserWithMemberships>>;
+
+interface AuthCacheEntry {
+  userId: string;
+  supabaseUser: SupabaseAuthUser;
+  dbUser: PrismaUserWithMemberships;
+  expiresAt: number;
+}
+
+const authContextCache = new Map<string, AuthCacheEntry>();
+
+function hashTokenKey(rawMaterial: string): string {
+  return crypto.createHash("sha256").update(rawMaterial).digest("hex");
+}
+
+function getCacheKeyFromRequest(request: NextRequest): string | null {
+  const bearerToken = extractBearerToken(request);
+  if (bearerToken) {
+    return hashTokenKey(`bearer:${bearerToken}`);
+  }
+
+  const authCookies = request.cookies
+    .getAll()
+    .filter((c) => c.name.startsWith("sb-") && c.name.includes("auth-token") && c.value.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  if (authCookies.length === 0) {
+    return null;
+  }
+
+  const serialized = authCookies.map((c) => `${c.name}=${c.value}`).join(";");
+  return hashTokenKey(`cookie:${serialized}`);
+}
+
+function shouldUseAuthCache(request: NextRequest): boolean {
+  if (request.method !== "GET") {
+    return false;
+  }
+  const pathname = request.nextUrl.pathname;
+  if (AUTH_CACHE_SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    return false;
+  }
+  return true;
+}
+
+function sweepAuthCache(now: number) {
+  for (const [key, entry] of authContextCache.entries()) {
+    if (entry.expiresAt <= now) {
+      authContextCache.delete(key);
+    }
+  }
+  while (authContextCache.size >= AUTH_CACHE_MAX_ENTRIES) {
+    const oldestKey = authContextCache.keys().next().value;
+    if (!oldestKey) break;
+    authContextCache.delete(oldestKey);
+  }
+}
+
+export function invalidateAuthContextCache(userId?: string): void {
+  if (!userId) {
+    authContextCache.clear();
+    return;
+  }
+  for (const [key, entry] of authContextCache.entries()) {
+    if (entry.userId === userId) {
+      authContextCache.delete(key);
+    }
+  }
 }
 
 function extractBearerToken(request: NextRequest): string | null {
@@ -134,9 +216,42 @@ export async function loadPrismaUserWithMemberships(supabaseUser: SupabaseAuthUs
   return dbUser;
 }
 
-export async function requireAuthContext(request: NextRequest): Promise<AuthContext> {
+async function resolveVerifiedAuthPair(request: NextRequest): Promise<{
+  supabaseUser: SupabaseAuthUser;
+  dbUser: PrismaUserWithMemberships;
+}> {
+  const canCache = shouldUseAuthCache(request);
+  const cacheKey = canCache ? getCacheKeyFromRequest(request) : null;
+  const now = Date.now();
+
+  if (cacheKey) {
+    const cached = authContextCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return { supabaseUser: cached.supabaseUser, dbUser: cached.dbUser };
+    }
+    if (cached) {
+      authContextCache.delete(cacheKey);
+    }
+  }
+
   const supabaseUser = await verifySupabaseUser(request);
   const dbUser = await loadPrismaUserWithMemberships(supabaseUser);
+
+  if (cacheKey && dbUser) {
+    sweepAuthCache(now);
+    authContextCache.set(cacheKey, {
+      userId: dbUser.id,
+      supabaseUser,
+      dbUser,
+      expiresAt: now + AUTH_CACHE_TTL_MS,
+    });
+  }
+
+  return { supabaseUser, dbUser };
+}
+
+export async function requireAuthContext(request: NextRequest): Promise<AuthContext> {
+  const { dbUser } = await resolveVerifiedAuthPair(request);
 
   if (!dbUser) {
     throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");

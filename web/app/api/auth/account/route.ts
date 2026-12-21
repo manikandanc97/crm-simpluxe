@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { requireAuthContext } from "@/lib/server/auth-context";
+import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -221,6 +221,8 @@ export async function DELETE(request: NextRequest) {
     } catch (authErr) {
       console.warn("[deleteAccount] Supabase Auth delete warning:", authErr);
     }
+
+    invalidateAuthContextCache(userId);
 
     return NextResponse.json({
       success: true,

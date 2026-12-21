@@ -1,18 +1,8 @@
 import { type NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy";
+import { PUBLIC_API_PATHS, PUBLIC_PATHS, updateSession } from "@/lib/supabase/proxy";
 
-const _publicPaths = [
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-  "/onboarding",
-  "/account-deleted",
-];
-
-const _publicApiPaths = [
-  "/api/auth/callback",
-];
+// Re-export so route path configuration stays single-sourced
+export { PUBLIC_API_PATHS, PUBLIC_PATHS };
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

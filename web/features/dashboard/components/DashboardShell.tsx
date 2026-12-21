@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Sidebar from "@/features/dashboard/components/sidebar";
 import Topbar from "@/features/dashboard/components/topbar";
 import { useSidebar } from "@/features/dashboard/components/SidebarContext";
 import { MobileBottomNav } from "@/features/dashboard/components/MobileBottomNav";
-import { useMediaQuery } from "@/shared/hooks/use-media-query";
 
 export default function DashboardShell({
   children,
@@ -13,13 +12,6 @@ export default function DashboardShell({
   children: React.ReactNode;
 }) {
   const { isCollapsed } = useSidebar();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
 
   return (
     <div className="flex h-screen h-dvh bg-background overflow-hidden relative">
@@ -28,12 +20,11 @@ export default function DashboardShell({
       {/* Desktop Sidebar — fixed, sits outside flow */}
       <Sidebar />
 
-      {/* Main Content Column — offset by sidebar width, fills remaining height */}
+      {/* Main Content Column — offset by sidebar width via pure CSS to avoid CLS */}
       <div
-        style={{
-          paddingLeft: mounted && isDesktop ? (isCollapsed ? "86px" : "270px") : "0px",
-        }}
-        className="flex flex-col flex-1 min-w-0 h-full w-full transition-[padding-left] duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]"
+        className={`flex flex-col flex-1 min-w-0 h-full w-full transition-[padding-left] duration-250 ease-[cubic-bezier(0.4,0,0.2,1)] pl-0 ${
+          isCollapsed ? "md:pl-[86px]" : "md:pl-[270px]"
+        }`}
       >
         <div className="shrink-0">
           <Topbar />

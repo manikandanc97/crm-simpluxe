@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "crm.simpluxe",
@@ -16,7 +24,7 @@ export default function RootLayout({
   return (
     <html 
       lang="en" 
-      className="h-full antialiased" 
+      className={`h-full antialiased ${inter.variable}`}
       suppressHydrationWarning 
       data-scroll-behavior="smooth"
     >

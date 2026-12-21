@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeJwtClaimsFromRequest } from "@/lib/server/auth/mfa";
-import { requireAuthContext } from "@/lib/server/auth-context";
+import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -44,6 +44,8 @@ export async function DELETE(
       where: { id: session.id },
       data: { revokedAt: new Date() },
     });
+
+    invalidateAuthContextCache(ctx.user.id);
 
     const isCurrent = Boolean(
       currentSessionId && session.sessionId === currentSessionId
