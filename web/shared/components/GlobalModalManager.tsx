@@ -5,48 +5,46 @@ import { useGlobalModalStore } from "@/shared/store/useGlobalModalStore";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { FormSkeleton } from "@/shared/components/skeletons";
 
-const LeadForm = dynamic(() => import("@/features/leads/components/LeadForm").then(mod => mod.LeadForm), {
-  loading: () => (
-    <div className="p-4">
-      <FormSkeleton />
-    </div>
-  ),
-  ssr: false,
-});
-
-const CustomerForm = dynamic(() => import("@/features/contacts/components/CustomerForm").then(mod => mod.CustomerForm), {
-  loading: () => (
-    <div className="p-4">
-      <FormSkeleton />
-    </div>
-  ),
-  ssr: false,
-});
+const ContactForm = dynamic(
+  () =>
+    import("@/features/contacts/components/ContactForm").then((mod) => ({
+      default: mod.ContactForm,
+    })),
+  {
+    loading: () => (
+      <div className="p-4">
+        <FormSkeleton />
+      </div>
+    ),
+    ssr: false,
+  }
+);
 
 export const GlobalModalManager = () => {
   const { activeModal, closeModal } = useGlobalModalStore();
+  const isContactModalOpen = activeModal === "lead" || activeModal === "customer";
+  const defaultType = activeModal === "customer" ? "customer" : "lead";
 
   return (
-    <>
-      <FormModal
-        title="Quick Lead Capture"
-        description="Add a new lead to your pipeline."
-        isOpen={activeModal === "lead"}
-        onOpenChange={(open) => !open && closeModal()}
-        size="lg"
-      >
-        <LeadForm onSuccess={closeModal} onCancel={closeModal} />
-      </FormModal>
-
-      <FormModal
-        title="New Customer"
-        description="Register a new customer."
-        isOpen={activeModal === "customer"}
-        onOpenChange={(open) => !open && closeModal()}
-        size="lg"
-      >
-        <CustomerForm onSuccess={closeModal} onCancel={closeModal} />
-      </FormModal>
-    </>
+    <FormModal
+      title={activeModal === "customer" ? "New Customer" : "Quick Lead Capture"}
+      description={
+        activeModal === "customer"
+          ? "Register a new customer."
+          : "Add a new lead to your pipeline."
+      }
+      isOpen={isContactModalOpen}
+      onOpenChange={(open) => !open && closeModal()}
+      size="lg"
+    >
+      {isContactModalOpen && (
+        <ContactForm
+          key={defaultType}
+          defaultType={defaultType}
+          onSuccess={closeModal}
+          onCancel={closeModal}
+        />
+      )}
+    </FormModal>
   );
 };

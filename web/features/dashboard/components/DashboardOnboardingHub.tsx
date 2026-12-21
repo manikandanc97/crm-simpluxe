@@ -9,7 +9,6 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { EmptyState } from "@/shared/components/EmptyState";
-
 import { FormSkeleton } from "@/shared/components/skeletons";
 
 const BulkImportModal = dynamic(
@@ -20,15 +19,18 @@ const BulkImportModal = dynamic(
   { ssr: false }
 );
 
-const LeadForm = dynamic(
-  () => import("@/features/leads/components/LeadForm").then((mod) => ({ default: mod.LeadForm })),
+const ContactForm = dynamic(
+  () =>
+    import("@/features/contacts/components/ContactForm").then((mod) => ({
+      default: mod.ContactForm,
+    })),
   { loading: () => <FormSkeleton /> }
 );
 
 export default function DashboardOnboardingHub() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   const invalidateAll = () => {
@@ -42,9 +44,7 @@ export default function DashboardOnboardingHub() {
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4 w-full flex-1 min-h-0">
       {/* 1. Welcome Hero Banner with User Name */}
-      <div
-        className="relative w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-5 md:p-6 border border-white/10 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-300"
-      >
+      <div className="relative w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-5 md:p-6 border border-white/10 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-300">
         {/* Ambient glow */}
         <div
           className="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-30"
@@ -72,7 +72,7 @@ export default function DashboardOnboardingHub() {
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Button
-              onClick={() => setIsLeadModalOpen(true)}
+              onClick={() => setIsContactModalOpen(true)}
               className="bg-primary hover:bg-primary/90 active:bg-primary/95 text-primary-foreground font-bold px-5 sm:px-6 h-10 sm:h-10.5 rounded-xl shadow-xs transition-colors"
             >
               <AppIcon name="userPlus" icon={UserPlus} size={16} className="w-4 h-4 mr-2" />
@@ -99,7 +99,7 @@ export default function DashboardOnboardingHub() {
         primaryAction={{
           label: "Create Lead",
           icon: Plus,
-          onClick: () => setIsLeadModalOpen(true),
+          onClick: () => setIsContactModalOpen(true),
         }}
         secondaryAction={{
           label: "Import Data",
@@ -108,20 +108,21 @@ export default function DashboardOnboardingHub() {
         }}
       />
 
-      {/* Lead Modal */}
+      {/* Unified Contact Modal */}
       <FormModal
-        title="Create New Lead"
-        description="Capture prospect details to begin tracking engagement and activate your dashboard."
-        isOpen={isLeadModalOpen}
-        onOpenChange={setIsLeadModalOpen}
+        title="Add First Contact"
+        description="Capture prospect or customer details to activate your dashboard."
+        isOpen={isContactModalOpen}
+        onOpenChange={setIsContactModalOpen}
         size="lg"
       >
-        <LeadForm
+        <ContactForm
+          defaultType="lead"
           onSuccess={() => {
-            setIsLeadModalOpen(false);
+            setIsContactModalOpen(false);
             invalidateAll();
           }}
-          onCancel={() => setIsLeadModalOpen(false)}
+          onCancel={() => setIsContactModalOpen(false)}
         />
       </FormModal>
 

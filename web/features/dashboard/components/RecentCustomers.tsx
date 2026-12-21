@@ -17,36 +17,49 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
   const router = useRouter();
   const { data: fetchedData, isLoading } = useCustomers();
   const data = initialData ?? fetchedData;
-  
+
   const recentCustomers = useMemo(() => {
-    const allCustomers: CustomerType[] = Array.isArray(data?.customers) ? data.customers : (Array.isArray(data) ? data : []);
+    const allCustomers: CustomerType[] = Array.isArray(data?.customers)
+      ? data.customers
+      : Array.isArray(data)
+        ? data
+        : [];
     return [...allCustomers]
       .sort((a, b) => new Date(b.lastContactAt || 0).getTime() - new Date(a.lastContactAt || 0).getTime())
       .slice(0, 5);
   }, [data]);
 
-
   return (
     <div className="w-full h-full">
-      <CRMCard animate={false} accentSeed="Recent Customers" noPadding className="h-full flex flex-col bg-gradient-to-br from-card to-background/50">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
+      <CRMCard
+        animate={false}
+        noPadding
+        className="h-full flex flex-col bg-gradient-to-br from-card to-background/50"
+      >
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 bg-primary/10 text-primary rounded-xl border border-primary/20 shrink-0">
               <Users className="w-5 h-5" />
             </div>
-            <CardTitle className="crm-type-h3 text-foreground">Recent Customers</CardTitle>
+            <div className="min-w-0">
+              <CardTitle>Recent Customers</CardTitle>
+              <p className="text-muted-foreground text-xs font-medium mt-0.5 truncate">
+                Latest active accounts
+              </p>
+            </div>
           </div>
           <Button
             variant="ghost"
-            onClick={() => router.push("/contacts")}
-            className="text-primary font-semibold text-xs hover:bg-primary/10 rounded-lg px-3.5 h-8 cursor-pointer"
+            size="sm"
+            onClick={() => router.push("/contacts?type=customer")}
+            className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
           >
             View All
           </Button>
         </CardHeader>
-        <CardContent className="pt-0 flex-1 flex flex-col">
+        <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
           {recentCustomers.length === 0 && !isLoading ? (
-            <EmptyState 
+            <EmptyState
               icon={Users}
               title="No customers yet"
               description="Start converting leads into customers."
@@ -54,22 +67,22 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
               className="border-none bg-transparent shadow-none"
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {recentCustomers.map((customer, index) => {
                 const color = getOrgAvatarColor(customer.name || "Customer");
                 const statusVariant =
                   customer.status === "ACTIVE"
                     ? "emerald"
                     : customer.status === "PREMIUM"
-                    ? "indigo"
-                    : "neutral";
+                      ? "indigo"
+                      : "neutral";
 
                 return (
                   <div
                     key={customer.id}
                     style={{ animationDelay: `${100 + index * 50}ms` }}
-                    className="group flex items-center justify-between cursor-pointer animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both p-1.5 -mx-1.5 rounded-lg hover:bg-muted/40 transition-colors"
-                    onClick={() => router.push("/contacts")}
+                    className="group flex items-center justify-between cursor-pointer animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both p-2 -mx-2 rounded-xl hover:bg-muted/40 transition-colors"
+                    onClick={() => router.push("/contacts?type=customer")}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -91,14 +104,14 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center shrink-0">
                       <StatusBadge status={customer.status || "ACTIVE"} variant={statusVariant} />
                       <button
                         type="button"
                         aria-label="View customer"
-                        className="opacity-0 group-hover:opacity-100 p-1.5 bg-muted hover:bg-primary/10 text-muted-foreground hover:text-primary rounded-lg transition-all cursor-pointer"
+                        className="w-0 overflow-hidden opacity-0 group-hover:w-8 group-hover:ml-2 group-hover:opacity-100 h-8 flex items-center justify-center bg-muted hover:bg-primary/10 text-muted-foreground hover:text-primary rounded-lg transition-all cursor-pointer shrink-0"
                       >
-                        <ArrowUpRight className="w-4 h-4" />
+                        <ArrowUpRight className="w-4 h-4 shrink-0" />
                       </button>
                     </div>
                   </div>
@@ -111,4 +124,3 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
     </div>
   );
 }
-
