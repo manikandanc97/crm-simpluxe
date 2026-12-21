@@ -96,6 +96,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
     if (!isAuthenticated) {
       if (typeof window !== "undefined") {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard redirect when unauthenticated to prevent stale protected state flash
         window.location.href = "/login";
       } else {
         router.replace("/login");

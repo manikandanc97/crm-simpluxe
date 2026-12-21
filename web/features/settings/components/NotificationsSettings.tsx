@@ -52,7 +52,9 @@ export interface NotificationConfig {
   securityAlerts: boolean;
 }
 
-const STORAGE_KEY = "clixpro_notification_prefs";
+import { readLocalStorageWithFallback, STORAGE_KEYS } from "@/shared/lib/storage";
+
+const STORAGE_KEY = STORAGE_KEYS.notificationPrefs;
 
 const DEFAULT_PREFS: NotificationConfig = {
   emailAlerts: true,
@@ -80,7 +82,10 @@ export default function NotificationsSettings() {
     }
     if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        const stored = readLocalStorageWithFallback(
+          STORAGE_KEY,
+          STORAGE_KEYS.legacyNotificationPrefs
+        );
         if (stored) {
           return { ...DEFAULT_PREFS, ...JSON.parse(stored) };
         }

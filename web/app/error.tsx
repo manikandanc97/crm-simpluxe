@@ -17,13 +17,13 @@ export default function Error({
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="max-w-md w-full text-center space-y-6 p-8 bg-card rounded-2xl shadow-xl border border-border">
-        <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-8 h-8" />
+      <div className="max-w-md w-full text-center space-y-6 p-8 bg-card rounded-xl shadow-elevated border border-border">
+        <div className="h-12 w-12 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto">
+          <AlertTriangle className="h-5 w-5" />
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-bold text-foreground">
+          <h2 className="text-xl font-semibold text-foreground">
             Something went wrong
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -34,7 +34,7 @@ export default function Error({
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <Button
             onClick={() => reset()}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl flex items-center justify-center gap-2"
+            className="flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Try Again
@@ -43,10 +43,10 @@ export default function Error({
             variant="outline"
             onClick={() => {
               if (typeof window !== "undefined") {
-                window.location.href = "/";
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard reload from root error boundary to clear broken React state
+                window.location.assign("/");
               }
             }}
-            className="rounded-xl"
           >
             Go to Dashboard
           </Button>

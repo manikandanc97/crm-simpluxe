@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib/utils";
 function Card({
   className,
   size = "default",
-  hover = true,
+  hover = false,
   glass = false,
   elevated = false,
   ...props

@@ -285,12 +285,12 @@ export default function RevenueTargetSettings() {
                     
                     <div className="flex items-center gap-8 ml-auto mr-8">
                       <div className="space-y-1 text-right">
-                        <p className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-widest">Current Revenue</p>
+                        <p className="crm-type-overline text-muted-foreground">Current Revenue</p>
                         <p className="text-xl font-black tracking-tight">{formatCurrency(currentRev)}</p>
                       </div>
                       <div className="h-10 w-px bg-border/60" />
                       <div className="space-y-1 text-left">
-                        <p className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-widest">Target</p>
+                        <p className="crm-type-overline text-muted-foreground">Target</p>
                         <p className="text-xl font-black tracking-tight text-muted-foreground/60">{formatCurrency(targetVal)}</p>
                       </div>
                     </div>
@@ -354,7 +354,7 @@ export default function RevenueTargetSettings() {
                               <h4 className="font-semibold text-sm text-foreground tracking-tight line-clamp-1">
                                 {target.name || `${target.periodType} TARGET`}
                               </h4>
-                              <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1 font-medium">
+                              <div className="crm-type-caption text-muted-foreground mt-0.5 flex items-center gap-1 font-medium">
                                 <Calendar className="w-3 h-3"/> 
                                 {new Date(target.startDate).toLocaleDateString()}
                               </div>
@@ -394,7 +394,7 @@ export default function RevenueTargetSettings() {
                         </div>
                         
                         <div className="mt-5 pt-4 border-t border-border/50 flex items-center justify-between">
-                          <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-widest">Target</span>
+                          <span className="crm-type-overline text-muted-foreground">Target</span>
                           <span className="text-sm font-black tracking-tight">{formatCurrency(target.value || 0)}</span>
                         </div>
                       </div>
@@ -470,7 +470,7 @@ export default function RevenueTargetSettings() {
                       placeholder="Enter target amount" 
                     />
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">Currency is inherited from global settings.</p>
+                  <p className="crm-type-caption text-muted-foreground mt-1">Currency is inherited from global settings.</p>
                 </div>
               </div>
 

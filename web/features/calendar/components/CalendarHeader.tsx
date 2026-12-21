@@ -52,7 +52,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
               ? format(currentDate, "EEEE, MMMM d")
               : format(currentDate, "MMMM yyyy")}
           </h1>
-          <p className="text-[11px] text-muted-foreground mt-0.5 hidden sm:block">Scheduling Hub</p>
+          <p className="crm-type-caption text-muted-foreground mt-0.5 hidden sm:block">Scheduling Hub</p>
         </div>
 
         {/* Nav pills */}
@@ -64,7 +64,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
             variant="ghost"
             size="sm"
             onClick={() => onDateChange(new Date())}
-            className="h-7 px-2.5 text-[11px] font-semibold rounded-md hover:bg-background"
+            className="h-7 px-2.5 crm-type-caption font-semibold rounded-md hover:bg-background"
           >
             Today
           </Button>
@@ -93,7 +93,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
               size="sm"
               onClick={() => onViewChange(id)}
               className={cn(
-                "h-8 px-2.5 text-[11px] font-semibold",
+                "h-8 px-2.5 crm-type-caption font-semibold",
                 view === id ? "text-foreground shadow-sm" : "text-muted-foreground"
               )}
             >
@@ -102,7 +102,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
           ))}
         </div>
 
-        <Button onClick={onNewEvent} size="sm" className="gap-1.5 h-8 text-[11px] font-semibold flex-shrink-0">
+        <Button onClick={onNewEvent} size="sm" className="gap-1.5 h-8 crm-type-caption font-semibold flex-shrink-0">
           <Plus className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">New Event</span>
         </Button>

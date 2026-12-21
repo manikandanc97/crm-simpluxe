@@ -42,10 +42,10 @@ export default function DashboardLayout({
       setShowMfaModal(true);
     };
 
-    window.addEventListener("clixpro:aal2-required", handleAal2Required);
+    window.addEventListener("simpluxe:aal2-required", handleAal2Required);
 
     return () => {
-      window.removeEventListener("clixpro:aal2-required", handleAal2Required);
+      window.removeEventListener("simpluxe:aal2-required", handleAal2Required);
     };
   }, []);
 

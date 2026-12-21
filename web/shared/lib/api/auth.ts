@@ -47,12 +47,14 @@ export const loginUser = async (data: LoginPayload) => {
   // Set the persistence flag before establishing the session
   if (typeof window !== "undefined") {
     localStorage.setItem("has_session", "1");
-    sessionStorage.setItem("clixpro_session_active", "1");
+    sessionStorage.setItem("simpluxe_session_active", "1");
+    sessionStorage.removeItem("clixpro_session_active");
     if (rememberMe) {
-      localStorage.setItem("clixpro_remember_me", "1");
+      localStorage.setItem("simpluxe_remember_me", "1");
     } else {
-      localStorage.removeItem("clixpro_remember_me");
+      localStorage.removeItem("simpluxe_remember_me");
     }
+    localStorage.removeItem("clixpro_remember_me");
   }
 
   // 1. Enforce backend rate limit pre-check
@@ -77,8 +79,10 @@ export const loginUser = async (data: LoginPayload) => {
 
   if (error) {
     if (typeof window !== "undefined") {
+      localStorage.removeItem("simpluxe_remember_me");
       localStorage.removeItem("clixpro_remember_me");
       localStorage.removeItem("has_session");
+      sessionStorage.removeItem("simpluxe_session_active");
       sessionStorage.removeItem("clixpro_session_active");
     }
     throw new Error(error.message);
@@ -165,7 +169,9 @@ export const fetchCurrentUser = async (
 export const logoutUser = async () => {
   if (typeof window !== "undefined") {
     localStorage.removeItem("has_session");
+    localStorage.removeItem("simpluxe_remember_me");
     localStorage.removeItem("clixpro_remember_me");
+    sessionStorage.removeItem("simpluxe_session_active");
     sessionStorage.removeItem("clixpro_session_active");
   }
   if (typeof document !== "undefined") {
@@ -282,10 +288,11 @@ export const signInWithGoogle = async (
   // cookie handlers apply the matching session/persistent lifetime on callback.
   if (typeof options?.rememberMe === "boolean") {
     if (options.rememberMe) {
-      localStorage.setItem("clixpro_remember_me", "1");
+      localStorage.setItem("simpluxe_remember_me", "1");
     } else {
-      localStorage.removeItem("clixpro_remember_me");
+      localStorage.removeItem("simpluxe_remember_me");
     }
+    localStorage.removeItem("clixpro_remember_me");
   }
 
   const nextPath = sanitizeRedirectPath(options?.next, "");

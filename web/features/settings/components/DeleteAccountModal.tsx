@@ -36,11 +36,11 @@ export function DeleteAccountModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const queryClient = useQueryClient();
 
-  const companyName = workspace?.name || user?.companyName || "clixprocrm";
+  const companyName = workspace?.name || user?.companyName || "crm.simpluxe";
 
   const isFirstValid =
     confirm1.trim().toLowerCase() === companyName.trim().toLowerCase() ||
-    (confirm1.trim().toLowerCase() === "clixprocrm");
+    (confirm1.trim().toLowerCase() === "crm.simpluxe");
   const isSecondValid = confirm2.trim().toLowerCase() === "delete my account";
   const canDelete = isFirstValid && isSecondValid;
 
@@ -67,9 +67,14 @@ export function DeleteAccountModal({
       if (typeof window !== "undefined") {
         try {
           localStorage.removeItem("has_session");
+          localStorage.removeItem("simpluxe_currency");
           localStorage.removeItem("orbit_currency");
+          localStorage.removeItem("simpluxe_token");
           localStorage.removeItem("orbit_token");
+          localStorage.removeItem("simpluxe_user");
           localStorage.removeItem("orbit_user");
+          localStorage.removeItem("simpluxe_remember_me");
+          localStorage.removeItem("clixpro_remember_me");
           localStorage.removeItem("workspace_id");
           sessionStorage.clear();
 

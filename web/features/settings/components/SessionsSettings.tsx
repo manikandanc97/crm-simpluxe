@@ -112,7 +112,7 @@ export default function SessionsSettings() {
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-foreground">Active Login Sessions</h3>
                 {sessionsData?.activeCount !== undefined && (
-                  <Badge variant="outline" className="text-[10px] font-bold text-primary bg-primary/10 border-primary/20">
+                  <Badge variant="outline" className="crm-type-overline text-primary bg-primary/10 border-primary/20">
                     {sessionsData.activeCount} Active
                   </Badge>
                 )}
@@ -199,17 +199,17 @@ export default function SessionsSettings() {
                           {session.browser || "Web Browser"} on {session.operatingSystem || "Device"}
                         </span>
                         {session.isCurrent && (
-                          <Badge variant="success" className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2">
+                          <Badge variant="success" className="crm-type-overline px-1.5 py-0.5">
                             This Device
                           </Badge>
                         )}
                         {session.isRevoked && (
-                          <Badge variant="neutral" className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2">
+                          <Badge variant="neutral" className="crm-type-overline px-1.5 py-0.5">
                             Revoked
                           </Badge>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground font-medium">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 crm-type-caption text-muted-foreground font-medium">
                         {session.ipAddress && <span>IP: {session.ipAddress}</span>}
                         <span>•</span>
                         <span>{session.isCurrent ? "Active now" : `Last active: ${formatSessionTime(session.lastActiveAt)}`}</span>

@@ -70,7 +70,8 @@ export function CompanyContextualSettings({
 }: CompanyContextualSettingsProps) {
   const { user } = useAuth();
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
-  const storageKey = `clixprocrm_company_settings_${tenantId}`;
+  const storageKey = `simpluxe_company_settings_${tenantId}`;
+  const legacyStorageKey = `clixprocrm_company_settings_${tenantId}`;
 
   // Fetch active companies for reference counts and merge workflows
   const { data: companiesData, refetch: refetchCompanies } = useCompanies();
@@ -130,7 +131,7 @@ export function CompanyContextualSettings({
     setPrevOpen(open);
     setPrevStorageKey(storageKey);
     try {
-      const stored = localStorage.getItem(storageKey);
+      const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.industries && Array.isArray(parsed.industries)) setIndustries(parsed.industries);

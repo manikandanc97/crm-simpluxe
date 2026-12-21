@@ -67,7 +67,7 @@ export const MfaChallengeModal: React.FC<MfaChallengeModalProps> = ({
           factorId: targetFactorId,
         }).catch(() => {});
         await supabase.auth.refreshSession();
-        window.dispatchEvent(new CustomEvent("clixpro:aal2-verified"));
+        window.dispatchEvent(new CustomEvent("simpluxe:aal2-verified"));
         setCode("");
         onSuccess?.();
         onOpenChange(false);
@@ -91,7 +91,7 @@ export const MfaChallengeModal: React.FC<MfaChallengeModalProps> = ({
       if (res.success) {
         const supabase = createClient();
         await supabase.auth.refreshSession();
-        window.dispatchEvent(new CustomEvent("clixpro:aal2-verified"));
+        window.dispatchEvent(new CustomEvent("simpluxe:aal2-verified"));
         setCode("");
         onSuccess?.();
         onOpenChange(false);

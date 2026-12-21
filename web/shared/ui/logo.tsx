@@ -21,9 +21,8 @@ export interface LogoProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Shared brand icon wrapper delegating to SimpleBrandLogo (icon-only mode).
- * Kept under the ClixProIcon export name for backward compatibility with callers.
  */
-export function ClixProIcon({
+export function SimpluxeIcon({
   size = "md",
   className,
   pixelSize,
@@ -44,9 +43,8 @@ export function ClixProIcon({
 
 /**
  * Shared brand logo wrapper delegating to SimpleBrandLogo.
- * Kept under the ClixProLogo export name for backward compatibility with callers.
  */
-export function ClixProLogo({
+export function SimpluxeLogo({
   variant = "full",
   size = "md",
   className,
@@ -98,4 +96,4 @@ export function ClixProLogo({
   );
 }
 
-export default ClixProLogo;
+export default SimpluxeLogo;

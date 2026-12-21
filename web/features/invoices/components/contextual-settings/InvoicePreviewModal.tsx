@@ -79,7 +79,7 @@ export function InvoicePreviewModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto p-0 rounded-2xl">
-        <DialogHeader className="p-4 border-b border-border/80 bg-muted/20 flex flex-row items-center justify-between">
+        <DialogHeader className="p-4 border-b border-border/80 bg-muted/50 flex flex-row items-center justify-between">
           <div>
             <DialogTitle className="text-sm font-bold flex items-center gap-2">
               <Printer className="w-4 h-4 text-primary" /> Live Invoice PDF Preview

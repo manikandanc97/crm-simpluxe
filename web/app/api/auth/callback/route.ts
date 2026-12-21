@@ -104,7 +104,9 @@ export async function GET(request: NextRequest) {
     options?: Record<string, unknown>
   }> = []
 
-  const isRememberCookie = request.cookies.get('clixpro_remember_me')?.value === '1'
+  const isRememberCookie =
+    request.cookies.get('simpluxe_remember_me')?.value === '1' ||
+    request.cookies.get('clixpro_remember_me')?.value === '1'
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {

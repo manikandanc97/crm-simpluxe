@@ -124,13 +124,13 @@ export function MfaEnrollModal({
                 </div>
               )}
               <div className="space-y-1">
-                <p className="text-[11px] font-bold text-foreground">Scan with Google Authenticator or 1Password</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="crm-type-caption font-bold text-foreground">Scan with Google Authenticator or 1Password</p>
+                <p className="crm-type-caption text-muted-foreground">
                   Or enter this manual secret key into your app:
                 </p>
                 {enrollData?.secret && (
                   <div className="flex items-center justify-center gap-2 mt-1">
-                    <code className="px-2 py-1 bg-background rounded border text-[11px] font-mono font-bold tracking-wider">
+                    <code className="px-2 py-1 bg-background rounded border crm-type-caption font-mono font-bold tracking-wider">
                       {enrollData.secret}
                     </code>
                     <button
@@ -170,7 +170,7 @@ export function MfaEnrollModal({
               <p className="font-bold flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5" /> Save your backup recovery codes
               </p>
-              <p className="text-[11px] opacity-90 leading-relaxed">
+              <p className="crm-type-caption opacity-90 leading-relaxed">
                 If you lose access to your authenticator device, you will need these single-use codes to regain access.
               </p>
             </div>

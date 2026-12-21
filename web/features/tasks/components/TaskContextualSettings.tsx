@@ -56,7 +56,8 @@ export function TaskContextualSettings({
     user?.role === "SUPER_ADMIN";
 
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
-  const storageKey = `clixprocrm_task_settings_${tenantId}`;
+  const storageKey = `simpluxe_task_settings_${tenantId}`;
+  const legacyStorageKey = `clixprocrm_task_settings_${tenantId}`;
 
   const { data: tasksData } = useTasks();
   const activeTasks: TaskType[] = useMemo(() => {
@@ -150,7 +151,7 @@ export function TaskContextualSettings({
     setPrevOpen(open);
     setPrevStorageKey(storageKey);
     try {
-      const stored = localStorage.getItem(storageKey);
+      const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.taskTypes && Array.isArray(parsed.taskTypes)) setTaskTypes(parsed.taskTypes);

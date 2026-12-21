@@ -42,12 +42,12 @@ export function MfaAccountCard({
             </div>
             <div>
               <h4 className="text-sm font-bold tracking-tight text-foreground">Two-Factor Authentication</h4>
-              <p className="text-[11px] text-muted-foreground font-medium">TOTP authenticator app verification</p>
+              <p className="crm-type-caption text-muted-foreground font-medium">TOTP authenticator app verification</p>
             </div>
           </div>
           <Badge
             variant={isMfaActive ? "default" : "secondary"}
-            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+            className={`crm-type-overline px-2 py-0.5 ${
               isMfaActive
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                 : ""
@@ -64,7 +64,7 @@ export function MfaAccountCard({
               <h5 className="text-xs font-bold text-foreground">
                 {isMfaActive ? "Authenticator Protection Active" : "Protect Your Account with 2FA"}
               </h5>
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
+              <p className="crm-type-caption text-muted-foreground leading-relaxed font-medium">
                 {isMfaActive
                   ? "Your account requires a 6-digit TOTP verification code from your authenticator app (Google Authenticator, Authy, or 1Password) during login."
                   : "Add an extra layer of protection. In addition to your password, you will need to enter a 6-digit code from your authenticator app."}
@@ -82,7 +82,7 @@ export function MfaAccountCard({
           {isMfaActive && (
             <div className="flex items-center justify-between pt-2 text-xs border-t border-border/40">
               <span className="text-muted-foreground font-medium">Backup Recovery Codes:</span>
-              <Badge variant="outline" className="text-[10px] font-bold font-mono">
+              <Badge variant="outline" className="crm-type-overline font-mono">
                 {recoveryCodesLeft} Available
               </Badge>
             </div>

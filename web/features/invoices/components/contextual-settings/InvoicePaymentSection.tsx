@@ -115,7 +115,7 @@ export function InvoicePaymentSection({
             <p className="text-xs font-bold text-foreground">Automated Reminder Schedule</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="space-y-1">
-                <span className="text-[11px] text-muted-foreground block">Ahead of Due Date</span>
+                <span className="crm-type-caption text-muted-foreground block">Ahead of Due Date</span>
                 <div className="flex items-center gap-1.5">
                   <Input
                     type="number"
@@ -125,11 +125,11 @@ export function InvoicePaymentSection({
                     onChange={(e) => { setReminderDaysBefore(e.target.value); onChangeNotify(); }}
                     className="h-8 text-xs font-mono w-16 text-center"
                   />
-                  <span className="text-muted-foreground text-[11px]">days before</span>
+                  <span className="text-muted-foreground crm-type-caption">days before</span>
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] text-muted-foreground block">On Due Date</span>
+                <span className="crm-type-caption text-muted-foreground block">On Due Date</span>
                 <div className="pt-1">
                   <span className="text-xs font-semibold text-primary border border-primary/30 rounded px-2 py-0.5">
                     Exact Due Date
@@ -137,7 +137,7 @@ export function InvoicePaymentSection({
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] text-muted-foreground block">Overdue Follow-up</span>
+                <span className="crm-type-caption text-muted-foreground block">Overdue Follow-up</span>
                 <div className="flex items-center gap-1.5">
                   <Input
                     type="number"
@@ -147,7 +147,7 @@ export function InvoicePaymentSection({
                     onChange={(e) => { setReminderDaysAfter(e.target.value); onChangeNotify(); }}
                     className="h-8 text-xs font-mono w-16 text-center"
                   />
-                  <span className="text-muted-foreground text-[11px]">days overdue</span>
+                  <span className="text-muted-foreground crm-type-caption">days overdue</span>
                 </div>
               </div>
             </div>

@@ -19,7 +19,9 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
-            const isRememberCookie = cookieStore.get('clixpro_remember_me')?.value === '1'
+            const isRememberCookie =
+              cookieStore.get('simpluxe_remember_me')?.value === '1' ||
+              cookieStore.get('clixpro_remember_me')?.value === '1'
             cookiesToSet.forEach(({ name, value, options }) => {
               const cookieOpts = { ...options }
               if (cookieOpts.maxAge !== 0) {

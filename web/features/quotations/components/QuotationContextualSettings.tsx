@@ -50,7 +50,8 @@ export function QuotationContextualSettings({
     user?.tenantId ||
     (user as { activeTenantId?: string })?.activeTenantId ||
     "default";
-  const storageKey = `clixprocrm_quotation_settings_${tenantId}`;
+  const storageKey = `simpluxe_quotation_settings_${tenantId}`;
+  const legacyStorageKey = `clixprocrm_quotation_settings_${tenantId}`;
 
   // 1. Templates & Layout
   const [selectedTemplate, setSelectedTemplate] = useState("modern");
@@ -116,7 +117,7 @@ export function QuotationContextualSettings({
     setPrevOpen(open);
     setPrevStorageKey(storageKey);
     try {
-      const stored = localStorage.getItem(storageKey);
+      const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.selectedTemplate !== undefined) setSelectedTemplate(parsed.selectedTemplate);

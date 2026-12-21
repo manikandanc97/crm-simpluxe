@@ -145,7 +145,7 @@
   --crm-radius-control: 8px;
   --crm-radius-modal: 14px;
   --crm-radius-pill: 9999px;
-  --crm-control-height: 2.5rem;
+  --crm-control-height: 2.25rem;
   --crm-control-height-sm: 2.25rem;
   --crm-control-height-lg: 2.75rem;
   --crm-icon-size: 1rem;
@@ -753,7 +753,7 @@
     letter-spacing: 0;
   }
 
-  /* Overline — Badges, status pills, table column headers */
+  /* Overline — Badges, status pills, eyebrow labels (table column headers use text-xs font-bold) */
   .crm-type-overline {
     font-family: var(--font-sans);
     font-size: 0.625rem; /* 10px */

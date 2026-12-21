@@ -131,19 +131,19 @@ function RecordPaymentForm({
           {/* Financial Summary */}
           <div className="grid grid-cols-3 gap-2 p-3.5 bg-muted/30 border border-border/70 rounded-xl text-center">
             <div>
-              <span className="text-[11px] font-medium text-muted-foreground block mb-0.5">Invoice Total</span>
+              <span className="crm-type-caption font-medium text-muted-foreground block mb-0.5">Invoice Total</span>
               <span className="text-xs font-bold text-foreground font-mono">
                 {formatCurrency(invoice.totalAmount, curr)}
               </span>
             </div>
             <div>
-              <span className="text-[11px] font-medium text-success block mb-0.5">Paid So Far</span>
+              <span className="crm-type-caption font-medium text-success block mb-0.5">Paid So Far</span>
               <span className="text-xs font-bold text-success font-mono">
                 {formatCurrency(invoice.paidAmount, curr)}
               </span>
             </div>
             <div>
-              <span className="text-[11px] font-medium text-destructive block mb-0.5">Balance Due</span>
+              <span className="crm-type-caption font-medium text-destructive block mb-0.5">Balance Due</span>
               <span className="text-xs font-black text-destructive font-mono">
                 {formatCurrency(invoice.balanceAmount, curr)}
               </span>
@@ -250,7 +250,7 @@ function RecordPaymentForm({
           {/* Notes */}
           <div className="space-y-1.5">
             <Label htmlFor="payment-notes" className="text-xs font-semibold text-foreground">
-              Payment Notes <span className="text-[11px] font-normal text-muted-foreground">(Optional)</span>
+              Payment Notes <span className="crm-type-caption font-normal text-muted-foreground">(Optional)</span>
             </Label>
             <Textarea
               id="payment-notes"
@@ -273,7 +273,7 @@ function RecordPaymentForm({
                   <Label htmlFor="send-receipt-email" className="text-xs font-semibold text-foreground block cursor-pointer">
                     Email Payment Receipt
                   </Label>
-                  <p className="text-[11px] text-muted-foreground truncate">
+                  <p className="crm-type-caption text-muted-foreground truncate">
                     Send receipt to {invoice.customer.email}
                   </p>
                 </div>

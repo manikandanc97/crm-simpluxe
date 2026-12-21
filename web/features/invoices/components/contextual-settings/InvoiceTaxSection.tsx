@@ -115,24 +115,24 @@ export function InvoiceTaxSection({
 
           {enableRoundOff && (
             <div className="p-3 rounded-xl bg-card border border-border/80 space-y-2 shadow-xs">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+              <p className="crm-type-overline text-muted-foreground">
                 Interactive Round-Off Example
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <div className="p-2 rounded-lg bg-muted/40">
-                  <span className="text-[10px] text-muted-foreground block">Subtotal</span>
+                  <span className="crm-type-caption text-muted-foreground block">Subtotal</span>
                   <span className="font-semibold text-foreground">₹10,000.40</span>
                 </div>
                 <div className="p-2 rounded-lg bg-muted/40">
-                  <span className="text-[10px] text-muted-foreground block">GST (18%)</span>
+                  <span className="crm-type-caption text-muted-foreground block">GST (18%)</span>
                   <span className="font-semibold text-foreground">₹1,800.07</span>
                 </div>
                 <div className="p-2 rounded-lg bg-muted/40">
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-medium">Round-Off</span>
+                  <span className="crm-type-caption text-amber-600 dark:text-amber-400 block font-medium">Round-Off</span>
                   <span className="font-semibold text-amber-600 dark:text-amber-400">-₹0.47</span>
                 </div>
                 <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block font-medium">Grand Total</span>
+                  <span className="crm-type-caption text-emerald-700 dark:text-emerald-300 block font-medium">Grand Total</span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-300">₹11,800.00</span>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronRight, Loader2, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 
@@ -101,7 +102,7 @@ export const CRMPageHeader = ({
         key={`action-${idx}-${action.label}`}
         onClick={action.onClick}
         variant={variant}
-        size={isPrimary ? "default" : "sm"}
+        size="default"
         disabled={action.disabled || action.loading}
         className={cn(
           "flex-1 sm:flex-none transition-all duration-150",
@@ -154,9 +155,12 @@ export const CRMPageHeader = ({
             </h1>
             {badge && (
               typeof badge === "string" ? (
-                <span className="rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shadow-xs shrink-0">
+                <Badge
+                  variant="outline"
+                  className="border-primary/20 bg-primary/10 text-primary shadow-xs shrink-0"
+                >
                   {badge}
-                </span>
+                </Badge>
               ) : (
                 badge
               )

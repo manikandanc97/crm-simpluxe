@@ -46,7 +46,11 @@ export const DEFAULT_CONTACT_SETTINGS: ContactSettingsConfig = {
   defaultLifecycleStage: "NEW",
 };
 
-export const CONTACT_SETTINGS_STORAGE_KEY = "clixpro_contacts_settings_v1";
+import { readLocalStorageWithFallback, STORAGE_KEYS } from "@/shared/lib/storage";
+
+export const CONTACT_SETTINGS_STORAGE_KEY = STORAGE_KEYS.contactSettings;
+const LEGACY_CONTACT_SETTINGS_STORAGE_KEY = STORAGE_KEYS.legacyContactSettings;
+const CONTACT_SETTINGS_UPDATED_EVENT = "simpluxe:contact-settings-updated";
 
 /**
  * Normalizes raw/legacy stored data into current ContactSettingsConfig
@@ -91,7 +95,10 @@ export function parseContactSettings(raw: unknown): ContactSettingsConfig {
 export function getStoredContactSettings(): ContactSettingsConfig {
   if (typeof window === "undefined") return { ...DEFAULT_CONTACT_SETTINGS };
   try {
-    const raw = localStorage.getItem(CONTACT_SETTINGS_STORAGE_KEY);
+    const raw = readLocalStorageWithFallback(
+      CONTACT_SETTINGS_STORAGE_KEY,
+      LEGACY_CONTACT_SETTINGS_STORAGE_KEY
+    );
     if (!raw) return { ...DEFAULT_CONTACT_SETTINGS };
     return parseContactSettings(JSON.parse(raw));
   } catch {
@@ -103,7 +110,7 @@ export function saveStoredContactSettings(settings: ContactSettingsConfig): void
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(CONTACT_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-    window.dispatchEvent(new CustomEvent("clixpro:contact-settings-updated", { detail: settings }));
+    window.dispatchEvent(new CustomEvent(CONTACT_SETTINGS_UPDATED_EVENT, { detail: settings }));
   } catch {}
 }
 
@@ -113,7 +120,10 @@ let cachedSettings: ContactSettingsConfig = DEFAULT_CONTACT_SETTINGS;
 function getContactSettingsSnapshot(): ContactSettingsConfig {
   if (typeof window === "undefined") return DEFAULT_CONTACT_SETTINGS;
   try {
-    const raw = localStorage.getItem(CONTACT_SETTINGS_STORAGE_KEY);
+    const raw = readLocalStorageWithFallback(
+      CONTACT_SETTINGS_STORAGE_KEY,
+      LEGACY_CONTACT_SETTINGS_STORAGE_KEY
+    );
     if (raw === cachedRaw) {
       return cachedSettings;
     }
@@ -130,10 +140,10 @@ function subscribeContactSettings(callback: () => void): () => void {
     cachedRaw = null;
     callback();
   };
-  window.addEventListener("clixpro:contact-settings-updated", handleUpdate);
+  window.addEventListener(CONTACT_SETTINGS_UPDATED_EVENT, handleUpdate);
   window.addEventListener("storage", handleUpdate);
   return () => {
-    window.removeEventListener("clixpro:contact-settings-updated", handleUpdate);
+    window.removeEventListener(CONTACT_SETTINGS_UPDATED_EVENT, handleUpdate);
     window.removeEventListener("storage", handleUpdate);
   };
 }

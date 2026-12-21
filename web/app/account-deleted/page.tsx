@@ -14,9 +14,14 @@ export default function AccountDeletedPage() {
     if (typeof window !== "undefined") {
       try {
         localStorage.removeItem("has_session");
+        localStorage.removeItem("simpluxe_token");
         localStorage.removeItem("orbit_token");
+        localStorage.removeItem("simpluxe_user");
         localStorage.removeItem("orbit_user");
+        localStorage.removeItem("simpluxe_currency");
         localStorage.removeItem("orbit_currency");
+        localStorage.removeItem("simpluxe_remember_me");
+        localStorage.removeItem("clixpro_remember_me");
         localStorage.removeItem("workspace_id");
         sessionStorage.clear();
         document.body.style.removeProperty("pointer-events");
@@ -32,6 +37,7 @@ export default function AccountDeletedPage() {
 
   const handleBackToLogin = () => {
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard reload after account deletion to wipe all client state
       window.location.href = "/login";
     } else {
       router.push("/login");

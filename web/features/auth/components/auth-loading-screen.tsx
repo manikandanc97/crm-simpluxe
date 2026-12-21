@@ -19,7 +19,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { AlertCircle, RotateCcw, LogOut } from "lucide-react";
-import { ClixProIcon } from "@/shared/ui/logo";
+import { SimpluxeIcon } from "@/shared/ui/logo";
 import { Button } from "@/shared/ui/button";
 import { useAuth, useAuthInitStage, type AuthInitStage } from "./auth-provider";
 
@@ -122,6 +122,7 @@ export default function AuthLoadingScreen({
       authContext.logout();
     } else if (typeof window !== "undefined") {
       localStorage.removeItem("has_session");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard reload fallback sign-out to clear stale session state
       window.location.href = "/login";
     }
   };
@@ -202,7 +203,7 @@ export default function AuthLoadingScreen({
                 className="relative mb-6 flex items-center justify-center"
               >
                 <div className="relative flex items-center justify-center p-2 rounded-2xl bg-background/80 dark:bg-card/60 shadow-[0_1px_3px_rgba(0,0,0,0.05),0_10px_20px_-10px_rgba(0,0,0,0.04)] border border-border/60">
-                  <ClixProIcon size="lg" pixelSize={38} className="transition-transform" />
+                  <SimpluxeIcon size="lg" pixelSize={38} className="transition-transform" />
                 </div>
               </motion.div>
 

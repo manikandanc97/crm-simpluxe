@@ -98,7 +98,9 @@ export async function updateSession(request: NextRequest) {
               headers: request.headers,
             },
           })
-          const isRememberCookie = request.cookies.get('clixpro_remember_me')?.value === '1'
+          const isRememberCookie =
+            request.cookies.get('simpluxe_remember_me')?.value === '1' ||
+            request.cookies.get('clixpro_remember_me')?.value === '1'
           cookiesToSet.forEach(({ name, value, options }) => {
             const cookieOpts = { ...options }
             if (cookieOpts.maxAge !== 0) {

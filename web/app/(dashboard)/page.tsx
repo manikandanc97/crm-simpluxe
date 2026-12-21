@@ -146,14 +146,15 @@ const DashboardPage = () => {
 
       {/* Action Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="crm-segment w-fit" role="group" aria-label="Dashboard timeframe">
           {(['today', 'week', 'month', 'year'] as const).map((t) => (
             <Button
               key={t}
-              variant={activeTimeframe === t ? "default" : "outline"}
+              variant={activeTimeframe === t ? "default" : "ghost"}
               size="sm"
+              aria-pressed={activeTimeframe === t}
               onClick={() => setActiveTimeframe(t)}
-              className="capitalize h-8 px-4 rounded-full text-xs font-semibold tracking-wide shadow-sm transition-all"
+              className="capitalize h-7 px-3 rounded-sm text-xs font-semibold tracking-wide transition-all"
             >
               {t}
             </Button>

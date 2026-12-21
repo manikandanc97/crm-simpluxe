@@ -55,21 +55,27 @@ function initBrowserClient() {
           if (typeof document === 'undefined') return;
           const isRemembered =
             typeof window !== 'undefined' &&
-            localStorage.getItem('clixpro_remember_me') === '1';
+            (localStorage.getItem('simpluxe_remember_me') === '1' ||
+              localStorage.getItem('clixpro_remember_me') === '1');
 
           if (isRemembered) {
-            document.cookie = serializeCookie('clixpro_remember_me', '1', {
+            document.cookie = serializeCookie('simpluxe_remember_me', '1', {
               maxAge: 30 * 24 * 60 * 60,
               path: '/',
               sameSite: 'Lax',
             });
           } else {
-            document.cookie = serializeCookie('clixpro_remember_me', '', {
+            document.cookie = serializeCookie('simpluxe_remember_me', '', {
               maxAge: 0,
               path: '/',
               sameSite: 'Lax',
             });
           }
+          document.cookie = serializeCookie('clixpro_remember_me', '', {
+            maxAge: 0,
+            path: '/',
+            sameSite: 'Lax',
+          });
 
           cookiesToSet.forEach(({ name, value, options }) => {
             const cookieOpts = { ...options };

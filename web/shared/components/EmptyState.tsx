@@ -280,7 +280,7 @@ export function EmptyState({
     preset?.description ||
     "There are currently no items to display in this view.";
 
-  // Normalize primary action
+  // Normalize primary action (do not render dead fallback button when no handler/href is provided)
   const resolvedPrimary: EmptyStateAction | undefined =
     action || primaryAction
       ? {
@@ -293,12 +293,6 @@ export function EmptyState({
           variant: (action || primaryAction)!.variant || "default",
           className: (action || primaryAction)!.className,
           disabled: (action || primaryAction)!.disabled,
-        }
-      : preset
-      ? {
-          label: preset.defaultPrimaryLabel,
-          icon: preset.defaultPrimaryIcon,
-          variant: "default",
         }
       : undefined;
 

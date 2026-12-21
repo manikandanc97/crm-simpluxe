@@ -64,13 +64,13 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
             {/* Revenue Numbers */}
             <div className="flex items-end justify-between min-w-0 pt-1">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold text-primary-foreground/80 uppercase tracking-wider mb-1">Current Revenue</p>
+                <p className="crm-type-overline text-primary-foreground/80 mb-1">Current Revenue</p>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-primary-foreground tracking-tight">
                   {currencySymbol}{currentRevenue >= 1000 ? `${(currentRevenue / 1000).toFixed(0)}k` : currentRevenue}
                 </h3>
               </div>
               <div className="text-right min-w-0">
-                <p className="text-[11px] font-bold text-primary-foreground/80 uppercase tracking-wider mb-1">Target</p>
+                <p className="crm-type-overline text-primary-foreground/80 mb-1">Target</p>
                 <h4 className="text-lg sm:text-xl font-bold text-primary-foreground/90 tracking-tight">
                   {currencySymbol}{targetRevenue >= 1000 ? `${(targetRevenue / 1000).toFixed(0)}k` : targetRevenue}
                 </h4>
@@ -101,13 +101,13 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
           {/* Bottom stats cards */}
           <div className="grid grid-cols-2 gap-3 pt-2">
             <div className="p-3 bg-black/20 backdrop-blur-md rounded-xl border border-primary-foreground/10 space-y-0.5">
-              <p className="text-[10px] font-bold text-primary-foreground/75 uppercase tracking-wider">Remaining</p>
+              <p className="crm-type-overline text-primary-foreground/75">Remaining</p>
               <p className="text-base sm:text-lg font-extrabold text-primary-foreground">
                 {currencySymbol}{remaining >= 1000 ? `${(remaining / 1000).toFixed(0)}k` : remaining}
               </p>
             </div>
             <div className="p-3 bg-primary-foreground/15 backdrop-blur-md rounded-xl border border-primary-foreground/20 space-y-0.5">
-              <p className="text-[10px] font-bold text-primary-foreground/85 uppercase tracking-wider">Change</p>
+              <p className="crm-type-overline text-primary-foreground/85">Change</p>
               <p className="text-base sm:text-lg font-extrabold text-primary-foreground">{changeText}</p>
             </div>
           </div>

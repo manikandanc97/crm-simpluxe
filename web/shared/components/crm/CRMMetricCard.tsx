@@ -193,13 +193,13 @@ const COLOR_CONFIGS: Record<MetricColor, MetricCardThemeConfig> = {
   primary: {
     bgClass: "bg-primary/10 dark:bg-primary/15",
     borderClass: "border-primary/20 dark:border-primary/25",
-    dotColor: "oklch(0.58 0.165 157)", // Emerald default; changes with accent via CSS
+    dotColor: "var(--primary)",
     iconColor: "text-primary",
     ghostIconColor: "text-primary/30",
     trendColor: "text-primary/80 dark:text-primary/90",
     titleColor: "text-foreground/80",
     valueColor: "text-foreground",
-    sparklineStroke: "oklch(0.52 0.165 157)",
+    sparklineStroke: "var(--primary)",
     fallbackWave: "M 4 22 C 14 26, 20 18, 28 14 C 36 10, 42 4, 52 4 C 60 4, 64 12, 68 22",
   },
 
@@ -388,7 +388,7 @@ export const CRMMetricCard = ({
   sparklineData,
   delay = 0,
   tone: directTone,
-  color = "primary",
+  color,
   loading = false,
   comparisonText,
   className,

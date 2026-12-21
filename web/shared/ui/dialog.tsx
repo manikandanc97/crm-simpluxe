@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui"
+import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { X } from "lucide-react"
 
@@ -69,9 +69,6 @@ function DialogContent({
         )}
         {...props}
       >
-        <VisuallyHidden.Root asChild>
-          <DialogPrimitive.Title>Modal Dialog</DialogPrimitive.Title>
-        </VisuallyHidden.Root>
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

@@ -123,7 +123,7 @@ export default function UpcomingMeetings() {
                   <div className="flex flex-col items-start justify-center min-w-[100px] border-r border-border/30 pr-4 group-hover:border-info/20 transition-colors duration-500">
                     <div className="flex items-center gap-1.5 mb-1">
                       <div className={`w-1.5 h-1.5 rounded-full ${meeting.isToday ? 'bg-info shadow-[0_0_8px_rgba(14,165,233,0.5)] animate-pulse' : 'bg-muted-foreground/30'}`} />
-                      <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
+                      <span className="crm-type-overline text-muted-foreground">
                         {meeting.isToday ? "Today" : "Scheduled"}
                       </span>
                     </div>
@@ -131,7 +131,7 @@ export default function UpcomingMeetings() {
                       <span className="font-black text-2xl text-foreground tracking-tighter group-hover:text-info transition-colors duration-500">
                         {meeting.time.split(" - ")[0].split(" ")[0]}
                       </span>
-                      <span className="text-[10px] font-black text-muted-foreground/60 uppercase">
+                      <span className="crm-type-overline text-muted-foreground/60">
                         {meeting.time.split(" - ")[0].split(" ")[1]}
                       </span>
                     </div>
@@ -144,7 +144,7 @@ export default function UpcomingMeetings() {
                         {meeting.title}
                       </h4>
                       {meeting.isOnline && (
-                        <div className="flex items-center gap-1 px-2 py-0.5 bg-success/10 text-success rounded-full text-[10px] font-bold uppercase tracking-wider border border-success/20">
+                        <div className="flex items-center gap-1 px-2 py-0.5 bg-success/10 text-success rounded-full crm-type-overline border border-success/20">
                           <div className="w-1.5 h-1.5 bg-success rounded-full animate-pulse" />
                           Live
                         </div>
@@ -178,7 +178,7 @@ export default function UpcomingMeetings() {
                         {meeting.attendees.map((person, i) => (
                           <Tooltip key={i}>
                             <TooltipTrigger asChild>
-                              <div className="w-9 h-9 rounded-full border-2 border-background bg-muted flex items-center justify-center text-[10px] font-bold text-muted-foreground shadow-sm transition-all hover:scale-110 hover:z-20 relative ring-1 ring-border/30 overflow-hidden">
+                              <div className="w-9 h-9 rounded-full border-2 border-background bg-muted flex items-center justify-center crm-type-overline text-muted-foreground shadow-sm transition-all hover:scale-110 hover:z-20 relative ring-1 ring-border/30 overflow-hidden">
                                 <div className="absolute inset-0 bg-gradient-to-br from-info/5 to-transparent" />
                                 {person.name[0]}
                               </div>

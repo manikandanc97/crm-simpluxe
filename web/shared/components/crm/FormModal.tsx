@@ -133,7 +133,7 @@ export const FormModal = ({
             {children}
           </div>
           {footer && (
-            <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 border-t border-border bg-muted/20">
+            <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 border-t border-border bg-muted/50">
               {footer}
             </div>
           )}

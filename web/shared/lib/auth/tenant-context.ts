@@ -1,3 +1,5 @@
+import { readSessionStorageWithFallback } from "@/shared/lib/storage";
+
 export interface ActiveTenantContext {
   id: string;
   name: string;
@@ -14,10 +16,11 @@ export interface OwnCompanyWorkspaceInfo {
   permissions: string[];
 }
 
-const ACTIVE_TENANT_STORAGE_KEY = "clixpro_active_tenant";
+const ACTIVE_TENANT_STORAGE_KEY = "simpluxe_active_tenant";
+const LEGACY_ACTIVE_TENANT_STORAGE_KEY = "clixpro_active_tenant";
 
-export const TENANT_CONTEXT_CHANGED_EVENT = "clixpro:tenant-context-changed";
-export const TENANT_ACCESS_ERROR_EVENT = "clixpro:tenant-access-error";
+export const TENANT_CONTEXT_CHANGED_EVENT = "simpluxe:tenant-context-changed";
+export const TENANT_ACCESS_ERROR_EVENT = "simpluxe:tenant-access-error";
 
 type TenantContextListener = (context: ActiveTenantContext | null) => void;
 const contextListeners = new Set<TenantContextListener>();
@@ -44,7 +47,10 @@ export function getActiveTenantContext(): ActiveTenantContext | null {
     return null;
   }
   try {
-    const raw = sessionStorage.getItem(ACTIVE_TENANT_STORAGE_KEY);
+    const raw = readSessionStorageWithFallback(
+      ACTIVE_TENANT_STORAGE_KEY,
+      LEGACY_ACTIVE_TENANT_STORAGE_KEY
+    );
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ActiveTenantContext>;
     if (
@@ -84,6 +90,7 @@ export function clearActiveTenantContext(): void {
     return;
   }
   sessionStorage.removeItem(ACTIVE_TENANT_STORAGE_KEY);
+  sessionStorage.removeItem(LEGACY_ACTIVE_TENANT_STORAGE_KEY);
   notifyContextListeners(null);
   window.dispatchEvent(
     new CustomEvent(TENANT_CONTEXT_CHANGED_EVENT, { detail: null })

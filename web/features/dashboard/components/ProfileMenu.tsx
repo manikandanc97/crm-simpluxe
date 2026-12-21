@@ -77,6 +77,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
       // Ignore logout errors
     }
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard reload on logout to wipe all cached client/query state
       window.location.href = "/login";
     } else {
       router.push("/login");

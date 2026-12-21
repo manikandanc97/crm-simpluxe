@@ -96,7 +96,7 @@ export function AssigneeSelector({
                   {selected.avatarUrl && (
                     <AvatarImage src={selected.avatarUrl} alt={selected.name} />
                   )}
-                  <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
+                  <AvatarFallback className="crm-type-overline bg-primary/10 text-primary">
                     {getInitials(selected.name)}
                   </AvatarFallback>
                 </Avatar>
@@ -104,7 +104,7 @@ export function AssigneeSelector({
                   {selected.name}
                 </span>
                 {selected.role && (
-                  <span className="hidden sm:inline text-[10px] text-muted-foreground uppercase font-semibold">
+                  <span className="hidden sm:inline crm-type-overline text-muted-foreground">
                     ({selected.role})
                   </span>
                 )}
@@ -179,7 +179,7 @@ export function AssigneeSelector({
                       {assignee.avatarUrl && (
                         <AvatarImage src={assignee.avatarUrl} alt={assignee.name} />
                       )}
-                      <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
+                      <AvatarFallback className="crm-type-overline bg-primary/10 text-primary">
                         {getInitials(assignee.name)}
                       </AvatarFallback>
                     </Avatar>
@@ -188,7 +188,7 @@ export function AssigneeSelector({
                         {assignee.name}
                       </span>
                       {assignee.email && (
-                        <span className="text-[10px] text-muted-foreground truncate">
+                        <span className="crm-type-caption text-muted-foreground truncate">
                           {assignee.email}
                         </span>
                       )}

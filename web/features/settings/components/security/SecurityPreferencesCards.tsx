@@ -34,7 +34,7 @@ export function SecurityPreferencesCards({
             </div>
             <div>
               <h4 className="text-sm font-bold tracking-tight text-foreground">Security Notifications</h4>
-              <p className="text-[11px] text-muted-foreground font-medium">Automated login and verification alerts</p>
+              <p className="crm-type-caption text-muted-foreground font-medium">Automated login and verification alerts</p>
             </div>
           </div>
         </div>
@@ -42,7 +42,7 @@ export function SecurityPreferencesCards({
         <div className="p-4 bg-muted/30 rounded-xl border border-border/50 flex items-center justify-between gap-4">
           <div className="space-y-1">
             <h5 className="text-xs font-bold text-foreground">Security &amp; Login Alerts</h5>
-            <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
+            <p className="crm-type-caption text-muted-foreground leading-relaxed font-medium">
               Receive instant email and in-app alerts for unrecognized device logins, password modifications, and MFA state changes.
             </p>
           </div>
@@ -63,7 +63,7 @@ export function SecurityPreferencesCards({
             </div>
             <div>
               <h4 className="text-sm font-bold tracking-tight text-foreground">Privacy &amp; Personal Data</h4>
-              <p className="text-[11px] text-muted-foreground font-medium">Data portability and GDPR / DPDP records</p>
+              <p className="crm-type-caption text-muted-foreground font-medium">Data portability and GDPR / DPDP records</p>
             </div>
           </div>
         </div>
@@ -71,7 +71,7 @@ export function SecurityPreferencesCards({
         <div className="p-4 bg-muted/30 rounded-xl border border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h5 className="text-xs font-bold text-foreground">Export Personal Account Data</h5>
-            <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
+            <p className="crm-type-caption text-muted-foreground leading-relaxed font-medium">
               Download a machine-readable JSON archive of your personal profile, activity history, and security metadata.
             </p>
           </div>

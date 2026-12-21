@@ -71,7 +71,7 @@ function MiniCalendar({ selected, onSelect }: { selected: Date; onSelect: (d: Da
       {/* Day-of-week headers */}
       <div className="grid grid-cols-7 mb-1">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <div key={i} className="text-center text-[10px] font-bold text-muted-foreground/60 uppercase py-0.5">
+          <div key={i} className="text-center crm-type-overline text-muted-foreground/60 py-0.5">
             {d}
           </div>
         ))}
@@ -89,7 +89,7 @@ function MiniCalendar({ selected, onSelect }: { selected: Date; onSelect: (d: Da
                 key={di}
                 onClick={() => { onSelect(d); setViewDate(d); }}
                 className={cn(
-                  "aspect-square w-7 h-7 mx-auto flex items-center justify-center text-[11px] font-medium rounded-full transition-all",
+                  "aspect-square w-7 h-7 mx-auto flex items-center justify-center crm-type-caption font-medium rounded-full transition-all",
                   isSelected
                     ? "bg-primary text-primary-foreground font-bold"
                     : isToday
@@ -122,7 +122,7 @@ export function CalendarSidebar({ currentDate, onDateSelect, summary }: Calendar
       <div className="space-y-6">
         {/* Today's Summary */}
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground/60 mb-3">
+          <p className="crm-type-overline text-muted-foreground/60 mb-3">
             {"Today's Overview"}
           </p>
           <div className="space-y-4">
@@ -135,7 +135,7 @@ export function CalendarSidebar({ currentDate, onDateSelect, summary }: Calendar
                 <div className={cn("w-6 h-6 rounded flex items-center justify-center flex-shrink-0", iconBg)}>
                   <Icon className={cn("w-3 h-3", iconText)} />
                 </div>
-                <span className="text-[11px] font-medium text-muted-foreground flex-1">{label}</span>
+                <span className="crm-type-caption font-medium text-muted-foreground flex-1">{label}</span>
                 <span className={cn("text-sm font-bold tabular-nums", text)}>{value}</span>
               </div>
             ))}

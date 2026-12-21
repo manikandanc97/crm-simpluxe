@@ -24,9 +24,9 @@ import {
 } from "@/shared/lib/auth/tenant-context";
 
  
-const _STORAGE_TOKEN_KEY = "orbit_token";
+const _STORAGE_TOKEN_KEY = "simpluxe_token";
  
-const _STORAGE_USER_KEY = "orbit_user";
+const _STORAGE_USER_KEY = "simpluxe_user";
 
 type AuthUser = {
   id: string;
@@ -208,7 +208,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const cleanupAuthState = useCallback(() => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("has_session");
+      localStorage.removeItem("simpluxe_remember_me");
       localStorage.removeItem("clixpro_remember_me");
+      sessionStorage.removeItem("simpluxe_session_active");
       sessionStorage.removeItem("clixpro_session_active");
 
       // Defense-in-depth: remove any body-level styles that Radix dialogs may have
@@ -263,7 +265,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setInitStage("connecting");
 
       let hasSessionLocal = typeof window !== "undefined" ? localStorage.getItem("has_session") : null;
-      const isRemembered = typeof window !== "undefined" && localStorage.getItem("clixpro_remember_me") === "1";
+      const isRemembered =
+        typeof window !== "undefined" &&
+        (localStorage.getItem("simpluxe_remember_me") === "1" ||
+          localStorage.getItem("clixpro_remember_me") === "1");
       const hasAuthCookie = hasSupabaseAuthCookie();
 
       const resolveSupabaseSession = async () => {
@@ -361,6 +366,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: unknown) {
       if (error instanceof Error && error.message === "NEEDS_ONBOARDING") {
         if (typeof window !== "undefined" && window.location.pathname !== "/onboarding") {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard redirect to onboarding to guarantee clean auth/workspace state
           window.location.href = "/onboarding";
           return null;
         }
@@ -453,6 +459,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasFetched.current = false;
       if (error instanceof Error && error.message === "NEEDS_ONBOARDING") {
         if (typeof window !== "undefined" && window.location.pathname !== "/onboarding") {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard redirect to onboarding after login to guarantee clean auth state
           window.location.href = "/onboarding";
           return;
         }

@@ -6,7 +6,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { useWorkspace } from "@/shared/hooks/use-settings";
 import { CORE_NAVIGATION_GROUPS } from "@/shared/lib/auth/rbac";
 import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/BaseSidebar";
-import { ClixProIcon } from "@/shared/ui/logo";
+import { SimpluxeIcon } from "@/shared/ui/logo";
 
 export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
   const { isCollapsed, toggleSidebar } = useSidebar();
@@ -24,7 +24,7 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
       className="w-full h-full object-cover rounded-lg"
     />
   ) : (
-    <ClixProIcon pixelSize={20} />
+    <SimpluxeIcon pixelSize={20} />
   );
 
   return (
@@ -61,7 +61,7 @@ export default function Sidebar() {
       className="w-full h-full object-cover rounded-lg"
     />
   ) : (
-    <ClixProIcon pixelSize={20} />
+    <SimpluxeIcon pixelSize={20} />
   );
 
   return (

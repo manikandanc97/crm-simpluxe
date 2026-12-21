@@ -6,6 +6,7 @@ import {
   TENANT_ACCESS_ERROR_EVENT,
   TENANT_CONTEXT_CHANGED_EVENT,
 } from "@/shared/lib/auth/tenant-context";
+import { readLocalStorageWithFallback, STORAGE_KEYS } from "@/shared/lib/storage";
 
 export function getApiBaseUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
@@ -236,14 +237,14 @@ client.interceptors.request.use(
       // If running on a live deployed domain but API_URL still points to 127.0.0.1/localhost
       if (!isLocalhost && (config.baseURL?.includes("127.0.0.1") || config.baseURL?.includes("localhost"))) {
         console.error(
-          "[ClixPro API] NEXT_PUBLIC_API_URL environment variable is missing in production. Frontend is attempting to connect to localhost API."
+          "[crm.simpluxe API] NEXT_PUBLIC_API_URL environment variable is missing in production. Frontend is attempting to connect to localhost API."
         );
       }
 
-      const currency = localStorage.getItem("orbit_currency") || "INR";
+      const currency = readLocalStorageWithFallback(STORAGE_KEYS.currency, STORAGE_KEYS.legacyCurrency) || "INR";
       config.headers["X-Currency"] = currency;
       
-      const isRemembered = localStorage.getItem("clixpro_remember_me") === "1";
+      const isRemembered = readLocalStorageWithFallback(STORAGE_KEYS.rememberMe, STORAGE_KEYS.legacyRememberMe) === "1";
       config.headers["X-Remember-Me"] = isRemembered ? "true" : "false";
 
       const activeTenantId = getActiveTenantId();
@@ -345,7 +346,7 @@ client.interceptors.response.use(
 
         if (isAal2Required) {
           window.dispatchEvent(
-            new CustomEvent("clixpro:aal2-required", {
+            new CustomEvent("simpluxe:aal2-required", {
               detail: {
                 message: errorData?.message || "MFA verification required (AAL2)",
                 route: window.location.pathname,
@@ -398,11 +399,12 @@ client.interceptors.response.use(
             const supabase = createClient();
             await supabase.auth.signOut();
           } catch {}
-          if (!sessionStorage.getItem("clixpro_session_redirected")) {
-            sessionStorage.setItem("clixpro_session_redirected", "true");
+          if (!sessionStorage.getItem(STORAGE_KEYS.sessionRedirected)) {
+            sessionStorage.setItem(STORAGE_KEYS.sessionRedirected, "true");
             setTimeout(() => {
-              sessionStorage.removeItem("clixpro_session_redirected");
+              sessionStorage.removeItem(STORAGE_KEYS.sessionRedirected);
             }, 3000);
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Non-React Axios interceptor redirecting on expired session
             window.location.href = `/login?reason=session_expired`;
           }
         }
@@ -426,7 +428,7 @@ client.get = function <T = unknown, R = AxiosResponse<T>, D = unknown>(
   }
 
   const requestEpoch = authSessionEpoch;
-  const currency = localStorage.getItem("orbit_currency") || "INR";
+  const currency = readLocalStorageWithFallback(STORAGE_KEYS.currency, STORAGE_KEYS.legacyCurrency) || "INR";
   const rawHeaders = (config?.headers ?? {}) as Record<string, unknown>;
   const isPlatformEndpoint =
     url.startsWith("/super-admin") || url.startsWith("super-admin");

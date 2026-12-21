@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronsUpDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip";
 import { Button } from "@/shared/ui/button";
-import { ClixProIcon } from "@/shared/ui/logo";
+import { SimpluxeIcon } from "@/shared/ui/logo";
 import { type NavItem, isNavRouteActive } from "@/shared/lib/auth/rbac";
 import { useAutoFadeScrollbar } from "@/shared/hooks/use-auto-fade-scrollbar";
 import {
@@ -77,7 +77,7 @@ export function BaseSidebarContent({
           <div className="flex items-center justify-between w-full gap-3 min-w-0 cursor-pointer group/ws">
             <div className="flex items-center gap-3 min-w-0">
               <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden transition-colors ${themeClasses.logoBox} ${themeClasses.logoBoxHover}`}>
-                {header.logo || <ClixProIcon pixelSize={20} />}
+                {header.logo || <SimpluxeIcon pixelSize={20} />}
               </div>
               <div className="overflow-hidden whitespace-nowrap min-w-0">
                 <h1 className="text-sidebar-foreground font-bold text-sm tracking-tight leading-tight truncate max-w-[155px] capitalize">
@@ -169,7 +169,7 @@ export function BaseSidebarContent({
                   className="flex flex-col items-center justify-center w-full py-2.5 px-2 gap-1.5 cursor-pointer group/logo transition-colors"
                 >
                   <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden transition-colors ${themeClasses.logoBox} ${themeClasses.collapsedLogoBox}`}>
-                    {header.logo || <ClixProIcon pixelSize={20} />}
+                    {header.logo || <SimpluxeIcon pixelSize={20} />}
                   </div>
                   <span className={`text-[9px] font-extrabold uppercase tracking-wider leading-none ${themeClasses.collapsedTag}`}>
                     {header.collapsedTag || "CRM"}
@@ -189,7 +189,7 @@ export function BaseSidebarContent({
           <div className="flex items-center justify-between px-4 py-3 gap-2.5 w-full">
             <div className="flex items-center gap-3 min-w-0">
               <div className={`flex shrink-0 justify-center items-center rounded-lg w-9 h-9 border overflow-hidden ${themeClasses.logoBox}`}>
-                {header.logo || <ClixProIcon pixelSize={20} />}
+                {header.logo || <SimpluxeIcon pixelSize={20} />}
               </div>
               <AnimatePresence mode="wait">
                 <motion.div

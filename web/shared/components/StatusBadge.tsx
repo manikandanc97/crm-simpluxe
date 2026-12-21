@@ -29,8 +29,8 @@ interface StatusBadgeProps {
 const variantStyles: Record<StatusVariant, { bg: string; text: string; dot: string; border: string }> = {
   success: { bg: "bg-success/15", text: "text-success", dot: "bg-success", border: "border-success/25" },
   emerald: { bg: "bg-success/15", text: "text-success", dot: "bg-success", border: "border-success/25" },
-  warning: { bg: "bg-warning/15", text: "text-warning", dot: "bg-warning", border: "border-warning/25" },
-  amber: { bg: "bg-warning/15", text: "text-warning", dot: "bg-warning", border: "border-warning/25" },
+  warning: { bg: "bg-warning/15", text: "text-warning-foreground dark:text-warning", dot: "bg-warning", border: "border-warning/30" },
+  amber: { bg: "bg-warning/15", text: "text-warning-foreground dark:text-warning", dot: "bg-warning", border: "border-warning/30" },
   danger: { bg: "bg-destructive/15", text: "text-destructive", dot: "bg-destructive", border: "border-destructive/25" },
   destructive: { bg: "bg-destructive/15", text: "text-destructive", dot: "bg-destructive", border: "border-destructive/25" },
   rose: { bg: "bg-destructive/15", text: "text-destructive", dot: "bg-destructive", border: "border-destructive/25" },

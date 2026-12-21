@@ -42,7 +42,8 @@ export function DealContextualSettings({
   const { user } = useAuth();
   const currency = useCRMStore((state) => state.currency);
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
-  const storageKey = `clixprocrm_deal_settings_${tenantId}`;
+  const storageKey = `simpluxe_deal_settings_${tenantId}`;
+  const legacyStorageKey = `clixprocrm_deal_settings_${tenantId}`;
 
   // 1. Pipelines & Stages
   const [stages, setStages] = useState<Stage[]>(DEFAULT_STAGES);
@@ -99,7 +100,7 @@ export function DealContextualSettings({
     setPrevOpen(open);
     setPrevStorageKey(storageKey);
     try {
-      const stored = localStorage.getItem(storageKey);
+      const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.stages && Array.isArray(parsed.stages)) setStages(parsed.stages);
