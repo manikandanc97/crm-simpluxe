@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
-import { DashboardWidgetSkeleton } from "@/shared/components/skeletons";
 import { 
   useDashboardInitializer,
   useDashboardData,
@@ -29,7 +28,6 @@ import DashboardKPIs from "@/features/dashboard/components/DashboardKPIs";
 import DashboardFilterMenu from "@/features/dashboard/components/DashboardFilterMenu";
 import DashboardOnboardingHub from "@/features/dashboard/components/DashboardOnboardingHub";
 
-const AIInsights = dynamic(() => import("@/features/reports/components/AIInsights"));
 const RevenueTarget = dynamic(() => import("@/features/reports/components/RevenueTarget"));
 const RevenueChart = dynamic(() => import("@/features/reports/components/RevenueChart"));
 const RecentCustomers = dynamic(() => import("@/features/dashboard/components/RecentCustomers"));
@@ -208,10 +206,6 @@ const DashboardPage = () => {
         {/* Right Sidebar (Sticky) */}
         <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-24 self-start">
           <RevenueTargetWidget />
-
-          <React.Suspense fallback={<DashboardWidgetSkeleton />}>
-            <AIInsights />
-          </React.Suspense>
 
           <DashboardWidgetWrapper id="calendarWidget" title="Calendar" skeletonType="calendar" delay={1.3}>
             <CalendarWidget />

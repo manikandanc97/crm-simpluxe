@@ -6,7 +6,6 @@ import {
   fetchHotLeads, 
   fetchMeetings, 
   fetchNotifications, 
-  fetchAiInsights,
   fetchRevenueGrowth,
   markNotificationAsRead,
   markAllNotificationsAsRead,
@@ -127,18 +126,6 @@ export function useCreateTestNotification() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     }
-  });
-}
-
-export function useAiInsights() {
-  const { isAuthenticated, isHydrated, user } = useAuth();
-  return useQuery({
-    queryKey: ["aiInsights", user?.tenantId ?? "anon", user?.id ?? "anon"],
-    queryFn: fetchAiInsights,
-    enabled: isHydrated && isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
 }
 

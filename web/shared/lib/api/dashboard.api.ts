@@ -10,7 +10,6 @@ import {
   ApiNotification,
   HotLeadsDataType,
   NotificationsDataType,
-  AiInsightsDataType,
 } from "@/shared/types/dashboard-widgets";
 import { MeetingsDataType } from "@/shared/types/meeting";
 
@@ -102,10 +101,6 @@ export function clearAllReadNotifications() {
 
 export function createTestNotification() {
   return unwrapResponse<ApiNotification>(client.post("/crm/notifications/test"));
-}
-
-export function fetchAiInsights() {
-  return unwrapResponse<AiInsightsDataType>(client.get("/crm/ai-insights"));
 }
 
 export type GlobalSearchResult = {
