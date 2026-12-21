@@ -24,7 +24,7 @@ const SalesActivities = ({ data }: SalesActivitiesProps) => {
     {
       name: "Completed Tasks",
       value: completedTasks,
-      trackBg: "bg-cyan-500/15 dark:bg-cyan-500/20",
+      trackBg:"bg-cyan-500/15",
       barBg: "bg-cyan-400",
       pct: (completedTasks / maxVal) * 100,
       description: `${completedTasks} ${completedTasks === 1 ? 'task' : 'tasks'} successfully executed`,
@@ -32,7 +32,7 @@ const SalesActivities = ({ data }: SalesActivitiesProps) => {
     {
       name: "Pending Tasks",
       value: pendingTasks,
-      trackBg: "bg-indigo-500/15 dark:bg-indigo-500/20",
+      trackBg:"bg-indigo-500/15",
       barBg: "bg-indigo-500",
       pct: (pendingTasks / maxVal) * 100,
       description: `${pendingTasks} ${pendingTasks === 1 ? 'task' : 'tasks'} awaiting completion`,
@@ -54,7 +54,7 @@ const SalesActivities = ({ data }: SalesActivitiesProps) => {
       icon={Activity}
       iconName="activity"
       iconContainerClassName="bg-cyan-500/10 text-cyan-600 border-cyan-500/20"
-      iconClassName="text-cyan-600 dark:text-cyan-400"
+      iconClassName="text-cyan-600"
       headerRight={
         <div className="text-right shrink-0">
           <p className="text-[11px] text-muted-foreground font-medium">Total Activities</p>

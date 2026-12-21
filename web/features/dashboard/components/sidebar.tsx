@@ -6,12 +6,13 @@ import { useWorkspace } from "@/shared/hooks/use-settings";
 import { CORE_NAVIGATION_GROUPS } from "@/shared/lib/auth/rbac";
 import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/BaseSidebar";
 import { SimpluxeIcon } from "@/shared/ui/logo";
+import { useSidebar } from "./SidebarContext";
 
-export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
+function useSidebarHeader() {
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
-  const companyName = workspace?.name || user?.companyName || "simpluxeCRM Workspace";
+  const companyName = workspace?.name || user?.companyName || "simpluxeCRM";
   const companyLogo = workspace?.logo ?? user?.companyLogo;
 
   const logoElement = companyLogo ? (
@@ -19,20 +20,25 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
     <img
       src={companyLogo}
       alt={companyName}
-      className="w-full h-full object-cover rounded-xl"
+      className="w-full h-full object-cover rounded-lg"
     />
   ) : (
-    <SimpluxeIcon pixelSize={20} />
+    <SimpluxeIcon pixelSize={18} />
   );
+
+  return {
+    title: companyName,
+    logo: logoElement,
+  };
+}
+
+export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
+  const header = useSidebarHeader();
 
   return (
     <BaseSidebarContent
       groups={CORE_NAVIGATION_GROUPS}
-      header={{
-        title: companyName,
-        subtitle: "Workspace",
-        logo: logoElement,
-      }}
+      header={header}
       isMobile={isMobile}
       variant="primary"
       activeLayoutIdPrefix="crm"
@@ -41,31 +47,15 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
 }
 
 export default function Sidebar() {
-  const { user } = useAuth();
-  const { data: workspace } = useWorkspace();
-
-  const companyName = workspace?.name || user?.companyName || "simpluxeCRM Workspace";
-  const companyLogo = workspace?.logo ?? user?.companyLogo;
-
-  const logoElement = companyLogo ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={companyLogo}
-      alt={companyName}
-      className="w-full h-full object-cover rounded-xl"
-    />
-  ) : (
-    <SimpluxeIcon pixelSize={20} />
-  );
+  const header = useSidebarHeader();
+  const { isCollapsed, toggleSidebar } = useSidebar();
 
   return (
     <BaseSidebar
       groups={CORE_NAVIGATION_GROUPS}
-      header={{
-        title: companyName,
-        subtitle: "Workspace",
-        logo: logoElement,
-      }}
+      header={header}
+      isCollapsed={isCollapsed}
+      onToggleCollapse={toggleSidebar}
       variant="primary"
       activeLayoutIdPrefix="crm"
     />

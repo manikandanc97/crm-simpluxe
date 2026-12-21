@@ -127,9 +127,9 @@ export function CalendarSidebar({ currentDate, onDateSelect, summary }: Calendar
           </p>
           <div className="space-y-4">
             {[
-              { icon: Users, label: "Meetings", value: summary.meetings, bg: "bg-emerald-50 dark:bg-emerald-950/30", text: "text-emerald-700 dark:text-emerald-400", iconBg: "bg-emerald-100 dark:bg-emerald-900/30", iconText: "text-emerald-600 dark:text-emerald-400" },
-              { icon: Phone, label: "Calls", value: summary.calls, bg: "bg-orange-50 dark:bg-orange-950/30", text: "text-orange-700 dark:text-orange-400", iconBg: "bg-orange-100 dark:bg-orange-900/30", iconText: "text-orange-600 dark:text-orange-400" },
-              { icon: CheckSquare, label: "Tasks Due", value: summary.tasks, bg: "bg-indigo-50 dark:bg-indigo-950/30", text: "text-indigo-700 dark:text-indigo-400", iconBg: "bg-indigo-100 dark:bg-indigo-900/30", iconText: "text-indigo-600 dark:text-indigo-400" },
+              { icon: Users, label:"Meetings", value: summary.meetings, bg:"bg-emerald-50", text:"text-emerald-700", iconBg:"bg-emerald-100", iconText:"text-emerald-600" },
+              { icon: Phone, label:"Calls", value: summary.calls, bg:"bg-orange-50", text:"text-orange-700", iconBg:"bg-orange-100", iconText:"text-orange-600" },
+              { icon: CheckSquare, label:"Tasks Due", value: summary.tasks, bg:"bg-indigo-50", text:"text-indigo-700", iconBg:"bg-indigo-100", iconText:"text-indigo-600" },
             ].map(({ icon: Icon, label, value, bg, text, iconBg, iconText }) => (
               <div key={label} className={cn("flex items-center gap-3 rounded-xl px-3 py-2 border border-transparent", bg)}>
                 <div className={cn("w-6 h-6 rounded flex items-center justify-center flex-shrink-0", iconBg)}>

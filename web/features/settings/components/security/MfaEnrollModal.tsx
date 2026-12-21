@@ -166,7 +166,7 @@ export function MfaEnrollModal({
 
         {enrollStep === "codes" && (
           <div className="space-y-4 pt-1">
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-700 dark:text-amber-300 text-xs font-medium space-y-1">
+            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-700 text-xs font-medium space-y-1">
               <p className="font-bold flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5" /> Save your backup recovery codes
               </p>

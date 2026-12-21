@@ -25,6 +25,10 @@ const SecuritySettings = dynamic(
   () => import("@/features/settings/components/SecuritySettings"),
   { loading: () => <SecuritySettingsSkeleton /> }
 );
+const DemoManagementSettings = dynamic(
+  () => import("@/features/settings/components/DemoManagementSettings"),
+  { loading: () => <SecuritySettingsSkeleton /> }
+);
 
 import { m, AnimatePresence } from "framer-motion";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
@@ -44,6 +48,7 @@ const SettingsPage = () => {
     user?.role?.toUpperCase() === "SUPER_ADMIN" ||
     user?.role?.toUpperCase() === "SUPERADMIN" ||
     user?.isSuperAdmin === true;
+  const canManageDemoAccount = user?.canManageDemoAccount === true;
 
   const rawSectionParam = searchParams.get("section");
   const canonicalInitial = resolveCanonicalSectionId(rawSectionParam);
@@ -90,7 +95,8 @@ const SettingsPage = () => {
     activeSection,
     user?.role,
     access?.permissions || [],
-    isSuperAdmin
+    isSuperAdmin,
+    canManageDemoAccount
   );
 
   useEffect(() => {
@@ -100,13 +106,14 @@ const SettingsPage = () => {
       const authorizedNav = getAuthorizedSettingsNav(
         user?.role,
         access?.permissions || [],
-        isSuperAdmin
+        isSuperAdmin,
+        canManageDemoAccount
       );
       const fallbackSection = authorizedNav[0]?.items[0]?.id || "profile";
       const newUrl = fallbackSection === "profile" ? "/settings" : `/settings?section=${fallbackSection}`;
       router.replace(newUrl);
     }
-  }, [authorized, user?.role, access?.permissions, isSuperAdmin, isInitializing, router]);
+  }, [authorized, user?.role, access?.permissions, isSuperAdmin, canManageDemoAccount, isInitializing, router]);
 
   // Sync with browser back/forward buttons
   useEffect(() => {
@@ -132,6 +139,8 @@ const SettingsPage = () => {
         return <WorkspaceSettings />;
       case "security-privacy":
         return <SecuritySettings />;
+      case "demo-management":
+        return canManageDemoAccount ? <DemoManagementSettings /> : <ProfileSettings />;
       default:
         return <ProfileSettings />;
     }
@@ -145,10 +154,52 @@ const SettingsPage = () => {
     }
   }, [activeSection]);
 
+  const authorizedNav = getAuthorizedSettingsNav(
+    user?.role,
+    access?.permissions || [],
+    isSuperAdmin,
+    canManageDemoAccount
+  );
+  const navItems = authorizedNav.flatMap((category) => category.items);
+
+  const handleSelectSection = (sectionId: string) => {
+    setActiveSection(sectionId);
+    const newUrl = sectionId === "profile" ? "/settings" : `/settings?section=${sectionId}`;
+    router.push(newUrl, { scroll: false });
+  };
+
   return (
     <CRMPageContainer>
-      <div className="shrink-0">
+      <div className="shrink-0 space-y-4">
         <SettingsHeader activeSection={activeSection} />
+
+        {navItems.length > 1 && (
+          <nav
+            aria-label="Settings sections"
+            className="flex items-center gap-1 border-b border-border overflow-x-auto no-scrollbar"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = item.id === activeSection;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectSection(item.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative flex items-center gap-2 px-3 py-2 text-[13px] whitespace-nowrap transition-colors border-b-2 -mb-px cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-t-md ${
+                    isActive
+                      ? "border-primary text-foreground font-medium"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
 
       <div ref={contentRef} className="w-full sidebar-scroll">

@@ -133,23 +133,23 @@ export const CRMPageHeader = ({
 
   return (
     <header className={cn("flex flex-col justify-between gap-3 sm:flex-row sm:items-center", className)}>
-      <div className="flex items-start sm:items-center gap-3 min-w-0 animate-in fade-in slide-in-from-left-4 duration-200">
+      <div className="flex items-start sm:items-center gap-3 min-w-0">
         {Icon && (
           <div
-            className="group h-10 w-10 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground shadow-xs shrink-0 hover:border-primary/40 hover:bg-muted/30 transition-all select-none mt-0.5 sm:mt-0"
+            className="h-9 w-9 rounded-lg bg-muted/60 border border-border/70 flex items-center justify-center text-muted-foreground shrink-0 select-none mt-0.5 sm:mt-0"
           >
             <AppIcon
               name={title}
               icon={Icon}
               size={18}
-              className={cn("w-4.5 h-4.5 text-muted-foreground group-hover:text-primary transition-colors", iconColor)}
+              className={cn("w-4.5 h-4.5 text-muted-foreground", iconColor)}
             />
           </div>
         )}
 
         <div className="min-w-0 flex-1">
           {renderBreadcrumbs()}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="crm-type-h1 text-foreground truncate">
               {title}
             </h1>
@@ -157,7 +157,7 @@ export const CRMPageHeader = ({
               typeof badge === "string" ? (
                 <Badge
                   variant="outline"
-                  className="border-primary/20 bg-primary/10 text-primary shadow-xs shrink-0"
+                  className="border-primary/20 bg-primary/10 text-primary shrink-0"
                 >
                   {badge}
                 </Badge>
@@ -175,7 +175,7 @@ export const CRMPageHeader = ({
       </div>
 
       {hasActions && (
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5 shrink-0 justify-start sm:justify-end animate-in fade-in slide-in-from-right-4 duration-200">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto shrink-0 justify-start sm:justify-end">
           {rightContent}
           {children}
 

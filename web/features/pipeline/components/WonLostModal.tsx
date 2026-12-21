@@ -68,8 +68,8 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
           <DialogTitle className="flex items-center gap-3 text-lg font-bold">
             {type === DealStage.WON ? (
               <>
-                <div className="p-2 bg-emerald-100 dark:bg-emerald-500/20 rounded-full">
-                  <Trophy className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <div className="p-2 bg-emerald-100 rounded-full">
+                  <Trophy className="w-5 h-5 text-emerald-600" />
                 </div>
                 Mark as Won
               </>

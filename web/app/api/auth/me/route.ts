@@ -4,6 +4,7 @@ import {
   requireAuthContext,
   resolveVerifiedAuthPair,
 } from "@/lib/server/auth-context";
+import { isAuthorizedOwnerContext } from "@/lib/server/auth/owner";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -15,10 +16,14 @@ export async function GET(request: NextRequest) {
     const skipCache =
       request.headers.get("x-auth-refresh") === "1" ||
       request.nextUrl.searchParams.get("fresh") === "1";
-    const { dbUser, supabaseUser } = await resolveVerifiedAuthPair(request, { skipCache });
+    const { dbUser, supabaseUser, isDemo } = await resolveVerifiedAuthPair(request, { skipCache });
 
     if (!dbUser) {
-      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+      throw new ApiError(
+        403,
+        "This account is not authorized to access simpluxeCRM.",
+        "UNAUTHORIZED_ACCOUNT"
+      );
     }
 
     const oauthMeta = (supabaseUser?.user_metadata || {}) as Record<string, unknown>;
@@ -30,7 +35,15 @@ export async function GET(request: NextRequest) {
       rawOauthAvatar && /^https:\/\//i.test(rawOauthAvatar) ? rawOauthAvatar : null;
     const effectiveAvatar = dbUser.avatar || oauthAvatar || null;
 
-    if (dbUser.isSuperAdmin) {
+    const isVerifiedOwner =
+      !isDemo &&
+      isAuthorizedOwnerContext({
+        id: dbUser.id,
+        email: dbUser.email,
+        isSuperAdmin: dbUser.isSuperAdmin,
+      });
+
+    if (isVerifiedOwner) {
       if (dbUser.status !== "ACTIVE") {
         throw new ApiError(403, "Your platform administrator account is suspended.");
       }
@@ -66,6 +79,7 @@ export async function GET(request: NextRequest) {
             companyName: "simpluxeCRM Platform",
             role: "SUPER_ADMIN",
             isSuperAdmin: true,
+            canManageDemoAccount: true,
             permissions: ["*"],
             ownCompanyWorkspace,
           },
@@ -81,7 +95,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (!dbUser.memberships || dbUser.memberships.length === 0) {
-      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+      throw new ApiError(
+        403,
+        "No active workspace membership found for this account.",
+        "UNAUTHORIZED_ACCOUNT"
+      );
     }
 
     const requestedTenantId =
@@ -98,7 +116,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (!membership.role) {
-      throw new ApiError(403, "NEEDS_ONBOARDING", "NEEDS_ONBOARDING");
+      throw new ApiError(
+        403,
+        "No valid role assigned for this account.",
+        "UNAUTHORIZED_ACCOUNT"
+      );
     }
 
     if (membership.tenant?.status === "SUSPENDED") {
@@ -111,6 +133,11 @@ export async function GET(request: NextRequest) {
     const permissions = (membership.role.permissions || [])
       .filter((rp) => rp.hasAccess)
       .map((rp) => rp.module);
+
+    const safeRoleName =
+      membership.role.name?.toUpperCase() === "SUPER_ADMIN"
+        ? "MEMBER"
+        : membership.role.name || "MEMBER";
 
     return NextResponse.json({
       success: true,
@@ -127,8 +154,9 @@ export async function GET(request: NextRequest) {
           companyName: membership.tenant?.name || "My Workspace",
           companyLogo: membership.tenant?.logo || null,
           brandPrimaryColor: membership.tenant?.brandPrimaryColor || null,
-          role: membership.role.name || "MEMBER",
+          role: safeRoleName,
           isSuperAdmin: false,
+          canManageDemoAccount: false,
           isOrgOwner: Boolean(membership.isOrgOwner),
           permissions,
         },

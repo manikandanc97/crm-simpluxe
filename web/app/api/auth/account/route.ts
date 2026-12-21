@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
+import { isDemoAccountIdentity } from "@/lib/server/auth/owner";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -36,6 +37,13 @@ export async function DELETE(request: NextRequest) {
       throw new ApiError(
         403,
         "The Platform Super Admin account cannot be deleted through tenant account deletion."
+      );
+    }
+
+    if (isDemoAccountIdentity({ id: ctx.user.id, email: ctx.user.email })) {
+      throw new ApiError(
+        403,
+        "The controlled demo account cannot be deleted."
       );
     }
 

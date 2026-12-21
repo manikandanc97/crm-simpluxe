@@ -8,7 +8,6 @@ import {
 import { toast } from "sonner";
 import { Handshake, Kanban, Clock, BarChart3, SlidersHorizontal, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { useCRMStore } from "@/shared/store/useCRMStore";
 
 import {
   Stage,
@@ -40,7 +39,7 @@ export function DealContextualSettings({
   defaultSection = "pipelines",
 }: DealContextualSettingsProps) {
   const { user } = useAuth();
-  const currency = useCRMStore((state) => state.currency);
+  const currency = "INR";
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
   const storageKey = `simpluxe_deal_settings_${tenantId}`;
   const legacyStorageKey = `clixprocrm_deal_settings_${tenantId}`;

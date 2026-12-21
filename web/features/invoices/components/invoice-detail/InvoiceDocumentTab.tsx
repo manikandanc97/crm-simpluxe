@@ -111,7 +111,7 @@ export function InvoiceDocumentTab({ invoice, curr }: InvoiceDocumentTabProps) {
             <span className="font-mono font-semibold text-foreground">{formatCurrency(invoice.subtotal, curr)}</span>
           </div>
           {Boolean(invoice.discountAmount && invoice.discountAmount > 0) && (
-            <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="flex justify-between text-emerald-600 font-semibold">
               <span>Discount:</span>
               <span className="font-mono">-{formatCurrency(invoice.discountAmount || 0, curr)}</span>
             </div>
@@ -144,11 +144,11 @@ export function InvoiceDocumentTab({ invoice, curr }: InvoiceDocumentTabProps) {
           </div>
           {invoice.paidAmount > 0 && (
             <>
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold pt-1">
+              <div className="flex justify-between text-emerald-600 font-semibold pt-1">
                 <span>Amount Paid:</span>
                 <span className="font-mono">{formatCurrency(invoice.paidAmount, curr)}</span>
               </div>
-              <div className="flex justify-between text-rose-600 dark:text-rose-400 font-bold text-sm">
+              <div className="flex justify-between text-rose-600 font-bold text-sm">
                 <span>Balance Due:</span>
                 <span className="font-mono">{formatCurrency(invoice.balanceAmount, curr)}</span>
               </div>

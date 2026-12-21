@@ -1,8 +1,8 @@
 /**
- * Login Page Component
+ * Unified Login Page Component
  *
- * Unified login interface supporting Email/Password credentials
- * and Google OAuth for simpluxeCRM workspaces.
+ * Single login page for both email/password (controlled demo account)
+ * and Google OAuth (authorized production owner).
  */
 "use client";
 
@@ -18,7 +18,10 @@ import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { Separator } from "@/shared/ui/separator";
 import { toast } from "sonner";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,16 +86,19 @@ export default function LoginPage() {
     };
   }, []);
 
-  /**
-   * Handles Email + Password sign-in using the existing loginUser flow via AuthProvider.
-   */
-  const handleEmailLogin = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSignIn = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
-      setGeneralError("Please enter your email address and password.");
+      setGeneralError("Please enter your email and password.");
+      setErrorSource("credentials");
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      setGeneralError("Please enter a valid email address.");
       setErrorSource("credentials");
       return;
     }
@@ -113,7 +119,7 @@ export default function LoginPage() {
       const rawMsg =
         error instanceof Error
           ? error.message
-          : "Unable to sign in. Please check your credentials and try again.";
+          : "Unable to sign in. Please check your email and password.";
       setGeneralError(rawMsg);
       setErrorSource("credentials");
       toast.error(rawMsg);
@@ -122,9 +128,6 @@ export default function LoginPage() {
     }
   };
 
-  /**
-   * Initiates Google OAuth via standard same-tab PKCE redirect.
-   */
   const handleGoogleLogin = async () => {
     if (isSubmitting) return;
 
@@ -162,8 +165,8 @@ export default function LoginPage() {
   return (
     <>
       <div className="auth-card-header">
-        <h2 className="auth-card-title">Welcome to simpluxeCRM</h2>
-        <p className="auth-card-subtitle">Sign in to access your workspace</p>
+        <h2 className="auth-card-title">Welcome back</h2>
+        <p className="auth-card-subtitle">Sign in to your account to continue</p>
       </div>
 
       <div className="space-y-5">
@@ -190,8 +193,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Email & Password Login Form */}
-        <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
+        <form onSubmit={handleSignIn} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="email" className="text-xs font-medium text-foreground">
               Email
@@ -244,7 +246,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Keep me signed in */}
           <div className="flex items-center space-x-2 pt-0.5">
             <Checkbox
               id="remember"
@@ -277,14 +278,12 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        {/* Subtle divider */}
-        <div className="relative flex items-center" role="separator" aria-label="or">
-          <div className="flex-grow border-t border-border" />
-          <span className="mx-3 shrink-0 text-xs text-muted-foreground">or</span>
-          <div className="flex-grow border-t border-border" />
+        <div className="relative flex items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-xs text-muted-foreground uppercase tracking-wider">or</span>
+          <Separator className="flex-1" />
         </div>
 
-        {/* Google OAuth CTA */}
         <Button
           type="button"
           variant="outline"

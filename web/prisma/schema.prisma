@@ -910,3 +910,35 @@ model UserSession {
   @@index([userId, revokedAt])
   @@index([sessionId])
 }
+
+model DemoAccountConfig {
+  id                    String    @id @default(uuid())
+  key                   String    @unique @default("default")
+  userId                String    @unique
+  tenantId              String
+  username              String    @unique
+  isEnabled             Boolean   @default(true)
+  sessionInvalidatedAt  DateTime?
+  lastPasswordChangedAt DateTime?
+  lastResetAt           DateTime?
+  resetInProgress       Boolean   @default(false)
+  updatedByUserId       String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([tenantId])
+}
+
+model DemoManagementAuditLog {
+  id             String   @id @default(uuid())
+  actorUserId    String
+  actorEmail     String
+  targetUserId   String?
+  targetTenantId String?
+  action         String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  @@index([action, createdAt])
+  @@index([actorUserId, createdAt])
+}

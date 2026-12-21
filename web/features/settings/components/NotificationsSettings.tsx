@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  Bell,
   Mail,
   Smartphone,
   Volume2,
@@ -11,7 +10,6 @@ import {
   Handshake,
   CheckSquare,
   ShieldAlert,
-  Save,
   Check,
   Send,
   Receipt,
@@ -22,7 +20,6 @@ import {
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
-import { AppIcon } from "@/shared/components/icons/app-icon";
 import { toast } from "sonner";
 import {
   useNotificationSettings,
@@ -126,20 +123,6 @@ export default function NotificationsSettings() {
     });
   };
 
-  const handleSaveAll = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    updateSettingsMutation.mutate(prefs, {
-      onSuccess: () => {
-        setSaved(true);
-        toast.success("Notification preferences saved successfully");
-        setTimeout(() => setSaved(false), 2500);
-      },
-      onError: () => {
-        toast.success("Preferences saved to local profile");
-      },
-    });
-  };
-
   const handleTestChime = () => {
     setIsPlayingTestAudio(true);
     playEnterpriseNotificationChime(0.3);
@@ -191,21 +174,18 @@ export default function NotificationsSettings() {
   return (
     <div className="space-y-4 min-h-full flex flex-col">
       {/* Delivery Channels */}
-      <CRMCard className="p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/50">
+      <CRMCard hoverable={false} className="p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-              <AppIcon name="notifications" icon={Bell} size={16} className="text-primary" />
-              Delivery Channels
-            </h3>
-            <p className="text-xs text-muted-foreground font-medium mt-0.5">
-              Select how and where you prefer to receive real-time updates and alerts.
+            <h3 className="text-sm font-semibold text-foreground">Delivery Channels</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Choose how you receive updates and alerts.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {saved && (
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                <AppIcon name="check" icon={Check} size={12} /> Synced
+              <span className="text-xs text-primary font-medium flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" /> Saved
               </span>
             )}
             <Button
@@ -213,24 +193,22 @@ export default function NotificationsSettings() {
               size="sm"
               onClick={handleTestChime}
               disabled={isPlayingTestAudio}
-              className="h-8 text-xs font-semibold gap-1.5 cursor-pointer"
+              className="h-8 text-xs font-medium gap-1.5"
             >
-              <Volume2 className={`w-3.5 h-3.5 ${isPlayingTestAudio ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
-              Test Audio Chime
+              <Volume2 className={`w-3.5 h-3.5 ${isPlayingTestAudio ? "text-primary" : "text-muted-foreground"}`} />
+              Test Chime
             </Button>
           </div>
         </div>
 
-        <div className="divide-y divide-border/40 mt-1">
+        <div className="divide-y divide-border/50 mt-1">
           {/* Email Notifications */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <AppIcon name="mail" icon={Mail} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Email Notifications</p>
-                <p className="crm-type-caption text-muted-foreground">Receive critical alerts, deal stage movements, and digests in your inbox.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Email Notifications</p>
+                <p className="text-xs text-muted-foreground">Receive alerts, deal movements, and digests via email.</p>
               </div>
             </div>
             <Switch
@@ -240,14 +218,12 @@ export default function NotificationsSettings() {
           </div>
 
           {/* In-App Banner Alerts */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <AppIcon icon={Smartphone} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">In-App Banner Alerts</p>
-                <p className="crm-type-caption text-muted-foreground">Show real-time toast prompts and notification bell badges while working.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Smartphone className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">In-App Alerts</p>
+                <p className="text-xs text-muted-foreground">Show toast prompts and notification bell badges while working.</p>
               </div>
             </div>
             <Switch
@@ -257,14 +233,12 @@ export default function NotificationsSettings() {
           </div>
 
           {/* Notification Sound Chime */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <AppIcon icon={Volume2} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Notification Sound Chime</p>
-                <p className="crm-type-caption text-muted-foreground">Play a clear audio chime when new leads, messages, or payments arrive.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Volume2 className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Sound Chime</p>
+                <p className="text-xs text-muted-foreground">Play an audio chime when new leads, messages, or payments arrive.</p>
               </div>
             </div>
             <Switch
@@ -274,25 +248,23 @@ export default function NotificationsSettings() {
           </div>
 
           {/* Desktop Push Notifications */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <AppIcon icon={Globe} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Desktop Browser Push</p>
-                <p className="crm-type-caption text-muted-foreground">Receive instant desktop OS notifications even when the CRM tab is backgrounded.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Desktop Push</p>
+                <p className="text-xs text-muted-foreground">Receive browser notifications when the CRM tab is in the background.</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {!prefs.browserPush && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleEnableBrowserPush}
-                  className="h-7 crm-type-caption font-semibold text-primary px-2 hover:bg-primary/10"
+                  className="h-7 text-xs font-medium text-primary px-2 hover:bg-primary/10"
                 >
-                  Prompt Permission
+                  Allow
                 </Button>
               )}
               <Switch
@@ -310,16 +282,13 @@ export default function NotificationsSettings() {
         </div>
       </CRMCard>
 
-      {/* Activity & Workflow Triggers */}
-      <CRMCard className="p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/50">
+      {/* Activity & Event Triggers */}
+      <CRMCard hoverable={false} className="p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-              <AppIcon name="ai" icon={Sparkles} size={16} className="text-primary" />
-              Activity & Event Triggers
-            </h3>
-            <p className="text-xs text-muted-foreground font-medium mt-0.5">
-              Fine-tune which enterprise CRM activities trigger immediate notifications.
+            <h3 className="text-sm font-semibold text-foreground">Event Triggers</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Choose which CRM events send notifications. Changes save automatically.
             </p>
           </div>
           <Button
@@ -327,27 +296,24 @@ export default function NotificationsSettings() {
             size="sm"
             onClick={handleSendTestNotification}
             disabled={testNotificationMutation.isPending}
-            className="h-8 text-xs font-semibold gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="h-8 text-xs font-medium gap-1.5 self-start sm:self-auto"
           >
             {testNotificationMutation.isPending ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Send className="w-3.5 h-3.5 text-primary" />
+              <Send className="w-3.5 h-3.5 text-muted-foreground" />
             )}
-            Send Test Notification
+            Send Test
           </Button>
         </div>
 
-        <div className="divide-y divide-border/40 mt-1">
-          {/* Lead Assignments */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                <AppIcon name="contacts" icon={Users} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Lead Assignments & Inbound Form Leads</p>
-                <p className="crm-type-caption text-muted-foreground">Alert immediately when a new lead is assigned to you or captured from web forms.</p>
+        <div className="divide-y divide-border/50 mt-1">
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Users className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Lead Assignments</p>
+                <p className="text-xs text-muted-foreground">Alert when a new lead is assigned or captured from a form.</p>
               </div>
             </div>
             <Switch
@@ -356,15 +322,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* Deal Stage Movements */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                <AppIcon name="deals" icon={Handshake} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Deal Stage Movements & Closed Deals</p>
-                <p className="crm-type-caption text-muted-foreground">Notify when monitored deals change pipeline stage or are marked Closed Won / Lost.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Handshake className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Deal Updates</p>
+                <p className="text-xs text-muted-foreground">Notify when deals change stage or close as won/lost.</p>
               </div>
             </div>
             <Switch
@@ -373,15 +336,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* Task Reminders & Overdue Alerts */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                <AppIcon name="tasks" icon={CheckSquare} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Task Reminders & Overdue Escalations</p>
-                <p className="crm-type-caption text-muted-foreground">Reminders 15 minutes before tasks and automated overdue escalation warnings.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <CheckSquare className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Task Reminders</p>
+                <p className="text-xs text-muted-foreground">Reminders before due dates and overdue warnings.</p>
               </div>
             </div>
             <Switch
@@ -390,15 +350,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* Quotations & Invoicing */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
-                <AppIcon icon={Receipt} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Quotations & Invoice Payments</p>
-                <p className="crm-type-caption text-muted-foreground">Instant alerts when quotes are accepted or invoices receive settlement payments.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Receipt className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Quotations & Invoices</p>
+                <p className="text-xs text-muted-foreground">Alerts when quotes are accepted or invoice payments are recorded.</p>
               </div>
             </div>
             <Switch
@@ -407,15 +364,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* Meetings & Calendar */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-                <AppIcon icon={Calendar} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Meeting & Calendar Reminders</p>
-                <p className="crm-type-caption text-muted-foreground">10-minute notifications prior to customer demos, client calls, and team syncs.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Meeting Reminders</p>
+                <p className="text-xs text-muted-foreground">Notifications 10 minutes before scheduled calls and demos.</p>
               </div>
             </div>
             <Switch
@@ -424,15 +378,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* AI Daily Briefing */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
-                <AppIcon name="ai" icon={Sparkles} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">AI Daily Briefing & Predictive Insights</p>
-                <p className="crm-type-caption text-muted-foreground">Receive daily AI executive summaries of top priorities, churn risks, and actionable deals.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Sparkles className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Daily Summary</p>
+                <p className="text-xs text-muted-foreground">Daily digest of top priorities and active deals.</p>
               </div>
             </div>
             <Switch
@@ -441,15 +392,12 @@ export default function NotificationsSettings() {
             />
           </div>
 
-          {/* Security & Login Alerts */}
-          <div className="py-3 flex items-center justify-between group hover:bg-muted/20 px-1 rounded-lg transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-                <AppIcon name="security" icon={ShieldAlert} size={16} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-semibold text-foreground">Security & Login Audit Alerts</p>
-                <p className="crm-type-caption text-muted-foreground">Instant notifications for new unrecognized logins, password modifications, and MFA challenges.</p>
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <ShieldAlert className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Security Alerts</p>
+                <p className="text-xs text-muted-foreground">Alerts for new logins, password changes, and MFA events.</p>
               </div>
             </div>
             <Switch
@@ -457,25 +405,6 @@ export default function NotificationsSettings() {
               onCheckedChange={() => handleToggle("securityAlerts")}
             />
           </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="mt-4 pt-3.5 border-t border-border/50 flex items-center justify-between">
-          <p className="crm-type-caption text-muted-foreground">
-            Changes auto-sync to your account in real-time.
-          </p>
-          <Button
-            onClick={handleSaveAll}
-            disabled={updateSettingsMutation.isPending}
-            className="group h-8.5 px-4 text-xs font-semibold gap-1.5 shadow-sm cursor-pointer"
-          >
-            {updateSettingsMutation.isPending ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <AppIcon name="save" icon={Save} size={14} />
-            )}
-            Save Preferences
-          </Button>
         </div>
       </CRMCard>
     </div>

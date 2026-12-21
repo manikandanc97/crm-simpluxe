@@ -10,7 +10,6 @@ export const PUBLIC_AUTH_PATHS = [
 
 export const PUBLIC_PATHS = [
   ...PUBLIC_AUTH_PATHS,
-  '/onboarding',
   '/account-deleted',
 ] as const
 
@@ -79,7 +78,16 @@ export async function updateSession(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    // If environment variables are missing during build/runtime, fail safely
+    // Fail closed if Supabase auth configuration is missing
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication service is not configured.' },
+        { status: 503 }
+      )
+    }
+    if (!isPublicRoute) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
     return supabaseResponse
   }
 

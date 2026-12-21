@@ -137,7 +137,7 @@ export function QuotationNumberingSection({
         <div className="p-3.5 rounded-xl bg-muted/30 border border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
               Generated Format Preview:
             </span>
             <p className="text-[11px] text-muted-foreground">
@@ -147,7 +147,7 @@ export function QuotationNumberingSection({
           <div className="shrink-0 flex items-center gap-2">
             <Badge
               variant="outline"
-              className="font-mono text-xs font-bold px-3 py-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+              className="font-mono text-xs font-bold px-3 py-1 bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
             >
               {formatPreview}
             </Badge>

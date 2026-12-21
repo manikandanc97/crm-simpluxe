@@ -56,7 +56,7 @@ export default function CreateNewMenu() {
             className="cursor-pointer py-1.5 px-2 rounded-xl group flex items-center justify-between transition-all duration-140"
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-muted/70 dark:bg-muted/80 flex items-center justify-center group-hover:bg-primary/15 group-focus:bg-primary/15 transition-colors shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-muted/70 flex items-center justify-center group-hover:bg-primary/15 group-focus:bg-primary/15 transition-colors shrink-0">
                 <AppIcon icon={action.icon} name={action.iconName} size={15} className={action.iconColor} />
               </div>
               <span className="font-medium text-[13px] text-foreground group-hover:text-primary group-focus:text-primary transition-colors">

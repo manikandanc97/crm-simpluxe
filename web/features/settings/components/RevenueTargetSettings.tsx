@@ -258,7 +258,7 @@ export default function RevenueTargetSettings() {
                 <div key={activeTarget.id} className="group flex flex-col p-6 border shadow-sm rounded-2xl transition-all duration-300 bg-gradient-to-b from-card to-emerald-500/5 hover:border-emerald-500/40 hover:shadow-lg">
                   <div className="flex items-center justify-between w-full mb-5">
                     <div className="flex items-center gap-5">
-                      <div className="p-3.5 rounded-2xl ring-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20">
+                      <div className="p-3.5 rounded-2xl ring-1 bg-emerald-500/10 text-emerald-600 ring-emerald-500/20">
                         <Target className="w-6 h-6" />
                       </div>
                       <div>
@@ -276,7 +276,7 @@ export default function RevenueTargetSettings() {
                               : `${new Date(activeTarget.startDate).toLocaleDateString()} - ${new Date(activeTarget.endDate).toLocaleDateString()}`}
                           </span>
                           <span className="text-muted-foreground/30">•</span>
-                          <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                          <span className="flex items-center gap-1 text-emerald-600">
                             <Target className="w-3.5 h-3.5"/> {activeTarget.goalType || "Revenue"}
                           </span>
                         </div>
@@ -366,7 +366,7 @@ export default function RevenueTargetSettings() {
                               {
                                 label: "Set as Active",
                                 icon: Check,
-                                className: "text-emerald-600 dark:text-emerald-400 font-medium",
+                                className:"text-emerald-600 font-medium",
                                 onClick: () => updateTarget.mutate({ id: target.id, isActive: true }),
                               },
                               {

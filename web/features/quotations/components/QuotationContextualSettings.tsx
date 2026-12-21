@@ -15,7 +15,6 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { useCRMStore } from "@/shared/store/useCRMStore";
 
 import {
   TemplateOption,
@@ -45,7 +44,7 @@ export function QuotationContextualSettings({
   defaultSection = "templates",
 }: QuotationContextualSettingsProps) {
   const { user } = useAuth();
-  const workspaceCurrency = useCRMStore((state) => state.currency);
+  const workspaceCurrency = "INR";
   const tenantId =
     user?.tenantId ||
     (user as { activeTenantId?: string })?.activeTenantId ||

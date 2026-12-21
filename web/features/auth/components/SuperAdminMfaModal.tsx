@@ -241,7 +241,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
       <DialogContent className="sm:max-w-md border-emerald-500/20 bg-card text-foreground shadow-2xl p-6 overflow-hidden">
         <DialogHeader className="space-y-2 text-left">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shadow-sm shrink-0">
               {mode === "enroll" ? (
                 <Sparkles className="w-5 h-5" />
               ) : isRecoveryMode ? (
@@ -255,7 +255,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                 <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground">
                   {isRecoveryMode ? "Use Backup Recovery Code" : title}
                 </DialogTitle>
-                <span className="crm-type-overline font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <span className="crm-type-overline font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shrink-0">
                   AAL2 CORE
                 </span>
               </div>
@@ -321,7 +321,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
                     </Button>
                   </div>
                   <div className="flex items-center">
-                    <code className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 select-all tracking-wider text-center break-all shadow-inner">
+                    <code className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs font-mono font-bold text-emerald-600 select-all tracking-wider text-center break-all shadow-inner">
                       {enrollData.secret}
                     </code>
                   </div>

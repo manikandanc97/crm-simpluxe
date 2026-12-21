@@ -281,7 +281,7 @@ export function QuotationsDataTable({
                         label: "Mark Accepted",
                         icon: Check,
                         separatorBefore: true,
-                        className: "text-emerald-600 dark:text-emerald-400 font-medium",
+                        className:"text-emerald-600 font-medium",
                         onClick: () => onUpdateStatus(quote.id, "ACCEPTED"),
                       },
                     ]
@@ -292,7 +292,7 @@ export function QuotationsDataTable({
                         label: "Mark Sent",
                         icon: Send,
                         separatorBefore: quote.status === "ACCEPTED",
-                        className: "text-blue-600 dark:text-blue-400 font-medium",
+                        className:"text-blue-600 font-medium",
                         onClick: () => onUpdateStatus(quote.id, "SENT"),
                       },
                     ]

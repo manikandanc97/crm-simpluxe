@@ -312,7 +312,7 @@ export default function NotificationsPage() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   onClick={() => handleItemClick(n)}
                   className={`group relative flex items-start gap-4 p-4 sm:px-5 hover:bg-muted/40 transition-colors cursor-pointer ${
-                    !n.read ? "bg-primary/[0.02] dark:bg-primary/[0.04]" : ""
+                    !n.read ?"bg-primary/[0.02]" :""
                   }`}
                 >
                   {!n.read && (

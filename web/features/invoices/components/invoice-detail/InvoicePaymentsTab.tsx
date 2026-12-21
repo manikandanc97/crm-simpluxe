@@ -93,7 +93,7 @@ export function InvoicePaymentsTab({
                 <TableCell className="py-3 px-3 font-mono text-muted-foreground text-xs">
                   {p.referenceNumber || "—"}
                 </TableCell>
-                <TableCell className="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                <TableCell className="py-3 px-4 text-right font-mono font-bold text-emerald-600 text-xs">
                   {formatCurrency(p.amount, p.currency || curr)}
                 </TableCell>
                 <TableCell className="py-3 px-3 text-center">

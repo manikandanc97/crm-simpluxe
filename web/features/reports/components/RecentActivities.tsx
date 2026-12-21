@@ -90,7 +90,7 @@ const RecentActivities = ({ data }: RecentActivitiesProps) => {
       icon={History}
       iconName="history"
       iconContainerClassName="bg-purple-500/10 text-purple-600 border-purple-500/20"
-      iconClassName="text-purple-600 dark:text-purple-400"
+      iconClassName="text-purple-600"
     >
       {safeData.length === 0 ? (
         <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4">

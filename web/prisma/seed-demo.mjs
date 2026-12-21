@@ -133,7 +133,10 @@ function readConfig() {
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     process.env.SUPABASE_SERVICE_KEY?.trim();
   const databaseUrl = process.env.DATABASE_URL?.trim();
-  const demoEmail = process.env.DEMO_EMAIL?.trim().toLowerCase();
+  const demoEmail =
+    process.env.DEMO_EMAIL?.trim().toLowerCase() ||
+    process.env.DEMO_ACCOUNT_EMAIL?.trim().toLowerCase();
+  const demoUserId = process.env.DEMO_ACCOUNT_USER_ID?.trim() || null;
   const demoPassword = process.env.DEMO_PASSWORD;
   const demoWorkspaceName =
     process.env.DEMO_WORKSPACE_NAME?.trim() || "Simpluxe Demo Workspace";
@@ -144,8 +147,7 @@ function readConfig() {
     missing.push("SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY)");
   }
   if (!databaseUrl) missing.push("DATABASE_URL");
-  if (!demoEmail) missing.push("DEMO_EMAIL");
-  if (!demoPassword) missing.push("DEMO_PASSWORD");
+  if (!demoEmail && !demoUserId) missing.push("DEMO_EMAIL (or DEMO_ACCOUNT_USER_ID)");
 
   if (missing.length > 0) {
     failWithUsage(`Missing required environment variable(s): ${missing.join(", ")}`);
@@ -155,6 +157,7 @@ function readConfig() {
     supabaseUrl,
     serviceRoleKey,
     demoEmail,
+    demoUserId,
     demoPassword,
     demoWorkspaceName,
   };
@@ -185,20 +188,32 @@ async function findSupabaseUserByEmail(supabase, targetEmail) {
   }
 }
 
-async function ensureSupabaseDemoUser(supabase, demoEmail, demoPassword) {
-  const existing = await findSupabaseUserByEmail(supabase, demoEmail);
+async function ensureSupabaseDemoUser(supabase, demoEmail, demoPassword, demoUserId) {
+  let existing = null;
+  if (demoUserId) {
+    const { data, error } = await supabase.auth.admin.getUserById(demoUserId);
+    if (!error && data?.user) {
+      existing = data.user;
+    }
+  }
+  if (!existing && demoEmail) {
+    existing = await findSupabaseUserByEmail(supabase, demoEmail);
+  }
 
   if (existing) {
+    const updatePayload = {
+      email_confirm: true,
+      user_metadata: {
+        ...(existing.user_metadata ?? {}),
+        full_name: DEMO_USER_FULL_NAME,
+      },
+    };
+    if (demoPassword) {
+      updatePayload.password = demoPassword;
+    }
     const { data, error } = await supabase.auth.admin.updateUserById(
       existing.id,
-      {
-        password: demoPassword,
-        email_confirm: true,
-        user_metadata: {
-          ...(existing.user_metadata ?? {}),
-          full_name: DEMO_USER_FULL_NAME,
-        },
-      }
+      updatePayload
     );
 
     if (error || !data?.user) {
@@ -207,7 +222,13 @@ async function ensureSupabaseDemoUser(supabase, demoEmail, demoPassword) {
       );
     }
 
-    return { user: data.user, action: "updated" };
+    return { user: data.user, action: demoPassword ? "updated" : "preserved" };
+  }
+
+  if (!demoEmail || !demoPassword) {
+    throw new Error(
+      "Creating a new Supabase Auth demo user requires both DEMO_EMAIL and DEMO_PASSWORD."
+    );
   }
 
   const { data, error } = await supabase.auth.admin.createUser({
@@ -239,21 +260,23 @@ async function main() {
   const { user: authUser, action: authAction } = await ensureSupabaseDemoUser(
     supabase,
     config.demoEmail,
-    config.demoPassword
+    config.demoPassword,
+    config.demoUserId
   );
+  const resolvedDemoEmail = (config.demoEmail || authUser.email || "").trim().toLowerCase();
 
   const prisma = new PrismaClient();
 
   try {
     // Safety guard: refuse to touch an existing Prisma user with DEMO_EMAIL if it maps to a different ID.
     const existingByEmail = await prisma.user.findUnique({
-      where: { email: config.demoEmail },
+      where: { email: resolvedDemoEmail },
       select: { id: true, email: true, isSuperAdmin: true },
     });
 
     if (existingByEmail && existingByEmail.id !== authUser.id) {
       throw new Error(
-        `DEMO_EMAIL (${config.demoEmail}) is already linked to a different Prisma User ID. ` +
+        `DEMO_EMAIL (${resolvedDemoEmail}) is already linked to a different Prisma User ID. ` +
           "Refusing to modify it. Choose a dedicated demo email address."
       );
     }
@@ -336,7 +359,7 @@ async function main() {
       create: {
         id: authUser.id,
         name: DEMO_USER_FULL_NAME,
-        email: config.demoEmail,
+        email: resolvedDemoEmail,
         status: "ACTIVE",
         securityStatus: "ACTIVE",
         mustResetPassword: false,
@@ -345,7 +368,7 @@ async function main() {
       },
       update: {
         name: DEMO_USER_FULL_NAME,
-        email: config.demoEmail,
+        email: resolvedDemoEmail,
         status: "ACTIVE",
         securityStatus: "ACTIVE",
         mustResetPassword: false,

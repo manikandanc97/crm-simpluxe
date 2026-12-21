@@ -30,7 +30,6 @@ export const navLibrary: Record<string, NavItem> = {
 
 export const CORE_NAVIGATION_GROUPS: NavGroup[] = [
   {
-    label: "Core",
     items: [navLibrary.dashboard],
   },
   {
@@ -49,12 +48,7 @@ export const CORE_NAVIGATION_GROUPS: NavGroup[] = [
     items: [navLibrary.quotations, navLibrary.invoices],
   },
   {
-    label: "Insights",
-    items: [navLibrary.reports],
-  },
-  {
-    label: "Workspace",
-    items: [navLibrary.settings],
+    items: [navLibrary.reports, navLibrary.settings],
   },
 ];
 

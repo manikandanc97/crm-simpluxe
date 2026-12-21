@@ -198,8 +198,8 @@ export function InvoiceNumberingSection({
         </div>
 
         {/* Immutability Notice */}
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
           <p className="text-[11.5px] leading-relaxed">
             <strong>GST Document Immutability:</strong> Once a tax invoice or credit note is officially issued and finalized, its serial number is permanently locked to preserve audit integrity and statutory compliance.
           </p>

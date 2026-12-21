@@ -49,36 +49,27 @@ export interface SidebarItemComponentProps {
 
 export const SIDEBAR_THEMES: Record<"primary" | "emerald", SidebarThemeClasses> = {
   emerald: {
-    logoBox: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 shadow-xs",
-    logoBoxHover: "hover:bg-emerald-500/15 dark:hover:bg-emerald-500/25",
-    collapsedLogoBox:
-      "bg-emerald-500/10 dark:bg-emerald-500/20 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/30",
-    collapsedTag: "text-emerald-600 dark:text-emerald-400",
-    badge: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-    toggleBtn:
-      "bg-emerald-500/8 hover:bg-emerald-500/15 text-emerald-600/60 hover:text-emerald-600",
-    itemActiveText: "text-emerald-600 dark:text-emerald-400",
-    itemActiveBg:
-      "bg-emerald-500/[0.09] dark:bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/15 dark:ring-emerald-400/20 shadow-xs",
-    itemActiveCollapsedBg:
-      "bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/20",
-    activePill:
-      "bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.45)]",
+    logoBox: "bg-primary/[0.08] text-primary border-primary/15",
+    logoBoxHover: "hover:bg-primary/[0.12]",
+    collapsedLogoBox: "bg-primary/[0.08] hover:bg-primary/[0.12]",
+    collapsedTag: "text-primary",
+    badge: "bg-primary/10 text-primary",
+    toggleBtn: "hover:bg-muted text-muted-foreground hover:text-foreground",
+    itemActiveText: "text-primary",
+    itemActiveBg: "bg-primary/[0.08]",
+    itemActiveCollapsedBg: "bg-primary/[0.08]",
+    activePill: "bg-primary",
   },
   primary: {
-    logoBox: "bg-primary/[0.08] text-primary border-primary/20 shadow-xs",
-    logoBoxHover: "group-hover/ws:bg-primary/15",
-    collapsedLogoBox:
-      "bg-primary/10 dark:bg-primary/20 hover:bg-primary/20 dark:hover:bg-primary/30",
+    logoBox: "bg-primary/[0.08] text-primary border-primary/15",
+    logoBoxHover: "hover:bg-primary/[0.12]",
+    collapsedLogoBox: "bg-primary/[0.08] hover:bg-primary/[0.12]",
     collapsedTag: "text-primary",
-    badge: "bg-primary/15 text-primary",
-    toggleBtn:
-      "bg-primary/8 hover:bg-primary/15 text-primary/60 hover:text-primary",
-    itemActiveText: "text-sidebar-primary",
-    itemActiveBg:
-      "bg-sidebar-primary/[0.08] dark:bg-sidebar-primary/15 ring-1 ring-inset ring-sidebar-primary/15 dark:ring-sidebar-primary/25 shadow-xs",
-    itemActiveCollapsedBg:
-      "bg-sidebar-primary/15 dark:bg-sidebar-primary/20 border-sidebar-primary/20",
-    activePill: "bg-sidebar-primary shadow-[0_0_8px_color-mix(in_srgb,var(--sidebar-primary)_40%,transparent)]",
+    badge: "bg-primary/10 text-primary",
+    toggleBtn: "hover:bg-muted text-muted-foreground hover:text-foreground",
+    itemActiveText: "text-primary",
+    itemActiveBg: "bg-primary/[0.08]",
+    itemActiveCollapsedBg: "bg-primary/[0.08]",
+    activePill: "bg-primary",
   },
 };

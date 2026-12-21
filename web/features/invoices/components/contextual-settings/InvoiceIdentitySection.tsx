@@ -105,7 +105,7 @@ export function InvoiceIdentitySection({
             </p>
           </div>
         </div>
-        <Badge variant="outline" className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shrink-0">
+        <Badge variant="outline"className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shrink-0">
           Synced
         </Badge>
       </div>

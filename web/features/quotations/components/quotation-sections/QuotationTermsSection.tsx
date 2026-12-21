@@ -39,7 +39,7 @@ export function QuotationTermsSection({
         icon={FileCheck2}
       >
         <div className="p-3 rounded-lg bg-muted/20 border border-border/60 text-xs text-muted-foreground flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <HelpCircle className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
             These values are automatically pre-filled when creating a new quotation draft and can be modified per proposal.
           </span>

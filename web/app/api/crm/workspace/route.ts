@@ -100,7 +100,7 @@ export async function PATCH(request: NextRequest) {
       },
     });
 
-    invalidateAuthContextCache();
+    invalidateAuthContextCache(ctx.user.id);
 
     return NextResponse.json({
       success: true,

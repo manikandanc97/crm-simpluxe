@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 export async function PATCH(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
+    if (ctx.isDemo) {
+      throw new ApiError(403, "MFA policy cannot be modified in the demo workspace.");
+    }
     const canEdit =
       ctx.role.name === "ADMIN" || ctx.tenantUser.isOrgOwner || ctx.user.isSuperAdmin;
     if (!canEdit) {

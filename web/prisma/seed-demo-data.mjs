@@ -324,6 +324,7 @@ async function main() {
         tenantId: tenant.id,
         status: "ACTIVE",
         releasedAt: null,
+        user: { isSuperAdmin: false },
         OR: [
           { isOrgOwner: true },
           { role: { name: "ADMIN" } },

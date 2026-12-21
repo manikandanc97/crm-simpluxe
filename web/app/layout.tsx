@@ -22,10 +22,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html 
-      lang="en" 
+    <html
+      lang="en"
       className={`h-full antialiased ${geist.variable}`}
-      suppressHydrationWarning 
       data-scroll-behavior="smooth"
     >
       <body className="flex flex-col min-h-full font-sans">

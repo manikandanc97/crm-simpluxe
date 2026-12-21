@@ -5,6 +5,7 @@ const DISALLOWED_NEXT_PREFIXES = [
   "/register",
   "/forgot-password",
   "/reset-password",
+  "/onboarding",
   "/api/auth/callback",
 ];
 

@@ -20,13 +20,13 @@ interface CalendarGridProps {
 }
 
 const CHIP: Record<string, string> = {
-  MEETING:   "bg-emerald-100 border-emerald-200 text-emerald-800 dark:bg-emerald-900/30 dark:border-emerald-700/40 dark:text-emerald-300",
-  CALL:      "bg-orange-100 border-orange-200 text-orange-800 dark:bg-orange-900/30 dark:border-orange-700/40 dark:text-orange-300",
-  TASK:      "bg-indigo-100 border-indigo-200 text-indigo-800 dark:bg-indigo-900/30 dark:border-indigo-700/40 dark:text-indigo-300",
-  FOLLOW_UP: "bg-violet-100 border-violet-200 text-violet-800 dark:bg-violet-900/30 dark:border-violet-700/40 dark:text-violet-300",
-  HOLIDAY:   "bg-rose-100 border-rose-200 text-rose-800 dark:bg-rose-900/30 dark:border-rose-700/40 dark:text-rose-300",
+  MEETING:"bg-emerald-100 border-emerald-200 text-emerald-800",
+  CALL:"bg-orange-100 border-orange-200 text-orange-800",
+  TASK:"bg-indigo-100 border-indigo-200 text-indigo-800",
+  FOLLOW_UP:"bg-violet-100 border-violet-200 text-violet-800",
+  HOLIDAY:"bg-rose-100 border-rose-200 text-rose-800",
   LEAVE:     "bg-muted border-border text-muted-foreground",
-  BIRTHDAY:  "bg-pink-100 border-pink-200 text-pink-800 dark:bg-pink-900/30 dark:border-pink-700/40 dark:text-pink-300",
+  BIRTHDAY:"bg-pink-100 border-pink-200 text-pink-800",
 };
 
 const DOT: Record<string, string> = {

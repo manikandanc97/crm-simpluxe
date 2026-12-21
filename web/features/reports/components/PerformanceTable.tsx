@@ -35,7 +35,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-2xl bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
-              <AppIcon name="team" icon={Users} size={18} className="text-indigo-600 dark:text-indigo-400" />
+              <AppIcon name="team"icon={Users} size={18} className="text-indigo-600" />
             </div>
             <div>
               <CardTitle className="font-bold text-foreground text-base tracking-tight">Team Performance</CardTitle>
@@ -47,7 +47,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
           {onViewAll && (
             <button
               onClick={onViewAll}
-              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer transition-colors"
+              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer transition-colors"
             >
               View all
             </button>
@@ -116,13 +116,13 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                     </CRMTableCell>
 
                     <CRMTableCell>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
                         {item.conversionRate || "0%"}
                       </span>
                     </CRMTableCell>
 
                     <CRMTableCell className="pr-5 text-right">
-                      <div className="flex items-center justify-end gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <div className="flex items-center justify-end gap-1 text-xs font-semibold text-emerald-600">
                         <TrendingUp className="w-3.5 h-3.5" />
                         <span>{item.trend || "0%"}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />

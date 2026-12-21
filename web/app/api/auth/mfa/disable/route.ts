@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
+    if (ctx.isDemo) {
+      throw new ApiError(403, "Security and MFA controls cannot be modified in the demo account.");
+    }
     const body = (await request.json().catch(() => ({}))) as { factorId?: string };
     const factorId = body?.factorId;
     const supabaseAdmin = getSupabaseAdminClient();

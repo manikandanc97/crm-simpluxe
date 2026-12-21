@@ -2,7 +2,8 @@
 
 import React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { TooltipProvider } from "@/shared/ui/tooltip";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/shared/ui/tooltip";
 import { SimpluxeIcon } from "@/shared/ui/logo";
 import { type NavItem, isNavRouteActive } from "@/shared/lib/auth/rbac";
 import { useAutoFadeScrollbar } from "@/shared/hooks/use-auto-fade-scrollbar";
@@ -12,6 +13,8 @@ import {
   SIDEBAR_THEMES,
 } from "./sidebar.types";
 import {
+  DesktopCollapsedExpandableItem,
+  DesktopCollapsedNavItem,
   DesktopExpandedExpandableItem,
   DesktopExpandedNavItem,
   MobileExpandableNavItem,
@@ -24,7 +27,10 @@ export function BaseSidebarContent({
   groups,
   header,
   footer,
+  collapsedFooter,
   isMobile = false,
+  isCollapsed = false,
+  onToggleCollapse,
   variant = "primary",
   activeLayoutIdPrefix = "sidebar",
 }: BaseSidebarProps) {
@@ -33,6 +39,7 @@ export function BaseSidebarContent({
   const searchString = searchParams?.toString();
   const currentUrl = searchString ? `${pathname}?${searchString}` : pathname;
   const { scrollbarProps } = useAutoFadeScrollbar(1000);
+  const collapsed = !isMobile && isCollapsed;
 
   // Flatten all navigation item hrefs including children for segment-aware longest-prefix resolution
   const allItemHrefs = React.useMemo(() => {
@@ -58,42 +65,32 @@ export function BaseSidebarContent({
     );
   };
 
-  const BadgeIcon = header.badge?.icon;
-
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden bg-sidebar text-sidebar-foreground select-none">
       {/* ── Workspace / Brand Header ── */}
-      <div className="shrink-0 min-h-[72px] px-4 py-3.5 flex items-center">
-        <div className="flex items-center gap-3.5 w-full min-w-0">
+      <div
+        className={`shrink-0 h-14 border-b border-sidebar-border/60 flex items-center ${
+          collapsed ? "justify-center px-2" : "px-3.5"
+        }`}
+      >
+        <div className={`flex items-center min-w-0 ${collapsed ? "justify-center" : "gap-2.5 w-full"}`}>
           <div
-            className={`flex shrink-0 justify-center items-center rounded-xl w-10 h-10 border overflow-hidden transition-colors ${themeClasses.logoBox}`}
+            className={`flex shrink-0 justify-center items-center rounded-lg w-8 h-8 border overflow-hidden transition-colors ${themeClasses.logoBox}`}
           >
-            {header.logo || <SimpluxeIcon pixelSize={20} />}
+            {header.logo || <SimpluxeIcon pixelSize={18} />}
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-sidebar-foreground font-semibold text-[14.5px] tracking-[-0.015em] leading-tight truncate capitalize">
-              {header.title}
-            </h1>
-            <div className="flex items-center mt-0.5 gap-1.5 flex-wrap">
-              {header.badgeElement ? (
-                header.badgeElement
-              ) : header.badge ? (
-                <span
-                  className={`crm-type-overline px-1.5 py-0.5 rounded-sm inline-flex items-center gap-1 ${
-                    header.badge.className || themeClasses.badge
-                  }`}
-                >
-                  {BadgeIcon && <BadgeIcon className="w-2.5 h-2.5" />}
-                  {header.badge.text}
-                </span>
-              ) : null}
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="text-foreground font-semibold text-sm tracking-[-0.01em] leading-tight truncate">
+                {header.title}
+              </p>
               {header.subtitle && (
-                <span className="text-muted-foreground text-[11.5px] font-medium leading-none truncate">
+                <p className="text-muted-foreground text-[11px] font-medium leading-tight truncate">
                   {header.subtitle}
-                </span>
+                </p>
               )}
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -101,31 +98,87 @@ export function BaseSidebarContent({
       <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col">
         <TooltipProvider delayDuration={0}>
           <div
-            className="flex-1 overflow-y-auto sidebar-scroll px-3.5 py-5"
+            className={`flex-1 overflow-y-auto sidebar-scroll py-3 ${
+              collapsed ? "px-2" : "px-3"
+            }`}
             {...scrollbarProps}
           >
-            {groups.map((group, groupIdx) => (
-              <div
-                key={group.label || groupIdx}
-                className={groupIdx > 0 ? "mt-6" : ""}
-              >
-                {group.label && (
-                  <div className="px-3 mb-2">
-                    <h4 className="text-[10.5px] font-semibold text-muted-foreground/75 uppercase tracking-[0.09em] leading-none">
-                      {group.label}
-                    </h4>
-                  </div>
-                )}
+            {groups.map((group, groupIdx) => {
+              const showDivider = groupIdx > 0 && !group.label;
+              return (
+                <div
+                  key={group.label || groupIdx}
+                  className={
+                    groupIdx > 0
+                      ? showDivider || collapsed
+                        ? "mt-3 pt-3 border-t border-sidebar-border/60"
+                        : "mt-4"
+                      : ""
+                  }
+                >
+                  {group.label && !collapsed && (
+                    <div className="px-2.5 mb-1.5">
+                      <h4 className="text-[11px] font-medium text-muted-foreground/80 uppercase tracking-[0.06em] leading-none">
+                        {group.label}
+                      </h4>
+                    </div>
+                  )}
 
-                <nav className="flex flex-col gap-1">
-                  {group.items.map((item) => {
-                    const hasChildren = item.children && item.children.length > 0;
+                  <nav className="flex flex-col gap-0.5">
+                    {group.items.map((item) => {
+                      const hasChildren = item.children && item.children.length > 0;
 
-                    if (isMobile) {
+                      if (isMobile) {
+                        if (hasChildren) {
+                          return (
+                            <MobileExpandableNavItem
+                              key={item.href || item.title}
+                              item={item}
+                              isChildActive={isItemActive}
+                              themeClasses={themeClasses}
+                            />
+                          );
+                        }
+
+                        return (
+                          <MobileNavItem
+                            key={item.href || item.title}
+                            item={item}
+                            isActive={isItemActive(item)}
+                            themeClasses={themeClasses}
+                            activeLayoutIdPrefix={activeLayoutIdPrefix}
+                          />
+                        );
+                      }
+
+                      if (collapsed) {
+                        if (hasChildren) {
+                          return (
+                            <DesktopCollapsedExpandableItem
+                              key={item.title}
+                              item={item}
+                              isChildActive={isItemActive}
+                              themeClasses={themeClasses}
+                              activeLayoutIdPrefix={activeLayoutIdPrefix}
+                            />
+                          );
+                        }
+
+                        return (
+                          <DesktopCollapsedNavItem
+                            key={item.title}
+                            item={item}
+                            isActive={isItemActive(item)}
+                            themeClasses={themeClasses}
+                            activeLayoutIdPrefix={activeLayoutIdPrefix}
+                          />
+                        );
+                      }
+
                       if (hasChildren) {
                         return (
-                          <MobileExpandableNavItem
-                            key={item.href || item.title}
+                          <DesktopExpandedExpandableItem
+                            key={item.title}
                             item={item}
                             isChildActive={isItemActive}
                             themeClasses={themeClasses}
@@ -134,48 +187,57 @@ export function BaseSidebarContent({
                       }
 
                       return (
-                        <MobileNavItem
-                          key={item.href || item.title}
+                        <DesktopExpandedNavItem
+                          key={item.title}
                           item={item}
                           isActive={isItemActive(item)}
                           themeClasses={themeClasses}
                           activeLayoutIdPrefix={activeLayoutIdPrefix}
                         />
                       );
-                    }
-
-                    if (hasChildren) {
-                      return (
-                        <DesktopExpandedExpandableItem
-                          key={item.title}
-                          item={item}
-                          isChildActive={isItemActive}
-                          themeClasses={themeClasses}
-                        />
-                      );
-                    }
-
-                    return (
-                      <DesktopExpandedNavItem
-                        key={item.title}
-                        item={item}
-                        isActive={isItemActive(item)}
-                        themeClasses={themeClasses}
-                        activeLayoutIdPrefix={activeLayoutIdPrefix}
-                      />
-                    );
-                  })}
-                </nav>
-              </div>
-            ))}
+                    })}
+                  </nav>
+                </div>
+              );
+            })}
           </div>
         </TooltipProvider>
       </div>
 
-      {/* ── Footer ── */}
-      {footer && (
-        <div className="shrink-0 border-t border-sidebar-border/70 p-3.5 overflow-hidden">
-          {footer}
+      {/* ── Footer / Collapse Toggle ── */}
+      {(footer || collapsedFooter || (!isMobile && onToggleCollapse)) && (
+        <div className="shrink-0 border-t border-sidebar-border/60 p-2.5 overflow-hidden">
+          {collapsed ? collapsedFooter : footer}
+          {!isMobile && onToggleCollapse && (
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onToggleCollapse}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    className={`w-full flex items-center ${
+                      collapsed ? "justify-center" : "gap-2 px-2.5"
+                    } h-8 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer`}
+                  >
+                    {collapsed ? (
+                      <PanelLeftOpen className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <>
+                        <PanelLeftClose className="w-4 h-4 shrink-0" />
+                        <span>Collapse</span>
+                      </>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                {collapsed && (
+                  <TooltipContent side="right" sideOffset={10} className="text-xs font-medium">
+                    Expand sidebar
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
+          )}
         </div>
       )}
     </div>
@@ -183,9 +245,10 @@ export function BaseSidebarContent({
 }
 
 export function BaseSidebar(props: BaseSidebarProps) {
+  const widthClass = props.isCollapsed ? "w-[68px]" : "w-64";
   return (
     <aside
-      className={`hidden md:flex flex-col fixed top-0 left-0 bottom-0 h-dvh w-64 z-40 bg-sidebar text-sidebar-foreground border-r border-sidebar-border/80 overflow-hidden select-none ${
+      className={`hidden md:flex flex-col fixed top-0 left-0 bottom-0 h-dvh ${widthClass} z-40 bg-sidebar text-sidebar-foreground border-r border-sidebar-border/70 overflow-hidden select-none transition-[width] duration-200 ease-out ${
         props.className || ""
       }`}
     >

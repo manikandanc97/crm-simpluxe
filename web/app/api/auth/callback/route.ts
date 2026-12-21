@@ -8,6 +8,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isApprovedAuthOrigin, sanitizeRedirectPath } from '@/shared/lib/auth/redirect'
 import prisma from '@/lib/server/prisma'
 import { invalidateAuthContextCache } from '@/lib/server/auth-context'
+import {
+  isAuthorizedOwnerUser,
+  isOwnerConfigured,
+} from '@/lib/server/auth/owner'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -140,8 +144,30 @@ export async function GET(request: NextRequest) {
       return redirectToLoginWithError(origin, mapExchangeError(error.message))
     }
 
-    // Sync Google/OAuth profile picture into User.avatar if the user doesn't already have one
+    // Fail closed if owner configuration is missing or invalid
+    if (!isOwnerConfigured()) {
+      await supabase.auth.signOut().catch(() => {})
+      return redirectToLoginWithError(
+        origin,
+        'Owner authentication is not configured. Please contact the administrator.'
+      )
+    }
+
+    // Reject any Google account other than the verified, server-configured owner
     const oauthUser = data?.user
+    if (!oauthUser || !isAuthorizedOwnerUser(oauthUser)) {
+      await supabase.auth.signOut().catch(() => {})
+      const rejectResponse = redirectToLoginWithError(
+        origin,
+        'Access denied. Only the authorized owner Google account may sign in.'
+      )
+      cookiesToApply.forEach(({ name }) => {
+        rejectResponse.cookies.set(name, '', { path: '/', maxAge: 0 })
+      })
+      return rejectResponse
+    }
+
+    // Sync Google/OAuth profile picture into User.avatar if the user doesn't already have one
     if (oauthUser?.id) {
       const meta = (oauthUser.user_metadata || {}) as Record<string, unknown>
       const rawAvatar =

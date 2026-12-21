@@ -47,6 +47,7 @@ type AuthUser = {
   analyticsVisibility?: RoleAccess["analyticsVisibility"];
   description?: string;
   isSuperAdmin?: boolean;
+  canManageDemoAccount?: boolean;
   isOrgOwner?: boolean;
   isOrgAdmin?: boolean;
   ownCompanyWorkspace?: OwnCompanyWorkspaceInfo | null;
@@ -364,13 +365,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return currentUser;
      
     } catch (error: unknown) {
-      if (error instanceof Error && error.message === "NEEDS_ONBOARDING") {
-        if (typeof window !== "undefined" && window.location.pathname !== "/onboarding") {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard redirect to onboarding to guarantee clean auth/workspace state
-          window.location.href = "/onboarding";
-          return null;
+      const errWithStatus = error as { status?: number; code?: string; message?: string };
+      if (errWithStatus?.status === 403 || errWithStatus?.status === 503) {
+        clearCachedAccessToken();
+        await clearSessionToken().catch(() => {});
+        cleanupAuthState();
+        if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+          const msg = encodeURIComponent(
+            errWithStatus.message || "Access denied. This account is not authorized."
+          );
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Clear unauthorized session and return to login with error message
+          window.location.href = `/login?error=${msg}`;
         }
-        setStatus("unauthenticated");
         return null;
       }
       console.warn("Auth initialization issue:", error);
@@ -381,7 +387,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [queryClient]);
+  }, [cleanupAuthState, queryClient]);
 
   const retryInit = useCallback(async () => {
     hasFetched.current = true;
@@ -457,15 +463,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: unknown) {
       // If login fails, reset hasFetched so a retry can proceed cleanly
       hasFetched.current = false;
-      if (error instanceof Error && error.message === "NEEDS_ONBOARDING") {
-        if (typeof window !== "undefined" && window.location.pathname !== "/onboarding") {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional hard redirect to onboarding after login to guarantee clean auth state
-          window.location.href = "/onboarding";
-          return;
-        }
-        setStatus("unauthenticated");
-        return;
-      }
       throw error;
     } finally {
       setLoading(false);

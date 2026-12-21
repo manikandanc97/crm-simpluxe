@@ -22,7 +22,6 @@ import type { NotificationSettingsDataType } from "@/shared/types/settings";
 import { MfaAccountCard } from "./security/MfaAccountCard";
 import { MfaPolicyCard } from "./security/MfaPolicyCard";
 import { SecurityPreferencesCards } from "./security/SecurityPreferencesCards";
-import { DemoAccountCard } from "./security/DemoAccountCard";
 import { MfaEnrollModal } from "./security/MfaEnrollModal";
 import {
   DisableMfaModal,
@@ -316,16 +315,8 @@ export default function SecuritySettings() {
   const securityAlertsEnabled = notificationData?.securityAlerts ?? true;
 
   return (
-    <div className="space-y-6 min-h-full flex flex-col">
-      {/* Section Header */}
-      <div className="pb-1">
-        <h3 className="text-base font-bold tracking-tight text-foreground">Security &amp; Privacy</h3>
-        <p className="text-xs text-muted-foreground font-medium mt-0.5">
-          Manage account two-factor verification, organization security policies, and personal privacy controls.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div className="space-y-5 min-h-full flex flex-col">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {/* 1. Account Security (2FA) */}
         <MfaAccountCard
           isMfaActive={isMfaActive}
@@ -355,12 +346,6 @@ export default function SecuritySettings() {
         isExporting={isExporting}
         handleExportData={handleExportData}
       />
-
-      {/* 5. Demo Account Control (Main Super Admin Only) */}
-      {(user?.isSuperAdmin === true ||
-        user?.email?.trim().toLowerCase() === "manibct1817@gmail.com") && (
-        <DemoAccountCard />
-      )}
 
       {/* 2FA Enrollment Wizard Modal */}
       <MfaEnrollModal

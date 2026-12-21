@@ -169,7 +169,7 @@ export function ImportMappingStep({
           <div className="flex flex-col items-center justify-center text-center py-6 space-y-5">
             <div className="relative">
               <div className="absolute inset-0 bg-success/20 rounded-full blur-xl animate-pulse"></div>
-              <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center relative z-10 border-4 border-white dark:border-background shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center relative z-10 border-4 border-white shadow-lg">
                 <AppIcon name="circleCheck" size={40} className="text-success" />
               </div>
             </div>

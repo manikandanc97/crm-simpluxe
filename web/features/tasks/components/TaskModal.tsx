@@ -542,7 +542,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                             />
                           </FormControl>
                           {isPastDue && (
-                            <p className="crm-type-caption text-amber-600 dark:text-amber-400 flex items-center gap-1 font-semibold">
+                            <p className="crm-type-caption text-amber-600 flex items-center gap-1 font-semibold">
                               <AlertCircle className="size-3" />
                               This date is in the past
                             </p>

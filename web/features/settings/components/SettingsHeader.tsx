@@ -7,7 +7,7 @@ interface SettingsHeaderProps {
 }
 
 const SettingsHeader = memo(({ activeSection }: SettingsHeaderProps) => {
-  const { item, category } = getSettingsItemMetadata(activeSection);
+  const { item } = getSettingsItemMetadata(activeSection);
   const Icon = item.icon;
 
   return (
@@ -15,7 +15,6 @@ const SettingsHeader = memo(({ activeSection }: SettingsHeaderProps) => {
       title={item.label}
       subtitle={item.description}
       icon={Icon}
-      badge={category.title}
     />
   );
 });

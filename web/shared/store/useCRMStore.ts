@@ -25,15 +25,6 @@ interface CRMState {
   sidebarCollapsed: boolean;
   activeTimeframe: 'today' | 'week' | 'month' | 'year';
   leadViewMode: LeadViewMode;
-  
-  // Preferences - Tenant CRM
-  accentColor: string;
-  fontFamily: string;
-  currency: string;
-
-  // Preferences - Super Admin Platform
-  superAdminAccentColor: string;
-  superAdminFontFamily: string;
 
   // Actions
   setLeads: (leads: LeadType[]) => void;
@@ -51,12 +42,6 @@ interface CRMState {
   setSidebarCollapsed: (collapsed: boolean) => void;
   setActiveTimeframe: (timeframe: 'today' | 'week' | 'month' | 'year') => void;
   setLeadViewMode: (mode?: string) => void;
-  
-  setAccentColor: (color: string) => void;
-  setFontFamily: (font: string) => void;
-  setSuperAdminAccentColor: (color: string) => void;
-  setSuperAdminFontFamily: (font: string) => void;
-  setCurrency: (currency: string) => void;
 
   addNotification: (notification: Notification) => void;
   clearNotifications: () => void;
@@ -85,11 +70,6 @@ export const useCRMStore = create<CRMState>()(
       sidebarCollapsed: false,
       activeTimeframe: 'month',
       leadViewMode: getInitialLeadViewMode(),
-      accentColor: 'emerald',
-      fontFamily: 'sans',
-      superAdminAccentColor: 'emerald',
-      superAdminFontFamily: 'sans',
-      currency: 'INR',
 
       setLeads: (leads) => set({ leads }),
       updateLead: (id, updates) => set((state) => ({
@@ -119,12 +99,6 @@ export const useCRMStore = create<CRMState>()(
         }
         set({ leadViewMode: 'table' });
       },
-      
-      setAccentColor: (accentColor) => set({ accentColor }),
-      setFontFamily: (fontFamily) => set({ fontFamily }),
-      setSuperAdminAccentColor: (superAdminAccentColor) => set({ superAdminAccentColor }),
-      setSuperAdminFontFamily: (superAdminFontFamily) => set({ superAdminFontFamily }),
-      setCurrency: (currency) => set({ currency }),
 
       addNotification: (n) => set((state) => ({ notifications: [n, ...state.notifications] })),
       clearNotifications: () => set({ notifications: [] }),
@@ -142,30 +116,20 @@ export const useCRMStore = create<CRMState>()(
     }),
     {
       name: 'crm-storage',
-      version: 4,
+      version: 5,
       migrate: (persistedState: unknown, _version: number) => {
         const state = persistedState as Partial<CRMState> | undefined;
-        
+
         return {
           sidebarCollapsed: state?.sidebarCollapsed ?? false,
           activeTimeframe: state?.activeTimeframe ?? 'month',
           leadViewMode: 'table',
-          accentColor: state?.accentColor ?? 'emerald',
-          fontFamily: state?.fontFamily ?? 'sans',
-          superAdminAccentColor: state?.superAdminAccentColor ?? 'emerald',
-          superAdminFontFamily: state?.superAdminFontFamily ?? 'sans',
-          currency: state?.currency ?? 'INR',
         };
       },
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
         activeTimeframe: state.activeTimeframe,
         leadViewMode: state.leadViewMode,
-        accentColor: state.accentColor,
-        fontFamily: state.fontFamily,
-        superAdminAccentColor: state.superAdminAccentColor,
-        superAdminFontFamily: state.superAdminFontFamily,
-        currency: state.currency,
       }),
     }
   )

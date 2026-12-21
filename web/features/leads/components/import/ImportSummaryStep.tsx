@@ -30,7 +30,7 @@ export function ImportSummaryStep({
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-success/10 to-transparent"></div>
 
         <div className="relative flex flex-col items-center z-10 text-center mb-5">
-          <div className="w-14 h-14 rounded-full bg-success text-white flex items-center justify-center shadow-md shadow-success/20 mb-3 border-2 border-white dark:border-background relative">
+          <div className="w-14 h-14 rounded-full bg-success text-white flex items-center justify-center shadow-md shadow-success/20 mb-3 border-2 border-white relative">
             <div className="absolute inset-0 rounded-full border-2 border-success/30 animate-ping"></div>
             <AppIcon name="circleCheck" size={28} className="text-white relative z-10" />
           </div>

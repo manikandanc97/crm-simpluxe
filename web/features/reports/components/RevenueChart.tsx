@@ -35,7 +35,7 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-2">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
-              <AppIcon name="trendingUp" icon={TrendingUp} size={18} className="text-emerald-600 dark:text-emerald-400" />
+              <AppIcon name="trendingUp"icon={TrendingUp} size={18} className="text-emerald-600" />
             </div>
             <div>
               <CardTitle className="font-bold text-foreground text-base tracking-tight">Revenue Trend</CardTitle>

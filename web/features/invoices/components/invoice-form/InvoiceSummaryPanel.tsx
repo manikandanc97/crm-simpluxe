@@ -60,7 +60,7 @@ export function InvoiceSummaryPanel({
           </span>
         </div>
         {totals.totalDiscount > 0 && (
-          <div className="flex justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+          <div className="flex justify-between text-xs text-emerald-600 font-semibold">
             <span>Total Discount:</span>
             <span className="font-mono">-{formatCurrency(totals.totalDiscount, currency)}</span>
           </div>

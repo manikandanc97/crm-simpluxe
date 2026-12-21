@@ -22,6 +22,6 @@ export type NavItem = {
 };
 
 export type NavGroup = {
-  label: string;
+  label?: string;
   items: NavItem[];
 };

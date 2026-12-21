@@ -194,7 +194,7 @@ export function InvoicesDataTable({
                     e.stopPropagation();
                     onOpenDetail(inv.id);
                   }}
-                  className="font-bold text-sm text-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer truncate font-mono block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
+                  className="font-bold text-sm text-foreground hover:text-emerald-600 transition-colors cursor-pointer truncate font-mono block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
                 >
                   {inv.invoiceNumber}
                 </button>
@@ -274,7 +274,7 @@ export function InvoicesDataTable({
         sortDirection: sortDirection("paidAmount"),
         onSort: (dir) => setSort("paidAmount", dir),
         cell: (inv: InvoiceType) => (
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs font-mono">
+          <span className="font-semibold text-emerald-600 text-xs font-mono">
             {inv.paidAmount > 0
               ? formatCurrency(inv.paidAmount, inv.currency)
               : "—"}
@@ -337,7 +337,7 @@ export function InvoicesDataTable({
                         label: "Record Payment",
                         icon: CreditCard,
                         className:
-                          "text-emerald-600 dark:text-emerald-400 font-medium hover:bg-emerald-500/10 focus:bg-emerald-500/10",
+                          "text-emerald-600 font-medium hover:bg-emerald-500/10 focus:bg-emerald-500/10",
                         onClick: () => onOpenPayment(inv),
                       },
                     ]

@@ -128,12 +128,12 @@ export function InvoiceTaxSection({
                   <span className="font-semibold text-foreground">₹1,800.07</span>
                 </div>
                 <div className="p-2 rounded-lg bg-muted/40">
-                  <span className="crm-type-caption text-amber-600 dark:text-amber-400 block font-medium">Round-Off</span>
-                  <span className="font-semibold text-amber-600 dark:text-amber-400">-₹0.47</span>
+                  <span className="crm-type-caption text-amber-600 block font-medium">Round-Off</span>
+                  <span className="font-semibold text-amber-600">-₹0.47</span>
                 </div>
                 <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <span className="crm-type-caption text-emerald-700 dark:text-emerald-300 block font-medium">Grand Total</span>
-                  <span className="font-bold text-emerald-700 dark:text-emerald-300">₹11,800.00</span>
+                  <span className="crm-type-caption text-emerald-700 block font-medium">Grand Total</span>
+                  <span className="font-bold text-emerald-700">₹11,800.00</span>
                 </div>
               </div>
             </div>

@@ -315,7 +315,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "relative w-full rounded-2xl border border-border/50 bg-card/50 dark:bg-card/25 backdrop-blur-md shadow-xs select-none overflow-hidden transition-all duration-300 flex flex-col items-center justify-center text-center animate-in fade-in-0 slide-in-from-bottom-1.5 duration-250 ease-out motion-reduce:animate-none",
+        "relative w-full rounded-xl border border-dashed border-border bg-muted/20 select-none flex flex-col items-center justify-center text-center",
         isSmall
           ? "p-4 min-h-[140px]"
           : isLarge
@@ -326,40 +326,25 @@ export function EmptyState({
       role="region"
       aria-label={title}
     >
-      {/* Subtle ambient lighting */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden opacity-30 dark:opacity-20"
-        aria-hidden="true"
-      >
-        <div className="h-32 w-64 rounded-full bg-gradient-to-tr from-primary/15 via-primary/5 to-transparent blur-2xl" />
-      </div>
-
       <div className="max-w-md mx-auto flex flex-col items-center my-auto">
-        {/* Icon Pill */}
-        <div className="relative mb-3 group shrink-0">
-          <div
-            className="absolute inset-0 bg-primary/15 dark:bg-primary/20 rounded-2xl blur-md scale-110 transition-opacity opacity-70"
-            aria-hidden="true"
+        {/* Icon */}
+        <div
+          className={cn(
+            "mb-3 flex items-center justify-center rounded-lg bg-muted border border-border/70 text-muted-foreground shrink-0",
+            isSmall ? "w-8 h-8" : isLarge ? "w-12 h-12" : "w-10 h-10"
+          )}
+        >
+          <AppIcon
+            name={module || title}
+            icon={Icon}
+            size={isSmall ? 16 : isLarge ? 22 : 18}
+            className="text-muted-foreground"
           />
-          <div
-            className={cn(
-              "relative z-10 flex items-center justify-center rounded-2xl bg-background/95 dark:bg-card/95 border border-primary/20 text-primary shadow-xs",
-              isSmall ? "w-8 h-8 rounded-xl" : isLarge ? "w-13 h-13" : "w-11 h-11"
-            )}
-          >
-            <AppIcon
-              name={module || title}
-              icon={Icon}
-              size={isSmall ? 16 : isLarge ? 24 : 20}
-              className="text-primary"
-            />
-          </div>
         </div>
 
         {/* Badge */}
         {badge && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-2.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-primary/10 text-primary border border-primary/20">
-            <Sparkles className="w-2.5 h-2.5" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 mb-2 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-primary/10 text-primary">
             {badge}
           </span>
         )}
@@ -367,8 +352,8 @@ export function EmptyState({
         {/* Title */}
         <h3
           className={cn(
-            "font-bold tracking-tight text-foreground",
-            isSmall ? "text-xs sm:text-sm" : isLarge ? "text-lg sm:text-xl" : "text-sm sm:text-base"
+            "font-semibold tracking-tight text-foreground",
+            isSmall ? "text-xs sm:text-sm" : isLarge ? "text-base sm:text-lg" : "text-sm sm:text-base"
           )}
         >
           {title}

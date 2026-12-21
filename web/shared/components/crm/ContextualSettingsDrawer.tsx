@@ -233,7 +233,7 @@ export function ContextualSettingsDrawer({
                   </span>
                 )
               ) : hasUnsavedChanges ? (
-                <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold animate-in fade-in duration-200">
+                <span className="flex items-center gap-1.5 text-amber-600 font-semibold animate-in fade-in duration-200">
                   <AppIcon name="alert" icon={AlertTriangle} size={14} className="w-3.5 h-3.5 text-amber-500" />
                   Unsaved changes
                 </span>

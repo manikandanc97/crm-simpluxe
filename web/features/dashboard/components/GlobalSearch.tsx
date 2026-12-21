@@ -35,6 +35,28 @@ export default function GlobalSearch() {
     (() => setSelectedIndex(0))();
   }, [debouncedQuery]);
 
+  // Global Cmd/Ctrl+K shortcut and click-outside dismissal
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsOpen(true);
+        setTimeout(() => inputRef.current?.focus(), 30);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleGlobalKey);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleGlobalKey);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   // Handle Keyboard Navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -68,39 +90,40 @@ export default function GlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-1 max-w-full md:max-w-[450px]">
+    <div ref={containerRef} className="relative flex flex-1 max-w-full md:max-w-[380px]">
       {!isOpen ? (
         <button 
+          type="button"
           onClick={openSearch}
-          className="w-full flex items-center justify-between bg-muted/40 hover:bg-muted/65 border border-border/70 hover:border-border px-3.5 h-10 rounded-xl shadow-[0_1px_2px_0_oklch(0_0_0/0.02)] transition-all duration-200 group outline-none cursor-pointer"
+          className="w-full flex items-center justify-between bg-muted/50 hover:bg-muted/80 border border-border/60 hover:border-border px-3 h-9 rounded-lg transition-colors duration-150 group outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <AppIcon 
               icon={Search}
               name="search" 
               size={15} 
-              className="text-sidebar-foreground/50 group-hover:text-primary transition-colors shrink-0" 
+              className="text-muted-foreground group-hover:text-foreground transition-colors shrink-0" 
             />
-            <span className="text-muted-foreground group-hover:text-sidebar-foreground/80 text-[13px] font-medium tracking-[-0.005em] truncate">Search leads, customers, tasks...</span>
+            <span className="text-muted-foreground text-[13px] font-normal truncate">Search leads, customers, tasks...</span>
           </div>
-          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground bg-background rounded-md border border-border/70 shadow-xs shrink-0">
-            <CommandIcon className="w-2.5 h-2.5" /> K
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground bg-background rounded border border-border/70 shrink-0">
+            <CommandIcon className="w-2.5 h-2.5" />K
           </kbd>
         </button>
       ) : (
-        <div className="w-full flex items-center bg-background border border-primary/80 px-3.5 h-10 rounded-xl ring-2 ring-primary/15 shadow-sm outline-none relative z-50">
+        <div className="w-full flex items-center bg-background border border-primary/70 px-3 h-9 rounded-lg ring-2 ring-primary/15 outline-none relative z-50">
           <AppIcon icon={Search} name="search" size={15} className="text-primary shrink-0" />
           <Input
             ref={inputRef}
             autoFocus
-            className="flex-1 h-full bg-transparent border-0 shadow-none outline-none px-3 text-[13px] font-medium placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent"
+            className="flex-1 h-full bg-transparent border-0 shadow-none outline-none px-2.5 text-[13px] font-normal placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent"
             placeholder="Type to search..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
           />
           {isFetching && query.length >= 2 && (
-            <Loader2 className="w-4 h-4 text-muted-foreground animate-spin shrink-0" />
+            <Loader2 className="w-3.5 h-3.5 text-muted-foreground animate-spin shrink-0" />
           )}
           {query && !isFetching && (
             <Button
@@ -113,11 +136,11 @@ export default function GlobalSearch() {
               }}
               className="size-6 text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
               <span className="sr-only">Clear search</span>
             </Button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground bg-muted/60 rounded-md border border-border/60 ml-2 cursor-pointer hover:bg-muted" onClick={() => setIsOpen(false)}>
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground bg-muted/60 rounded border border-border/60 ml-1.5 cursor-pointer hover:bg-muted" onClick={() => setIsOpen(false)}>
             ESC
           </kbd>
         </div>
@@ -125,7 +148,7 @@ export default function GlobalSearch() {
 
       {/* Dropdown Results */}
       {isOpen && query && (
-        <div className="absolute top-[50px] left-0 w-full bg-popover/95 backdrop-blur-xl border border-border shadow-elevated rounded-xl overflow-hidden z-50 p-2 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-[42px] left-0 w-full bg-popover border border-border shadow-md rounded-lg overflow-hidden z-50 p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
           {isFetching && results.length === 0 ? (
             <div className="space-y-1 p-2">
               <div className="h-4 w-16 bg-muted/50 rounded animate-pulse mb-2" />

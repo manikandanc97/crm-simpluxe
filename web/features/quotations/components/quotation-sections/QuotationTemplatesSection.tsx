@@ -63,7 +63,7 @@ export function QuotationTemplatesSection({
                 }}
                 className={`relative p-3 rounded-xl border text-left cursor-pointer transition-all duration-150 flex flex-col justify-between ${
                   isSelected
-                    ? "border-emerald-600 bg-emerald-500/[0.04] ring-1 ring-emerald-500/40 shadow-xs dark:bg-emerald-500/10 dark:border-emerald-500"
+                    ?"border-emerald-600 bg-emerald-500/[0.04] ring-1 ring-emerald-500/40 shadow-xs"
                     : "border-border/80 hover:border-border hover:bg-muted/30 bg-card"
                 }`}
               >

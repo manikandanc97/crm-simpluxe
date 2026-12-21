@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   ShieldAlert,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
 import { CRM_ROLES, normalizeRole, PERMISSIONS } from "@/shared/lib/auth/rbac";
@@ -17,7 +18,12 @@ export interface SettingsNavItem {
   /**
    * Permission predicate. If true or undefined, accessible.
    */
-  isAuthorized?: (ctx: { role: string; permissions: string[]; isSuperAdmin?: boolean }) => boolean;
+  isAuthorized?: (ctx: {
+    role: string;
+    permissions: string[];
+    isSuperAdmin?: boolean;
+    canManageDemoAccount?: boolean;
+  }) => boolean;
 }
 
 export interface SettingsCategory {
@@ -74,6 +80,14 @@ export const SETTINGS_NAVIGATION: SettingsCategory[] = [
         icon: ShieldAlert,
         description: "Manage two-factor authentication (2FA), workspace security policies, and privacy controls.",
         aliases: ["security"],
+      },
+      {
+        id: "demo-management",
+        label: "Demo Management",
+        icon: UserCog,
+        description: "Manage the isolated demo account credentials, access status, sessions, and sample data.",
+        aliases: ["demo"],
+        isAuthorized: ({ canManageDemoAccount }) => canManageDemoAccount === true,
       },
     ],
   },
@@ -132,12 +146,14 @@ export function getSettingsItemMetadata(sectionId: string): {
 export function getAuthorizedSettingsNav(
   role?: string,
   permissions: string[] = [],
-  isSuperAdmin = false
+  isSuperAdmin = false,
+  canManageDemoAccount = false
 ): SettingsCategory[] {
   const authContext = {
     role: role || CRM_ROLES.EMPLOYEE,
     permissions,
     isSuperAdmin,
+    canManageDemoAccount,
   };
 
   const filteredCategories: SettingsCategory[] = [];
@@ -166,10 +182,16 @@ export function isSectionAuthorized(
   sectionId: string,
   role?: string,
   permissions: string[] = [],
-  isSuperAdmin = false
+  isSuperAdmin = false,
+  canManageDemoAccount = false
 ): boolean {
   const canonicalId = resolveCanonicalSectionId(sectionId);
-  const authorizedCategories = getAuthorizedSettingsNav(role, permissions, isSuperAdmin);
+  const authorizedCategories = getAuthorizedSettingsNav(
+    role,
+    permissions,
+    isSuperAdmin,
+    canManageDemoAccount
+  );
 
   for (const cat of authorizedCategories) {
     if (cat.items.some((item) => item.id === canonicalId)) {

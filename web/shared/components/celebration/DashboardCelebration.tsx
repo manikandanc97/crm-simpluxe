@@ -185,7 +185,7 @@ export function DashboardCelebration() {
             }}
             className="fixed top-6 left-1/2 -translate-x-1/2 z-[10000] flex items-center justify-center px-4 w-full max-w-md pointer-events-none"
           >
-            <div className="relative overflow-hidden rounded-2xl bg-card/95 dark:bg-card/90 backdrop-blur-2xl border border-emerald-500/40 p-4 shadow-2xl shadow-emerald-950/30 text-foreground flex items-center gap-3.5 w-full">
+            <div className="relative overflow-hidden rounded-2xl bg-card/95 backdrop-blur-2xl border border-emerald-500/40 p-4 shadow-2xl shadow-emerald-950/30 text-foreground flex items-center gap-3.5 w-full">
               {/* Top Accent Gradient Border */}
               <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
 
@@ -200,8 +200,8 @@ export function DashboardCelebration() {
                   <h4 className="text-sm font-bold tracking-tight text-foreground truncate">
                     Workspace Activated!
                   </h4>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Live
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Live
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground font-normal mt-0.5 truncate">

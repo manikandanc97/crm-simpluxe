@@ -49,7 +49,7 @@ export function MfaAccountCard({
             variant={isMfaActive ? "default" : "secondary"}
             className={`crm-type-overline px-2 py-0.5 ${
               isMfaActive
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                ?"bg-emerald-500/15 text-emerald-600 border-emerald-500/20"
                 : ""
             }`}
           >
@@ -73,7 +73,7 @@ export function MfaAccountCard({
           </div>
 
           {isOrgEnforced && (
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-medium">
+            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-2 text-amber-600 text-xs font-medium">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <span>Two-factor authentication is required by your workspace security policy.</span>
             </div>

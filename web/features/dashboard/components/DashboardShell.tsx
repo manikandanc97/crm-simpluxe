@@ -4,19 +4,26 @@ import React from "react";
 import Sidebar from "@/features/dashboard/components/sidebar";
 import Topbar from "@/features/dashboard/components/topbar";
 import { MobileBottomNav } from "@/features/dashboard/components/MobileBottomNav";
+import { useSidebar } from "@/features/dashboard/components/SidebarContext";
 
 export default function DashboardShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { isCollapsed } = useSidebar();
+
   return (
     <div className="flex h-screen h-dvh bg-background overflow-hidden relative">
-      {/* Desktop Sidebar — fixed, flush to viewport edge */}
+      {/* Desktop Sidebar — fixed, collapsible */}
       <Sidebar />
 
       {/* Main Content Column — offset by fixed sidebar width */}
-      <div className="flex flex-col flex-1 min-w-0 h-full w-full pl-0 md:pl-64">
+      <div
+        className={`flex flex-col flex-1 min-w-0 h-full w-full pl-0 transition-[padding] duration-200 ease-out ${
+          isCollapsed ? "md:pl-[68px]" : "md:pl-64"
+        }`}
+      >
         <div className="shrink-0">
           <Topbar />
         </div>

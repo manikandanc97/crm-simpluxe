@@ -1,7 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
+import { assertOwnerApiAccess, normalizeEmail } from "@/lib/server/auth/owner";
+import {
+  getServiceRoleAdminClient,
+  resolveDemoAuthUser,
+  resolveVerifiedDemoTenant,
+  revokeDemoSessions,
+  setDemoAuthBanStatus,
+  validateDemoUsername,
+} from "@/lib/server/demo/admin";
+import {
+  DEMO_CONFIG_KEY,
+  ensureDemoAccountConfig,
+  getDemoAccountConfig,
+  isMissingDemoTableError,
+  writeDemoAuditLog,
+} from "@/lib/server/demo/config";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -13,7 +28,15 @@ const updateDemoAccountSchema = z
     email: z
       .string()
       .trim()
-      .email("Please enter a valid email address.")
+      .email("Please enter a valid demo login email address.")
+      .max(128, "Email must be 128 characters or fewer.")
+      .transform((v) => v.toLowerCase())
+      .optional(),
+    username: z
+      .string()
+      .trim()
+      .email("Please enter a valid demo login email address.")
+      .max(128, "Email must be 128 characters or fewer.")
       .transform((v) => v.toLowerCase())
       .optional(),
     password: z
@@ -21,85 +44,29 @@ const updateDemoAccountSchema = z
       .min(8, "Password must be at least 8 characters.")
       .max(128, "Password must be 128 characters or fewer.")
       .optional(),
+    isEnabled: z.boolean().optional(),
   })
-  .refine((data) => Boolean(data.email || data.password), {
-    message: "Provide a new email or password to update.",
-  });
+  .refine(
+    (data) =>
+      data.email !== undefined ||
+      data.username !== undefined ||
+      data.password !== undefined ||
+      data.isEnabled !== undefined,
+    { message: "Provide a login email, password, or access status change to save." }
+  );
 
-function getServiceRoleAdminClient() {
-  const supabaseUrl =
-    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    return null;
-  }
-
-  return createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-}
-
-async function resolveDemoAuthUser(
-  supabaseAdmin: NonNullable<ReturnType<typeof getServiceRoleAdminClient>>
-) {
-  const configuredUserId = process.env.DEMO_ACCOUNT_USER_ID?.trim();
-  const configuredEmail = process.env.DEMO_ACCOUNT_EMAIL?.trim().toLowerCase();
-
-  if (!configuredUserId && !configuredEmail) {
-    return { configured: false as const, user: null, configSource: null };
-  }
-
-  if (configuredUserId) {
-    const { data, error } = await supabaseAdmin.auth.admin.getUserById(configuredUserId);
-    if (error || !data?.user) {
-      return { configured: true as const, user: null, configSource: "DEMO_ACCOUNT_USER_ID" as const };
-    }
-    return { configured: true as const, user: data.user, configSource: "DEMO_ACCOUNT_USER_ID" as const };
-  }
-
-  // Fallback lookup by DEMO_ACCOUNT_EMAIL (paginated safely)
-  const targetEmail = configuredEmail!;
-  let page = 1;
-  const perPage = 100;
-  while (page <= 10) {
-    const { data, error } = await supabaseAdmin.auth.admin.listUsers({
-      page,
-      perPage,
-    });
-    if (error || !data?.users?.length) break;
-    const match = data.users.find((u) => u.email?.toLowerCase() === targetEmail);
-    if (match) {
-      return { configured: true as const, user: match, configSource: "DEMO_ACCOUNT_EMAIL" as const };
-    }
-    if (data.users.length < perPage) break;
-    page += 1;
-  }
-
-  return { configured: true as const, user: null, configSource: "DEMO_ACCOUNT_EMAIL" as const };
-}
-
-const DEMO_CONTROL_ADMIN_EMAIL = "manibct1817@gmail.com";
-
-function isAuthorizedDemoAdmin(user: { email?: string | null; isSuperAdmin?: boolean }): boolean {
-  const email = (user.email || "").trim().toLowerCase();
-  return email === DEMO_CONTROL_ADMIN_EMAIL || user.isSuperAdmin === true;
-}
-
-function assertSuperAdmin(user: { email?: string | null; isSuperAdmin?: boolean }) {
-  if (!isAuthorizedDemoAdmin(user)) {
-    throw new ApiError(
-      403,
-      "Only the main Super Admin account can manage demo account credentials.",
-      "FORBIDDEN"
-    );
-  }
+function assertMigrationAppliedError(): never {
+  throw new ApiError(
+    503,
+    "Demo management database tables are not migrated yet. Apply the Phase 5 migration SQL before updating settings.",
+    "MIGRATION_REQUIRED"
+  );
 }
 
 export async function GET(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
-    assertSuperAdmin(ctx.user);
+    assertOwnerApiAccess(ctx.user);
 
     const supabaseAdmin = getServiceRoleAdminClient();
     if (!supabaseAdmin) {
@@ -108,16 +75,22 @@ export async function GET(request: NextRequest) {
         data: {
           configured: false,
           serviceRoleReady: false,
-          email: null,
+          migrationRequired: false,
           userId: null,
-          name: null,
+          username: null,
+          isEnabled: true,
+          activeSessions: 0,
+          lastPasswordChangedAt: null,
+          lastResetAt: null,
+          resetInProgress: false,
           lastUpdatedAt: null,
           configSource: null,
         },
       });
     }
 
-    const { configured, user: demoUser, configSource } = await resolveDemoAuthUser(supabaseAdmin);
+    const { configured, user: demoUser, configSource } =
+      await resolveDemoAuthUser(supabaseAdmin);
 
     if (!configured || !demoUser) {
       return NextResponse.json({
@@ -125,9 +98,14 @@ export async function GET(request: NextRequest) {
         data: {
           configured,
           serviceRoleReady: true,
-          email: process.env.DEMO_ACCOUNT_EMAIL?.trim().toLowerCase() || null,
+          migrationRequired: false,
           userId: process.env.DEMO_ACCOUNT_USER_ID?.trim() || null,
-          name: null,
+          username: null,
+          isEnabled: false,
+          activeSessions: 0,
+          lastPasswordChangedAt: null,
+          lastResetAt: null,
+          resetInProgress: false,
           lastUpdatedAt: null,
           configSource,
           notFound: configured && !demoUser,
@@ -135,24 +113,62 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: demoUser.id },
-      select: { name: true, email: true, updatedAt: true, isSuperAdmin: true },
+    const { tenant, dbUser } = await resolveVerifiedDemoTenant(demoUser.id);
+    const lookup = await getDemoAccountConfig();
+
+    let config = lookup.status === "found" ? lookup.config : null;
+    let migrationRequired = lookup.status === "migration_required";
+
+    if (lookup.status === "missing") {
+      try {
+        config = await ensureDemoAccountConfig({
+          userId: demoUser.id,
+          tenantId: tenant.id,
+          actorUserId: ctx.user.id,
+        });
+      } catch (err) {
+        if (isMissingDemoTableError(err)) {
+          migrationRequired = true;
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    const activeSessions = await prisma.userSession.count({
+      where: { userId: demoUser.id, revokedAt: null },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        configured: true,
-        serviceRoleReady: true,
-        userId: demoUser.id,
-        email: demoUser.email ?? dbUser?.email ?? null,
-        name: dbUser?.name ?? (demoUser.user_metadata?.name as string | undefined) ?? "Demo Account",
-        lastUpdatedAt: demoUser.updated_at ?? dbUser?.updatedAt?.toISOString() ?? null,
-        configSource,
-        notFound: false,
+    const fallbackEmail = normalizeEmail(
+      process.env.DEMO_ACCOUNT_EMAIL || demoUser.email || dbUser.email
+    );
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          configured: true,
+          serviceRoleReady: true,
+          migrationRequired,
+          userId: demoUser.id,
+          email: config?.username ?? fallbackEmail,
+          username: config?.username ?? fallbackEmail,
+          isEnabled: config ? config.isEnabled : true,
+          activeSessions,
+          lastPasswordChangedAt: config?.lastPasswordChangedAt?.toISOString() ?? null,
+          lastResetAt: config?.lastResetAt?.toISOString() ?? null,
+          resetInProgress: Boolean(config?.resetInProgress),
+          sessionInvalidatedAt: config?.sessionInvalidatedAt?.toISOString() ?? null,
+          lastUpdatedAt:
+            config?.updatedAt?.toISOString() ??
+            demoUser.updated_at ??
+            dbUser.updatedAt.toISOString(),
+          configSource,
+          notFound: false,
+        },
       },
-    });
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     return handleApiError(error);
   }
@@ -161,7 +177,7 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
-    assertSuperAdmin(ctx.user);
+    assertOwnerApiAccess(ctx.user);
 
     const rawBody = await request.json().catch(() => ({}));
     const parsed = updateDemoAccountSchema.safeParse(rawBody);
@@ -170,7 +186,13 @@ export async function PATCH(request: NextRequest) {
       throw new ApiError(400, firstIssue, "VALIDATION_ERROR");
     }
 
-    const { email: nextEmail, password: nextPassword } = parsed.data;
+    const {
+      email: requestedEmail,
+      username: requestedUsername,
+      password: nextPassword,
+      isEnabled: requestedEnabled,
+    } = parsed.data;
+    const requestedLoginEmail = requestedEmail ?? requestedUsername;
 
     const supabaseAdmin = getServiceRoleAdminClient();
     if (!supabaseAdmin) {
@@ -181,92 +203,183 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const { configured, user: demoUser, configSource } = await resolveDemoAuthUser(supabaseAdmin);
+    const { configured, user: demoUser, configSource } =
+      await resolveDemoAuthUser(supabaseAdmin);
+
     if (!configured) {
       throw new ApiError(
         400,
-        "Demo account is not configured. Set DEMO_ACCOUNT_USER_ID or DEMO_ACCOUNT_EMAIL in .env.local.",
+        "Demo account is not configured. Set DEMO_ACCOUNT_USER_ID in server environment.",
         "DEMO_NOT_CONFIGURED"
       );
     }
     if (!demoUser) {
-      throw new ApiError(404, "Configured demo account was not found in Supabase Auth.", "NOT_FOUND");
+      throw new ApiError(
+        404,
+        "Configured demo account was not found in Supabase Auth.",
+        "NOT_FOUND"
+      );
     }
 
-    // Prevent modifying the main Super Admin account through this endpoint
     if (demoUser.id === ctx.user.id) {
-      throw new ApiError(400, "Cannot modify your own Super Admin account via Demo Account controls.");
+      throw new ApiError(
+        400,
+        "Cannot modify your own Super Admin account via Demo Management."
+      );
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: demoUser.id },
-      select: { id: true, email: true, isSuperAdmin: true },
-    });
-
-    if (dbUser?.isSuperAdmin) {
-      throw new ApiError(400, "Target demo user cannot be a Super Admin account.");
+    const { tenant, dbUser } = await resolveVerifiedDemoTenant(demoUser.id);
+    const lookup = await getDemoAccountConfig();
+    if (lookup.status === "migration_required") {
+      assertMigrationAppliedError();
     }
 
-    const previousEmail = demoUser.email?.toLowerCase();
-    const emailChanged = Boolean(nextEmail && nextEmail !== previousEmail);
+    const currentConfig =
+      lookup.status === "found"
+        ? lookup.config
+        : await ensureDemoAccountConfig({
+            userId: demoUser.id,
+            tenantId: tenant.id,
+            actorUserId: ctx.user.id,
+          });
 
-    const updatePayload: {
-      email?: string;
-      email_confirm?: boolean;
-      password?: string;
-    } = {};
+    let validatedUsername: string | undefined;
+    const usernameChanged =
+      requestedLoginEmail !== undefined &&
+      normalizeEmail(requestedLoginEmail) !== normalizeEmail(currentConfig.username);
 
-    if (emailChanged && nextEmail) {
-      updatePayload.email = nextEmail;
-      updatePayload.email_confirm = true;
+    if (usernameChanged && requestedLoginEmail !== undefined) {
+      validatedUsername = await validateDemoUsername({
+        rawUsername: requestedLoginEmail,
+        demoUserId: demoUser.id,
+      });
     }
-    if (nextPassword) {
-      updatePayload.password = nextPassword;
-    }
 
-    if (Object.keys(updatePayload).length === 0) {
+    const passwordChanged = Boolean(nextPassword);
+    const statusChanged =
+      requestedEnabled !== undefined && requestedEnabled !== currentConfig.isEnabled;
+
+    if (!usernameChanged && !passwordChanged && !statusChanged) {
       return NextResponse.json({
         success: true,
         message: "No changes were needed.",
         data: {
           userId: demoUser.id,
-          email: demoUser.email ?? null,
-          lastUpdatedAt: demoUser.updated_at ?? null,
+          username: currentConfig.username,
+          isEnabled: currentConfig.isEnabled,
+          lastPasswordChangedAt: currentConfig.lastPasswordChangedAt?.toISOString() ?? null,
+          lastUpdatedAt: currentConfig.updatedAt.toISOString(),
           configSource,
         },
       });
     }
 
-    const { data: updatedAuth, error: updateError } =
-      await supabaseAdmin.auth.admin.updateUserById(demoUser.id, updatePayload);
-
-    if (updateError) {
-      throw new ApiError(400, updateError.message || "Failed to update demo account credentials.");
+    // 1. Update password securely via Supabase Admin Auth API (never stored in app DB or logged)
+    if (passwordChanged && nextPassword) {
+      const { error: passwordError } = await supabaseAdmin.auth.admin.updateUserById(
+        demoUser.id,
+        { password: nextPassword }
+      );
+      if (passwordError) {
+        throw new ApiError(
+          400,
+          passwordError.message || "Failed to update demo account password.",
+          "PASSWORD_UPDATE_FAILED"
+        );
+      }
     }
 
-    if (emailChanged && nextEmail && dbUser) {
-      await prisma.user.update({
-        where: { id: dbUser.id },
-        data: { email: nextEmail },
+    // 2. Sync Supabase Auth ban state when enabling / disabling demo access
+    if (statusChanged && requestedEnabled !== undefined) {
+      await setDemoAuthBanStatus(supabaseAdmin, demoUser.id, requestedEnabled);
+    }
+
+    // 3. Persist editable configuration in DemoAccountConfig
+    const now = new Date();
+    const updatedConfig = await prisma.demoAccountConfig.update({
+      where: { key: DEMO_CONFIG_KEY },
+      data: {
+        ...(validatedUsername !== undefined ? { username: validatedUsername } : {}),
+        ...(requestedEnabled !== undefined ? { isEnabled: requestedEnabled } : {}),
+        ...(passwordChanged ? { lastPasswordChangedAt: now } : {}),
+        updatedByUserId: ctx.user.id,
+      },
+    });
+
+    // 4. Revoke existing sessions immediately on password change or account disable
+    let revokedCount = 0;
+    if (passwordChanged || (statusChanged && requestedEnabled === false)) {
+      const revocation = await revokeDemoSessions({
+        demoUserId: demoUser.id,
+        actorUserId: ctx.user.id,
       });
+      revokedCount = revocation.revokedCount;
+    } else {
       invalidateAuthContextCache(dbUser.id);
     }
 
-    return NextResponse.json({
-      success: true,
-      message:
-        emailChanged && nextPassword
-          ? "Demo account email and password updated successfully."
-          : emailChanged
-          ? "Demo account email updated successfully."
-          : "Demo account password updated successfully.",
-      data: {
-        userId: demoUser.id,
-        email: updatedAuth.user?.email ?? nextEmail ?? demoUser.email ?? null,
-        lastUpdatedAt: updatedAuth.user?.updated_at ?? new Date().toISOString(),
-        configSource,
-      },
+    // 5. Write non-secret audit logs
+    if (usernameChanged && validatedUsername) {
+      await writeDemoAuditLog({
+        actorUserId: ctx.user.id,
+        actorEmail: ctx.user.email,
+        targetUserId: demoUser.id,
+        targetTenantId: tenant.id,
+        action: "USERNAME_UPDATED",
+        metadata: {
+          previousUsername: currentConfig.username,
+          newUsername: validatedUsername,
+        },
+      });
+    }
+    if (passwordChanged) {
+      await writeDemoAuditLog({
+        actorUserId: ctx.user.id,
+        actorEmail: ctx.user.email,
+        targetUserId: demoUser.id,
+        targetTenantId: tenant.id,
+        action: "PASSWORD_UPDATED",
+        metadata: { revokedSessions: revokedCount },
+      });
+    }
+    if (statusChanged && requestedEnabled !== undefined) {
+      await writeDemoAuditLog({
+        actorUserId: ctx.user.id,
+        actorEmail: ctx.user.email,
+        targetUserId: demoUser.id,
+        targetTenantId: tenant.id,
+        action: requestedEnabled ? "STATUS_ENABLED" : "STATUS_DISABLED",
+        metadata: requestedEnabled ? { isEnabled: true } : { isEnabled: false, revokedSessions: revokedCount },
+      });
+    }
+
+    const activeSessions = await prisma.userSession.count({
+      where: { userId: demoUser.id, revokedAt: null },
     });
+
+    const parts: string[] = [];
+    if (usernameChanged) parts.push("login email");
+    if (passwordChanged) parts.push("password");
+    if (statusChanged) parts.push(requestedEnabled ? "access enabled" : "access disabled");
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: `Demo account updated (${parts.join(", ")}).`,
+        data: {
+          userId: demoUser.id,
+          email: updatedConfig.username,
+          username: updatedConfig.username,
+          isEnabled: updatedConfig.isEnabled,
+          activeSessions,
+          revokedSessions: revokedCount,
+          lastPasswordChangedAt: updatedConfig.lastPasswordChangedAt?.toISOString() ?? null,
+          lastUpdatedAt: updatedConfig.updatedAt.toISOString(),
+          configSource,
+        },
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     return handleApiError(error);
   }

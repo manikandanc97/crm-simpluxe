@@ -77,7 +77,7 @@ export function CompanyMergeModal({
             {/* Primary Selector */}
             <div className="space-y-1.5 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                <Label className="text-xs font-bold text-emerald-700">
                   Master Record (To Keep)
                 </Label>
                 <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
@@ -103,7 +103,7 @@ export function CompanyMergeModal({
             {/* Secondary Selector */}
             <div className="space-y-1.5 p-3 rounded-xl border border-rose-500/30 bg-rose-500/5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                <Label className="text-xs font-bold text-rose-700">
                   Duplicate Record (To Merge & Archive)
                 </Label>
                 <Badge variant="outline" className="text-[10px] bg-rose-500/10 text-rose-700 border-rose-500/30">
@@ -132,8 +132,8 @@ export function CompanyMergeModal({
             <div className="rounded-lg border border-border overflow-hidden text-xs">
               <div className="grid grid-cols-3 bg-muted/60 p-2 font-bold text-[11px] border-b border-border">
                 <span>Attribute</span>
-                <span className="text-emerald-700 dark:text-emerald-400">Master Record</span>
-                <span className="text-rose-700 dark:text-rose-400">Duplicate Record</span>
+                <span className="text-emerald-700">Master Record</span>
+                <span className="text-rose-700">Duplicate Record</span>
               </div>
               <div className="divide-y divide-border/50 text-[11.5px]">
                 <div className="grid grid-cols-3 p-2 items-center">

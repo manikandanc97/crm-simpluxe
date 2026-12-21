@@ -578,7 +578,7 @@ export function TaskContextualSettings({
         }
         warningText={
           typeToDelete && getTypeUsageCount(typeToDelete.name) > 0 ? (
-            <span className="font-medium text-amber-600 dark:text-amber-400">
+            <span className="font-medium text-amber-600">
               Warning: This task type is actively referenced by {getTypeUsageCount(typeToDelete.name)} task(s). Deleting it may cause data inconsistencies. Consider deactivating instead.
             </span>
           ) : undefined
@@ -604,7 +604,7 @@ export function TaskContextualSettings({
         }
         warningText={
           statusToDelete && getStatusUsageCount(statusToDelete.key) > 0 ? (
-            <span className="font-medium text-amber-600 dark:text-amber-400">
+            <span className="font-medium text-amber-600">
               Warning: This status is actively assigned to {getStatusUsageCount(statusToDelete.key)} task(s). Deletion is blocked to prevent data corruption.
             </span>
           ) : undefined

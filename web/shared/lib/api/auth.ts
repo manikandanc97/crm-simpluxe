@@ -28,6 +28,7 @@ export interface AuthUser {
   dashboardWidgets?: string[];
   analyticsVisibility?: "full" | "team" | "self" | "limited" | "hr";
   isSuperAdmin?: boolean;
+  canManageDemoAccount?: boolean;
   isOrgOwner?: boolean;
   isOrgAdmin?: boolean;
   ownCompanyWorkspace?: OwnCompanyWorkspaceInfo | null;
@@ -57,27 +58,24 @@ export const loginUser = async (data: LoginPayload) => {
     localStorage.removeItem("clixpro_remember_me");
   }
 
-  // 1. Enforce backend rate limit pre-check
+  // 1. Authenticate server-side so demo usernames resolve securely without exposing internal
+  //    Supabase email identities, rate limiting is enforced, and SSR session cookies are set.
+  let accessToken: string | null = null;
   try {
-    await client.post('/auth/login', { email: data.email, rememberMe });
+    const loginResponse = await client.post<{
+      success?: boolean;
+      ok?: boolean;
+      demo?: boolean;
+      accessToken?: string;
+    }>('/auth/login', {
+      identifier: data.email,
+      email: data.email,
+      password: data.password,
+      rememberMe,
+    });
+    accessToken = loginResponse.data?.accessToken || null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (rateLimitErr: any) {
-    if (rateLimitErr?.response?.status === 429) {
-      throw new Error(
-        rateLimitErr.response.data?.message ||
-          'Too many login attempts. Please wait a few minutes before trying again.'
-      );
-    }
-    // For network connectivity errors to backend API, allow fallback to proceed
-  }
-
-  const supabase = createClient();
-  const { data: authData, error } = await supabase.auth.signInWithPassword({
-    email: data.email,
-    password: data.password,
-  });
-
-  if (error) {
+  } catch (loginErr: any) {
     if (typeof window !== "undefined") {
       localStorage.removeItem("simpluxe_remember_me");
       localStorage.removeItem("clixpro_remember_me");
@@ -85,26 +83,39 @@ export const loginUser = async (data: LoginPayload) => {
       sessionStorage.removeItem("simpluxe_session_active");
       sessionStorage.removeItem("clixpro_session_active");
     }
-    throw new Error(error.message);
+    const status = loginErr?.response?.status;
+    throw new Error(
+      loginErr?.response?.data?.message ||
+        (status === 429
+          ? 'Too many login attempts. Please wait a few minutes before trying again.'
+          : status === 401
+          ? 'Invalid demo credentials.'
+          : status === 503
+          ? 'Owner authentication is not configured.'
+          : 'Email and password login is disabled for production accounts. Please use Continue with Google.')
+    );
   }
 
-  if (authData?.session?.access_token) {
-    setCachedAccessToken(authData.session.access_token);
+  if (accessToken) {
+    setCachedAccessToken(accessToken);
   }
 
   // Fetch current user details to return the expected AuthResponse format
   try {
     const meResponse = await client.get<AuthResponse>("/auth/me");
+    if (meResponse.data?.data?.user?.isSuperAdmin) {
+      await logoutUser();
+      throw new Error("Owner accounts must sign in using Continue with Google.");
+    }
     return meResponse.data;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (meError: any) {
-    const isNeedsOnboarding =
-      meError.response?.status === 403 &&
-      (meError.response?.data?.message === "NEEDS_ONBOARDING" ||
-        meError.response?.data?.error === "NEEDS_ONBOARDING" ||
-        meError.response?.data === "NEEDS_ONBOARDING");
-    if (isNeedsOnboarding) {
-      throw new Error("NEEDS_ONBOARDING");
+    if (meError?.response?.status === 403 || meError?.response?.status === 503) {
+      await logoutUser();
+      throw new Error(
+        meError.response?.data?.message ||
+          "This account is not authorized to access simpluxeCRM."
+      );
     }
     throw meError;
   }
@@ -142,22 +153,20 @@ export const fetchCurrentUser = async (
     return response.data.data.user;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
-    const isInvitationRequired =
-      error.response?.status === 403 &&
-      (error.response?.data?.message === "INVITATION_REQUIRED" ||
-        error.response?.data?.error === "INVITATION_REQUIRED");
-    if (isInvitationRequired) {
-      throw new Error("INVITATION_REQUIRED");
+    const status = error.response?.status;
+    if (status === 403 || status === 503) {
+      const code = error.response?.data?.code;
+      const msg =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "This account is not authorized to access simpluxeCRM.";
+      const authErr = new Error(String(msg));
+      (authErr as Error & { code?: string; status?: number }).code =
+        typeof code === "string" ? code : "UNAUTHORIZED_ACCOUNT";
+      (authErr as Error & { code?: string; status?: number }).status = status;
+      throw authErr;
     }
-    const isNeedsOnboarding =
-      error.response?.status === 403 &&
-      (error.response?.data?.message === "NEEDS_ONBOARDING" ||
-        error.response?.data?.error === "NEEDS_ONBOARDING" ||
-        error.response?.data === "NEEDS_ONBOARDING");
-    if (isNeedsOnboarding) {
-      throw new Error("NEEDS_ONBOARDING");
-    }
-    if (error.response?.status === 401) {
+    if (status === 401) {
       return null;
     }
     throw error instanceof Error

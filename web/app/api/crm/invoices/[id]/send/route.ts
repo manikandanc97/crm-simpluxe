@@ -52,6 +52,7 @@ export async function POST(
           metadata: {
             recipientEmail: body.recipientEmail ?? null,
             emailDeliverySkipped: true,
+            demoMode: ctx.isDemo,
           },
         },
       });
@@ -61,7 +62,9 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: "Invoice marked as sent (email queue skipped in serverless mode).",
+      message: ctx.isDemo
+        ? "Invoice marked as sent (outbound email is disabled in the demo workspace)."
+        : "Invoice marked as sent (email queue skipped in serverless mode).",
       data: result,
     });
   } catch (error) {
