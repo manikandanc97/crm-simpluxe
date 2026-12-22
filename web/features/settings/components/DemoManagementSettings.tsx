@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -373,19 +374,13 @@ export default function DemoManagementSettings() {
   if (!data?.configured || data?.notFound) {
     return (
       <CRMCard hoverable={false} className="space-y-6">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <UserPlus className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-semibold text-foreground">
-              Generate &amp; Create Demo Account
-            </h3>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {data?.notFound
-              ? "No active demo user was found in Supabase Auth. Generate credentials below to create an isolated demo account and populate meaningful sample CRM data."
-              : "Generate a demo login email and password below to create the isolated demo workspace and populate sample CRM data."}
-          </p>
-        </div>
+        <EmptyState
+          size="sm"
+          variant="onboarding"
+          icon={UserPlus}
+          title="No demo account configured"
+          description="Create a demo login below to provision an isolated workspace with sample CRM data."
+        />
 
         <Separator />
 

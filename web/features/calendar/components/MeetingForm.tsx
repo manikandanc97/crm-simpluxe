@@ -1,9 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
 import { Form } from "@/shared/ui/form";
 import { FormInput, FormDatePicker, FormTextarea } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
@@ -107,16 +107,12 @@ export const MeetingForm = ({
 
   if (!hasCrmRelation) {
     return (
-      <div className="p-4 mb-4 text-sm text-amber-800 rounded-lg bg-amber-50">
-        <p className="font-medium">No CRM Relation Found</p>
-        <p>This task or context is not linked to a Lead, Customer, or Deal. Please link a CRM record before scheduling a meeting.</p>
-        <div className="mt-4 flex justify-end">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            <X className="w-4 h-4" />
-            Close
-          </Button>
-        </div>
-      </div>
+      <EmptyState
+        size="sm"
+        title="No CRM record linked"
+        description="Link a lead, customer, or deal before scheduling a meeting."
+        secondaryAction={onCancel ? { label: "Close", onClick: onCancel } : undefined}
+      />
     );
   }
 

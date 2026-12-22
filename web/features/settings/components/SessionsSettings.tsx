@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import {
   Laptop,
@@ -239,9 +240,7 @@ export default function SessionsSettings() {
                 </div>
               ))
             ) : (
-              <div className="p-8 text-center text-xs text-muted-foreground font-medium border border-dashed rounded-xl">
-                No active session records found.
-              </div>
+              <EmptyState size="sm" title="No active sessions" />
             )}
           </div>
         )}

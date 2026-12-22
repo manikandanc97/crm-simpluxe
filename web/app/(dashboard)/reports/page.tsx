@@ -1,5 +1,8 @@
 "use client";
 
+import { EmptyState, PageEmptyState } from "@/shared/components/EmptyState";
+import { useDashboardData } from "@/shared/hooks/use-dashboard";
+import type { ReportsDataType } from "@/shared/types/report";
 import { useState, useMemo } from "react";
 import { escapeCsvValue, triggerBlobDownload } from "@/shared/utils/download";
 import { 
@@ -89,13 +92,29 @@ function getPeriodFilters(period: PeriodKey): { startDate?: string; endDate?: st
   return {};
 }
 
+function hasPeriodData(data: ReportsDataType): boolean {
+  return data.stats.some((stat) => {
+    const value = stat.valueAmount ?? Number.parseFloat(stat.value);
+    return Number.isFinite(value) && value !== 0;
+  }) ||
+    data.funnel.some((stage) => stage.count > 0) ||
+    data.leadSources.some((source) => source.value > 0) ||
+    data.salesActivities.some((activity) => activity.value > 0) ||
+    data.revenueChart.some((point) => point.total !== 0) ||
+    data.recentActivities.length > 0 || data.upcomingFollowUps.length > 0 ||
+    data.topCustomers.length > 0 || data.performance.some((member) => member.dealsClosed > 0 || member.revenueValue !== 0) || (data.revenueTarget?.target ?? 0) > 0;
+}
+
 const ReportsPage = () => {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("this_month");
   const [filters, setFilters] = useState<{ startDate?: string; endDate?: string; assignedToId?: string }>(
     () => getPeriodFilters("this_month")
   );
-  const { data, isLoading: loading, isPending, error, refetch, isFetching } = useReports(filters);
+  const { data, isLoading: loading, isPending, error, refetch } = useReports(filters);
+  const isPeriodEmpty = Boolean(data && !hasPeriodData(data));
+  const availability = useDashboardData("all", isPeriodEmpty);
+  const isWorkspaceEmpty = isPeriodEmpty && availability.data?.hasWorkspaceData === false;
   const { CurrencyIcon, formatCurrency } = useCurrency();
 
   // Handle date period selection
@@ -187,7 +206,7 @@ const ReportsPage = () => {
 
   const isInitialLoading = !data && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
-  if (isInitialLoading) {
+  if (isInitialLoading || (isPeriodEmpty && availability.isPending)) {
     return <ReportsSkeleton />;
   }
 
@@ -202,13 +221,13 @@ const ReportsPage = () => {
   }
 
   return (
-    <CRMPageContainer>
+    <CRMPageContainer fillContent={isPeriodEmpty}>
       {/* 1. Standard Page Header */}
       <CRMPageHeader
         title="Reports & Analytics"
         description="Comprehensive breakdown of your sales performance and team efficiency."
         icon={BarChart3}
-        rightContent={
+        rightContent={isWorkspaceEmpty ? undefined : (
           <div className="flex items-center gap-2">
             {/* Period Filter Dropdown */}
             <DropdownMenu>
@@ -241,9 +260,29 @@ const ReportsPage = () => {
               <span>Export</span>
             </Button>
           </div>
-        }
+        )}
       />
 
+      {isWorkspaceEmpty ? (
+        <PageEmptyState
+          icon={BarChart3}
+          title="No reporting data yet"
+          description="Sales, billing, and team activity will appear here as your workspace builds a record."
+        />
+      ) : isPeriodEmpty ? (
+        availability.isLoadingError ? (
+          <PageErrorState title="Could not check reporting history" onRetry={() => void availability.refetch()} />
+        ) : (
+          <EmptyState
+            variant="filter"
+            title="No report data for this period"
+            description="Choose a different date range to see available activity."
+            className="flex-1"
+            secondaryAction={selectedPeriod !== "all" ? { label: "Show All Time", onClick: () => handlePeriodSelect("all") } : undefined}
+          />
+        )
+      ) : (
+        <>
       {/* 2. Top 4 Metric Cards */}
       <CRMMetricsGrid cols={4} className="gap-4 sm:gap-5">
         {/* Card 1: Total Leads */}
@@ -298,7 +337,7 @@ const ReportsPage = () => {
       {/* 3. Main Row 2: Revenue Trend & Goal Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch min-w-0">
         <div className="lg:col-span-7 min-w-0 min-h-[350px] flex flex-col">
-          <RevenueChart data={data?.revenueChart || []} loading={isFetching} />
+          <RevenueChart data={data?.revenueChart || []} />
         </div>
         <div className="lg:col-span-5 min-w-0 min-h-[350px] flex flex-col">
           <RevenueTarget data={data?.revenueTarget ?? null} />
@@ -308,23 +347,23 @@ const ReportsPage = () => {
       {/* 4. Row 3: Lead Sources & Sales Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch min-w-0">
         <div className="min-w-0 min-h-[260px] h-full flex flex-col">
-          <LeadSourceChart data={data?.leadSources ?? []} loading={isFetching} />
+          <LeadSourceChart data={data?.leadSources ?? []} />
         </div>
         <div className="min-w-0 min-h-[260px] h-full flex flex-col">
-          <SalesActivities data={data?.salesActivities ?? []} loading={isFetching} />
+          <SalesActivities data={data?.salesActivities ?? []} />
         </div>
       </div>
 
       {/* 5. Row 4: Top Customers, Recent Activity, Upcoming Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
         <div className="min-h-[260px] flex flex-col">
-          <TopCustomers data={data?.topCustomers ?? []} loading={isFetching} />
+          <TopCustomers data={data?.topCustomers ?? []} />
         </div>
         <div className="min-h-[260px] flex flex-col">
-          <RecentActivities data={data?.recentActivities ?? []} loading={isFetching} />
+          <RecentActivities data={data?.recentActivities ?? []} />
         </div>
         <div className="min-h-[260px] flex flex-col">
-          <UpcomingFollowUps data={data?.upcomingFollowUps ?? []} loading={isFetching} />
+          <UpcomingFollowUps data={data?.upcomingFollowUps ?? []} />
         </div>
       </div>
 
@@ -333,6 +372,8 @@ const ReportsPage = () => {
         <PerformanceTable performance={data?.performance || []} />
       </div>
 
+        </>
+      )}
     </CRMPageContainer>
   );
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import { History } from "lucide-react";
 import { RecentActivityType } from "@/shared/types/report";
@@ -93,13 +94,7 @@ const RecentActivities = ({ data }: RecentActivitiesProps) => {
       iconClassName="text-purple-600"
     >
       {safeData.length === 0 ? (
-        <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4">
-          <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-2">
-            <History className="w-5 h-5 opacity-60" />
-          </div>
-          <p className="text-xs font-semibold text-foreground">No recent activity</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">CRM actions and timeline events will appear here</p>
-        </div>
+        <EmptyState size="sm" icon={History} title="No recent activity" />
       ) : (
         <div className="space-y-4">
           {safeData.slice(0, 5).map((activity, index) => (

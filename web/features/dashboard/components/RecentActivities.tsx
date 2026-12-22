@@ -107,11 +107,10 @@ const RecentActivities = () => {
                 animate={{ opacity: 1 }}
                 className="h-full min-h-[260px] flex flex-col"
               >
-                <EmptyState
+                <EmptyState size="sm"
                   icon={Filter}
                   title="No activities recorded"
                   description="No recent activity or events logged."
-                  className="border-none bg-transparent shadow-none"
                 />
               </m.div>
             )}

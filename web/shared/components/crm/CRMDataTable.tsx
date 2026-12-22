@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { cn } from "@/shared/lib/utils";
-import { EmptyState } from "@/shared/components/EmptyState";
+import { EmptyState, type EmptyStateAction } from "@/shared/components/EmptyState";
 import { DataTableColumnHeader, SortDirection } from "@/shared/components/DataTableColumnHeader";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AlertCircle, RefreshCw, type LucideIcon } from "lucide-react";
@@ -52,14 +52,12 @@ export interface CRMDataTableProps<T = unknown> {
   density?: TableDensity;
   emptyMessage?: string | React.ReactNode;
   emptyTitle?: string;
+  emptyPage?: boolean;
   emptyDescription?: string;
   emptyIcon?: LucideIcon;
-  emptyAction?: {
-    label: string;
-    onClick?: () => void;
-    href?: string;
-    icon?: LucideIcon;
-  };
+  emptyAction?: EmptyStateAction;
+  emptyCriteria?: "search" | "filter";
+  onResetEmptyCriteria?: () => void;
   hasPagination?: boolean;
   isLoading?: boolean;
   loadingRows?: number;
@@ -91,10 +89,13 @@ export function CRMDataTable<T = unknown>({
   rowClassName,
   density = "default",
   emptyMessage,
-  emptyTitle = "No data available",
-  emptyDescription = "There are no records matching your criteria.",
+  emptyTitle,
+  emptyPage = false,
+  emptyDescription,
   emptyIcon,
   emptyAction,
+  emptyCriteria,
+  onResetEmptyCriteria,
   hasPagination = true,
   isLoading = false,
   loadingRows = 5,
@@ -109,14 +110,20 @@ export function CRMDataTable<T = unknown>({
       if (React.isValidElement(emptyMessage)) {
         return emptyMessage;
       }
+      if (emptyPage) {
+        return <EmptyState size="sm" title="No records on this page" description="Go to a previous page to see available records." />;
+      }
       const title = typeof emptyMessage === "string" ? emptyMessage : emptyTitle;
       return (
         <EmptyState
-          icon={emptyIcon}
-          title={title}
-          description={emptyDescription}
-          action={emptyAction}
-          className="border-none bg-transparent shadow-none p-4 min-h-0"
+          size="sm"
+          variant={emptyCriteria}
+          icon={emptyCriteria ? undefined : emptyIcon}
+          title={emptyCriteria ? undefined : title}
+          description={emptyCriteria ? undefined : emptyDescription}
+          primaryAction={emptyCriteria && onResetEmptyCriteria
+            ? { label: emptyCriteria === "search" ? "Clear search and filters" : "Clear filters", onClick: onResetEmptyCriteria, variant: "outline" }
+            : emptyAction}
         />
       );
     };
@@ -186,7 +193,7 @@ export function CRMDataTable<T = unknown>({
                 ))}
               </TableRow>
             ))
-          ) : isError ? (
+          ) : isError && data.length === 0 ? (
             <TableRow className="hover:bg-transparent border-0">
               <TableCell colSpan={columns.length} className="p-8 text-center border-0">
                 <div className="flex flex-col items-center justify-center space-y-3 py-6">

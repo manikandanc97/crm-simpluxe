@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import { Crown, Users } from "lucide-react";
 import { TopCustomerType } from "@/shared/types/report";
@@ -25,13 +26,7 @@ const TopCustomers = ({ data }: TopCustomersProps) => {
       iconClassName="text-warning"
     >
       {safeData.length === 0 ? (
-        <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4">
-          <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-2">
-            <Users className="w-5 h-5 opacity-60" />
-          </div>
-          <p className="text-xs font-semibold text-foreground">No customers yet</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Win deals to see top revenue clients here</p>
-        </div>
+        <EmptyState size="sm" icon={Users} title="No customers in this period" />
       ) : (
         <div className="space-y-3">
           {safeData.slice(0, 5).map((customer, index) => (

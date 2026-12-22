@@ -28,7 +28,8 @@ interface CompaniesDataTableProps {
   onDeleteCompany: (company: CompanyItem) => void;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
-  onAddCompany: () => void;
+  emptyPage: boolean;
+  search: string;
 }
 
 const statusVariantMap: Record<string, StatusVariant> = {
@@ -51,6 +52,9 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
   onEditCompany,
   onDeleteCompany,
   hasActiveFilters,
+  emptyPage,
+  search,
+  onClearFilters,
 }) => {
   const isAllSelected =
     companies.length > 0 && companies.every((c) => selectedCompanyIds.includes(c.id));
@@ -257,13 +261,12 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
           selectedCompanyIds.includes(company.id) && "bg-primary/[0.04]"
         )
       }
+      emptyPage={emptyPage}
       emptyIcon={Building2}
-      emptyTitle={hasActiveFilters ? "No companies found" : "No companies yet"}
-      emptyDescription={
-        hasActiveFilters
-          ? "No companies match your current search or filter criteria."
-          : "Add your first B2B company account to start organizing your client relationships."
-      }
+      emptyTitle="No companies yet"
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={onClearFilters}
+      emptyDescription="Companies linked to your workspace appear here."
     />
   );
 };

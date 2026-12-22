@@ -226,18 +226,12 @@ export function ActivityTimeline({
       )}
 
       {filteredItems.length === 0 ? (
-        <div className="py-8 text-center space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground">
-            No activities recorded in this category
-          </p>
-          <button
-            type="button"
-            onClick={() => setActiveFilter("all")}
-            className="text-xs text-primary hover:underline font-semibold cursor-pointer"
-          >
-            Show all activities
-          </button>
-        </div>
+        <EmptyState
+          size="sm"
+          variant="filter"
+          title="No activity in this category"
+          secondaryAction={{ label: "Show all activities", onClick: () => setActiveFilter("all") }}
+        />
       ) : (
         <div className="relative space-y-6 pt-1">
           {/* Continuous Vertical Timeline Line */}

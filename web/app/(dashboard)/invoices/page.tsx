@@ -1,5 +1,8 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -50,6 +53,7 @@ const RecordPaymentModal = dynamic(
 );
 
 export default function InvoicesPage() {
+  const { hasPermission } = useAuth();
   const { formatCurrency } = useCurrency();
 
   // Modals state
@@ -72,6 +76,7 @@ export default function InvoicesPage() {
 
   // Data & list derivation hook
   const {
+    data,
     refetch,
     isInitialLoading,
     isError,
@@ -159,21 +164,30 @@ export default function InvoicesPage() {
     );
   }
 
+  const isEmpty = Boolean(!isInitialLoading && Array.isArray(data?.invoices) && data.invoices.length === 0);
+  const createAction = hasPermission(PERMISSIONS.INVOICES_CREATE)
+    ? { label: "Create Invoice", icon: Plus, onClick: () => setIsCreateModalOpen(true) }
+    : undefined;
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       {/* 1. Page Header */}
       <CRMPageHeader
         title="Invoices"
         description="Manage billing, tax breakdowns, track payments, and download PDF receipts."
         icon={Receipt}
-        primaryAction={{
-          label: "Create Invoice",
-          icon: Plus,
-          onClick: () => setIsCreateModalOpen(true),
-        }}
+        primaryAction={isEmpty ? undefined : createAction}
       />
 
       {/* 2. Main Card Container */}
+      {isEmpty ? (
+        <PageEmptyState
+          icon={Receipt}
+          title="No invoices yet"
+          description="Create an invoice to bill a customer and track payment."
+          primaryAction={createAction}
+        />
+      ) : (
       <CRMTableCard>
         {/* Canonical Toolbar */}
         <CRMToolbar
@@ -261,7 +275,9 @@ export default function InvoicesPage() {
           toggleSelectInvoice={toggleSelectInvoice}
           sortConfig={sortConfig}
           setSort={setSort}
+          emptyPage={currentPage > 1 && filteredInvoices.length > 0}
           hasActiveFilters={hasActiveFilters}
+          search={search}
           handleClearFilters={handleClearFilters}
           formatCurrency={formatCurrency}
           getInvoiceColor={getInvoiceColor}
@@ -287,10 +303,11 @@ export default function InvoicesPage() {
           pageSizeOptions={[10, 20, 50, 100]}
         />
       </CRMTableCard>
+      )}
 
       {/* Modals */}
       <CreateInvoiceModal
-        isOpen={isCreateModalOpen}
+        isOpen={isCreateModalOpen && Boolean(createAction)}
         onClose={() => {
           setIsCreateModalOpen(false);
           refetch();

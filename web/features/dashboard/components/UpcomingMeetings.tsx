@@ -38,12 +38,6 @@ export default function UpcomingMeetings() {
     window.open("https://zoom.us", "_blank");
   };
 
-  const handleSchedule = () => {
-    toast.info("Schedule Meeting", {
-      description: "Opening smart scheduling assistant...",
-    });
-    router.push('/calendar');
-  };
 
   const handleViewCalendar = () => {
     toast.info("Navigating to Calendar", {
@@ -91,12 +85,10 @@ export default function UpcomingMeetings() {
 
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">
           {!hasMeetings ? (
-            <EmptyState 
+            <EmptyState size="sm"
               icon={Calendar}
               title="No meetings scheduled"
-              description="No upcoming meetings scheduled."
-              action={{ label: "Schedule Meeting", onClick: handleSchedule }}
-              className="border-none bg-transparent shadow-none"
+              secondaryAction={{ label: "View calendar", href: "/calendar" }}
             />
           ) : (
             <div className="flex flex-col gap-3 overflow-y-auto custom-scrollbar">

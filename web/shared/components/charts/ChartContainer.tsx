@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useEffect, useState, useRef } from "react";
 import { cn } from "@/shared/lib/utils";
 import { ChartSkeleton, ChartSkeletonType } from "@/shared/components/skeletons";
@@ -111,9 +112,7 @@ export const ChartContainer = ({
           <ChartSkeleton height="100%" type={skeletonType} />
         </div>
       ) : !hasData ? (
-        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground bg-muted/5 rounded-xl border border-dashed border-border/50">
-          <p className="text-sm font-medium italic">{emptyMessage}</p>
-        </div>
+        <EmptyState size="sm" title={emptyMessage} className="absolute inset-0" />
       ) : (
         <div className="absolute inset-0 w-full h-full min-w-0">
           {typeof children === "function"

@@ -85,6 +85,9 @@ interface ProjectsDataTableProps {
   onView: (project: ProjectRecord) => void;
   onDelete: (project: ProjectRecord) => void;
   hasActiveFilters: boolean;
+  emptyPage: boolean;
+  search: string;
+  onClearFilters: () => void;
 }
 
 export function ProjectsDataTable({
@@ -100,6 +103,9 @@ export function ProjectsDataTable({
   onView,
   onDelete,
   hasActiveFilters,
+  emptyPage,
+  search,
+  onClearFilters,
 }: ProjectsDataTableProps) {
   const { formatCurrency } = useCurrency();
 
@@ -368,13 +374,12 @@ export function ProjectsDataTable({
       onRowClick={onView}
       hasPagination={false}
       rowClassName={() => "group h-16 hover:bg-muted/30 transition-colors"}
+      emptyPage={emptyPage}
       emptyIcon={FolderKanban}
-      emptyTitle={hasActiveFilters ? "No projects found" : "No projects yet"}
-      emptyDescription={
-        hasActiveFilters
-          ? "No projects match your current search or filter criteria."
-          : "Projects are automatically created when a deal is marked WON, or you can create one manually."
-      }
+      emptyTitle="No projects yet"
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={onClearFilters}
+      emptyDescription="Projects created from won deals or added manually appear here."
     />
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { Clock, Check, Plus, Save } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -236,19 +237,11 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
             </TabsContent>
 
             <TabsContent value="activities" className="p-6">
-              <div className="flex flex-col items-center justify-center text-center py-12 border-2 border-dashed border-border/80 rounded-xl bg-muted/20">
-                <Clock className="w-8 h-8 text-muted-foreground/70 mb-3" />
-                <p className="text-sm font-semibold text-foreground">No recent activities</p>
-                <p className="text-xs text-muted-foreground mt-1">Activities will appear here once logged.</p>
-              </div>
+              <EmptyState size="sm" title="No recent activity" />
             </TabsContent>
 
             <TabsContent value="tasks" className="p-6">
-              <div className="flex flex-col items-center justify-center text-center py-12 border-2 border-dashed border-border/80 rounded-xl bg-muted/20">
-                <Check className="w-8 h-8 text-muted-foreground/70 mb-3" />
-                <p className="text-sm font-semibold text-foreground">No tasks scheduled</p>
-                <p className="text-xs text-muted-foreground mt-1">Scheduled tasks for this deal will be listed here.</p>
-              </div>
+              <EmptyState size="sm" title="No tasks scheduled" />
             </TabsContent>
 
             <TabsContent value="notes" className="p-6">

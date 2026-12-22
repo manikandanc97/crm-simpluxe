@@ -1,5 +1,6 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -30,7 +31,7 @@ import {
 } from "@/shared/hooks/use-dashboard";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { EmptyState } from "@/shared/components/EmptyState";
+import { EmptyState, PageEmptyState } from "@/shared/components/EmptyState";
 import { playEnterpriseNotificationChime } from "@/shared/lib/notifications/sound-chime";
 import { toast } from "sonner";
 import { ApiNotification } from "@/shared/types/dashboard-widgets";
@@ -68,7 +69,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 export default function NotificationsPage() {
   const router = useRouter();
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
-  const { data, isLoading, isPending, refetch, isRefetching } = useNotifications();
+  const { data, isLoading, isPending, isError, refetch, isRefetching } = useNotifications();
   const markReadMutation = useMarkNotificationRead();
   const markAllReadMutation = useMarkAllNotificationsRead();
   const deleteMutation = useDeleteNotification();
@@ -153,8 +154,10 @@ export default function NotificationsPage() {
     return <AppIcon name="notifications" icon={Bell} size={16} className="text-primary" />;
   };
 
+  const isEmpty = !isError && Array.isArray(data?.notifications) && data.notifications.length === 0;
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div>
@@ -174,6 +177,7 @@ export default function NotificationsPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          {!isEmpty && (<>
           <Button
             variant="outline"
             size="sm"
@@ -198,6 +202,7 @@ export default function NotificationsPage() {
             Chime Test
           </Button>
 
+          </>)}
           <Button
             variant="outline"
             size="sm"
@@ -210,6 +215,14 @@ export default function NotificationsPage() {
         </div>
       </div>
 
+      {isEmpty ? (
+        <PageEmptyState
+          icon={Bell}
+          title="All caught up"
+          description="New workspace notifications will appear here."
+        />
+      ) : (
+        <>
       {/* Control Bar: Filters & Search */}
       <CRMCard className="p-3 sm:p-4 shrink-0 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -302,6 +315,8 @@ export default function NotificationsPage() {
                 </div>
               ))}
             </div>
+          ) : isError && !data ? (
+            <PageErrorState title="Could not load notifications" onRetry={() => void refetch()} />
           ) : filteredNotifications.length > 0 ? (
             <AnimatePresence initial={false}>
               {filteredNotifications.map((n) => (
@@ -388,19 +403,20 @@ export default function NotificationsPage() {
             </AnimatePresence>
           ) : (
             <EmptyState
-              icon={Bell}
-              title="No notifications found"
-              description={
-                searchQuery
-                  ? "No matching alerts match your search query."
-                  : "You are all caught up! No notifications in this category."
-              }
-              size="default"
-              className="py-16 border-none bg-transparent shadow-none"
+              variant={searchQuery.trim() ? "search" : activeTab !== "all" ? "filter" : "records"}
+              icon={!searchQuery.trim() && activeTab === "all" ? Bell : undefined}
+              title={!searchQuery.trim() && activeTab === "all" ? "All caught up" : undefined}
+              primaryAction={searchQuery.trim()
+                ? { label: "Clear search", onClick: () => setSearchQuery(""), variant: "outline" }
+                : activeTab !== "all"
+                  ? { label: "Show all notifications", onClick: () => setActiveTab("all"), variant: "outline" }
+                  : undefined}
             />
           )}
         </div>
       </CRMCard>
+        </>
+      )}
     </CRMPageContainer>
   );
 }

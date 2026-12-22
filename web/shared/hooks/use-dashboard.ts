@@ -14,14 +14,14 @@ import {
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 
-export function useDashboardData(timeframeProp?: string) {
+export function useDashboardData(timeframeProp?: string, enabled = true) {
   const storeTimeframe = useCRMStore((state) => state.activeTimeframe);
   const timeframe = timeframeProp || storeTimeframe;
   const { isAuthenticated, isHydrated, user } = useAuth();
   return useQuery({
     queryKey: ["dashboardData", user?.tenantId ?? "anon", user?.id ?? "anon", timeframe],
     queryFn: () => fetchDashboardData(timeframe),
-    enabled: isHydrated && isAuthenticated,
+    enabled: enabled && isHydrated && isAuthenticated,
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 10 * 60 * 1000,
     retry: 1,

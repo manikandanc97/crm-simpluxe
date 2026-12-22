@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Command as CommandIcon, Search, User, Building, CheckSquare, KanbanSquare, Loader2, X } from "lucide-react";
@@ -19,8 +20,9 @@ export default function GlobalSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   
-  const { data: searchResults, isFetching } = useGlobalSearch(debouncedQuery);
-  const results = searchResults || [];
+  const { data: searchResults, isFetching, isPending, isError } = useGlobalSearch(debouncedQuery);
+  const waitingForQuery = query.trim() !== debouncedQuery.trim();
+  const results = waitingForQuery ? [] : searchResults || [];
 
   // Handle Debounce
   useEffect(() => {
@@ -147,9 +149,9 @@ export default function GlobalSearch() {
       )}
 
       {/* Dropdown Results */}
-      {isOpen && query && (
+      {isOpen && query.trim().length >= 2 && (
         <div className="absolute top-[42px] left-0 w-full bg-popover border border-border shadow-md rounded-lg overflow-hidden z-50 p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
-          {isFetching && results.length === 0 ? (
+          {(waitingForQuery || isPending) ? (
             <div className="space-y-1 p-2">
               <div className="h-4 w-16 bg-muted/50 rounded animate-pulse mb-2" />
               {[1, 2, 3, 4].map((i) => (
@@ -212,13 +214,9 @@ export default function GlobalSearch() {
               })}
             </div>
           ) : (
-            !isFetching && query.length >= 2 && (
-              <div className="p-6 text-center flex flex-col items-center justify-center">
-                <Search className="w-8 h-8 text-muted-foreground/30 mb-3" />
-                <p className="text-sm font-semibold text-foreground">No matching records found.</p>
-                <p className="text-xs text-muted-foreground mt-1">Try searching with a different keyword</p>
-              </div>
-            )
+            isError && !searchResults ? (
+              <p className="p-4 text-center text-xs text-destructive" role="alert">Search is temporarily unavailable.</p>
+            ) : <EmptyState size="sm" variant="search" />
           )}
         </div>
       )}

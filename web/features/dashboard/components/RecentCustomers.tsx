@@ -1,5 +1,7 @@
 "use client";
 
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -14,6 +16,7 @@ import React, { useMemo } from "react";
 import { CustomerType, CustomersDataType } from "@/shared/types/customer";
 
 export default function RecentCustomers({ data: initialData }: { data?: CustomersDataType }) {
+  const { hasPermission } = useAuth();
   const router = useRouter();
   const { data: fetchedData, isLoading } = useCustomers();
   const data = initialData ?? fetchedData;
@@ -60,12 +63,11 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
           {recentCustomers.length === 0 && !isLoading ? (
-            <EmptyState
+            <EmptyState size="sm"
               icon={Users}
               title="No customers yet"
               description="Start converting leads into customers."
-              action={{ label: "Add Customer", onClick: () => router.push("/contacts?type=customer&new=true") }}
-              className="border-none bg-transparent shadow-none"
+              primaryAction={hasPermission(PERMISSIONS.CUSTOMERS_CREATE) ? { label: "Add customer", href: "/contacts?type=customer&new=true" } : undefined}
             />
           ) : (
             <div className="space-y-3">

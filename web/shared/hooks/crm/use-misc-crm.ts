@@ -39,6 +39,9 @@ export function useCreateMeeting() {
     mutationFn: (data: ReturnType<typeof JSON.parse>) => createMeeting(data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
+      queryClient.invalidateQueries({ queryKey: ["calendar"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       if (variables.taskId) {
         queryClient.invalidateQueries({ queryKey: ["tasks"] });
         queryClient.invalidateQueries({ queryKey: ["task", variables.taskId] });

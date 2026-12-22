@@ -65,6 +65,8 @@ export interface TasksDataTableProps {
   sortConfig: TaskSortConfig | null;
   setSort: (key: string, dir: "asc" | "desc" | null) => void;
   hasActiveFilters: boolean;
+  emptyPage: boolean;
+  search: string;
   handleClearFilters: () => void;
   isTaskOverdue: (task: TaskType) => boolean;
   formatDate: (dateStr?: string | null) => { date: string; time: string };
@@ -88,6 +90,9 @@ export function TasksDataTable({
   sortConfig,
   setSort,
   hasActiveFilters,
+  emptyPage,
+  search,
+  handleClearFilters,
   isTaskOverdue,
   formatDate,
   getTaskColor,
@@ -427,13 +432,12 @@ export function TasksDataTable({
           selectedTaskIds.includes(task.id) && "bg-primary/[0.04]"
         )
       }
+      emptyPage={emptyPage}
       emptyIcon={CheckSquare}
-      emptyTitle={hasActiveFilters ? "No tasks found" : "No tasks yet"}
-      emptyDescription={
-        hasActiveFilters
-          ? "No tasks match your current search or filter criteria."
-          : "Create your first task to start tracking your team's work."
-      }
+      emptyTitle="No tasks yet"
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={handleClearFilters}
+      emptyDescription="Tasks assigned to you or your team appear here."
     />
   );
 }

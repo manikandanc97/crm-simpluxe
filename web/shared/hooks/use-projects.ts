@@ -174,6 +174,7 @@ export function useCreateProject() {
     mutationFn: (payload: CreateProjectPayload) => createProject(payload),
     onSuccess: (created) => {
       invalidateProjectScope(queryClient, created.id);
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       toast.success("Project created successfully");
     },
     onError: (error: unknown) => {
@@ -203,6 +204,7 @@ export function useDeleteProject() {
     onSuccess: (_, projectId) => {
       queryClient.invalidateQueries({ queryKey: projectQueryKeys.lists() });
       queryClient.removeQueries({ queryKey: projectQueryKeys.detail(projectId) });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       toast.success("Project deleted");
     },
     onError: (error: unknown) => {

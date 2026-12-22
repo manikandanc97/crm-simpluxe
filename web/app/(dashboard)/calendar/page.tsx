@@ -1,5 +1,10 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
+import { CalendarDays } from "lucide-react";
+import { CRMPageHeader } from "@/shared/components/crm/CRMPageHeader";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, addDays, subDays } from "date-fns";
@@ -21,6 +26,11 @@ import {
   type CalendarEventRecord,
 } from "@/features/calendar/hooks/use-calendar-events";
 
+const allTimeStart = "0001-01-01T00:00:00.000Z";
+const allTimeEnd = "9999-12-31T23:59:59.999Z";
+
+const defaultFilters: CalendarFilters = { meetings: true, calls: true, tasks: true, leaves: true };
+
 type ViewType = "month" | "week" | "day" | "agenda";
 
 export default function CalendarPage() {
@@ -28,7 +38,7 @@ export default function CalendarPage() {
   const [view, setView] = useState<ViewType>("month");
   const [selectedEvent, setSelectedEvent] = useState<CalendarEventRecord | null>(null);
   const [hasOpenedEventModal, setHasOpenedEventModal] = useState(false);
-  const [filters, setFilters] = useState<CalendarFilters>({ meetings: true, calls: true, tasks: true, leaves: true });
+  const [filters, setFilters] = useState<CalendarFilters>(defaultFilters);
 
   if (selectedEvent && !hasOpenedEventModal) {
     setHasOpenedEventModal(true);
@@ -49,7 +59,11 @@ export default function CalendarPage() {
     return { startIso: start.toISOString(), endIso: end.toISOString() };
   }, [currentDate, view]);
 
-  const { data: events = [], isLoading: loading } = useCalendarEvents(startIso, endIso);
+  const { data = [], isPending, isSuccess, isPlaceholderData, isError, refetch } = useCalendarEvents(startIso, endIso);
+  const events = data;
+  const needsAvailability = isSuccess && !isPlaceholderData && events.length === 0;
+  const availability = useCalendarEvents(allTimeStart, allTimeEnd, needsAvailability);
+  const isEmpty = needsAvailability && availability.isSuccess && availability.data.length === 0;
   const { mutateAsync: deleteEvent } = useDeleteCalendarEvent();
 
   const filteredEvents = useMemo(() => {
@@ -87,8 +101,21 @@ export default function CalendarPage() {
     }
   };
 
-  if (loading && events.length === 0) {
+  if (isPending || (needsAvailability && availability.isPending)) {
     return <CalendarSkeleton />;
+  }
+
+  if (isEmpty) {
+    return (
+      <CRMPageContainer fillContent>
+        <CRMPageHeader title="Calendar" description="View scheduled meetings, calls, and tasks." icon={CalendarDays} />
+        <PageEmptyState
+          icon={CalendarDays}
+          title="No calendar events yet"
+          description="Scheduled meetings, calls, and tasks with due dates will appear here."
+        />
+      </CRMPageContainer>
+    );
   }
 
   return (
@@ -117,14 +144,24 @@ export default function CalendarPage() {
             counts={filterCounts}
           />
 
-          <CalendarGrid
-            events={filteredEvents}
-            currentDate={currentDate}
-            view={view}
-            onEventClick={setSelectedEvent}
-            onViewChange={(v) => setView(v)}
-            onNewEvent={() => toast.info("Event creation coming soon!")}
-          />
+          {isError && !events.length ? (
+            <PageErrorState title="Could not load calendar events" onRetry={() => void refetch()} />
+          ) : needsAvailability && availability.isLoadingError ? (
+            <PageErrorState title="Could not check calendar history" onRetry={() => void availability.refetch()} />
+          ) : isPlaceholderData && filteredEvents.length === 0 ? (
+            <Skeleton className="h-64 w-full" role="status" aria-label="Loading calendar events" />
+          ) : (
+            <CalendarGrid
+              events={filteredEvents}
+              currentDate={currentDate}
+              view={view}
+              onEventClick={setSelectedEvent}
+              onViewChange={(v) => setView(v)}
+              onClearFilters={Object.values(filters).some((enabled) => !enabled)
+                ? () => setFilters(defaultFilters)
+                : undefined}
+            />
+          )}
         </div>
       </div>
       {hasOpenedEventModal && (

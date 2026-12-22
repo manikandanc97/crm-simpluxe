@@ -1,5 +1,8 @@
 "use client";
 
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PageEmptyState } from "@/shared/components/EmptyState";
 import { useState } from "react";
 import {
   CheckSquare,
@@ -56,6 +59,7 @@ const TaskDetailsModal = dynamic(
 
 export default function TasksPage() {
   // Modals state
+  const { hasPermission } = useAuth();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskType | null>(null);
   const [taskToEdit, setTaskToEdit] = useState<TaskType | null>(null);
@@ -76,6 +80,7 @@ export default function TasksPage() {
 
   // Data, filtering, sorting, pagination, and export
   const {
+    data,
     isInitialLoading,
     isError,
     refetch,
@@ -198,21 +203,30 @@ export default function TasksPage() {
     );
   }
 
+  const isEmpty = !isInitialLoading && !hasActiveFilters && data?.pagination?.total === 0;
+  const createAction = hasPermission(PERMISSIONS.TASKS_CREATE)
+    ? { label: "Create Task", icon: Plus, onClick: () => setIsAddModalOpen(true) }
+    : undefined;
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       {/* 1. Page Header */}
       <CRMPageHeader
         title="Tasks"
         description="Organize your workflow, track productivity, and collaborate with your team."
         icon={CheckSquare}
-        primaryAction={{
-          label: "Create Task",
-          icon: Plus,
-          onClick: () => setIsAddModalOpen(true),
-        }}
+        primaryAction={isEmpty ? undefined : createAction}
       />
 
       {/* 2. Main Card Container */}
+      {isEmpty ? (
+        <PageEmptyState
+          icon={CheckSquare}
+          title="No tasks yet"
+          description="Tasks you create or receive will appear here."
+          primaryAction={createAction}
+        />
+      ) : (
       <CRMTableCard>
         {/* Toolbar — search, filters, density, bulk actions, export */}
         <CRMToolbar
@@ -320,7 +334,9 @@ export default function TasksPage() {
           setSelectedTaskIds={setSelectedTaskIds}
           sortConfig={sortConfig}
           setSort={setSort}
+          emptyPage={currentPage > 1 && (data?.pagination?.total ?? 0) > 0}
           hasActiveFilters={hasActiveFilters}
+          search={search}
           handleClearFilters={handleClearFilters}
           isTaskOverdue={isTaskOverdue}
           formatDate={formatDate}
@@ -339,7 +355,7 @@ export default function TasksPage() {
         <CRMPagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={filteredTasks.length}
+          totalItems={data?.pagination?.total ?? filteredTasks.length}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
           onRowsPerPageChange={(rows) => {
@@ -350,6 +366,7 @@ export default function TasksPage() {
           pageSizeOptions={[10, 20, 50, 100]}
         />
       </CRMTableCard>
+      )}
 
       {/* Delete Confirmation — single task */}
       <CRMDeleteDialog
@@ -383,7 +400,7 @@ export default function TasksPage() {
       {/* Task Modal (Create & Edit) */}
       <TaskModal
         task={taskToEdit}
-        isOpen={isAddModalOpen || !!taskToEdit}
+        isOpen={Boolean(taskToEdit) || (isAddModalOpen && Boolean(createAction))}
         onClose={() => {
           setIsAddModalOpen(false);
           setTaskToEdit(null);

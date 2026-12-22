@@ -101,6 +101,7 @@ export function useCreateCompany() {
     mutationFn: (data: Record<string, unknown>) => createCompany(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       toast.success("Company created successfully");
     },
     onError: (error: Error) => {

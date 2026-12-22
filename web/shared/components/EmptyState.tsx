@@ -1,385 +1,112 @@
-"use client";
-
-import * as React from "react";
 import Link from "next/link";
-import {
-  LucideIcon,
-  Inbox,
-  Users,
-  UserCheck,
-  Building2,
-  Handshake,
-  CheckSquare,
-  CalendarDays,
-  FileText,
-  Receipt,
-  Package,
-  FolderOpen,
-  Plus,
-  Upload,
-  Sparkles,
-  BarChart3,
-  BrainCircuit,
-} from "lucide-react";
-import { Button } from "@/shared/ui/button";
+import { Filter, Inbox, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Button, type ButtonProps } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
-import { AppIcon } from "@/shared/components/icons/app-icon";
 
-export type CRMModuleType =
-  | "leads"
-  | "customers"
-  | "companies"
-  | "deals"
-  | "tasks"
-  | "meetings"
-  | "quotations"
-  | "invoices"
-  | "products"
-  | "documents"
-  | "reports"
-  | "analytics";
+export type EmptyStateVariant = "records" | "search" | "filter" | "onboarding";
 
-export interface EmptyStateAction {
+type ActionTarget = { href: string; onClick?: never } | { onClick: () => void; href?: never };
+
+export type EmptyStateAction = ActionTarget & {
   label: string;
-  onClick?: () => void;
-  href?: string;
   icon?: LucideIcon;
-  variant?: "default" | "outline" | "secondary" | "ghost" | "link";
-  className?: string;
+  variant?: ButtonProps["variant"];
   disabled?: boolean;
-}
+};
 
-export interface EmptyStateProps {
-  module?: CRMModuleType;
-  icon?: LucideIcon;
+interface EmptyStateProps {
   title?: string;
   description?: string;
-  badge?: string;
-  guidanceItems?: unknown[];
-  action?: EmptyStateAction;
+  icon?: LucideIcon;
+  variant?: EmptyStateVariant;
+  size?: "inline" | "sm" | "default" | "lg";
   primaryAction?: EmptyStateAction;
   secondaryAction?: EmptyStateAction;
-  size?: "default" | "sm" | "lg";
   className?: string;
-  children?: React.ReactNode;
+  pageLevel?: boolean;
 }
 
-export const MODULE_PRESETS: Record<
-  CRMModuleType,
-  {
-    icon: LucideIcon;
-    title: string;
-    description: string;
-    defaultPrimaryLabel: string;
-    defaultPrimaryIcon?: LucideIcon;
-    defaultSecondaryLabel?: string;
-    defaultSecondaryIcon?: LucideIcon;
-  }
-> = {
-  leads: {
-    icon: Users,
-    title: "No leads found",
-    description:
-      "Capture and manage prospective customers in one central pipeline.",
-    defaultPrimaryLabel: "Create Lead",
-    defaultPrimaryIcon: Plus,
-    defaultSecondaryLabel: "Import Data",
-    defaultSecondaryIcon: Upload,
-  },
-  customers: {
-    icon: UserCheck,
-    title: "No customers found",
-    description:
-      "Manage customer accounts and communication history in one unified view.",
-    defaultPrimaryLabel: "Add Customer",
-    defaultPrimaryIcon: Plus,
-    defaultSecondaryLabel: "Import Customers",
-    defaultSecondaryIcon: Upload,
-  },
-  companies: {
-    icon: Building2,
-    title: "No companies found",
-    description:
-      "Organize enterprise accounts, hierarchy, and business accounts.",
-    defaultPrimaryLabel: "Add Company",
-    defaultPrimaryIcon: Plus,
-    defaultSecondaryLabel: "Import Companies",
-    defaultSecondaryIcon: Upload,
-  },
-  deals: {
-    icon: Handshake,
-    title: "No deals found",
-    description:
-      "Track your sales pipeline from initial proposal to closed won.",
-    defaultPrimaryLabel: "Create Deal",
-    defaultPrimaryIcon: Plus,
-    defaultSecondaryLabel: "Import Deals",
-    defaultSecondaryIcon: Upload,
-  },
-  tasks: {
-    icon: CheckSquare,
-    title: "No tasks found",
-    description:
-      "Stay on top of follow-ups, calls, and team deliverables.",
-    defaultPrimaryLabel: "Create Task",
-    defaultPrimaryIcon: Plus,
-  },
-  meetings: {
-    icon: CalendarDays,
-    title: "No meetings scheduled",
-    description:
-      "Schedule discovery calls, product demos, and client meetings.",
-    defaultPrimaryLabel: "Schedule Meeting",
-    defaultPrimaryIcon: Plus,
-  },
-  quotations: {
-    icon: FileText,
-    title: "No quotations created",
-    description:
-      "Generate and send professional proposals to your clients.",
-    defaultPrimaryLabel: "Create Quote",
-    defaultPrimaryIcon: Plus,
-  },
-  invoices: {
-    icon: Receipt,
-    title: "No invoices generated",
-    description:
-      "Manage client billing and track payments in real time.",
-    defaultPrimaryLabel: "Create Invoice",
-    defaultPrimaryIcon: Plus,
-  },
-  products: {
-    icon: Package,
-    title: "No products added",
-    description:
-      "Build your product catalog to speed up pricing and proposals.",
-    defaultPrimaryLabel: "Add Product",
-    defaultPrimaryIcon: Plus,
-  },
-  documents: {
-    icon: FolderOpen,
-    title: "No documents uploaded",
-    description:
-      "Store client contracts, proposals, and legal agreements securely.",
-    defaultPrimaryLabel: "Upload Document",
-    defaultPrimaryIcon: Plus,
-  },
-  reports: {
-    icon: BarChart3,
-    title: "No reports generated",
-    description: "Build custom reports to analyze sales velocity and team metrics.",
-    defaultPrimaryLabel: "Create Report",
-    defaultPrimaryIcon: Plus,
-  },
-  analytics: {
-    icon: BrainCircuit,
-    title: "No analytics available",
-    description:
-      "Enable analytics integration to see real-time pipeline performance.",
-    defaultPrimaryLabel: "Configure Analytics",
-    defaultPrimaryIcon: Sparkles,
-  },
+const variants = {
+  records: { icon: Inbox, title: "No records yet", description: undefined },
+  search: { icon: Search, title: "No search results", description: "Try a different search term." },
+  filter: { icon: Filter, title: "No matching results", description: "Adjust your filters to see more results." },
+  onboarding: { icon: Sparkles, title: "Get started", description: undefined },
+};
+
+const sizes = {
+  inline: "gap-1 px-2 py-3",
+  sm: "gap-2 px-4 py-5",
+  default: "gap-3 px-4 py-8 sm:px-6",
+  lg: "gap-3 px-4 py-10 sm:px-8 sm:py-12",
 };
 
 function EmptyStateButton({
-  action: act,
-  isPrimary,
-  size,
+  action,
+  variant,
 }: {
   action: EmptyStateAction;
-  isPrimary: boolean;
-  size: "default" | "sm" | "lg";
+  variant: ButtonProps["variant"];
 }) {
-  const IconComp = act.icon;
-  const isSmall = size === "sm";
-  const isLarge = size === "lg";
+  const Icon = action.icon;
+  const content = <>{Icon && <Icon aria-hidden="true" />}{action.label}</>;
+  const buttonVariant = action.variant ?? variant;
 
-  const variant = act.variant || (isPrimary ? "default" : "outline");
-
-  const sizeClass = isSmall
-    ? "h-7 px-3 text-xs rounded-md min-w-24"
-    : isLarge
-    ? "h-10 px-4 text-sm rounded-md min-w-32"
-    : "h-9 px-3.5 text-xs font-semibold rounded-md min-w-28";
-
-  const btnContent = (
-    <>
-      {IconComp && (
-        <AppIcon
-          name={act.label}
-          icon={IconComp}
-          size={isSmall ? 13 : 15}
-          className={isSmall ? "w-3 h-3 mr-1.5 shrink-0" : "w-3.5 h-3.5 mr-1.5 shrink-0"}
-          aria-hidden="true"
-        />
-      )}
-      <span>{act.label}</span>
-    </>
-  );
-
-  if (act.href) {
+  if (action.href && !action.disabled) {
     return (
-      <Button
-        key={act.label}
-        asChild
-        variant={variant}
-        disabled={act.disabled}
-        className={cn(
-          "font-semibold",
-          isPrimary
-            ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-            : "hover:bg-muted/80 border-border text-foreground",
-          sizeClass,
-          act.className
-        )}
-      >
-        <Link href={act.href}>{btnContent}</Link>
+      <Button asChild size="sm" variant={buttonVariant}>
+        <Link href={action.href}>{content}</Link>
       </Button>
     );
   }
 
   return (
-    <Button
-      key={act.label}
-      onClick={act.onClick}
-      variant={variant}
-      disabled={act.disabled}
-      className={cn(
-        "font-semibold",
-        isPrimary
-          ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-          : "hover:bg-muted/80 border-border text-foreground",
-        sizeClass,
-        act.className
-      )}
-    >
-      {btnContent}
+    <Button type="button" size="sm" variant={buttonVariant} onClick={action.onClick} disabled={action.disabled}>
+      {content}
     </Button>
   );
 }
 
 export function EmptyState({
-  module,
-  icon: customIcon,
-  title: customTitle,
-  description: customDescription,
-  badge,
-  action,
+  variant = "records",
+  title = variants[variant].title,
+  description = variants[variant].description,
+  icon: Icon = variants[variant].icon,
+  size = "default",
   primaryAction,
   secondaryAction,
-  size = "default",
   className,
-  children,
+  pageLevel = false,
 }: EmptyStateProps) {
-  const preset = module ? MODULE_PRESETS[module] : undefined;
-
-  const Icon: LucideIcon = customIcon || preset?.icon || Inbox;
-  const title = customTitle || preset?.title || "No records found";
-  const description =
-    customDescription ||
-    preset?.description ||
-    "There are currently no items to display in this view.";
-
-  // Normalize primary action (do not render dead fallback button when no handler/href is provided)
-  const resolvedPrimary: EmptyStateAction | undefined =
-    action || primaryAction
-      ? {
-          label: (action || primaryAction)!.label,
-          onClick: (action || primaryAction)!.onClick,
-          href: (action || primaryAction)!.href,
-          icon:
-            (action || primaryAction)!.icon ||
-            (!action && !primaryAction?.icon ? preset?.defaultPrimaryIcon : undefined),
-          variant: (action || primaryAction)!.variant || "default",
-          className: (action || primaryAction)!.className,
-          disabled: (action || primaryAction)!.disabled,
-        }
-      : undefined;
-
-  const resolvedSecondary: EmptyStateAction | undefined = secondaryAction
-    ? {
-        label: secondaryAction.label,
-        onClick: secondaryAction.onClick,
-        href: secondaryAction.href,
-        icon: secondaryAction.icon || preset?.defaultSecondaryIcon,
-        variant: secondaryAction.variant || "outline",
-        className: secondaryAction.className,
-        disabled: secondaryAction.disabled,
-      }
-    : undefined;
-
-  const isSmall = size === "sm";
-  const isLarge = size === "lg";
-  const hasActions = Boolean(resolvedPrimary || resolvedSecondary || children);
-
   return (
-    <div
-      className={cn(
-        "relative w-full rounded-xl border border-dashed border-border bg-muted/20 select-none flex flex-col items-center justify-center text-center",
-        isSmall
-          ? "p-4 min-h-[140px]"
-          : isLarge
-          ? "flex-1 h-full p-8 min-h-[280px]"
-          : "flex-1 h-full p-5 sm:p-6 min-h-[180px]",
-        className
-      )}
-      role="region"
-      aria-label={title}
-    >
-      <div className="max-w-md mx-auto flex flex-col items-center my-auto">
-        {/* Icon */}
-        <div
+    <div className={cn("flex w-full min-w-0 flex-col items-center justify-center text-center", sizes[size], className)}>
+      <div role="status" className="flex min-w-0 max-w-sm flex-col items-center gap-1">
+        <Icon
+          aria-hidden="true"
           className={cn(
-            "mb-3 flex items-center justify-center rounded-lg bg-muted border border-border/70 text-muted-foreground shrink-0",
-            isSmall ? "w-8 h-8" : isLarge ? "w-12 h-12" : "w-10 h-10"
+            "mb-1 shrink-0 text-muted-foreground",
+            size === "inline" ? "size-4" : "size-5",
+            size === "lg" && "size-6",
+            (pageLevel || variant === "onboarding") && "text-primary"
           )}
-        >
-          <AppIcon
-            name={module || title}
-            icon={Icon}
-            size={isSmall ? 16 : isLarge ? 22 : 18}
-            className="text-muted-foreground"
-          />
-        </div>
-
-        {/* Badge */}
-        {badge && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 mb-2 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-primary/10 text-primary">
-            {badge}
-          </span>
-        )}
-
-        {/* Title */}
-        <h3
-          className={cn(
-            "font-semibold tracking-tight text-foreground",
-            isSmall ? "text-xs sm:text-sm" : isLarge ? "text-base sm:text-lg" : "text-sm sm:text-base"
-          )}
-        >
+        />
+        <p className={cn(pageLevel ? "font-medium text-foreground" : "font-semibold text-foreground", size === "inline" ? "text-xs" : "text-sm", size === "lg" && "sm:text-base")}>
           {title}
-        </h3>
-
-        {/* Description */}
-        {description && (
-          <p
-            className={cn(
-              "text-muted-foreground mt-1 leading-relaxed max-w-sm mx-auto",
-              isSmall ? "text-[11px] max-w-xs" : "text-xs sm:text-[13px]"
-            )}
-          >
-            {description}
-          </p>
-        )}
-
-        {/* Action Buttons */}
-        {hasActions && (
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-3.5 shrink-0">
-            {resolvedPrimary && <EmptyStateButton action={resolvedPrimary} isPrimary size={size} />}
-            {resolvedSecondary && <EmptyStateButton action={resolvedSecondary} isPrimary={false} size={size} />}
-            {children}
-          </div>
-        )}
+        </p>
+        {description && <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>}
       </div>
+      {(primaryAction || secondaryAction) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {primaryAction && <EmptyStateButton action={primaryAction} variant="default" />}
+          {secondaryAction && <EmptyStateButton action={secondaryAction} variant="outline" />}
+        </div>
+      )}
     </div>
   );
+}
+
+type PageEmptyStateProps = Pick<EmptyStateProps, "primaryAction" | "secondaryAction"> &
+  Required<Pick<EmptyStateProps, "title" | "description" | "icon">>;
+
+export function PageEmptyState(props: PageEmptyStateProps) {
+  return <EmptyState {...props} pageLevel size="lg" className="flex-1" />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { Plus, ChevronRight, Trash2, Paperclip, X } from "lucide-react";
 import { Input } from "@/shared/ui/input";
@@ -102,9 +103,7 @@ export function TaskChecklistTab({
             </div>
           ))}
           {checklistFields.length === 0 && (
-            <p className="text-xs text-muted-foreground italic text-center py-6">
-              No subtasks yet — add one above
-            </p>
+            <EmptyState size="inline" title="No subtasks yet" />
           )}
         </div>
       </div>

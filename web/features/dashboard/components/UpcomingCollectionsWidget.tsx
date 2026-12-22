@@ -57,11 +57,10 @@ export default function UpcomingCollectionsWidget() {
 
       <CardContent className="px-6 pb-6 pt-0 flex-1 flex flex-col justify-center">
         {rows.length === 0 ? (
-          <EmptyState
+          <EmptyState size="sm"
             icon={CalendarClock}
             title="No scheduled collections"
             description="No outstanding scheduled collections."
-            className="border-none bg-transparent shadow-none"
           />
         ) : (
           <div className="space-y-2">

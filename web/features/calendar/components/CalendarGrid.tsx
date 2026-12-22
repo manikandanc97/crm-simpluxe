@@ -6,7 +6,7 @@ import {
   endOfWeek, isSameMonth, isSameDay, parseISO
 } from "date-fns";
 import { CalendarDays, Clock } from "lucide-react";
-import { EmptyState } from "./EmptyState";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
@@ -16,7 +16,7 @@ interface CalendarGridProps {
   view: "month" | "week" | "day" | "agenda";
   onEventClick: (event: ReturnType<typeof JSON.parse>) => void;
   onViewChange?: (view: "month") => void;
-  onNewEvent: () => void;
+  onClearFilters?: () => void;
 }
 
 const CHIP: Record<string, string> = {
@@ -41,7 +41,7 @@ const DOT: Record<string, string> = {
 
 const DAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function CalendarGrid({ events, currentDate, view, onEventClick, onViewChange, onNewEvent }: CalendarGridProps) {
+export function CalendarGrid({ events, currentDate, view, onEventClick, onViewChange, onClearFilters }: CalendarGridProps) {
 
   const renderMonthView = () => {
     const monthStart = startOfMonth(currentDate);
@@ -132,7 +132,17 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
   };
 
   const renderAgendaView = () => {
-    if (events.length === 0) return <EmptyState onNewEvent={onNewEvent} />;
+    if (events.length === 0) {
+      return onClearFilters ? (
+        <EmptyState
+          variant="filter"
+          title="No events match these filters"
+          primaryAction={{ label: "Clear filters", onClick: onClearFilters, variant: "outline" }}
+        />
+      ) : (
+        <EmptyState icon={CalendarDays} title="No events in this period" />
+      );
+    }
 
     const sorted = [...events].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
     const grouped: Record<string, ReturnType<typeof JSON.parse>[]> = {};

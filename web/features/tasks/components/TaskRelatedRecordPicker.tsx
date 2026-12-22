@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState, useMemo } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/shared/ui/input";
@@ -37,9 +38,9 @@ export function TaskRelatedRecordPicker({
   const [recordSearch, setRecordSearch] = useState("");
   const [recordDropdownOpen, setRecordDropdownOpen] = useState(false);
 
-  const { data: leadsData } = useLeads();
-  const { data: customersData } = useCustomers();
-  const { data: quotesData } = useQuotations();
+  const { data: leadsData, isPending: leadsPending, isLoadingError: leadsError } = useLeads();
+  const { data: customersData, isPending: customersPending, isLoadingError: customersError } = useCustomers();
+  const { data: quotesData, isPending: quotesPending, isLoadingError: quotesError } = useQuotations();
 
   const recordResults = useMemo(() => {
     if (!recordSearch.trim()) return [];
@@ -162,7 +163,13 @@ export function TaskRelatedRecordPicker({
 
           {recordDropdownOpen && recordSearch.trim() && recordResults.length === 0 && (
             <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-lg shadow-lg px-3 py-4 text-center">
-              <p className="text-xs text-muted-foreground">No records found</p>
+              {leadsPending || customersPending || quotesPending ? (
+                <p role="status" className="text-xs text-muted-foreground">Loading records?</p>
+              ) : leadsError || customersError || quotesError ? (
+                <p role="alert" className="text-xs text-destructive">Could not search all related records.</p>
+              ) : (
+                <EmptyState size="inline" variant="search" />
+              )}
             </div>
           )}
         </div>

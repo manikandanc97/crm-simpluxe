@@ -13,11 +13,11 @@ export type CalendarEventRecord = ReturnType<typeof JSON.parse>;
 
 export const CALENDAR_QUERY_KEY = ["calendar"] as const;
 
-export function useCalendarEvents(startIso: string, endIso: string) {
-  const { isHydrated, isAuthenticated } = useAuth();
+export function useCalendarEvents(startIso: string, endIso: string, enabled = true) {
+  const { isHydrated, isAuthenticated, user } = useAuth();
 
   return useQuery<CalendarEventRecord[]>({
-    queryKey: ["calendar", startIso, endIso],
+    queryKey: [...CALENDAR_QUERY_KEY, user?.tenantId, user?.id, startIso, endIso],
     queryFn: async () => {
       const res = await client.get(
         `/crm/calendar?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}`
@@ -25,7 +25,7 @@ export function useCalendarEvents(startIso: string, endIso: string) {
       const data = res.data?.data || res.data;
       return Array.isArray(data) ? data : [];
     },
-    enabled: isHydrated && isAuthenticated && Boolean(startIso) && Boolean(endIso),
+    enabled: enabled && isHydrated && isAuthenticated && Boolean(startIso) && Boolean(endIso),
     staleTime: 2 * 60 * 1000,
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
@@ -41,6 +41,10 @@ export function useDeleteCalendarEvent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ["meetings"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
     },
   });
 }

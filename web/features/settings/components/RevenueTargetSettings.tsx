@@ -1,5 +1,9 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
+import { CRM_ROLES } from "@/shared/lib/auth/rbac/roles";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchRevenueTargets } from "@/shared/lib/api/crm";
@@ -24,6 +28,8 @@ import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export default function RevenueTargetSettings() {
+  const { user } = useAuth();
+  const canCreateTarget = user?.role === CRM_ROLES.ADMIN || user?.isOrgOwner || user?.isSuperAdmin;
   const queryClient = useQueryClient();
   const { formatCurrency, currencyCode } = useCurrency();
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -50,7 +56,7 @@ export default function RevenueTargetSettings() {
 
   const { isDirty } = useDirtyState(formData, originalFormData);
 
-  const { data: targets, isLoading } = useQuery({
+  const { data: targets, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["revenue-targets"],
     queryFn: fetchRevenueTargets,
     staleTime: 5 * 60 * 1000,
@@ -158,6 +164,13 @@ export default function RevenueTargetSettings() {
     return <Badge variant="success">Active</Badge>;
   };
 
+  const openCreate = () => {
+    setEditingId(null);
+    setFormData({ ...defaultFormState, currency: currencyCode });
+    setOriginalFormData({ ...defaultFormState, currency: currencyCode });
+    setIsFormOpen(true);
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -166,18 +179,12 @@ export default function RevenueTargetSettings() {
             <CardTitle className="text-2xl">Revenue Targets</CardTitle>
             <CardDescription className="text-sm mt-1">Configure organizational and team revenue goals.</CardDescription>
           </div>
-          <Button 
-            className="rounded-full px-6"
-            onClick={() => {
-              setEditingId(null);
-              setFormData({ ...defaultFormState, currency: currencyCode });
-              setOriginalFormData({ ...defaultFormState, currency: currencyCode });
-              setIsFormOpen(true);
-            }} 
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            New Target
-          </Button>
+          {canCreateTarget && Boolean(targets?.length) && (
+            <Button className="rounded-full px-6" onClick={openCreate}>
+              <Plus className="w-4 h-4 mr-2" />
+              New Target
+            </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent>
@@ -236,16 +243,14 @@ export default function RevenueTargetSettings() {
               </div>
             </div>
           </div>
+        ) : isLoadingError ? (
+          <PageErrorState title="Could not load revenue targets" onRetry={() => void refetch()} />
         ) : targets?.length === 0 ? (
-          <div className="text-center py-16 flex flex-col items-center justify-center text-muted-foreground border border-dashed rounded-xl bg-card">
-            <Target className="w-12 h-12 mb-4 opacity-20" />
-            <p className="text-sm font-medium text-foreground">No revenue targets found</p>
-            <p className="text-xs mt-1">{"Set up a goal to track your organization's performance."}</p>
-            <Button variant="outline" className="mt-4" onClick={() => setIsFormOpen(true)}>
-              <Plus className="w-4 h-4" />
-              Create First Target
-            </Button>
-          </div>
+          <EmptyState
+            icon={Target}
+            title="No revenue targets yet"
+            primaryAction={canCreateTarget ? { label: "Create target", onClick: openCreate, icon: Plus } : undefined}
+          />
         ) : (
           <div className="space-y-8">
             {/* Active Target */}

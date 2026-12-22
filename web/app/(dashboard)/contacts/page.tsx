@@ -1,11 +1,12 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import React, { useState, useCallback } from "react";
 import {
   Users,
   UserPlus,
-  Building2,
-  Plus,
   RotateCcw,
   Download,
   Upload,
@@ -66,6 +67,7 @@ const ContactForm = dynamic(
 );
 
 export default function ContactsPage() {
+  const { hasPermission } = useAuth();
   const { currency } = useCurrency();
   const { settings: contactSettings } = useContactSettings();
   const { typeFilter, newParam } = useContactsUrlState();
@@ -91,6 +93,12 @@ export default function ContactsPage() {
     Boolean(newParam && typeFilter === "companies")
   );
   const isCompaniesView = typeFilter === "companies";
+  const canCreateLead = hasPermission(PERMISSIONS.LEADS_CREATE);
+  const canCreateCustomer = hasPermission(PERMISSIONS.CUSTOMERS_CREATE);
+  const newContactType = typeFilter === "customer" || (typeFilter === "ALL" && !canCreateLead)
+    ? "customer"
+    : "lead";
+  const canCreateContact = newContactType === "customer" ? canCreateCustomer : canCreateLead;
 
   // Deletion State
   const [contactToDelete, setContactToDelete] = useState<ContactItem | null>(null);
@@ -270,48 +278,38 @@ export default function ContactsPage() {
 
   const handleOpenAddContact = useCallback(() => {
     setSelectedContact(null);
-    setContactModalDefaultType(typeFilter === "customer" ? "customer" : "lead");
+    setContactModalDefaultType(newContactType);
     setIsContactModalOpen(true);
-  }, [typeFilter]);
+  }, [newContactType]);
 
   // Keep the route fallback and the client-side data fallback identical. Otherwise
   // navigation shows a full-page skeleton followed by a second, table-only skeleton.
-  if (!isCompaniesView && isLoading && !isError) {
+  if (isCompaniesView) {
+    return <ContactsCompaniesPanel isAddModalOpen={isCompanyModalOpen} onAddModalOpenChange={setIsCompanyModalOpen} />;
+  }
+
+  if (isLoading && !isError) {
     return <ContactsSkeleton />;
   }
 
+  const isEmpty = !isError && !isLoading && typeFilter !== "inactive" && combinedContacts.length === 0;
+  const recordLabel = typeFilter === "lead" ? "leads" : typeFilter === "customer" ? "customers" : "contacts";
+  const createAction = canCreateContact
+    ? { label: typeFilter === "ALL" ? "Add Contact" : newContactType === "lead" ? "Add Lead" : "Add Customer", icon: UserPlus, onClick: handleOpenAddContact }
+    : undefined;
+  const importAction = canCreateLead
+    ? { label: "Import Data", icon: Upload, onClick: () => setIsBulkImportModalOpen(true) }
+    : undefined;
+
   return (
-    <CRMPageContainer twoStageScroll>
-      {/* 1. Page Header */}
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       <CRMPageHeader
         title="Contacts"
-        description={
-          isCompaniesView
-            ? "Manage B2B accounts, track pipeline value, and view customer health at the company level."
-            : "Manage leads, customers, and companies in one unified view."
-        }
-        icon={isCompaniesView ? Building2 : Users}
-        secondaryActions={
-          isCompaniesView
-            ? undefined
-            : [
-                {
-                  label: "Bulk Upload",
-                  icon: Upload,
-                  onClick: () => setIsBulkImportModalOpen(true),
-                },
-              ]
-        }
+        description="Manage leads, customers, and companies in one unified view."
+        icon={Users}
+        secondaryActions={isEmpty || !importAction ? undefined : [{ ...importAction, label: "Bulk Upload" }]}
       >
-        {isCompaniesView ? (
-          <Button
-            onClick={() => setIsCompanyModalOpen(true)}
-            className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" />
-            <span>Create Company</span>
-          </Button>
-        ) : (
+        {!isEmpty && createAction && (
           <Button
             onClick={handleOpenAddContact}
             className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
@@ -322,14 +320,15 @@ export default function ContactsPage() {
         )}
       </CRMPageHeader>
 
-      {isCompaniesView ? (
-        <ContactsCompaniesPanel
-          isAddModalOpen={isCompanyModalOpen}
-          onAddModalOpenChange={setIsCompanyModalOpen}
+      {isEmpty ? (
+        <PageEmptyState
+          icon={Users}
+          title={`No ${recordLabel} yet`}
+          description="People you add to this view will appear here."
+          primaryAction={createAction}
+          secondaryAction={typeFilter === "customer" ? undefined : importAction}
         />
       ) : (
-        <>
-      {/* 2. Main Data Card with Toolbar & Table */}
       <CRMTableCard>
         <CRMToolbar
           searchQuery={search}
@@ -421,8 +420,10 @@ export default function ContactsPage() {
             onEditContact={handleEditContact}
             onDeleteContact={setContactToDelete}
             onClearFilters={handleClearFilters}
+            emptyPage={currentPage > 1 && totalCount > 0}
             hasActiveFilters={hasActiveFilters}
-            onAddContact={handleOpenAddContact}
+            search={search}
+            recordLabel={recordLabel}
           />
         )}
 
@@ -441,6 +442,7 @@ export default function ContactsPage() {
           pageSizeOptions={[10, 20, 50, 100]}
         />
       </CRMTableCard>
+      )}
 
       {/* 6. Delete Dialogs */}
       <CRMDeleteDialog
@@ -501,7 +503,7 @@ export default function ContactsPage() {
             ? `Update ${selectedContact.type.toLowerCase()} details.`
             : "Add a new lead or customer in one unified form."
         }
-        isOpen={isContactModalOpen}
+        isOpen={isContactModalOpen && (Boolean(selectedContact) || canCreateContact)}
         onOpenChange={(open) => {
           setIsContactModalOpen(open);
           if (!open) setSelectedContact(null);
@@ -526,7 +528,7 @@ export default function ContactsPage() {
       </FormModal>
 
       {/* 9. Bulk Import Modal */}
-      {isBulkImportModalOpen && (
+      {isBulkImportModalOpen && importAction && (
         <BulkImportModal
           isOpen={isBulkImportModalOpen}
           onOpenChange={setIsBulkImportModalOpen}
@@ -534,8 +536,6 @@ export default function ContactsPage() {
             setIsBulkImportModalOpen(false);
           }}
         />
-      )}
-        </>
       )}
 
     </CRMPageContainer>

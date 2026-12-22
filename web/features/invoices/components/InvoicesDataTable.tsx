@@ -50,6 +50,8 @@ export interface InvoicesDataTableProps {
   sortConfig: InvoiceSortConfig | null;
   setSort: (key: string, dir: "asc" | "desc" | null) => void;
   hasActiveFilters: boolean;
+  emptyPage: boolean;
+  search: string;
   handleClearFilters: () => void;
   formatCurrency: (amount: number, currency?: string) => string;
   getInvoiceColor?: (name: string) => { bg: string; text: string; border: string };
@@ -72,6 +74,9 @@ export function InvoicesDataTable({
   sortConfig,
   setSort,
   hasActiveFilters,
+  emptyPage,
+  search,
+  handleClearFilters,
   formatCurrency,
   getInvoiceColor: getCustomInvoiceColor,
   onOpenDetail,
@@ -388,13 +393,12 @@ export function InvoicesDataTable({
           selectedInvoiceIds.includes(inv.id) && "bg-primary/[0.03]"
         )
       }
+      emptyPage={emptyPage}
       emptyIcon={Receipt}
-      emptyTitle={hasActiveFilters ? "No invoices found" : "No invoices yet"}
-      emptyDescription={
-        hasActiveFilters
-          ? "No customer invoices match your current search or filter criteria."
-          : "Create your first invoice to start billing customers."
-      }
+      emptyTitle="No invoices yet"
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={handleClearFilters}
+      emptyDescription="Customer invoices appear here."
     />
   );
 }

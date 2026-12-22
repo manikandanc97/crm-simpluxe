@@ -1,5 +1,6 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays, Settings } from "lucide-react";
@@ -65,7 +66,7 @@ function safeFormatDistanceToNow(time: string | Date | number | null | undefined
 
 export default function NotificationPanel() {
   const router = useRouter();
-  const { data, isLoading: loading } = useNotifications();
+  const { data, isPending: loading, isError, refetch } = useNotifications();
   const markReadMutation = useMarkNotificationRead();
   const markAllReadMutation = useMarkAllNotificationsRead();
   const deleteMutation = useDeleteNotification();
@@ -220,6 +221,8 @@ export default function NotificationPanel() {
                 </div>
               ))}
             </div>
+          ) : isError && !data ? (
+            <PageErrorState title="Could not load notifications" onRetry={() => void refetch()} className="min-h-0 p-2" />
           ) : (
             <AnimatePresence initial={false}>
               {notifications.length > 0 ? (
@@ -269,10 +272,8 @@ export default function NotificationPanel() {
               ) : (
                 <EmptyState 
                   icon={Bell}
-                  title="All caught up!"
-                  description="You don't have any notifications right now."
+                  title="All caught up"
                   size="sm"
-                  className="py-8 border-none bg-transparent shadow-none"
                 />
               )}
             </AnimatePresence>

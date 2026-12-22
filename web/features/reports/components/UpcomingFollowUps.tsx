@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import { Calendar, CheckCircle2, Clock } from "lucide-react";
 import { UpcomingFollowUpType } from "@/shared/types/report";
@@ -24,15 +25,7 @@ const UpcomingFollowUps = ({ data }: UpcomingFollowUpsProps) => {
       iconClassName="text-emerald-600"
     >
       {safeData.length === 0 ? (
-        <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 mb-3 shadow-xs">
-            <Calendar className="w-6 h-6" />
-          </div>
-          <p className="text-sm font-bold text-foreground">All caught up</p>
-          <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
-            You have no upcoming tasks or meetings scheduled.
-          </p>
-        </div>
+        <EmptyState size="sm" icon={Calendar} title="No upcoming follow-ups" />
       ) : (
         <div className="space-y-3 w-full">
           {safeData.slice(0, 5).map((item) => (

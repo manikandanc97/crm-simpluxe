@@ -1,5 +1,7 @@
 "use client";
 
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -10,6 +12,7 @@ import { useCurrency } from "@/shared/hooks/use-currency";
 import { useRouter } from "next/navigation";
 
 export default function HotLeads() {
+  const { hasPermission } = useAuth();
   const router = useRouter();
   const { data } = useHotLeads();
   const leads = data?.leads ?? [];
@@ -46,12 +49,11 @@ export default function HotLeads() {
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col">
           {leads.length === 0 ? (
-            <EmptyState 
+            <EmptyState size="sm"
               icon={Flame}
               title="No hot leads"
               description="Keep prospecting to find hot opportunities."
-              action={{ label: "Add Lead", onClick: () => router.push("/leads?new=true") }}
-              className="border-none bg-transparent shadow-none"
+              primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", href: "/contacts?type=lead&new=true" } : undefined}
             />
           ) : (
             <div className="space-y-3">

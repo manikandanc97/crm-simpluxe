@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import * as React from "react";
 import { User, Check, ChevronsUpDown, UserX, Loader2, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
@@ -155,9 +156,11 @@ export function AssigneeSelector({
           )}
 
           {filteredAssignees.length === 0 ? (
-            <div className="py-3 text-center text-xs text-muted-foreground">
-              No members found
-            </div>
+            <EmptyState
+              size="inline"
+              variant={searchQuery.trim() ? "search" : "records"}
+              title={searchQuery.trim() ? "No matching members" : "No members available"}
+            />
           ) : (
             filteredAssignees.map((assignee) => {
               const isSelected = assignee.id === value;

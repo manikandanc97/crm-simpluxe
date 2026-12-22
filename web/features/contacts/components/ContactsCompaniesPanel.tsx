@@ -1,7 +1,10 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import React, { useState, useCallback } from "react";
-import { RotateCcw, Download, Trash2 } from "lucide-react";
+import { RotateCcw, Download, Trash2, Building2, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
@@ -13,6 +16,8 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import {
+  CRMPageContainer,
+  CRMPageHeader,
   CRMTableCard,
   CRMToolbar,
   CRMPagination,
@@ -48,6 +53,7 @@ export function ContactsCompaniesPanel({
   isAddModalOpen,
   onAddModalOpenChange,
 }: ContactsCompaniesPanelProps) {
+  const { hasPermission } = useAuth();
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [industryFilter, setIndustryFilter] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -69,6 +75,7 @@ export function ContactsCompaniesPanel({
   const { mutateAsync: bulkDeleteCompaniesMutate } = useBulkDeleteCompanies();
 
   const {
+    safeCompanies,
     paginatedCompanies,
     uniqueIndustries,
     totalItems,
@@ -179,8 +186,28 @@ export function ContactsCompaniesPanel({
     }
   };
 
+  const isEmpty = !isLoading && !isError && safeCompanies.length === 0;
+  const createAction = hasPermission(PERMISSIONS.COMPANIES_CREATE)
+    ? { label: "Create Company", icon: Plus, onClick: () => onAddModalOpenChange(true) }
+    : undefined;
+
   return (
-    <>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
+      <CRMPageHeader
+        title="Contacts"
+        description="Manage B2B accounts, track pipeline value, and view customer health at the company level."
+        icon={Building2}
+      >
+        {!isEmpty && createAction && (
+          <Button onClick={createAction.onClick} className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer">
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span>Create Company</span>
+          </Button>
+        )}
+      </CRMPageHeader>
+      {isEmpty ? (
+        <PageEmptyState icon={Building2} title="No companies yet" description="Add a company to organize its contacts and deals." primaryAction={createAction} />
+      ) : (
       <CRMTableCard>
         <CRMToolbar
           searchQuery={search}
@@ -275,11 +302,9 @@ export function ContactsCompaniesPanel({
           }}
           onDeleteCompany={(company) => setCompanyToDelete(company)}
           onClearFilters={handleClearFilters}
+          emptyPage={currentPage > 1 && totalItems > 0}
           hasActiveFilters={hasActiveFilters}
-          onAddCompany={() => {
-            setSelectedCompany(null);
-            onAddModalOpenChange(true);
-          }}
+          search={search}
         />
 
         <CRMPagination
@@ -293,6 +318,7 @@ export function ContactsCompaniesPanel({
           pageSizeOptions={[10, 20, 50, 100]}
         />
       </CRMTableCard>
+      )}
 
       <CRMDeleteDialog
         mode="single"
@@ -346,7 +372,7 @@ export function ContactsCompaniesPanel({
             ? "Update company details."
             : "Add a new company account to your CRM database."
         }
-        isOpen={isAddModalOpen}
+        isOpen={isAddModalOpen && (Boolean(selectedCompany) || Boolean(createAction))}
         onOpenChange={(open) => {
           onAddModalOpenChange(open);
           if (!open) setSelectedCompany(null);
@@ -366,6 +392,6 @@ export function ContactsCompaniesPanel({
           }}
         />
       </FormModal>
-    </>
+    </CRMPageContainer>
   );
 }

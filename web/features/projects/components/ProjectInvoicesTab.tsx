@@ -1,5 +1,8 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import React, { useState } from "react";
 import { Eye, Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -33,18 +36,24 @@ export function ProjectInvoicesTab({
 }: ProjectInvoicesTabProps) {
   const { formatCurrency } = useCurrency();
   const isClosed = project.status === "CLOSED";
+  const { hasPermission } = useAuth();
+  const canCreate = !isClosed && hasPermission(PERMISSIONS.INVOICES_CREATE);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [detailInvoiceId, setDetailInvoiceId] = useState<string | null>(null);
 
-  const { data, isLoading } = useInvoices(
+  const { data, isPending, isError, refetch } = useInvoices(
     { projectId: project.id, limit: 50 },
     { enabled }
   );
 
   const invoices = (data?.invoices ?? []) as InvoiceType[];
 
-  if (isLoading) {
+  if (isError && !data) {
+    return <PageErrorState title="Could not load project invoices" onRetry={() => void refetch()} className="min-h-0 p-2" />;
+  }
+
+  if (isPending) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -65,7 +74,7 @@ export function ProjectInvoicesTab({
               : "Review project invoices and their current settlement balances."}
           </p>
         </div>
-        {!isClosed && (
+        {canCreate && invoices.length > 0 && (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="size-4 mr-1.5" />
             Create Invoice
@@ -75,12 +84,12 @@ export function ProjectInvoicesTab({
 
       {invoices.length === 0 ? (
         <EmptyState
-          module="invoices"
+          size="sm"
           title="No invoices for this project"
           description="Generate an invoice linked to this project to begin tracking billing and payments."
           primaryAction={
-            !isClosed
-              ? { label: "Create Invoice", onClick: () => setCreateOpen(true) }
+            canCreate
+              ? { label: "Create invoice", icon: Plus, onClick: () => setCreateOpen(true) }
               : undefined
           }
         />

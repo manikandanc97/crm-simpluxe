@@ -121,6 +121,8 @@ export function useDeleteInvoice() {
   return useMutation({
     mutationFn: (id: string) => deleteInvoice(id),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       queryClient.invalidateQueries({ queryKey: ["crm-invoices"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });

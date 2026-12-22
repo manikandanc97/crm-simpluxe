@@ -1,18 +1,23 @@
 "use client";
 
+import { CRM_ROLES } from "@/shared/lib/auth/rbac/roles";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { Settings, Target } from "lucide-react";
-import Link from "next/link";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { RevenueTargetType } from "@/shared/types/report";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { AppIcon } from "@/shared/components/icons/app-icon";
-import { Button } from "@/shared/ui/button";
 
 interface RevenueTargetProps {
   data: RevenueTargetType | null;
 }
 
 const RevenueTarget = ({ data }: RevenueTargetProps) => {
+  const { user, hasPermission } = useAuth();
+  const canConfigure = hasPermission(PERMISSIONS.SETTINGS_MANAGE) &&
+    (user?.role === CRM_ROLES.ADMIN || user?.isOrgOwner || user?.isSuperAdmin);
   const { formatCurrency } = useCurrency();
 
   const currentRevenue = data?.revenue ?? 0;
@@ -43,23 +48,16 @@ const RevenueTarget = ({ data }: RevenueTargetProps) => {
 
         <CardContent className="p-5 pt-2 flex flex-col justify-between gap-5 min-w-0 flex-1">
           {!hasTarget ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center py-6 px-3 gap-3 border border-dashed border-border rounded-xl bg-muted/30">
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-foreground">No revenue target set</p>
-                <p className="text-xs text-muted-foreground max-w-[240px]">
-                  Configure an active revenue target to track goal attainment against actual revenue.
-                </p>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                Current revenue: <span className="font-semibold text-foreground tabular-nums">{formatCurrency(currentRevenue)}</span>
-              </div>
-              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                <Link href="/settings">
-                  <Settings className="w-3.5 h-3.5" />
-                  <span>Configure target</span>
-                </Link>
-              </Button>
-            </div>
+            <EmptyState
+              size="sm"
+              icon={Target}
+              title="No revenue target set"
+              description={`Current revenue: ${formatCurrency(currentRevenue)}`}
+              className="flex-1"
+              secondaryAction={canConfigure
+                ? { label: "Configure target", href: "/settings?section=crm&module=revenue-targets", icon: Settings }
+                : undefined}
+            />
           ) : (
             <>
               <div className="space-y-4 min-w-0">

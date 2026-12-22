@@ -1,5 +1,7 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
+import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -189,31 +191,19 @@ const DashboardPage = () => {
 
   const dashboard = useDashboardData(activeTimeframe);
   const dashboardData = dashboard.data;
-  const isDashboardLoading = dashboard.isLoading;
+  if (dashboard.isPending) {
+    return <CRMPageContainer><DashboardSkeleton /></CRMPageContainer>;
+  }
 
-  const isWorkspaceEmpty = useMemo(() => {
-    if (!dashboardData || isDashboardLoading) return false;
-    if (dashboardData.hasWorkspaceData !== undefined) return !dashboardData.hasWorkspaceData;
+  if (dashboard.isLoadingError) {
+    return <PageErrorState title="Could not load dashboard" onRetry={() => void dashboard.refetch()} />;
+  }
 
-    const stats = dashboardData?.stats || [];
-    const totalLeadsCount = stats.find((s) => s.title === "Total Leads")?.valueAmount ?? 0;
-    const totalDealsCount =
-      (stats.find((s) => s.title === "Total Deals") ?? stats.find((s) => s.title === "Active Deals"))
-        ?.valueAmount ?? 0;
-    const revenueVal = stats.find((s) => s.title === "Revenue")?.valueAmount ?? 0;
-    const activitiesCount = dashboardData?.recentActivities?.length || 0;
-
-    return (
-      totalLeadsCount === 0 &&
-      totalDealsCount === 0 &&
-      revenueVal === 0 &&
-      activitiesCount === 0
-    );
-  }, [isDashboardLoading, dashboardData]);
+  const isWorkspaceEmpty = dashboardData?.hasWorkspaceData === false;
 
   if (isWorkspaceEmpty) {
     return (
-      <CRMPageContainer>
+      <CRMPageContainer fillContent>
         <DashboardOnboardingHub />
       </CRMPageContainer>
     );

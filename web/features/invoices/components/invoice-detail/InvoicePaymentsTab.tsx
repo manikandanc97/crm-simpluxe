@@ -1,5 +1,7 @@
 "use client";
 
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import React from "react";
 import { CreditCard } from "lucide-react";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
@@ -30,6 +32,8 @@ export function InvoicePaymentsTab({
   onDeletePayment,
 }: InvoicePaymentsTabProps) {
   const { formatCurrency } = useCurrency();
+  const { hasPermission } = useAuth();
+  const canRecordPayment = invoice.balanceAmount > 0 && hasPermission(PERMISSIONS.INVOICES_PAYMENT);
 
   return (
     <div className="space-y-4">
@@ -38,7 +42,7 @@ export function InvoicePaymentsTab({
           <h3 className="text-sm font-bold text-foreground">Payment Records</h3>
           <p className="text-xs text-muted-foreground">History of payments received for this invoice</p>
         </div>
-        {invoice.balanceAmount > 0 && (
+        {canRecordPayment && (
           <Button
             size="sm"
             onClick={onRecordPayment}
@@ -50,18 +54,16 @@ export function InvoicePaymentsTab({
       </div>
 
       {!invoice.payments || invoice.payments.length === 0 ? (
-        <EmptyState
+        <EmptyState size="sm"
           title="No payments recorded yet"
           description="When the customer makes a partial or full payment, record it here to update the balance."
           icon={CreditCard}
-          className="border border-dashed border-border/80 rounded-2xl bg-muted/10 py-10"
-          action={
-            invoice.balanceAmount > 0
+          primaryAction={
+            canRecordPayment
               ? {
                   label: "Record Payment",
                   onClick: onRecordPayment,
                   icon: CreditCard,
-                  className: "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold",
                 }
               : undefined
           }

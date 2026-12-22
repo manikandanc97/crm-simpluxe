@@ -1,5 +1,6 @@
 "use client";
 
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Handshake, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -14,7 +15,7 @@ const PipelineBoard = dynamic(() => import("@/features/pipeline/components/Pipel
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { DealsSkeleton } from "@/features/deals/components/DealsSkeleton";
 import { usePipeline } from "@/shared/hooks/use-crm";
-import { EmptyState } from "@/shared/components/EmptyState";
+import { PageEmptyState } from "@/shared/components/EmptyState";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { useCRMStore } from "@/shared/store/useCRMStore";
@@ -26,7 +27,8 @@ const DealForm = dynamic(
 );
 
 const DealsPage = () => {
-  const { isHydrated, isAuthenticated, isInitializing } = useAuth();
+  const { isHydrated, isAuthenticated, isInitializing, hasPermission } = useAuth();
+  const canCreateDeal = hasPermission(PERMISSIONS.DEALS_CREATE);
   const searchParams = useSearchParams();
 
   const { data: pipelineData, isLoading: pipelineLoading, isPending: pipelinePending, error: pipelineError, refetch: refetchPipeline } = usePipeline();
@@ -39,7 +41,7 @@ const DealsPage = () => {
 
   const newParamHandledRef = useRef(false);
   useEffect(() => {
-    if (searchParams.get("new") === "true" && !newParamHandledRef.current) {
+    if (canCreateDeal && searchParams.get("new") === "true" && !newParamHandledRef.current) {
       newParamHandledRef.current = true;
       setIsAddModalOpen(true);
       if (typeof window !== "undefined") {
@@ -47,7 +49,7 @@ const DealsPage = () => {
         window.history.replaceState({}, "", newUrl);
       }
     }
-  }, [searchParams]);
+  }, [searchParams, canCreateDeal]);
 
   useEffect(() => {
     if (pipelineData?.items) {
@@ -63,17 +65,19 @@ const DealsPage = () => {
   const isInitialLoading = !pipelineData && (pipelineLoading || pipelinePending || !isHydrated || !isAuthenticated || isInitializing);
 
   const sortedPipelineItems = useMemo(() => {
-    const items = Array.isArray(pipelineItems) ? pipelineItems : [];
+    const items = pipelineData?.items.length
+      ? (pipelineItems.length ? pipelineItems : pipelineData.items)
+      : [];
     return [...items].sort(
       (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     );
-  }, [pipelineItems]);
+  }, [pipelineItems, pipelineData]);
 
   if (isInitialLoading) {
     return <DealsSkeleton />;
   }
 
-  if (pipelineError) {
+  if (pipelineError && !pipelineData) {
     return (
       <PageErrorState
         title="Error Loading Deals"
@@ -83,36 +87,33 @@ const DealsPage = () => {
     );
   }
 
+  const isEmpty = pipelineData?.items.length === 0;
+  const createAction = canCreateDeal
+    ? { label: "Create Deal", icon: Plus, onClick: () => handleNewDeal() }
+    : undefined;
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       <CRMPageHeader
         title="Deals & Pipeline"
         description="Track sales opportunities, manage stages, and forecast revenue."
         icon={Handshake}
-        primaryAction={{
-          label: "Create Deal",
-          icon: Plus,
-          onClick: () => handleNewDeal(),
-        }}
+        primaryAction={isEmpty ? undefined : createAction}
       />
 
-      {sortedPipelineItems.length === 0 ? (
-        <div className="flex-1 min-h-0 flex flex-col">
-          <EmptyState
-            module="deals"
-            action={{
-              label: "Create Deal",
-              onClick: () => handleNewDeal(),
-              icon: Plus,
-            }}
-          />
-        </div>
+      {isEmpty ? (
+        <PageEmptyState
+          icon={Handshake}
+          title="No deals yet"
+          description="Add a deal to start tracking your sales opportunities."
+          primaryAction={createAction}
+        />
       ) : (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="flex-1 flex flex-col min-h-0 h-full animate-in fade-in duration-200">
             <PipelineBoard 
               items={sortedPipelineItems} 
-              onAddDeal={handleNewDeal} 
+              onAddDeal={canCreateDeal ? handleNewDeal : undefined}
             />
           </div>
         </div>

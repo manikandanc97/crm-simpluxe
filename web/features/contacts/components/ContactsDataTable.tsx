@@ -30,7 +30,9 @@ interface ContactsDataTableProps {
   onDeleteContact: (contact: ContactItem) => void;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
-  onAddContact: () => void;
+  emptyPage: boolean;
+  search: string;
+  recordLabel: "contacts" | "leads" | "customers";
 }
 
 function ContactsDataTableInner({
@@ -49,6 +51,10 @@ function ContactsDataTableInner({
   onEditContact,
   onDeleteContact,
   hasActiveFilters,
+  emptyPage,
+  search,
+  onClearFilters,
+  recordLabel,
 }: ContactsDataTableProps) {
   const selectedIdSet = useMemo(() => new Set(selectedContactIds), [selectedContactIds]);
   const isAllSelected =
@@ -295,13 +301,11 @@ function ContactsDataTableInner({
       isError={isError}
       error={error}
       onRetry={onRetry}
+      emptyPage={emptyPage}
       emptyIcon={Users}
-      emptyTitle="No contacts found"
-      emptyDescription={
-        hasActiveFilters
-          ? "No contacts match your current search or filter criteria."
-          : "Get started by adding your first lead or customer."
-      }
+      emptyTitle={`No ${recordLabel} yet`}
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={onClearFilters}
       hasPagination={false}
       rowClassName={(contact) =>
         cn(

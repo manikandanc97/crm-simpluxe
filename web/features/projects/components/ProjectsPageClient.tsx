@@ -1,10 +1,12 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   FolderKanban,
+  Plus,
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -26,7 +28,7 @@ import {
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useDeleteProject, useProjects } from "@/shared/hooks/use-projects";
-import { normalizeRole } from "@/shared/lib/auth/rbac";
+import { normalizeRole, PERMISSIONS } from "@/shared/lib/auth/rbac";
 import type {
   DerivedProjectPaymentStatus,
   ListProjectsParams,
@@ -40,7 +42,7 @@ import { ProjectFormDialog } from "./ProjectFormDialog";
 
 export function ProjectsPageClient() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const roleKey = normalizeRole(user?.role);
 
   const [searchInput, setSearchInput] = useState("");
@@ -82,7 +84,7 @@ export function ProjectsPageClient() {
     [page, rowsPerPage, debouncedSearch, status, paymentStatus, taxBasis, sortBy, sortOrder]
   );
 
-  const { data, isLoading, isError, refetch } = useProjects(queryParams);
+  const { data, isLoading, isSuccess, isError, refetch } = useProjects(queryParams);
   const deleteMutation = useDeleteProject();
 
   const canViewFinancials =
@@ -142,8 +144,12 @@ export function ProjectsPageClient() {
     );
   }
 
+  const isEmpty = isSuccess && !hasActiveFilters && !searchInput.trim() && data?.pagination.total === 0;
+  const canCreate = hasPermission(PERMISSIONS.PROJECTS_CREATE) &&
+    (roleKey === "SUPER_ADMIN" || roleKey === "ADMIN" || roleKey === "MANAGER");
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       {/* 1. Canonical Page Header */}
       <CRMPageHeader
         title="Projects"
@@ -151,6 +157,15 @@ export function ProjectsPageClient() {
         icon={FolderKanban}
       />
 
+      {isEmpty ? (
+        <PageEmptyState
+          icon={FolderKanban}
+          title="No projects yet"
+          description="Projects appear here when you create one or win a deal."
+          primaryAction={canCreate ? { label: "Create Project", icon: Plus, href: "/projects/new" } : undefined}
+        />
+      ) : (
+        <>
       {/* 2. GST Unspecified Warning Banner */}
       {canViewFinancials && (data?.summary?.taxBasisAmbiguousCount ?? 0) > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
@@ -328,7 +343,10 @@ export function ProjectsPageClient() {
           }}
           onView={(project) => router.push(`/projects/${project.id}`)}
           onDelete={(project) => setDeletingProject(project)}
+          emptyPage={page > 1 && (data?.pagination.total ?? 0) > 0}
           hasActiveFilters={hasActiveFilters}
+          search={debouncedSearch}
+          onClearFilters={handleClearFilters}
         />
 
         <ProjectsSummaryFooter
@@ -352,6 +370,9 @@ export function ProjectsPageClient() {
           className="border-t-0"
         />
       </CRMTableCard>
+
+        </>
+      )}
 
       {/* Edit Modal */}
       <ProjectFormDialog

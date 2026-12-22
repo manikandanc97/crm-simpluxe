@@ -1,8 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, Kanban } from "lucide-react";
+import { Handshake, ArrowRight, Kanban } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { usePipeline } from "@/shared/hooks/use-dashboard";
@@ -146,12 +147,7 @@ export default function PipelineSummaryWidget() {
 
       <CardContent className="p-5 pt-1 flex-1 flex flex-col justify-center gap-4">
         {totalDeals === 0 ? (
-          <div className="py-10 text-center border border-dashed border-border rounded-xl bg-muted/20">
-            <p className="text-sm font-semibold text-foreground">No deals in pipeline</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Add deals to see stage distribution and total value.
-            </p>
-          </div>
+          <EmptyState size="sm" icon={Handshake} title="No deals in the pipeline" className="flex-1" />
         ) : (
           <>
             {/* Proportional stage distribution bar */}

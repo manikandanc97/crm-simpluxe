@@ -1,5 +1,7 @@
 "use client";
 
+import { PageEmptyState } from "@/shared/components/EmptyState";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState } from "react";
 import {
   FileText,
@@ -55,11 +57,12 @@ const QuotationPreview = dynamic(
 );
 
 export default function QuotationsPage() {
-  const { isHydrated, isAuthenticated, isInitializing } = useAuth();
+  const { isHydrated, isAuthenticated, isInitializing, hasPermission } = useAuth();
   const { formatCurrency } = useCurrency();
 
   // ─── Data hook ────────────────────────────────────────────────────────────
   const {
+    hasLoadedQuotations,
     safeQuotations,
     isLoading: loading,
     isPending,
@@ -161,24 +164,30 @@ export default function QuotationsPage() {
     );
   }
 
+  const isEmpty = Boolean(!isInitialLoading && hasLoadedQuotations && safeQuotations.length === 0);
+  const createAction = hasPermission(PERMISSIONS.QUOTATIONS_CREATE)
+    ? { label: "Create Quote", icon: Plus, onClick: () => { setQuoteToEdit(null); setIsAddModalOpen(true); } }
+    : undefined;
+
   return (
-    <CRMPageContainer twoStageScroll>
+    <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       {/* 1. Canonical Page Header */}
       <CRMPageHeader
         title="Quotations"
         description="Generate and manage sales quotes with real-time tracking and conversion status."
         icon={FileText}
-        primaryAction={{
-          label: "Create Quote",
-          icon: Plus,
-          onClick: () => {
-            setQuoteToEdit(null);
-            setIsAddModalOpen(true);
-          },
-        }}
+        primaryAction={isEmpty ? undefined : createAction}
       />
 
       {/* 2. Main Card Container */}
+      {isEmpty ? (
+        <PageEmptyState
+          icon={FileText}
+          title="No quotations yet"
+          description="Create a quotation to share pricing with a customer."
+          primaryAction={createAction}
+        />
+      ) : (
       <CRMTableCard>
         {/* Canonical Toolbar */}
         <CRMToolbar
@@ -248,7 +257,9 @@ export default function QuotationsPage() {
           setSelectedQuoteIds={setSelectedQuoteIds}
           sortConfig={sortConfig}
           setSort={setSort}
+          emptyPage={currentPage > 1 && filteredQuotations.length > 0}
           hasActiveFilters={hasActiveFilters}
+          search={search}
           handleClearFilters={handleClearFilters}
           formatCurrency={formatCurrency}
           onViewQuote={(q) => setSelectedQuote(q)}
@@ -280,6 +291,7 @@ export default function QuotationsPage() {
           alwaysShow
         />
       </CRMTableCard>
+      )}
 
       {/* Modals */}
       <FormModal
@@ -289,7 +301,7 @@ export default function QuotationsPage() {
             ? "Update the details of your existing quotation."
             : "Generate a professional quote for your client."
         }
-        isOpen={isAddModalOpen}
+        isOpen={isAddModalOpen && (Boolean(quoteToEdit) || Boolean(createAction))}
         onOpenChange={setIsAddModalOpen}
         size="lg"
       >

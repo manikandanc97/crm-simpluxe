@@ -68,12 +68,9 @@ export default function PendingFollowups({ data: initialData }: { data?: TasksDa
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">
           {pendingTasks.length === 0 ? (
-            <EmptyState
+            <EmptyState size="sm"
               icon={CheckSquare}
-              title="No tasks found"
-              description="No pending tasks at the moment."
-              action={{ label: "Create New Task", onClick: () => router.push("/tasks?new=true") }}
-              className="border-none bg-transparent shadow-none"
+              title="No pending tasks"
             />
           ) : (
             <div className="space-y-3 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pr-1">

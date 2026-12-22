@@ -5,7 +5,6 @@ import { AlertCircle, RefreshCw, Loader2, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 import { cn } from "@/shared/lib/utils";
-import { EmptyState, type EmptyStateAction } from "@/shared/components/EmptyState";
 import {
   PageHeaderSkeleton,
   MetricCardSkeleton,
@@ -58,13 +57,6 @@ export interface ErrorStateProps {
   description?: string;
   onRetry?: () => void | Promise<void>;
   className?: string;
-}
-
-export interface EmptyStateCardProps {
-  title: string;
-  message: string;
-  icon?: LucideIcon;
-  action?: EmptyStateAction;
 }
 
 export function PageLoadingState({
@@ -161,22 +153,5 @@ export function PageErrorState({
         )}
       </div>
     </div>
-  );
-}
-
-export function EmptyStateCard({
-  title,
-  message,
-  icon,
-  action,
-}: EmptyStateCardProps) {
-  return (
-    <EmptyState
-      icon={icon}
-      title={title}
-      description={message}
-      action={action}
-      className="border-none bg-transparent shadow-none"
-    />
   );
 }

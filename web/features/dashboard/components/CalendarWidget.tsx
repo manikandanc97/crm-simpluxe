@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import { useState, useMemo } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
@@ -21,7 +22,7 @@ import { Button } from "@/shared/ui/button";
 export default function CalendarWidget() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [month, setMonth] = useState<Date>(new Date());
-  const { data, isLoading: loading } = useMeetings();
+  const { data, isPending: loading, isLoadingError, refetch } = useMeetings();
   
   const events = useMemo(() => {
     if (!data?.meetings) return [];
@@ -213,7 +214,12 @@ export default function CalendarWidget() {
                 transition={{ duration: 0.2 }}
                 className="flex flex-col gap-2"
               >
-                {selectedDayEvents.length > 0 ? (
+                {isLoadingError ? (
+                  <div role="alert" className="space-y-2 p-3 text-center text-xs text-destructive">
+                    <p>Could not load meetings.</p>
+                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>Try again</Button>
+                  </div>
+                ) : selectedDayEvents.length > 0 ? (
                   selectedDayEvents.map((event, i) => (
                     <m.div
                       key={i}
@@ -241,12 +247,7 @@ export default function CalendarWidget() {
                     </m.div>
                   ))
                 ) : (
-                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/60 bg-muted/15 py-5">
-                    <CalendarIcon className="h-4 w-4 text-muted-foreground/60" />
-                    <p className="crm-type-caption font-medium text-muted-foreground">
-                      No events for this day
-                    </p>
-                  </div>
+                  <EmptyState size="inline" icon={CalendarIcon} title="No events for this day" />
                 )}
               </m.div>
             </AnimatePresence>

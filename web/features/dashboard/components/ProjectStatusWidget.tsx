@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import Link from "next/link";
 import { ArrowRight, FolderKanban } from "lucide-react";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
@@ -109,7 +110,7 @@ export default function ProjectStatusWidget() {
               </div>
             ))}
             {rows.length === 0 && (
-              <p className="text-sm text-muted-foreground">No projects yet.</p>
+              <EmptyState size="inline" title="No projects yet" />
             )}
           </div>
         </div>

@@ -21,6 +21,7 @@ export type QuotationStatusFilter =
 
 export interface UseQuotationsDataReturn {
   // raw
+  hasLoadedQuotations: boolean;
   safeQuotations: QuotationType[];
   isLoading: boolean;
   isPending: boolean;
@@ -211,6 +212,7 @@ export function useQuotationsData(): UseQuotationsDataReturn {
   };
 
   return {
+    hasLoadedQuotations: Array.isArray(data?.quotations),
     safeQuotations,
     isLoading,
     isPending,

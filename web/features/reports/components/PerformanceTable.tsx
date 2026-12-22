@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { ArrowRight, ArrowUpRight, TrendingUp, Users } from "lucide-react";
@@ -81,10 +82,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
               {safeData.length === 0 ? (
                 <CRMTableRow>
                   <CRMTableCell colSpan={5} className="h-24 text-center">
-                    <div className="flex flex-col items-center justify-center text-muted-foreground space-y-1">
-                      <Users className="h-6 w-6 text-muted-foreground/50" />
-                      <p className="text-xs font-medium text-foreground">No team members recorded</p>
-                    </div>
+                    <EmptyState size="inline" icon={Users} title="No team performance data in this period" />
                   </CRMTableCell>
                 </CRMTableRow>
               ) : (

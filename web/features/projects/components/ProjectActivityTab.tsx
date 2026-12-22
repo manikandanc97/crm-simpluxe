@@ -1,5 +1,6 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React from "react";
 import { Activity, CalendarClock, Clock, CreditCard, RotateCcw } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
@@ -17,9 +18,13 @@ export function ProjectActivityTab({
   projectId,
   enabled,
 }: ProjectActivityTabProps) {
-  const { data: events, isLoading } = useProjectActivity(projectId, enabled);
+  const { data, isPending, isError, refetch } = useProjectActivity(projectId, enabled);
 
-  if (isLoading) {
+  if (isError && !data) {
+    return <PageErrorState title="Could not load project activity" onRetry={() => void refetch()} className="min-h-0 p-2" />;
+  }
+
+  if (isPending) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -29,11 +34,11 @@ export function ProjectActivityTab({
     );
   }
 
-  const rows = events ?? [];
+  const rows = data ?? [];
 
   if (rows.length === 0) {
     return (
-      <EmptyState
+      <EmptyState size="sm"
         icon={Activity}
         title="No activity recorded yet"
         description="Status changes, milestone updates, closure/reopen events, and financial audit logs appear here."

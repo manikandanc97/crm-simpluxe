@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import { PipelineLeadType } from "@/shared/types/pipeline";
 import PipelineCard from "./PipelineCard";
 import { Plus, Target } from "lucide-react";
@@ -93,7 +94,7 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
               {items.length}
             </Badge>
           </div>
-          <Button
+          {onAddDeal && <Button
             type="button"
             variant="ghost"
             size="icon-xs"
@@ -103,7 +104,7 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
             aria-label={`Add deal to ${displayTitle}`}
           >
             <Plus className="w-3.5 h-3.5" />
-          </Button>
+          </Button>}
         </div>
         <p className="mt-1.5 text-sm font-semibold text-foreground tabular-nums leading-none">
           {formattedTotal}
@@ -120,19 +121,7 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
               ))}
             </div>
           ) : (
-            <div className="h-36 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border rounded-lg bg-background/40">
-              <Target className="w-4 h-4 text-muted-foreground/60 mb-2" />
-              <p className="crm-type-caption font-medium text-muted-foreground">No deals in this stage</p>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => onAddDeal?.(title)}
-                className="mt-2 h-7 px-2.5 crm-type-caption font-medium text-muted-foreground hover:text-foreground"
-              >
-                <Plus className="w-3 h-3 mr-1" /> Add Deal
-              </Button>
-            </div>
+            <EmptyState size="sm" icon={Target} title="No deals in this stage" />
           )}
         </SortableContext>
       </div>

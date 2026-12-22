@@ -342,6 +342,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["companies"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       queryClient.invalidateQueries({ queryKey: ["analytics"] });
 
       if (onSuccess) onSuccess();

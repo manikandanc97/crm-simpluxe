@@ -1,8 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, ReceiptText } from "lucide-react";
+import { Receipt, ArrowRight, ReceiptText } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -72,12 +73,7 @@ export default function OutstandingPaymentsWidget() {
 
       <CardContent className="p-4 sm:p-5 pt-0 flex-1 flex flex-col">
         {outstanding.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-6 text-center border border-dashed border-border rounded-lg bg-muted/20">
-            <p className="text-sm font-medium text-foreground">No outstanding payments</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              All issued invoices are settled or none have been sent yet.
-            </p>
-          </div>
+          <EmptyState size="sm" icon={Receipt} title="No outstanding payments" className="flex-1" />
         ) : (
           <ul className="divide-y divide-border/60">
             {outstanding.map((inv) => {

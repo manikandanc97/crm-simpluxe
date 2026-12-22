@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import {
   SettingsSection,
@@ -177,9 +178,7 @@ export function DealFieldsSection({
         )}
 
         {customFields.length === 0 ? (
-          <div className="p-4 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-lg">
-            No custom deal fields defined yet. Click &quot;Add Custom Field&quot; to create one.
-          </div>
+          <EmptyState size="inline" icon={Tag} title="No custom deal fields yet" />
         ) : (
           <div className="space-y-1.5">
             {customFields.map((cf) => (

@@ -1,5 +1,8 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -18,17 +21,27 @@ interface ProjectTasksTabProps {
 }
 
 export function ProjectTasksTab({ project, enabled }: ProjectTasksTabProps) {
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission(PERMISSIONS.TASKS_CREATE);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskType | null>(null);
 
-  const { data, isLoading, refetch } = useTasks(
+  const { data, isPending, isError, refetch } = useTasks(
     { projectId: project.id, limit: 50 },
     { enabled }
   );
 
   const tasks = (data?.tasks ?? []) as TaskType[];
+  const openCreate = () => {
+    setSelectedTask(null);
+    setModalOpen(true);
+  };
 
-  if (isLoading) {
+  if (isError && !data) {
+    return <PageErrorState title="Could not load project tasks" onRetry={() => void refetch()} className="min-h-0 p-2" />;
+  }
+
+  if (isPending) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -47,30 +60,20 @@ export function ProjectTasksTab({ project, enabled }: ProjectTasksTabProps) {
             Tasks linked to this project reuse the shared CRM task workflow.
           </p>
         </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            setSelectedTask(null);
-            setModalOpen(true);
-          }}
-        >
-          <Plus className="size-4 mr-1.5" />
-          New Task
-        </Button>
+        {canCreate && tasks.length > 0 && (
+          <Button size="sm" onClick={openCreate}>
+            <Plus className="size-4 mr-1.5" />
+            New Task
+          </Button>
+        )}
       </div>
 
       {tasks.length === 0 ? (
         <EmptyState
-          module="tasks"
+          size="sm"
           title="No tasks linked to this project"
           description="Create tasks assigned to your team to track project deliverables."
-          primaryAction={{
-            label: "New Task",
-            onClick: () => {
-              setSelectedTask(null);
-              setModalOpen(true);
-            },
-          }}
+          primaryAction={canCreate ? { label: "New task", onClick: openCreate, icon: Plus } : undefined}
         />
       ) : (
         <div className="space-y-2.5">

@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
-import { SlidersHorizontal, Plus, Lock, Trash2 } from "lucide-react";
+import { List, SlidersHorizontal, Plus, Lock, Trash2 } from "lucide-react";
 import { SettingsSection } from "@/shared/components/crm/ContextualSettingsComponents";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -102,12 +103,7 @@ export function CompanyFieldsSection({
         }
       >
         {customFields.length === 0 ? (
-          <div className="text-center py-6 border border-dashed border-border/70 rounded-lg text-muted-foreground text-xs">
-            <p>No custom fields defined.</p>
-            <p className="crm-type-caption text-muted-foreground/80 mt-0.5">
-              Click &quot;+ Add Custom Field&quot; to capture custom data points.
-            </p>
-          </div>
+          <EmptyState size="inline" icon={List} title="No custom fields yet" />
         ) : (
           <div className="divide-y divide-border/40">
             {customFields.map((cf) => (

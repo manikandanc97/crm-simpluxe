@@ -33,6 +33,8 @@ export interface QuotationsDataTableProps {
   sortConfig: QuotationSortConfig | null;
   setSort: (key: string, dir: "asc" | "desc" | null) => void;
   hasActiveFilters: boolean;
+  emptyPage: boolean;
+  search: string;
   handleClearFilters: () => void;
   formatCurrency: (v: number) => string;
   onViewQuote: (quote: QuotationType) => void;
@@ -52,6 +54,9 @@ export function QuotationsDataTable({
   sortConfig,
   setSort,
   hasActiveFilters,
+  emptyPage,
+  search,
+  handleClearFilters,
   formatCurrency,
   onViewQuote,
   onEditQuote,
@@ -344,13 +349,12 @@ export function QuotationsDataTable({
           selectedQuoteIds.includes(quote.id) && "bg-primary/[0.03]"
         )
       }
+      emptyPage={emptyPage}
       emptyIcon={FileText}
-      emptyTitle={hasActiveFilters ? "No quotations found" : "No quotations yet"}
-      emptyDescription={
-        hasActiveFilters
-          ? "No quotations match your current search or filter criteria."
-          : "Create your first quotation to share pricing with a client."
-      }
+      emptyTitle="No quotations yet"
+      emptyCriteria={search.trim() ? "search" : hasActiveFilters ? "filter" : undefined}
+      onResetEmptyCriteria={handleClearFilters}
+      emptyDescription="Sales quotations appear here."
     />
   );
 }

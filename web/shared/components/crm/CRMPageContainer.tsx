@@ -6,6 +6,7 @@ interface CRMPageContainerProps {
   className?: string;
   maxWidth?: string;
   fullHeight?: boolean;
+  fillContent?: boolean;
   /**
    * When true, uses lightweight CSS fade-in without transforms so sticky elements work cleanly.
    */
@@ -17,6 +18,7 @@ export const CRMPageContainer = ({
   className,
   maxWidth = "max-w-none",
   fullHeight = false,
+  fillContent = false,
   twoStageScroll = false,
 }: CRMPageContainerProps) => {
   const isFullHeight = fullHeight || twoStageScroll;
@@ -24,7 +26,7 @@ export const CRMPageContainer = ({
     crmLayout.pageShell,
     isFullHeight
       ? "flex-1 min-h-0 md:h-[calc(100dvh-var(--sa-header-h,56px))] md:min-h-[540px] md:max-h-[calc(100dvh-var(--sa-header-h,56px))]"
-      : "min-h-full shrink-0",
+      : fillContent ? "flex-1 pb-4 sm:pb-5" : "min-h-full shrink-0",
     maxWidth,
     className
   );

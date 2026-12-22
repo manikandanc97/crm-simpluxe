@@ -18,11 +18,10 @@ export function InvoiceTimelineTab({ invoice }: InvoiceTimelineTabProps) {
       </div>
 
       {!invoice.timelineEvents || invoice.timelineEvents.length === 0 ? (
-        <EmptyState
+        <EmptyState size="sm"
           title="No timeline events recorded"
           description="Timeline events will be logged as actions occur on this invoice."
           icon={Clock}
-          className="border border-dashed border-border/80 rounded-2xl bg-muted/10 py-10"
         />
       ) : (
         <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-border/60">

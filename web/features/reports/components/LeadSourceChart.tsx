@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip as RechartsTooltip } from "recharts";
 import { PieChart as PieChartIcon } from "lucide-react";
@@ -81,13 +82,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
           >
             {() => (
               !hasData ? (
-                <div className="h-full min-h-[160px] w-full flex flex-col items-center justify-center text-center p-4">
-                  <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-2">
-                    <PieChartIcon className="w-5 h-5 opacity-60" />
-                  </div>
-                  <p className="text-xs font-semibold text-foreground">No lead sources</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Leads with sources will appear here</p>
-                </div>
+                <EmptyState size="sm" icon={PieChartIcon} title="No lead sources in this period" className="min-h-40" />
               ) : (
                 <div className="flex flex-col sm:flex-row items-center justify-between w-full h-full gap-4 min-w-0">
                   {/* Donut Chart with Tooltip */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -70,7 +71,7 @@ export function ProjectMilestonesTab({
   const isClosed = project.status === "CLOSED";
   const allowMutations = canManage && !isClosed;
 
-  const { data: milestones, isLoading } = useProjectMilestones(project.id, enabled);
+  const { data, isPending: milestonesPending, isError, refetch } = useProjectMilestones(project.id, enabled);
   const createMutation = useCreateMilestone(project.id);
   const updateMutation = useUpdateMilestone(project.id);
   const deleteMutation = useDeleteMilestone(project.id);
@@ -136,9 +137,13 @@ export function ProjectMilestonesTab({
   };
 
   const isPending = createMutation.isPending || updateMutation.isPending;
-  const rows = milestones ?? project.milestones ?? [];
+  const rows = data ?? project.milestones ?? [];
 
-  if (isLoading && rows.length === 0) {
+  if (isError && !data) {
+    return <PageErrorState title="Could not load project milestones" onRetry={() => void refetch()} className="min-h-0 p-2" />;
+  }
+
+  if (milestonesPending) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -157,7 +162,7 @@ export function ProjectMilestonesTab({
             All milestones must be completed before closing this project.
           </p>
         </div>
-        {allowMutations && (
+        {allowMutations && rows.length > 0 && (
           <Button size="sm" onClick={openCreate}>
             <Plus className="size-4 mr-1.5" />
             Add Milestone
@@ -166,12 +171,12 @@ export function ProjectMilestonesTab({
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState
+        <EmptyState size="sm"
           title="No milestones added"
           description="Break delivery into trackable milestones to monitor progress and closure readiness."
           primaryAction={
             allowMutations
-              ? { label: "Add Milestone", onClick: openCreate }
+              ? { label: "Add milestone", icon: Plus, onClick: openCreate }
               : undefined
           }
         />

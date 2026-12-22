@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/EmptyState";
 import type React from "react";
 import { useState } from "react";
 import { Check, CircleDollarSign, Loader2, RotateCcw, X } from "lucide-react";
@@ -146,17 +147,7 @@ export function ProjectPaymentsTab({
               </p>
             </div>
           ) : payments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-10 px-4 text-center">
-              <div className="flex size-10 items-center justify-center rounded-full bg-muted/70 text-muted-foreground">
-                <CircleDollarSign className="size-5" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium text-foreground">No payments recorded yet</p>
-                <p className="text-xs text-muted-foreground">
-                  Use Record Payment above to log the first payment for this project.
-                </p>
-              </div>
-            </div>
+            <EmptyState size="sm" icon={CircleDollarSign} title="No payments recorded" />
           ) : (
             <div className="overflow-x-auto">
               <Table>

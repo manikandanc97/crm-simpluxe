@@ -668,10 +668,22 @@ export async function getDashboardData(
     .slice(0, 5)
     .map(({ id, title, time }) => ({ id, title, time: formatRelativeDate(time, { fallback: "Just now" }) }));
 
+  // The dashboard period must not determine whether the workspace is empty.
+  const hasSummaryData = totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 ||
+    combinedRecentActivities.length > 0 || projectStatusRows.some((row) => row._count._all > 0) ||
+    Boolean(revenueTargetData) || Boolean(dashboardFinancialRows?.invoiced);
+  const hasWorkspaceData = hasSummaryData || (await Promise.all([
+    prisma.task.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
+    prisma.meeting.findFirst({ where: { tenantId }, select: { id: true } }),
+    prisma.invoice.findFirst({ where: { tenantId }, select: { id: true } }),
+    prisma.customer.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
+    prisma.company.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
+  ])).some(Boolean);
+
   return {
     period: bounds.period,
     periodLabel: bounds.label,
-    hasWorkspaceData: totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 || recentActivities.length > 0 || projectStatusRows.some((row) => row._count._all > 0),
+    hasWorkspaceData,
     stats,
     financialSummary: {
       wonDealValue: wonDealDisplayValue,
