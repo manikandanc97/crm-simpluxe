@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Button } from "@/shared/ui/button";
@@ -112,10 +112,11 @@ export function WorkspaceEditModal({
               onClick={() => setEditModalOpen(false)}
               disabled={isSaving}
             >
+              <X className="w-4 h-4" />
               Cancel
             </Button>
             <Button type="submit" disabled={isSaving}>
-              {isSaving && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Check className="mr-2 size-4" />}
               {isSaving ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>

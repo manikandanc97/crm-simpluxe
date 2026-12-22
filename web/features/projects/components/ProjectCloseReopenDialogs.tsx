@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Lock, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, RotateCcw, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -217,6 +217,7 @@ export function CloseProjectDialog({
               onClick={() => onOpenChange(false)}
               disabled={closeMutation.isPending}
             >
+              <X className="w-4 h-4" />
               Cancel
             </Button>
             <FormSubmitButton
@@ -337,6 +338,7 @@ export function ReopenProjectDialog({
               onClick={() => onOpenChange(false)}
               disabled={reopenMutation.isPending}
             >
+              <X className="w-4 h-4" />
               Cancel
             </Button>
             <FormSubmitButton

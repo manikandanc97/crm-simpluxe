@@ -56,6 +56,8 @@ export function sanitizeRedirectPath(
 
 const EXACT_APPROVED_ORIGINS = new Set([
   "http://localhost:3000",
+  "https://crm.simpluxe.in",
+  "https://simpluxe.in",
   "https://clixprocrm.vercel.app",
   "https://clixprocrm.com",
   "https://app.clixprocrm.com",
@@ -105,6 +107,8 @@ export function isApprovedAuthOrigin(origin: string | null | undefined): boolean
 
   const hostname = parsed.hostname.toLowerCase();
   return (
+    hostname === "simpluxe.in" ||
+    hostname.endsWith(".simpluxe.in") ||
     hostname.endsWith(".vercel.app") ||
     hostname.endsWith(".clixprocrm.com")
   );

@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Check,
   Crop as CropIcon,
+  X,
 } from "lucide-react";
 
 interface ImageCropperModalProps {
@@ -381,6 +382,7 @@ export function ImageCropperModal({
             onClick={() => onOpenChange(false)}
             disabled={isProcessing}
           >
+            <X className="w-3.5 h-3.5" />
             Cancel
           </Button>
 

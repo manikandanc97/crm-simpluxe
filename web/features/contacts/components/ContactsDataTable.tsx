@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Mail, Phone, Edit, Trash2, Users } from "lucide-react";
+import { Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -240,7 +240,7 @@ function ContactsDataTableInner({
           const actionItems: CRMActionMenuItemConfig[] = [
             {
               label: `Edit ${contact.type}`,
-              icon: Edit,
+              icon: Pencil,
               onClick: () => onEditContact(contact),
             },
             ...(contact.email

@@ -9,6 +9,7 @@ import {
   Lock,
   MoreHorizontal,
   Pencil,
+  RefreshCw,
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -91,6 +92,7 @@ export function ProjectDetailClient({
               : "This project could not be found or you do not have permission to view it."}
           </p>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
+            <RefreshCw className="w-3.5 h-3.5" />
             Try Again
           </Button>
         </div>

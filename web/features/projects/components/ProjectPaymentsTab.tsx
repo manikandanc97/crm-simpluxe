@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
-import { CircleDollarSign, RotateCcw } from "lucide-react";
+import { Check, CircleDollarSign, Loader2, RotateCcw, X } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -265,9 +265,11 @@ export function ProjectPaymentsTab({
             </div>
             <DialogFooter className="pt-2">
               <Button type="button" variant="outline" onClick={() => onRecordPaymentOpenChange?.(false)}>
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <Button type="submit" disabled={createPayment.isPending}>
+                {createPayment.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {createPayment.isPending ? "Saving…" : "Record payment"}
               </Button>
             </DialogFooter>
@@ -295,6 +297,7 @@ export function ProjectPaymentsTab({
             </Field>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setReversalPayment("")}>
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <Button
@@ -302,6 +305,7 @@ export function ProjectPaymentsTab({
                 variant="destructive"
                 disabled={reversalReason.trim().length < 3 || reverse.isPending}
               >
+                {reverse.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
                 {reverse.isPending ? "Reversing…" : "Reverse receipt"}
               </Button>
             </DialogFooter>

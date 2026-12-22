@@ -7,7 +7,7 @@ import {
 } from "@/shared/components/crm/ContextualSettingsComponents";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
-import { Trash2, FileText } from "lucide-react";
+import { Trash2, FileText, Plus } from "lucide-react";
 import type { AdditionalClauseItem } from "../../constants/invoice-settings.constants";
 import { toast } from "sonner";
 
@@ -67,7 +67,8 @@ export function InvoiceNotesSection({
               }
               className="text-[11px] h-7 font-semibold"
             >
-              + Payment Clause
+              <Plus className="w-3 h-3" />
+              Payment Clause
             </Button>
             <Button
               type="button"
@@ -81,7 +82,8 @@ export function InvoiceNotesSection({
               }
               className="text-[11px] h-7 font-semibold"
             >
-              + Warranty Clause
+              <Plus className="w-3 h-3" />
+              Warranty Clause
             </Button>
           </div>
         }

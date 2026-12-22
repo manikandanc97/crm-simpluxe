@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { X } from "lucide-react";
 import { Form } from "@/shared/ui/form";
 import { FormInput, FormDatePicker, FormTextarea } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
@@ -110,7 +111,10 @@ export const MeetingForm = ({
         <p className="font-medium">No CRM Relation Found</p>
         <p>This task or context is not linked to a Lead, Customer, or Deal. Please link a CRM record before scheduling a meeting.</p>
         <div className="mt-4 flex justify-end">
-          <Button type="button" variant="outline" onClick={onCancel}>Close</Button>
+          <Button type="button" variant="outline" onClick={onCancel}>
+            <X className="w-4 h-4" />
+            Close
+          </Button>
         </div>
       </div>
     );

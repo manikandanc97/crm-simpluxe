@@ -8,6 +8,7 @@ import {
   Globe,
   LogOut,
   Loader2,
+  X,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
@@ -268,6 +269,7 @@ export default function SessionsSettings() {
               disabled={revokeAllMutation.isPending}
               className="text-xs"
             >
+              <X className="w-3.5 h-3.5" />
               Cancel
             </Button>
             <Button

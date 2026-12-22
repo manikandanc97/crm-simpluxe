@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { GitMerge } from "lucide-react";
+import { GitMerge, Loader2, X } from "lucide-react";
 
 export interface CompanyItem {
   id: string;
@@ -179,6 +179,7 @@ export function CompanyMergeModal({
             disabled={isMerging}
             className="text-xs h-8.5"
           >
+            <X className="w-3.5 h-3.5" />
             Cancel
           </Button>
           <Button
@@ -188,6 +189,11 @@ export function CompanyMergeModal({
             disabled={!mergePrimaryId || !mergeSecondaryId || isMerging}
             className="text-xs h-8.5 font-semibold gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
           >
+            {isMerging ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <GitMerge className="w-3.5 h-3.5" />
+            )}
             {isMerging ? "Merging..." : "Confirm & Merge Accounts"}
           </Button>
         </DialogFooter>

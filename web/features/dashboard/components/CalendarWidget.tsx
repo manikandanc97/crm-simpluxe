@@ -140,6 +140,7 @@ export default function CalendarWidget() {
                 onClick={handleToday}
                 className="h-7 rounded-md border-border/60 bg-muted/30 px-2.5 crm-type-overline font-semibold tracking-wide text-muted-foreground hover:border-primary/30 hover:bg-primary/8 hover:text-primary active:bg-primary/15 shadow-none"
               >
+                <CalendarIcon className="w-3 h-3" />
                 Today
               </Button>
             </div>

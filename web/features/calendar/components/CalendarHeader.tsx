@@ -70,6 +70,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
             onClick={() => onDateChange(new Date())}
             className="h-7 px-2.5 crm-type-caption font-medium rounded-md hover:bg-background"
           >
+            <CalendarDays className="h-3.5 w-3.5" />
             Today
           </Button>
           <Button

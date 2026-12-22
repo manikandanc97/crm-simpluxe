@@ -6,7 +6,7 @@ import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { Clock, Check, Save } from "lucide-react";
+import { Clock, Check, Plus, Save } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -268,6 +268,7 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
                 disabled={!noteText.trim()}
                 className="w-full font-semibold text-xs h-9"
               >
+                <Plus className="w-3.5 h-3.5" />
                 Add Note
               </Button>
             </TabsContent>

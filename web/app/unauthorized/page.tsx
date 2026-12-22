@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 export default function UnauthorizedPage() {
@@ -15,6 +15,7 @@ export default function UnauthorizedPage() {
         </p>
         <Link href="/" className="mt-6 block">
           <Button className="w-full">
+            <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
           </Button>
         </Link>

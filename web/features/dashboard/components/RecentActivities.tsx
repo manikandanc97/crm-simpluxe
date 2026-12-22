@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Filter, Activity } from "lucide-react";
+import { Filter, Activity, ArrowRight } from "lucide-react";
 
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -69,6 +69,7 @@ const RecentActivities = () => {
           className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
         >
           View All
+          <ArrowRight className="w-3.5 h-3.5" />
         </Button>
       </CardHeader>
 

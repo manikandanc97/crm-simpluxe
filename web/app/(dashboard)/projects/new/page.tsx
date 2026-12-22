@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { FolderKanban } from "lucide-react";
+import { ArrowLeft, FolderKanban } from "lucide-react";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { Button } from "@/shared/ui/button";
 import { useAuth } from "@/features/auth/components/auth-provider";
@@ -28,6 +28,7 @@ export default function NewProjectPage() {
             You do not have permission to create projects.
           </p>
           <Button onClick={() => router.push("/projects")}>
+            <ArrowLeft className="w-4 h-4" />
             Back to Projects
           </Button>
         </div>

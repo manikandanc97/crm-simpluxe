@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { Wallet } from "lucide-react";
+import { ArrowRight, Wallet } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
@@ -65,7 +65,10 @@ export default function FinancialOverviewWidget() {
           size="sm"
           className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0"
         >
-          <Link href="/invoices">View Invoices</Link>
+          <Link href="/invoices">
+            <span>View Invoices</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </Button>
       </CardHeader>
 

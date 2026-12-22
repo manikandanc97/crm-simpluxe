@@ -6,9 +6,12 @@ import {
   Loader2,
   KeyRound,
   RefreshCw,
+  Check,
   CheckCircle2,
   Copy,
   Download,
+  ShieldOff,
+  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -56,6 +59,7 @@ export function DisableMfaModal({
 
         <div className="flex justify-end gap-2 pt-3">
           <Button variant="outline" onClick={() => setShowDisableModal(false)} >
+            <X className="w-4 h-4" />
             Cancel
           </Button>
           <Button
@@ -63,7 +67,7 @@ export function DisableMfaModal({
             onClick={handleDisableMfa}
             disabled={disableLoading}
             className="font-bold text-xs gap-1.5" >
-            {disableLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            {disableLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldOff className="w-3.5 h-3.5" />}
             Confirm &amp; Disable
           </Button>
         </div>
@@ -103,6 +107,7 @@ export function RegenerateConfirmModal({
             variant="outline"
             onClick={() => setShowRegenerateConfirmModal(false)}
             className="text-xs" >
+            <X className="w-3.5 h-3.5" />
             Cancel
           </Button>
           <Button
@@ -171,6 +176,7 @@ export function RecoveryCodesModal({
             </Button>
           </div>
           <Button size="sm" onClick={() => setShowRecoveryModal(false)} className="font-bold text-xs h-8">
+            <Check className="w-3.5 h-3.5" />
             Done
           </Button>
         </div>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
-import { FolderKanban } from "lucide-react";
+import { ArrowLeft, FolderKanban } from "lucide-react";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -62,6 +62,7 @@ export default function EditProjectPage() {
               : "This project could not be found or you do not have permission to view it."}
           </p>
           <Button onClick={() => router.push("/projects")}>
+            <ArrowLeft className="w-4 h-4" />
             Back to Projects
           </Button>
         </div>
@@ -79,6 +80,7 @@ export default function EditProjectPage() {
             You do not have permission to edit this project.
           </p>
           <Button onClick={() => router.push(`/projects/${project.id}`)}>
+            <ArrowLeft className="w-4 h-4" />
             Back to Project
           </Button>
         </div>

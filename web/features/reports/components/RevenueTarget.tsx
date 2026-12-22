@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
-import { Target } from "lucide-react";
+import { Settings, Target } from "lucide-react";
 import Link from "next/link";
 import { RevenueTargetType } from "@/shared/types/report";
 import { useCurrency } from "@/shared/hooks/use-currency";
@@ -54,7 +54,10 @@ const RevenueTarget = ({ data }: RevenueTargetProps) => {
                 Current revenue: <span className="font-semibold text-foreground tabular-nums">{formatCurrency(currentRevenue)}</span>
               </div>
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                <Link href="/settings">Configure target</Link>
+                <Link href="/settings">
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Configure target</span>
+                </Link>
               </Button>
             </div>
           ) : (

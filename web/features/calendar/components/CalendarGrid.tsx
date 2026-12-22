@@ -5,7 +5,7 @@ import {
   format, startOfWeek, addDays, startOfMonth, endOfMonth,
   endOfWeek, isSameMonth, isSameDay, parseISO
 } from "date-fns";
-import { Clock } from "lucide-react";
+import { CalendarDays, Clock } from "lucide-react";
 import { EmptyState } from "./EmptyState";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -223,6 +223,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
           <p className="text-sm font-semibold text-foreground capitalize">{view} View — Coming Soon</p>
           <p className="text-xs text-muted-foreground">Switch to Month or Agenda for now</p>
           <Button variant="outline" size="sm" onClick={() => onViewChange?.("month")}>
+            <CalendarDays className="w-3.5 h-3.5" />
             Month View
           </Button>
         </div>

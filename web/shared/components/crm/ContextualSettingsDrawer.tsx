@@ -240,6 +240,7 @@ export function ContextualSettingsDrawer({
                 className="h-8.5 px-3.5 text-xs font-semibold rounded-lg border-border/70 bg-background hover:bg-muted/50 cursor-pointer"
                 disabled={isSaving}
               >
+                <X className="w-3.5 h-3.5" />
                 Close
               </Button>
               {!autoSave && onSave && (

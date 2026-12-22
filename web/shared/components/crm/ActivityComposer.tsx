@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Send,
   Loader2,
+  X,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
@@ -146,6 +147,7 @@ export function ActivityComposer({
               disabled={isSubmitting}
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
+              <X className="w-3.5 h-3.5" />
               Clear
             </Button>
           )}

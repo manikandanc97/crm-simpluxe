@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays } from "lucide-react";
+import { Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -290,6 +290,7 @@ export default function NotificationPanel() {
             }}
             className="h-auto crm-type-overline text-muted-foreground hover:text-foreground hover:bg-transparent tracking-wider px-2 py-1.5"
           >
+            <Settings className="w-3 h-3" />
             Settings
           </Button>
 

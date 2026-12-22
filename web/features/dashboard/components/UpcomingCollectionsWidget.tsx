@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
+import { ArrowRight, CalendarClock } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -48,7 +48,10 @@ export default function UpcomingCollectionsWidget() {
           size="sm"
           className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0"
         >
-          <Link href="/projects">View Projects</Link>
+          <Link href="/projects">
+            <span>View Projects</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </Button>
       </CardHeader>
 

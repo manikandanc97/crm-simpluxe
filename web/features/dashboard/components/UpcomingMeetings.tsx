@@ -85,6 +85,7 @@ export default function UpcomingMeetings() {
             className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
           >
             View Calendar
+            <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </CardHeader>
 

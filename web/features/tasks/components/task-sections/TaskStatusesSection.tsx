@@ -19,7 +19,7 @@ import {
   CheckSquare,
   Plus,
   Trash2,
-  Edit2,
+  Pencil,
   ArrowUp,
   ArrowDown,
   Check,
@@ -189,7 +189,7 @@ export function TaskStatusesSection({
                       className="h-7 w-7 text-muted-foreground hover:text-foreground"
                       title="Edit Status"
                     >
-                      <Edit2 className="w-3 h-3" />
+                      <Pencil className="w-3 h-3" />
                     </Button>
                   )}
                   <div className="flex items-center gap-1.5 pl-1 border-l border-border/50">

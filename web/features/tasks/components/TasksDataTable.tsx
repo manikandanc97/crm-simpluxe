@@ -5,7 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   CheckSquare,
-  Edit,
+  Pencil,
   Eye,
   Link2,
   RotateCcw,
@@ -360,7 +360,7 @@ export function TasksDataTable({
                 },
                 {
                   label: "Edit Task",
-                  icon: Edit,
+                  icon: Pencil,
                   onClick: () => onEditTask(task),
                 },
                 {

@@ -8,9 +8,11 @@ import {
   FileText,
   Handshake,
   Receipt,
+  Settings,
   Target,
   UserPlus,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -100,6 +102,7 @@ export default function CRMSettings() {
               </div>
             </div>
             <Button type="button" variant="outline" size="sm" className="mt-auto w-full text-xs" onClick={() => openModule(id)}>
+              <Settings className="w-3.5 h-3.5" />
               Manage
             </Button>
           </CRMCard>
@@ -114,6 +117,7 @@ export default function CRMSettings() {
               <p className="mt-0.5 text-xs text-muted-foreground">Manage sales quotas and milestones.</p>
             </div>
             <Button type="button" variant="outline" size="sm" className="text-xs" onClick={() => closeModule(false)}>
+              <X className="w-3.5 h-3.5" />
               Close
             </Button>
           </div>

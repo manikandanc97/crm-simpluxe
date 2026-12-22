@@ -15,6 +15,7 @@ import {
   Save,
   Sparkles,
   UserPlus,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
@@ -555,8 +556,9 @@ export default function DemoManagementSettings() {
             <button
               type="button"
               onClick={() => setLastCredentials(null)}
-              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
+              <X className="w-3.5 h-3.5" />
               Dismiss
             </button>
           </div>

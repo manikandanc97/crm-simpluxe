@@ -9,7 +9,7 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Eye, EyeOff, Plus, Trash2, Landmark, QrCode } from "lucide-react";
+import { Check, Eye, EyeOff, Plus, Star, Trash2, Landmark, QrCode, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { BankAccountItem } from "../../constants/invoice-settings.constants";
 import { toast } from "sonner";
@@ -156,6 +156,7 @@ export function InvoiceBankSection({
                       onClick={() => handleSetPrimaryBank(account.id)}
                       className="crm-type-caption h-7 px-2 text-primary hover:text-primary font-semibold"
                     >
+                      <Star className="w-3.5 h-3.5" />
                       Set Primary
                     </Button>
                   )}
@@ -207,6 +208,7 @@ export function InvoiceBankSection({
                   onClick={() => setShowAddBankForm(false)}
                   className="text-muted-foreground text-xs"
                 >
+                  <X className="w-3.5 h-3.5" />
                   Cancel
                 </Button>
               </div>
@@ -269,6 +271,7 @@ export function InvoiceBankSection({
                   onClick={handleAddBankAccount}
                   className="h-8 text-xs font-semibold bg-primary text-primary-foreground"
                 >
+                  <Check className="w-3.5 h-3.5" />
                   Save Account
                 </Button>
               </div>

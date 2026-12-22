@@ -11,6 +11,7 @@ import {
   Banknote,
   CircleDollarSign,
   Loader2,
+  X,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -297,6 +298,7 @@ function RecordPaymentForm({
             disabled={isPending}
             className="text-xs font-semibold h-8"
           >
+            <X className="w-3.5 h-3.5" />
             Cancel
           </Button>
           <Button

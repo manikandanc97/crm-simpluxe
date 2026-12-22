@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FolderKanban } from "lucide-react";
+import { ArrowRight, FolderKanban } from "lucide-react";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import { ChartContainer } from "@/shared/components/charts/ChartContainer";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
@@ -49,7 +49,10 @@ export default function ProjectStatusWidget() {
           size="sm"
           className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0"
         >
-          <Link href="/projects">View All</Link>
+          <Link href="/projects">
+            <span>View All</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </Button>
       </CardHeader>
 

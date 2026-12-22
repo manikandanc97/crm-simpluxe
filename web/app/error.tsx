@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 export default function Error({
@@ -48,6 +48,7 @@ export default function Error({
               }
             }}
           >
+            <ArrowLeft className="w-4 h-4" />
             Go to Dashboard
           </Button>
         </div>

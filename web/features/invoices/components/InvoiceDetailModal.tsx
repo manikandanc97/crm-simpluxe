@@ -11,6 +11,7 @@ import {
   AlertCircle,
   Send,
   Receipt,
+  X,
 } from "lucide-react";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
@@ -289,6 +290,7 @@ export function InvoiceDetailModal({
               <AppIcon name="trash" size={14} className="text-destructive" /> Delete Invoice
             </Button>
             <Button variant="outline" size="sm" onClick={onClose} className="text-xs font-semibold h-8">
+              <X className="w-3.5 h-3.5" />
               Close
             </Button>
           </DialogFooter>

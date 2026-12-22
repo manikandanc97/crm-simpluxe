@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/shared/ui/dialog";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -130,6 +131,7 @@ export function CompanyCustomFieldModal({
               onClick={() => onOpenChange(false)}
               className="text-xs h-8.5"
             >
+              <X className="w-3.5 h-3.5" />
               Cancel
             </Button>
             <Button
@@ -138,6 +140,7 @@ export function CompanyCustomFieldModal({
               className="text-xs h-8.5 font-semibold"
               disabled={!newCustomFieldName.trim()}
             >
+              <Plus className="w-3.5 h-3.5" />
               Add Field
             </Button>
           </DialogFooter>

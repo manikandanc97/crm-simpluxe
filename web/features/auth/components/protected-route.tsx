@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, AlertTriangle } from "lucide-react";
+import { Building2, AlertTriangle, RefreshCw } from "lucide-react";
 import { useAuth } from "./auth-provider";
 import { isRouteAllowed } from "@/shared/lib/auth/rbac";
 import AuthLoadingScreen from "./auth-loading-screen";
@@ -163,6 +163,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <Button className="flex-1" onClick={() => void refreshUser()}>
+                <RefreshCw className="w-4 h-4" />
                 Refresh Profile
               </Button>
             </div>
@@ -191,6 +192,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <Button className="flex-1" onClick={() => void refreshUser()}>
+                <RefreshCw className="w-4 h-4" />
                 Refresh Profile
               </Button>
             </div>
@@ -226,6 +228,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
                   void refreshUser();
                 }}
               >
+                <RefreshCw className="w-4 h-4" />
                 Retry
               </Button>
             </div>

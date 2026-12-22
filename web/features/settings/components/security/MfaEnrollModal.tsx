@@ -9,7 +9,9 @@ import {
   CheckCircle2,
   KeyRound,
   Download,
+  ArrowLeft,
   ArrowRight,
+  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -152,6 +154,7 @@ export function MfaEnrollModal({
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowEnrollModal(false)} >
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <Button
@@ -251,6 +254,7 @@ export function MfaEnrollModal({
                 variant="outline"
                 onClick={() => setEnrollStep("codes")}
                 className="font-bold text-xs" >
+                <ArrowLeft className="w-3.5 h-3.5" />
                 Back
               </Button>
               <Button

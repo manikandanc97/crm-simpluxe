@@ -4,6 +4,7 @@ import React from "react";
 import {
   ShieldCheck,
   ShieldAlert,
+  ShieldOff,
   Lock,
   KeyRound,
   QrCode,
@@ -108,6 +109,7 @@ export function MfaAccountCard({
               onClick={() => setShowDisableModal(true)}
               className="font-bold text-xs gap-1.5 h-8.5 text-destructive hover:text-destructive hover:bg-destructive/10"
             >
+              <ShieldOff className="w-3.5 h-3.5" />
               Disable 2FA
             </Button>
           </>

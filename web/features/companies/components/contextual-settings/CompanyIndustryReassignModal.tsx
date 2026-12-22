@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Loader2, Trash2, X } from "lucide-react";
 
 export interface CompanyIndustryReassignModalProps {
   industryToDelete: string | null;
@@ -98,6 +98,7 @@ export function CompanyIndustryReassignModal({
             disabled={isReassigningIndustry}
             className="text-xs h-8.5"
           >
+            <X className="w-3.5 h-3.5" />
             Cancel
           </Button>
           <Button
@@ -108,6 +109,11 @@ export function CompanyIndustryReassignModal({
             disabled={!reassignTargetIndustry || isReassigningIndustry}
             className="text-xs h-8.5 font-semibold gap-1.5"
           >
+            {isReassigningIndustry ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="w-3.5 h-3.5" />
+            )}
             {isReassigningIndustry ? "Reassigning..." : "Reassign & Delete"}
           </Button>
         </DialogFooter>

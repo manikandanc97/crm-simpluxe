@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuotations } from "@/shared/hooks/use-crm";
 import { QuoteForm } from "@/features/quotations/components/QuoteForm";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
-import { FileText } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 import { QuoteFormSkeleton } from "@/shared/components/skeletons";
@@ -41,7 +41,10 @@ export default function EditQuotationPage() {
       <CRMPageContainer>
         <div className="p-6 sm:p-8 text-center bg-card rounded-xl border border-border/80 shadow-xs max-w-4xl">
           <h2 className="text-xl font-bold mb-4">Quotation Not Found</h2>
-          <Button onClick={() => router.push("/quotations")}>Back to Quotations</Button>
+          <Button onClick={() => router.push("/quotations")}>
+            <ArrowLeft className="w-4 h-4" />
+            Back to Quotations
+          </Button>
         </div>
       </CRMPageContainer>
     );

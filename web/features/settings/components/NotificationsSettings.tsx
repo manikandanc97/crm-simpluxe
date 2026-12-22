@@ -16,6 +16,7 @@ import {
   Calendar,
   Globe,
   Loader2,
+  Bell,
 } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { Button } from "@/shared/ui/button";
@@ -264,6 +265,7 @@ export default function NotificationsSettings() {
                   onClick={handleEnableBrowserPush}
                   className="h-7 text-xs font-medium text-primary px-2 hover:bg-primary/10"
                 >
+                  <Bell className="w-3.5 h-3.5" />
                   Allow
                 </Button>
               )}

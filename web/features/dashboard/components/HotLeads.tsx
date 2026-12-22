@@ -3,7 +3,7 @@
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Flame, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { Flame, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useHotLeads } from "@/shared/hooks/use-dashboard";
 import { useCurrency } from "@/shared/hooks/use-currency";
@@ -41,6 +41,7 @@ export default function HotLeads() {
             className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
           >
             View All
+            <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col">

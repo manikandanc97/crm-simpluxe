@@ -8,6 +8,7 @@ import {
   Upload,
   Trash2 as Trash2Icon,
   Pencil,
+  X,
 } from "lucide-react";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -359,6 +360,7 @@ const ProfileSettings = () => {
                 disabled={mutation.isPending}
                 className="h-8 px-3 text-xs font-medium"
               >
+                <X className="w-3.5 h-3.5" />
                 Cancel
               </Button>
               <Button

@@ -16,7 +16,7 @@ import {
   Printer,
   Copy,
   Trash2,
-  Edit,
+  Pencil,
   Building,
   X,
   ChevronDown,
@@ -250,7 +250,7 @@ const QuotationPreview = ({ quotation, isOpen, onClose }: QuotationPreviewProps)
                 className="rounded-xl border-border h-12 font-bold text-foreground"
                 onClick={handleEdit}
               >
-                <Edit className="w-4 h-4 mr-2" />
+                <Pencil className="w-4 h-4 mr-2" />
                 Edit Quotation
               </Button>
             </div>
@@ -391,7 +391,7 @@ const QuotationPreview = ({ quotation, isOpen, onClose }: QuotationPreviewProps)
                 className="rounded-xl border-border h-14 font-bold text-foreground hover:bg-muted shadow-sm transition-all group"
                 onClick={handleEdit}
               >
-                <Edit className="w-4 h-4 mr-2 text-muted-foreground group-hover:text-muted-foreground" />
+                <Pencil className="w-4 h-4 mr-2 text-muted-foreground group-hover:text-muted-foreground" />
                 Edit
               </Button>
               {/*

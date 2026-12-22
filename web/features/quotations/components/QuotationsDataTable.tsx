@@ -6,7 +6,7 @@ import {
   Building2,
   Calendar,
   Eye,
-  Edit,
+  Pencil,
   Download,
   Copy,
   Trash2,
@@ -262,7 +262,7 @@ export function QuotationsDataTable({
                 },
                 {
                   label: "Edit Quote",
-                  icon: Edit,
+                  icon: Pencil,
                   onClick: () => onEditQuote(quote),
                 },
                 {

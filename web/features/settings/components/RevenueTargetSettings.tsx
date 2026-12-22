@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { toast } from "sonner";
-import { Target, Plus, Copy, Check, Trash2, Pencil, Calendar, Info } from "lucide-react";
+import { Target, Plus, Copy, Check, Trash2, Pencil, Calendar, Info, Loader2 } from "lucide-react";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import client from "@/shared/lib/api/client";
 import { useCurrency } from "@/shared/hooks/use-currency";
@@ -241,7 +241,10 @@ export default function RevenueTargetSettings() {
             <Target className="w-12 h-12 mb-4 opacity-20" />
             <p className="text-sm font-medium text-foreground">No revenue targets found</p>
             <p className="text-xs mt-1">{"Set up a goal to track your organization's performance."}</p>
-            <Button variant="outline" className="mt-4" onClick={() => setIsFormOpen(true)}>Create First Target</Button>
+            <Button variant="outline" className="mt-4" onClick={() => setIsFormOpen(true)}>
+              <Plus className="w-4 h-4" />
+              Create First Target
+            </Button>
           </div>
         ) : (
           <div className="space-y-8">
@@ -520,6 +523,11 @@ export default function RevenueTargetSettings() {
                 Cancel
               </Button>
               <Button type="submit" form="target-form" disabled={!isDirty || createTarget.isPending || updateTarget.isPending} className="px-8">
+                {createTarget.isPending || updateTarget.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
                 {createTarget.isPending || updateTarget.isPending ? "Saving..." : "Save Changes"}
               </Button>
             </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileQuestion } from "lucide-react";
+import { ArrowLeft, FileQuestion } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 export default function NotFound() {
@@ -14,7 +14,10 @@ export default function NotFound() {
           The page you are looking for doesn&apos;t exist or has been moved.
         </p>
         <Button asChild className="mt-6 w-full">
-          <Link href="/">Back to Dashboard</Link>
+          <Link href="/">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Link>
         </Button>
       </div>
     </div>

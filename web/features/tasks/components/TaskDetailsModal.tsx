@@ -469,6 +469,7 @@ const TaskDetailsModal = ({
                       className="border-destructive/30 text-destructive hover:bg-destructive/10"
                       onClick={() => resolveBlocker(task.id)}
                     >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
                       Resolve Blocker
                     </Button>
                   }
@@ -553,6 +554,7 @@ const TaskDetailsModal = ({
                   onClick={() => setShowCompletionDialog(false)}
                   className="h-8 text-xs font-semibold"
                 >
+                  <X className="w-3.5 h-3.5" />
                   Cancel
                 </Button>
                 <Button

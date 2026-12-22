@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
-import { ArrowUpRight, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, TrendingUp, Users } from "lucide-react";
 import { PerformanceType } from "@/shared/types/report";
 import { 
   CRMDataTable, 
@@ -47,9 +47,10 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
           {onViewAll && (
             <button
               onClick={onViewAll}
-              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer transition-colors"
             >
-              View all
+              <span>View all</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
         </CardHeader>

@@ -3,7 +3,7 @@
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Users, ArrowUpRight } from "lucide-react";
+import { Users, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
@@ -55,6 +55,7 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
             className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
           >
             View All
+            <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">

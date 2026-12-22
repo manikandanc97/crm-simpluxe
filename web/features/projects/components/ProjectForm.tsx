@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock } from "lucide-react";
+import { Check, Loader2, Lock, X } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -263,7 +263,16 @@ export function ProjectForm({
         <FormField control={form.control} name="status" render={({ field }) => <FormItem><FormLabel>Status</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={!canTransition || isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value={project!.status}>{PROJECT_STATUS_META[project!.status].label}</SelectItem>{ALLOWED_PROJECT_TRANSITIONS[project!.status].filter((status) => status !== "CLOSED").map((status) => <SelectItem key={status} value={status}>{PROJECT_STATUS_META[status].label}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>} />
         {canEditFinancials && <FormField control={form.control} name="taxBasis" render={({ field }) => <FormItem><FormLabel>GST Basis</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem><SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem></SelectContent></Select><FormMessage /></FormItem>} />}
       </div>
-      <div className="flex justify-end gap-2 border-t pt-4"><Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>Cancel</Button><Button type="submit" disabled={isPending || !form.formState.isDirty}>{isPending ? "Saving…" : "Save Changes"}</Button></div>
+      <div className="flex justify-end gap-2 border-t pt-4">
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+          <X className="w-4 h-4" />
+          Cancel
+        </Button>
+        <Button type="submit" disabled={isPending || !form.formState.isDirty}>
+          {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+          {isPending ? "Saving…" : "Save Changes"}
+        </Button>
+      </div>
     </form></Form>;
   }
 

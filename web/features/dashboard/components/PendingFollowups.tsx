@@ -63,6 +63,7 @@ export default function PendingFollowups({ data: initialData }: { data?: TasksDa
             className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0 cursor-pointer"
           >
             View All
+            <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">

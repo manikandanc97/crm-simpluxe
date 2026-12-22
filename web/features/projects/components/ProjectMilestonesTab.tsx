@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -329,6 +329,7 @@ export function ProjectMilestonesTab({
                 onClick={() => setDialogOpen(false)}
                 disabled={isPending}
               >
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <FormSubmitButton

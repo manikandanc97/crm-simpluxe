@@ -2,7 +2,7 @@
 
 import React from "react";
 import { format, parseISO } from "date-fns";
-import { Clock, MapPin, User, FileText, Video, Trash2, Pencil, CheckCircle2 } from "lucide-react";
+import { Clock, MapPin, User, FileText, Video, Trash2, Pencil, CheckCircle2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import {
@@ -143,6 +143,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
             {/* Footer */}
             <div className="px-6 py-4 border-t border-border/50 bg-muted/10 flex justify-end">
               <Button variant="outline" onClick={onClose}>
+                <X className="w-4 h-4" />
                 Close
               </Button>
             </div>

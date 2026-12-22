@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { SlidersHorizontal, Briefcase, Tag, Plus, Trash2 } from "lucide-react";
+import { SlidersHorizontal, Briefcase, Tag, Plus, Trash2, Check, X } from "lucide-react";
 import type { StandardFieldConfig, CustomDealField } from "../../constants/deal-settings.constants";
 
 export interface DealFieldsSectionProps {
@@ -164,8 +164,14 @@ export function DealFieldsSection({
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddCustomField(false)} className="h-7 text-xs">Cancel</Button>
-              <Button type="submit" size="sm" className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Field</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddCustomField(false)} className="h-7 text-xs">
+                <X className="w-3.5 h-3.5" />
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                <Check className="w-3.5 h-3.5" />
+                Save Field
+              </Button>
             </div>
           </form>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Filter } from "lucide-react";
+import { Check, Filter } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import {
@@ -97,6 +97,7 @@ export default function DashboardFilterMenu() {
         
         <div className="p-1">
           <Button size="sm" className="w-full h-8 text-xs font-bold" onClick={handleApply}>
+            <Check className="w-3.5 h-3.5" />
             Apply Filters
           </Button>
         </div>
