@@ -1,0 +1,912 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Tenant {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  plan      String       @default("free")
+  status    TenantStatus @default(ACTIVE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  // Workspace Settings
+  taxId             String?
+  address           String?
+  currency          String  @default("INR")
+  timezone          String  @default("utc")
+  logo              String?
+  brandPrimaryColor String?
+  mfaPolicy         String  @default("OPTIONAL")
+  securityStatus    String  @default("ACTIVE")
+
+  // Subscription & Billing
+  subscriptionStatus String    @default("ACTIVE")
+  billingCycle       String    @default("monthly")
+  trialStart         DateTime?
+  trialEnd           DateTime?
+  currentPeriodEnd   DateTime?
+
+  // Platform Tenant Classification
+  type             String  @default("CUSTOMER") // "CUSTOMER" | "PLATFORM"
+  isPlatformTenant Boolean @default(false)
+
+  attachments     Attachment[]
+  customers       Customer[]
+  departments     Department[]
+  invoices        Invoice[]
+  payments        Payment[]
+  invoiceSettings TenantInvoiceSettings?
+  leads           Lead[]
+  meetings        Meeting[]
+  notes           Note[]
+  notifications   Notification[]
+  products        Product[]
+  quotations      Quotation[]
+  revenueTargets  RevenueTarget[]
+  roles           Role[]
+  tasks           Task[]
+  users           TenantUser[]
+  timelineEvents  TimelineEvent[]
+  companies       Company[]
+  deals           Deal[]
+  invoiceCounter  InvoiceCounter?
+}
+
+model User {
+  id                 String          @id @default(uuid())
+  name               String
+  email              String          @unique
+  phone              String?
+  avatar             String?
+  status             UserStatus      @default(ACTIVE)
+  securityStatus     String          @default("ACTIVE")
+  mustResetPassword  Boolean         @default(false)
+  isSuperAdmin       Boolean         @default(false)
+  notificationPrefs  Json?
+  deletedAt          DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  attachments        Attachment[]    @relation("AttachmentUploader")
+  assignedCustomers  Customer[]      @relation("CustomerAssignedTo")
+  assignedLeads      Lead[]          @relation("LeadAssignedTo")
+  createdLeads       Lead[]          @relation("LeadCreatedBy")
+  updatedLeads       Lead[]          @relation("LeadUpdatedBy")
+  assignedMeetings   Meeting[]       @relation("MeetingAssignedTo")
+  notes              Note[]          @relation("NoteAuthor")
+  assignedQuotations Quotation[]     @relation("QuotationAssignedTo")
+  assignedTasks      Task[]          @relation("TaskAssignedTo")
+  createdTasks       Task[]          @relation("TaskCreatedBy")
+  createdInvoices    Invoice[]       @relation("InvoiceCreatedBy")
+  createdPayments    Payment[]       @relation("PaymentCreatedBy")
+  memberships        TenantUser[]
+  timelineEvents     TimelineEvent[] @relation("TimelineEventActor")
+  ownedCompanies     Company[]
+  ownedDeals         Deal[]          @relation("DealOwner")
+  completedTasks     Task[]          @relation("TaskCompletedBy")
+  ownedMeetings      Meeting[]       @relation("MeetingOwner")
+  sessions           UserSession[]
+}
+
+model TenantUser {
+  id                 String       @id @default(uuid())
+  tenantId           String
+  userId             String
+  roleId             String
+  departmentId       String?
+  reportingManagerId String?
+  branchId           String?
+  designation        String?
+  dataScope          DataScope?
+  isOrgOwner         Boolean      @default(false)
+  status             UserStatus   @default(ACTIVE)
+  joinedAt           DateTime     @default(now())
+  releasedAt         DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  department         Department?  @relation(fields: [departmentId], references: [id])
+  reportingManager   TenantUser?  @relation("ReportingManager", fields: [reportingManagerId], references: [id])
+  subordinates       TenantUser[] @relation("ReportingManager")
+  role               Role         @relation(fields: [roleId], references: [id])
+  tenant             Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([departmentId])
+  @@index([tenantId, isOrgOwner])
+}
+
+model Customer {
+  id             String          @id @default(uuid())
+  tenantId       String
+  assignedToId   String?
+  // AES-256-GCM encrypted PII fields
+  name           String
+  company        String
+  email          String?
+  // HMAC-SHA256 lookup hash for encrypted email (exact-match search)
+  emailHash      String?
+  status         CustomerStatus  @default(ACTIVE)
+  revenue        Decimal         @default(0) @db.Decimal(12, 2)
+  lastContactAt  DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  leadId         String?
+  assignedTo     User?           @relation("CustomerAssignedTo", fields: [assignedToId], references: [id])
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  leads          Lead[]          @relation("LeadCustomer")
+  meetings       Meeting[]
+  quotations     Quotation[]
+  invoices       Invoice[]
+  tasks          Task[]          @relation("TaskCustomer")
+  companyId      String?
+  companyRecord  Company?        @relation(fields: [companyId], references: [id])
+  deals          Deal[]
+  timelineEvents TimelineEvent[]
+  teamId         String?
+  branchId       String?
+
+  @@index([tenantId, status])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([tenantId, assignedToId, deletedAt])
+  @@index([assignedToId])
+  @@index([tenantId, emailHash])
+  @@index([tenantId, teamId])
+}
+
+model Lead {
+  id                String          @id @default(uuid())
+  tenantId          String
+  assignedToId      String?
+  // AES-256-GCM encrypted PII fields
+  name              String
+  company           String
+  email             String
+  // HMAC-SHA256 lookup hash for encrypted email (used for dedup/import exact-match)
+  emailHash         String?
+  value             Decimal         @default(0) @db.Decimal(12, 2)
+  deletedAt         DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  phone             String?
+  createdById       String?
+  expectedCloseDate DateTime?
+  lastActivityAt    DateTime        @default(now())
+  source            String          @default("Direct")
+  stage             LeadStage       @default(NEW)
+  tags              String[]
+  updatedById       String?
+  priority          LeadPriority    @default(MEDIUM)
+  isConverted       Boolean         @default(false)
+  convertedAt       DateTime?
+  customerId        String?
+  attachments       Attachment[]
+  assignedTo        User?           @relation("LeadAssignedTo", fields: [assignedToId], references: [id])
+  createdBy         User?           @relation("LeadCreatedBy", fields: [createdById], references: [id])
+  customer          Customer?       @relation("LeadCustomer", fields: [customerId], references: [id])
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy         User?           @relation("LeadUpdatedBy", fields: [updatedById], references: [id])
+  meetings          Meeting[]
+  notes             Note[]
+  quotations        Quotation[]
+  tasks             Task[]          @relation("TaskLead")
+  timelineEvents    TimelineEvent[]
+  companyId         String?
+  companyRecord     Company?        @relation(fields: [companyId], references: [id])
+  deals             Deal[]
+  teamId            String?
+  branchId          String?
+
+  @@index([tenantId, stage])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, stage, deletedAt])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([tenantId, assignedToId, deletedAt])
+  @@index([assignedToId])
+  @@index([customerId])
+  @@index([createdAt])
+  @@index([tenantId, emailHash])
+  @@index([tenantId, teamId])
+}
+
+model Task {
+  id                 String          @id @default(uuid())
+  tenantId           String
+  assignedToId       String?
+  title              String
+  description        String?
+  dueDate            DateTime?
+  priority           TaskPriority    @default(MEDIUM)
+  status             TaskStatus      @default(PENDING)
+  visibility         EventVisibility @default(PRIVATE)
+  deletedAt          DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  attachments        Json?
+  checklist          Json?
+  completedAt        DateTime?
+  createdById        String?
+  relatedCustomerId  String?
+  relatedLeadId      String?
+  relatedMeetingId   String?
+  relatedQuotationId String?
+  reminderDate       DateTime?
+  tags               String[]        @default([])
+  progress           Int             @default(0)
+  completedById      String?
+
+  assignedTo       User?      @relation("TaskAssignedTo", fields: [assignedToId], references: [id])
+  createdBy        User?      @relation("TaskCreatedBy", fields: [createdById], references: [id])
+  completedBy      User?      @relation("TaskCompletedBy", fields: [completedById], references: [id])
+  relatedCustomer  Customer?  @relation("TaskCustomer", fields: [relatedCustomerId], references: [id])
+  relatedLead      Lead?      @relation("TaskLead", fields: [relatedLeadId], references: [id])
+  relatedMeeting   Meeting?   @relation("TaskMeeting", fields: [relatedMeetingId], references: [id])
+  relatedQuotation Quotation? @relation("TaskQuotation", fields: [relatedQuotationId], references: [id])
+  tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  relatedDealId    String?
+  relatedDeal      Deal?      @relation("TaskDeal", fields: [relatedDealId], references: [id])
+  teamId           String?
+  branchId         String?
+
+  timelineEvents  TimelineEvent[] @relation("TimelineTask")
+  attachmentsList Attachment[]    @relation("TaskAttachment")
+
+  @@index([tenantId, status])
+  @@index([tenantId, dueDate])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, status, deletedAt])
+  @@index([tenantId, deletedAt, dueDate])
+  @@index([tenantId, assignedToId, deletedAt])
+  @@index([tenantId, deletedAt, assignedToId, status])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([tenantId, deletedAt, status, createdAt])
+  @@index([tenantId, deletedAt, status, updatedAt])
+  @@index([assignedToId])
+  @@index([createdById])
+  @@index([relatedLeadId])
+  @@index([relatedCustomerId])
+  @@index([tenantId, teamId])
+}
+
+model Quotation {
+  id           String          @id @default(uuid())
+  tenantId     String
+  customerId   String?
+  assignedToId String?
+  quoteNumber  String
+  client       String
+  amount       Decimal         @default(0) @db.Decimal(12, 2)
+  status       QuotationStatus @default(DRAFT)
+  validTill    DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  discount     Decimal?        @default(0) @db.Decimal(12, 2)
+  items        Json?
+  leadId       String
+  notes        String?
+  tax          Decimal?        @default(0) @db.Decimal(12, 2)
+  meetings     Meeting[]
+  assignedTo   User?           @relation("QuotationAssignedTo", fields: [assignedToId], references: [id])
+  customer     Customer?       @relation(fields: [customerId], references: [id])
+  lead         Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tenant       Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tasks        Task[]          @relation("TaskQuotation")
+  invoices     Invoice[]
+  dealId       String?
+  deal         Deal?           @relation("QuotationDeal", fields: [dealId], references: [id])
+  teamId       String?
+  branchId     String?
+
+  @@unique([tenantId, quoteNumber])
+  @@index([tenantId])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([tenantId, status])
+  @@index([customerId])
+  @@index([assignedToId])
+  @@index([leadId])
+  @@index([tenantId, teamId])
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  color       String?
+  priority    Int              @default(0)
+  isSystem    Boolean          @default(false)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  users       TenantUser[]
+
+  @@unique([tenantId, name])
+}
+
+model Department {
+  id          String       @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users       TenantUser[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model RolePermission {
+  roleId    String
+  module    String
+  action    String?
+  scope     DataScope @default(ORGANIZATION)
+  hasAccess Boolean   @default(true)
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, module])
+  @@index([roleId])
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  sku         String?
+  description String?
+  price       Decimal  @default(0) @db.Decimal(12, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model Invoice {
+  id            String    @id @default(uuid())
+  tenantId      String
+  customerId    String?
+  companyId     String?
+  dealId        String?
+  quotationId   String?
+  invoiceNumber String?
+  invoiceDate   DateTime  @default(now())
+  dueDate       DateTime?
+  currency      String    @default("INR")
+  paymentTerms  String?   @default("DUE_ON_RECEIPT")
+  status        String    @default("DRAFT") // DRAFT, SENT, VIEWED, PARTIALLY_PAID, PAID, OVERDUE, CANCELLED, VOID, REFUNDED
+
+  // Precise monetary representation
+  amount         Decimal  @default(0) @db.Decimal(12, 2) // Legacy compatibility alias for totalAmount
+  subtotal       Decimal  @default(0) @db.Decimal(12, 2)
+  discountType   String? // "PERCENTAGE" | "FIXED"
+  discountValue  Decimal? @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal  @default(0) @db.Decimal(12, 2)
+  taxableAmount  Decimal  @default(0) @db.Decimal(12, 2)
+  cgstAmount     Decimal  @default(0) @db.Decimal(12, 2)
+  sgstAmount     Decimal  @default(0) @db.Decimal(12, 2)
+  igstAmount     Decimal  @default(0) @db.Decimal(12, 2)
+  otherTaxAmount Decimal  @default(0) @db.Decimal(12, 2)
+  roundOff       Decimal  @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal  @default(0) @db.Decimal(12, 2)
+  paidAmount     Decimal  @default(0) @db.Decimal(12, 2)
+  balanceAmount  Decimal  @default(0) @db.Decimal(12, 2)
+
+  // Details and terms
+  notes                  String?
+  termsAndConditions     String?
+  customerBillingAddress Json?
+  orgBillingAddress      Json?
+  pdfUrl                 String?
+
+  // Audit and lifecycle timestamps
+  createdById String?
+  sentAt      DateTime?
+  viewedAt    DateTime?
+  paidAt      DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer       Customer?       @relation(fields: [customerId], references: [id])
+  company        Company?        @relation(fields: [companyId], references: [id])
+  deal           Deal?           @relation("InvoiceDeal", fields: [dealId], references: [id])
+  quotation      Quotation?      @relation(fields: [quotationId], references: [id])
+  createdBy      User?           @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
+  items          InvoiceItem[]
+  payments       Payment[]
+  timelineEvents TimelineEvent[]
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId])
+  @@index([customerId])
+  @@index([companyId])
+  @@index([dealId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
+model InvoiceItem {
+  id             String   @id @default(uuid())
+  invoiceId      String
+  productId      String?
+  name           String
+  description    String?
+  quantity       Decimal  @default(1) @db.Decimal(10, 2)
+  unit           String?  @default("unit")
+  unitPrice      Decimal  @default(0) @db.Decimal(12, 2)
+  discountType   String? // "PERCENTAGE" | "FIXED"
+  discountValue  Decimal? @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal  @default(0) @db.Decimal(12, 2)
+  taxRate        Decimal  @default(0) @db.Decimal(6, 2)
+  taxAmount      Decimal  @default(0) @db.Decimal(12, 2)
+  lineTotal      Decimal  @default(0) @db.Decimal(12, 2)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@index([productId])
+}
+
+model Payment {
+  id              String   @id @default(uuid())
+  tenantId        String
+  invoiceId       String
+  paymentNumber   String
+  amount          Decimal  @default(0) @db.Decimal(12, 2)
+  currency        String   @default("INR")
+  paymentMethod   String   @default("BANK_TRANSFER") // CASH, BANK_TRANSFER, UPI, CARD, CHEQUE, OTHER
+  paymentDate     DateTime @default(now())
+  referenceNumber String? // UTR / Transaction ID / Cheque #
+  notes           String?
+  status          String   @default("SUCCESS") // SUCCESS, PENDING, FAILED, REFUNDED
+  receiptUrl      String?
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdBy User?   @relation("PaymentCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([tenantId, paymentNumber])
+  @@index([tenantId])
+  @@index([invoiceId])
+  @@index([paymentDate])
+  @@index([status])
+}
+
+model TenantInvoiceSettings {
+  id                String   @id @default(uuid())
+  tenantId          String   @unique
+  invoicePrefix     String   @default("INV")
+  nextInvoiceNumber Int      @default(1)
+  financialYear     String?  @default("2026-2027")
+  gstin             String?
+  pan               String?
+  legalName         String?
+  billingAddress    String?
+  city              String?
+  state             String?
+  postalCode        String?
+  country           String?  @default("India")
+  bankName          String?
+  accountNumber     String?
+  ifscCode          String?
+  accountHolderName String?
+  upiId             String?
+  defaultNotes      String?  @default("Thank you for doing business with us.")
+  defaultTerms      String?  @default("Payment is due within 15 days of invoice date.")
+  taxType           String   @default("GST") // GST, VAT, NONE
+  defaultTaxRate    Decimal  @default(18.0) @db.Decimal(6, 2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Meeting {
+  id                 String          @id @default(uuid())
+  tenantId           String
+  title              String
+  startTime          DateTime
+  endTime            DateTime
+  // AES-256-GCM encrypted sensitive fields
+  location           String?
+  isOnline           Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  assignedToId       String?
+  description        String?
+  isAllDay           Boolean         @default(false)
+  status             String          @default("SCHEDULED")
+  type               EventType       @default(MEETING)
+  duration           Int             @default(30)
+  leadId             String?
+  meetingNotes       String?
+  participants       Json?
+  reminderAt         DateTime?
+  customerId         String?
+  quotationId        String?
+  ownerId            String?
+  visibility         EventVisibility @default(PRIVATE)
+  cancelledAt        DateTime?
+  cancellationReason String?
+
+  assignedTo User?      @relation("MeetingAssignedTo", fields: [assignedToId], references: [id])
+  owner      User?      @relation("MeetingOwner", fields: [ownerId], references: [id])
+  customer   Customer?  @relation(fields: [customerId], references: [id])
+  lead       Lead?      @relation(fields: [leadId], references: [id])
+  quotation  Quotation? @relation(fields: [quotationId], references: [id])
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tasks      Task[]     @relation("TaskMeeting")
+  dealId     String?
+  deal       Deal?      @relation("MeetingDeal", fields: [dealId], references: [id])
+  teamId     String?
+  branchId   String?
+
+  @@index([tenantId])
+  @@index([tenantId, startTime, endTime])
+  @@index([tenantId, ownerId])
+  @@index([tenantId, assignedToId])
+  @@index([tenantId, assignedToId, startTime])
+  @@index([assignedToId])
+  @@index([leadId])
+  @@index([customerId])
+  @@index([quotationId])
+  @@index([tenantId, teamId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  tenantId  String
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  type      String   @default("INFO")
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([tenantId, userId])
+  @@index([tenantId, userId, isRead])
+  @@index([tenantId, isRead])
+  @@index([tenantId, userId, createdAt])
+}
+
+model RevenueTarget {
+  id         String       @id @default(uuid())
+  tenantId   String
+  periodType TargetPeriod @default(MONTHLY)
+  value      Decimal      @default(0) @db.Decimal(12, 2)
+  currency   String       @default("INR")
+  startDate  DateTime
+  endDate    DateTime
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, isActive])
+}
+
+model Note {
+  id         String    @id @default(uuid())
+  tenantId   String
+  leadId     String
+  userId     String
+  message    String
+  isPinned   Boolean   @default(false)
+  mentions   Json?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  isInternal Boolean   @default(true)
+  lead       Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user       User      @relation("NoteAuthor", fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([leadId])
+  @@index([userId])
+}
+
+model TimelineEvent {
+  id          String   @id @default(uuid())
+  tenantId    String
+  leadId      String?
+  userId      String?
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+  lead        Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User?    @relation("TimelineEventActor", fields: [userId], references: [id])
+  dealId      String?
+  companyId   String?
+  customerId  String?
+  taskId      String?
+  invoiceId   String?
+  metadata    Json?
+
+  deal     Deal?     @relation("TimelineDeal", fields: [dealId], references: [id], onDelete: Cascade)
+  company  Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  task     Task?     @relation("TimelineTask", fields: [taskId], references: [id], onDelete: Cascade)
+  invoice  Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([leadId])
+  @@index([invoiceId])
+  @@index([tenantId, leadId])
+  @@index([tenantId, createdAt])
+}
+
+model Attachment {
+  id        String   @id @default(uuid())
+  tenantId  String
+  leadId    String?
+  taskId    String?
+  userId    String
+  fileName  String
+  fileUrl   String
+  fileSize  Int
+  fileType  String
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead   Lead?  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  task   Task?  @relation("TaskAttachment", fields: [taskId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation("AttachmentUploader", fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([leadId])
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum CustomerStatus {
+  PREMIUM
+  ACTIVE
+  INACTIVE
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+  CANCELLED
+  OVERDUE
+}
+
+enum QuotationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  DRAFT
+  SENT
+  VIEWED
+}
+
+enum EventType {
+  MEETING
+  CALL
+  HOLIDAY
+  BIRTHDAY
+  LEAVE
+  FOLLOW_UP
+}
+
+enum TargetPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  CUSTOM
+}
+
+enum EventVisibility {
+  PRIVATE
+  TEAM
+  ORGANIZATION
+}
+
+enum DataScope {
+  OWN
+  TEAM
+  SUBORDINATES
+  BRANCH
+  ORGANIZATION
+  SHARED
+}
+
+enum DealStage {
+  NEW
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model Company {
+  id        String    @id @default(uuid())
+  tenantId  String
+  // AES-256-GCM encrypted PII fields
+  name      String
+  // HMAC-SHA256 lookup hash for encrypted name (exact-match search in lead create/convert)
+  nameHash  String?
+  industry  String?
+  website   String?
+  email     String?
+  phone     String?
+  address   String?
+  notes     String?
+  status    String    @default("ACTIVE")
+  ownerId   String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  owner          User?           @relation(fields: [ownerId], references: [id])
+  customers      Customer[]
+  deals          Deal[]
+  invoices       Invoice[]
+  leads          Lead[]
+  timelineEvents TimelineEvent[]
+  teamId         String?
+  branchId       String?
+
+  @@index([tenantId])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([ownerId])
+  @@index([tenantId, nameHash])
+  @@index([tenantId, teamId])
+}
+
+model Deal {
+  id                String    @id @default(uuid())
+  tenantId          String
+  name              String
+  companyId         String?
+  customerId        String?
+  value             Decimal   @default(0) @db.Decimal(12, 2)
+  stage             DealStage @default(NEW)
+  probability       Int       @default(0)
+  expectedCloseDate DateTime?
+  ownerId           String?
+  source            String    @default("Direct")
+  description       String?
+  status            String    @default("OPEN")
+  lostReason        String?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  leadId            String?
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  company  Company?  @relation(fields: [companyId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+  owner    User?     @relation("DealOwner", fields: [ownerId], references: [id])
+  lead     Lead?     @relation(fields: [leadId], references: [id])
+
+  tasks          Task[]          @relation("TaskDeal")
+  meetings       Meeting[]       @relation("MeetingDeal")
+  quotations     Quotation[]     @relation("QuotationDeal")
+  invoices       Invoice[]       @relation("InvoiceDeal")
+  timelineEvents TimelineEvent[] @relation("TimelineDeal")
+  teamId         String?
+  branchId       String?
+
+  @@index([tenantId])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, stage])
+  @@index([tenantId, deletedAt, stage])
+  @@index([tenantId, deletedAt, stage, updatedAt])
+  @@index([tenantId, deletedAt, createdAt])
+  @@index([tenantId, ownerId, deletedAt])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([tenantId, teamId])
+}
+
+model InvoiceCounter {
+  id       String @id @default(uuid())
+  tenantId String @unique
+  current  Int    @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String
+  used      Boolean   @default(false)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, used])
+}
+
+model UserSession {
+  id               String    @id @default(uuid())
+  userId           String
+  sessionId        String    @unique
+  refreshTokenHash String?
+  deviceType       String?
+  browser          String?
+  operatingSystem  String?
+  userAgent        String?
+  ipAddress        String?
+  createdAt        DateTime  @default(now())
+  lastActiveAt     DateTime  @default(now())
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  rememberMe       Boolean   @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([sessionId])
+}

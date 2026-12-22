@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import * as crypto from "crypto";
 import type { NextRequest } from "next/server";
 import prisma from "@/lib/server/prisma";
+import { getSupabaseAdminKey } from "@/lib/server/supabase-admin-key";
 
 export function hashRecoveryCode(code: string): string {
   const normalized = code.trim().replace(/[-\s]/g, "").toUpperCase();
@@ -15,10 +16,7 @@ export function generateRandomRecoveryCode(): string {
 
 export function getSupabaseAdminClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_ANON_KEY;
+  const supabaseKey = getSupabaseAdminKey();
 
   if (!supabaseUrl || !supabaseKey) {
     return null;

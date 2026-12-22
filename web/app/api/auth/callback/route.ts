@@ -17,6 +17,22 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const revalidate = 0
 
+function authDiagnostic(stage: string, category?: string) {
+  if (process.env.NODE_ENV === 'development') {
+    console.info('[oauth callback]', stage, category || '')
+  }
+}
+
+function exchangeErrorCategory(message: string): string {
+  const lower = message.toLowerCase()
+  if (lower.includes('code verifier')) return 'pkce_verifier'
+  if (lower.includes('invalid api key') || lower.includes('invalid jwt')) return 'project_key'
+  if (lower.includes('expired') || lower.includes('already used')) return 'expired_or_reused_code'
+  if (lower.includes('fetch failed')) return 'network'
+  if (lower.includes('invalid')) return 'invalid_code_or_config'
+  return 'other'
+}
+
 function getSafeOrigin(request: NextRequest): string {
   const requestUrl = new URL(request.url)
   const forwardedHost = request.headers.get('x-forwarded-host')
@@ -61,6 +77,9 @@ function mapOAuthError(errorParam: string | null, errorDescription: string | nul
 
 function mapExchangeError(message: string): string {
   const lower = message.toLowerCase()
+  if (lower.includes('invalid api key') || lower.includes('invalid jwt')) {
+    return 'Authentication service configuration is invalid. Please contact support.'
+  }
   if (lower.includes('fetch failed')) {
     return 'Unable to communicate with authentication service. Please try again.'
   }
@@ -76,6 +95,7 @@ function mapExchangeError(message: string): string {
 }
 
 export async function GET(request: NextRequest) {
+  authDiagnostic('reached')
   const origin = getSafeOrigin(request)
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
@@ -84,10 +104,12 @@ export async function GET(request: NextRequest) {
   const nextPath = sanitizeRedirectPath(requestUrl.searchParams.get('next'), '/')
 
   if (errorParam || errorDescription) {
+    authDiagnostic('provider_error')
     return redirectToLoginWithError(origin, mapOAuthError(errorParam, errorDescription))
   }
 
   if (!code) {
+    authDiagnostic('missing_code')
     return redirectToLoginWithError(
       origin,
       'No authentication code was received. Please try signing in again.'
@@ -98,6 +120,7 @@ export async function GET(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {
+    authDiagnostic('missing_config')
     return redirectToLoginWithError(
       origin,
       'Authentication service is not configured. Please contact support.'
@@ -137,15 +160,19 @@ export async function GET(request: NextRequest) {
   })
 
   try {
+    authDiagnostic('exchange_started')
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (error) {
-      console.error('OAuth code exchange error:', error.message)
+      authDiagnostic('exchange_failed', exchangeErrorCategory(error.message))
       return redirectToLoginWithError(origin, mapExchangeError(error.message))
     }
 
+    authDiagnostic('exchange_succeeded')
+
     // Fail closed if owner configuration is missing or invalid
     if (!isOwnerConfigured()) {
+      authDiagnostic('owner_config_missing')
       await supabase.auth.signOut().catch(() => {})
       return redirectToLoginWithError(
         origin,
@@ -156,6 +183,7 @@ export async function GET(request: NextRequest) {
     // Reject any Google account other than the verified, server-configured owner
     const oauthUser = data?.user
     if (!oauthUser || !isAuthorizedOwnerUser(oauthUser)) {
+      authDiagnostic('owner_rejected')
       await supabase.auth.signOut().catch(() => {})
       const rejectResponse = redirectToLoginWithError(
         origin,
@@ -201,10 +229,12 @@ export async function GET(request: NextRequest) {
       response.cookies.set(name, value, options as Parameters<typeof response.cookies.set>[2])
     })
 
+    authDiagnostic('session_redirect_ready')
+
     return response
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err)
-    console.error('OAuth code exchange exception:', msg)
+    authDiagnostic('callback_exception', exchangeErrorCategory(msg))
     return redirectToLoginWithError(origin, mapExchangeError(msg))
   }
 }
