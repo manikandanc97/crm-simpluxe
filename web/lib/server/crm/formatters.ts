@@ -1,17 +1,15 @@
 import prisma from "@/lib/server/prisma";
 
 export const LEAD_STATUS_LABELS: Record<string, string> = {
-  NEW: "New",
-  CONTACTED: "Contacted",
-  PROPOSAL_SENT: "Proposal Sent",
+  NEW: "Proposal",
+  CONTACTED: "Negotiation",
+  PROPOSAL_SENT: "Proposal",
   WON: "Won",
   LOST: "Lost",
 };
 
 export const PIPELINE_STAGE_LABELS: Record<string, string> = {
-  NEW: "New Lead",
-  QUALIFIED: "Qualified",
-  PROPOSAL: "Proposal Sent",
+  PROPOSAL: "Proposal",
   NEGOTIATION: "Negotiation",
   WON: "Won",
   LOST: "Lost",

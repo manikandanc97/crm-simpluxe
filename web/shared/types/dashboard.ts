@@ -34,4 +34,15 @@ export interface DashboardDataType {
   liveTrafficGrowth?: number;
   activeUsersGrowth?: number;
   revenueTarget?: ReturnType<typeof JSON.parse>; // We can use 'any' or import RevenueTargetType
+  financialSummary?: {
+    invoicedAmount: number;
+    outstandingBalance: number;
+    unbilledAmount: number;
+    unbilledAmbiguousProjects: number;
+    upcomingCollectionTotal: number;
+    overdueCollectionTotal: number;
+    upcomingCollections: Array<{ id: string; project_id: string; project_name: string; name: string; due_date: string | Date | null; remaining: number; overdue: boolean }>;
+    overdueCollections: Array<{ id: string; project_id: string; project_name: string; name: string; due_date: string | Date | null; remaining: number; overdue: boolean }>;
+    projectStatusCounts: Array<{ status: string; count: number }>;
+  };
 }

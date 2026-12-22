@@ -28,6 +28,7 @@ interface CreateInvoiceModalProps {
   initialCustomerId?: string;
   initialCompanyId?: string;
   initialDealId?: string;
+  initialProjectId?: string;
   initialQuotationId?: string;
 }
 
@@ -37,6 +38,7 @@ export function CreateInvoiceModal({
   initialCustomerId,
   initialCompanyId,
   initialDealId,
+  initialProjectId,
   initialQuotationId,
 }: CreateInvoiceModalProps) {
   const { data: settingsData } = useInvoiceSettings();
@@ -234,6 +236,7 @@ export function CreateInvoiceModal({
         customerId: customerId || undefined,
         companyId: companyId || undefined,
         dealId: dealId || undefined,
+        projectId: initialProjectId || undefined,
         quotationId: quotationId || undefined,
         invoiceDate,
         dueDate,

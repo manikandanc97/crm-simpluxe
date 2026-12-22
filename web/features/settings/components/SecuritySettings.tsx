@@ -145,7 +145,7 @@ export default function SecuritySettings() {
       // 1. Enroll TOTP factor in Supabase Auth
       const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "simpluxeCRM Authenticator",
+        friendlyName: "Simpluxe CRM Authenticator",
       });
 
       if (enrollErr || !data) {

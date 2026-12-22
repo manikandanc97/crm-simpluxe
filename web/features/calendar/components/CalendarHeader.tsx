@@ -38,16 +38,14 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
   };
 
   return (
-    <div
-      className="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-1 duration-200"
-    >
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
       {/* Left: icon + title + nav */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="crm-icon-box text-primary flex-shrink-0">
           <CalendarDays className="w-4 h-4" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-base font-bold text-foreground leading-none truncate">
+          <h1 className="crm-type-h1 text-foreground leading-none truncate">
             {view === "day"
               ? format(currentDate, "EEEE, MMMM d")
               : format(currentDate, "MMMM yyyy")}
@@ -55,20 +53,32 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
           <p className="crm-type-caption text-muted-foreground mt-0.5 hidden sm:block">Scheduling Hub</p>
         </div>
 
-        {/* Nav pills */}
-        <div className="flex items-center bg-muted/60 rounded-lg p-0.5 ml-1 flex-shrink-0">
-          <Button variant="ghost" size="icon-xs" onClick={handlePrev} className="h-7 w-7 rounded-md hover:bg-background">
+        {/* Nav controls */}
+        <div className="flex items-center bg-muted rounded-lg p-0.5 ml-1 flex-shrink-0 border border-border/60">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={handlePrev}
+            aria-label="Previous period"
+            className="h-7 w-7 rounded-md hover:bg-background"
+          >
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onDateChange(new Date())}
-            className="h-7 px-2.5 crm-type-caption font-semibold rounded-md hover:bg-background"
+            className="h-7 px-2.5 crm-type-caption font-medium rounded-md hover:bg-background"
           >
             Today
           </Button>
-          <Button variant="ghost" size="icon-xs" onClick={handleNext} className="h-7 w-7 rounded-md hover:bg-background">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={handleNext}
+            aria-label="Next period"
+            className="h-7 w-7 rounded-md hover:bg-background"
+          >
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -80,21 +90,25 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
             placeholder="Search events…"
-            className="w-44 pl-8 h-8 bg-muted/40 border-transparent shadow-none focus-visible:border-primary focus-visible:bg-background text-xs"
+            aria-label="Search events"
+            className="w-44 pl-8 h-8 bg-background border-border shadow-none text-xs"
           />
         </div>
 
         {/* View toggle segment */}
-        <div className="crm-segment">
+        <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
           {VIEWS.map(({ id, label }) => (
             <Button
               key={id}
-              variant={view === id ? "secondary" : "ghost"}
+              variant="ghost"
               size="sm"
               onClick={() => onViewChange(id)}
+              aria-pressed={view === id}
               className={cn(
-                "h-8 px-2.5 crm-type-caption font-semibold",
-                view === id ? "text-foreground shadow-sm" : "text-muted-foreground"
+                "h-7 px-2.5 crm-type-caption font-medium rounded-md transition-colors",
+                view === id
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {label}

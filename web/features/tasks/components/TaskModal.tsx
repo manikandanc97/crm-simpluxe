@@ -79,6 +79,7 @@ export interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  initialProjectId?: string;
 }
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -86,6 +87,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  initialProjectId,
 }) => {
   const isEditMode = Boolean(task);
   const { user } = useAuth();
@@ -290,6 +292,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         leadId?: string;
         customerId?: string;
         quotationId?: string;
+        projectId?: string;
       } = {
         title: values.title.trim(),
         description: values.description?.trim() || "",
@@ -299,6 +302,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           ? new Date(values.dueDate).toISOString()
           : new Date().toISOString(),
         checklist: values.checklist,
+        ...(initialProjectId ? { projectId: initialProjectId } : {}),
       };
 
       if (relatedRecord) {

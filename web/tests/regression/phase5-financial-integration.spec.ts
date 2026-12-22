@@ -1,0 +1,49 @@
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
+
+test("dashboard collected revenue uses active receipts and actual payment dates", () => {
+  const source = read("lib/server/insights/dashboard.ts");
+  expect(source).toContain('FROM "Payment"');
+  expect(source).toContain('"status" = \'SUCCESS\'');
+  expect(source).toContain('"reversedAt" IS NULL');
+  expect(source).toContain('"paymentDate" >= ${currentStart}');
+  expect(source).toContain('"paymentDate" AT TIME ZONE \'UTC\'');
+  expect(source).toContain('_sum: { amount: true }');
+});
+
+test("reports revenue trend and target use collected receipts without changing deal metrics", () => {
+  const source = read("lib/server/insights/reports.ts");
+  expect(source).toContain('FROM "Payment"');
+  expect(source).toContain('"paymentDate" >= ${start}');
+  expect(source).toContain('targetActualRevenue = toNumber(targetWindowAgg._sum.amount)');
+  expect(source).toContain("wonDealValue");
+  expect(source).toContain('title: "Revenue"');
+  expect(source).toContain('title: "Collected Revenue"');
+});
+
+test("financial overview and collections use tenant schedules with active allocations", () => {
+  const dashboard = read("lib/server/insights/dashboard.ts");
+  const financialWidget = read("features/dashboard/components/FinancialOverviewWidget.tsx");
+  const collectionsWidget = read("features/dashboard/components/UpcomingCollectionsWidget.tsx");
+  expect(dashboard).toContain('FROM "ProjectPaymentSchedule" s JOIN "Project" p');
+  expect(dashboard).toContain('pay."status" = \'SUCCESS\' AND pay."reversedAt" IS NULL');
+  expect(dashboard).toContain('s."status" <> \'CANCELLED\'');
+  expect(dashboard).toContain('AS upcoming_collections');
+  expect(dashboard).toContain('AS overdue_collections');
+  expect(financialWidget).toContain('"upcoming", label: "Upcoming collections"');
+  expect(financialWidget).toContain('"overdue", label: "Overdue collections"');
+  expect(collectionsWidget).toContain("&tab=payments");
+});
+
+test("dashboard adds project activity while preserving the Projects popup payment tab link", () => {
+  const dashboard = read("lib/server/insights/dashboard.ts");
+  const projectsPage = read("app/(dashboard)/projects/page.tsx");
+  const dialog = read("features/projects/components/ProjectDetailDialog.tsx");
+  expect(dashboard).toContain('"PAYMENT_REVERSED"');
+  expect(dashboard).toContain('"PAYMENT_SCHEDULE_UPDATED"');
+  expect(projectsPage).toContain('params.tab === "payments"');
+  expect(dialog).toContain("initialTab={initialTab}");
+});

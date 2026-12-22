@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Building2, Users, Briefcase } from "lucide-react";
+import { Building2, Briefcase } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge, StatusVariant } from "@/shared/components/StatusBadge";
@@ -142,28 +142,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
         className: "w-[130px]",
       },
 
-      // 4. Customers Count
-      {
-        header: "Customers",
-        sortable: true,
-        sortDirection: sortConfig?.key === "customers" ? sortConfig.direction : null,
-        onSort: (dir) => onSort("customers", dir),
-        cell: (company) => {
-          const customersCount = company._count?.customers || 0;
-          return (
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Users className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span className="text-foreground font-bold">{customersCount}</span>
-              <span className="text-[11px] font-normal text-muted-foreground">
-                {customersCount === 1 ? "customer" : "customers"}
-              </span>
-            </div>
-          );
-        },
-        className: "w-[150px]",
-      },
-
-      // 5. Deals Count
+      // 4. Deals Count
       {
         header: "Deals",
         sortable: true,

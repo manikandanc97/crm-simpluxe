@@ -165,6 +165,7 @@ export const MODULE_SYNONYMS: Record<string, string[]> = {
   "Leads": ["leads", "leads.view", "leads.read", "leads.create", "leads.update", "leads.delete"],
   "Companies": ["companies", "companies.read", "companies.create", "companies.update", "companies.delete"],
   "Deals": ["deals", "deals.read", "deals.create", "deals.update", "deals.delete"],
+  "Projects": ["projects", "projects.read", "projects.create", "projects.update", "projects.delete", "projects.transition", "projects.close", "projects.reopen", "projects.manage_milestones", "projects.view_financials"],
   "Tasks": ["tasks", "tasks.read", "tasks.create", "tasks.update", "tasks.delete"],
   "Calendar": ["calendar"],
   "Quotations": ["quotations", "quotations.read", "quotations.create", "quotations.update", "quotations.delete", "quotations.approve"],

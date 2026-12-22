@@ -1,6 +1,8 @@
 import { DealStage, LeadStage, Prisma } from "@prisma/client";
+import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
 import { ApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
+import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
 
 export interface UpdateDealPayload {
   name?: string;
@@ -18,9 +20,18 @@ export interface UpdateDealPayload {
   lostReason?: string | null;
   wonReason?: string | null;
   actualRevenue?: number | string | null;
+  wonDate?: string | null;
+  projectWorkType?: string | null;
   notes?: string | null;
   competitor?: string | null;
 }
+
+const ALLOWED_DEAL_STAGES: DealStage[] = [
+  DealStage.PROPOSAL,
+  DealStage.NEGOTIATION,
+  DealStage.WON,
+  DealStage.LOST,
+];
 
 export async function updateDealForTenant(
   tenantId: string,
@@ -28,6 +39,13 @@ export async function updateDealForTenant(
   userId: string,
   data: UpdateDealPayload
 ) {
+  if (data.stage !== undefined && !ALLOWED_DEAL_STAGES.includes(data.stage)) {
+    throw new ApiError(
+      400,
+      "Invalid deal stage. Allowed stages: PROPOSAL, NEGOTIATION, WON, LOST."
+    );
+  }
+
   return prisma.$transaction(async (tx) => {
     const oldDeal = await tx.deal.findFirst({
       where: { id, tenantId },
@@ -36,8 +54,23 @@ export async function updateDealForTenant(
       throw new ApiError(404, "Deal not found");
     }
 
-    const { wonReason, actualRevenue, notes, competitor, lostReason, ...cleanData } =
+    const { wonReason, actualRevenue, wonDate, projectWorkType, notes, competitor, lostReason, ...cleanData } =
       data;
+
+    if (projectWorkType && !PROJECT_WORK_TYPES.some((work) => work === projectWorkType)) {
+      throw new ApiError(400, "Select a valid type of work.");
+    }
+    if (wonDate && (!/^\d{4}-\d{2}-\d{2}$/.test(wonDate) || Number.isNaN(new Date(`${wonDate}T12:00:00Z`).getTime()))) {
+      throw new ApiError(400, "Select a valid won date.");
+    }
+    if (cleanData.stage === DealStage.WON && actualRevenue !== undefined && actualRevenue !== null) {
+      try {
+        const amount = new Prisma.Decimal(String(actualRevenue));
+        if (!amount.isFinite() || amount.lt(0)) throw new Error("Invalid amount");
+      } catch {
+        throw new ApiError(400, "Actual revenue must be a non-negative amount.");
+      }
+    }
 
     if (
       cleanData.ownerId &&
@@ -58,6 +91,7 @@ export async function updateDealForTenant(
     if (cleanData.customerId !== undefined) updateData.customerId = cleanData.customerId;
     if (cleanData.leadId !== undefined) updateData.leadId = cleanData.leadId;
     if (cleanData.value !== undefined) updateData.value = cleanData.value;
+    if (cleanData.stage === DealStage.WON && actualRevenue !== undefined && actualRevenue !== null) updateData.value = actualRevenue;
     if (cleanData.stage !== undefined) updateData.stage = cleanData.stage;
     if (cleanData.probability !== undefined) {
       updateData.probability = cleanData.probability;
@@ -93,8 +127,7 @@ export async function updateDealForTenant(
 
       if (oldDeal.leadId) {
         let leadStage: LeadStage | null = null;
-        if (cleanData.stage === DealStage.NEW) leadStage = LeadStage.NEW;
-        else if (cleanData.stage === DealStage.PROPOSAL) {
+        if (cleanData.stage === DealStage.PROPOSAL) {
           leadStage = LeadStage.PROPOSAL_SENT;
         } else if (cleanData.stage === DealStage.NEGOTIATION) {
           leadStage = LeadStage.CONTACTED;
@@ -115,10 +148,24 @@ export async function updateDealForTenant(
         data: {
           tenantId,
           action: "DEAL_WON",
-          description: `Deal marked as WON! Revenue: ${String(actualRevenue || updated.value)}. Reason: ${wonReason || "Not specified"}. ${notes ? `Notes: ${notes}` : ""}`,
+          description: `Deal marked as WON! Revenue: ${String(actualRevenue ?? updated.value)}. Reason: ${wonReason || "Not specified"}. ${notes ? `Notes: ${notes}` : ""}`,
           userId,
           dealId: updated.id,
+          metadata: { wonDate: wonDate ?? null, projectWorkType: projectWorkType ?? null },
         },
+      });
+
+      await ensureProjectForWonDeal(tx, {
+        tenantId,
+        dealId: updated.id,
+        userId,
+        companyId: updated.companyId,
+        customerId: updated.customerId,
+        ownerId: updated.ownerId,
+        name: updated.name,
+        description: projectWorkType || updated.description,
+        contractValue: actualRevenue ?? updated.value,
+        sourcePath: "DEAL_UPDATE_WON",
       });
     } else if (
       cleanData.stage === DealStage.LOST &&

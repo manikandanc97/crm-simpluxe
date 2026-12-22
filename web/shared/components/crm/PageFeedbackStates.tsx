@@ -14,7 +14,7 @@ import {
 } from "@/shared/components/skeletons";
 
 import { CRMPageContainer } from "./CRMPageContainer";
-import { CRMPageHeader, type CRMPageHeaderAction } from "./CRMPageHeader";
+import { type CRMPageHeaderAction } from "./CRMPageHeader";
 import { CRMTableCard } from "./CRMTableCard";
 
 /**
@@ -78,11 +78,6 @@ export function PageLoadingState({
   hasAvatar = true,
   showPagination = true,
   twoStageScroll = true,
-  title,
-  description,
-  icon,
-  primaryAction,
-  secondaryActions,
 }: LoadingStateProps) {
   const displayMessage = message ?? label;
 
@@ -106,18 +101,7 @@ export function PageLoadingState({
     <CRMPageContainer twoStageScroll={twoStageScroll} className={className}>
       <span className="sr-only">{displayMessage || "Loading page content..."}</span>
 
-      {/* Header: Exact CRMPageHeader if title provided, otherwise fallback PageHeaderSkeleton */}
-      {title ? (
-        <CRMPageHeader
-          title={title}
-          description={description}
-          icon={icon}
-          primaryAction={primaryAction}
-          secondaryActions={secondaryActions}
-        />
-      ) : (
-        <PageHeaderSkeleton />
-      )}
+      <PageHeaderSkeleton />
 
       {/* Metrics Grid Skeleton — Rendered only when showMetrics is explicitly true */}
       {showMetrics && (
@@ -160,18 +144,16 @@ export function PageErrorState({
 
   return (
     <div className={cn("flex min-h-[320px] items-center justify-center p-6", className)} role="alert">
-      <div className="max-w-md w-full rounded-xl border border-border bg-card px-8 py-10 text-center shadow-card">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-          <AlertCircle className="h-7 w-7" />
-        </div>
-        <h2 className="mt-4 text-lg font-bold text-foreground">{title}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{displayDesc}</p>
+      <div className="max-w-md w-full rounded-xl border border-border bg-card p-6 text-center">
+        <AlertCircle className="mx-auto size-6 text-destructive" />
+        <h2 className="mt-3 text-base font-semibold text-foreground">{title}</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{displayDesc}</p>
         {onRetry && (
           <Button
             onClick={() => void onRetry()}
             variant="outline"
             size="sm"
-            className="mt-6 px-5 gap-2 text-xs font-semibold"
+            className="mt-4 gap-2"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Try Again</span>

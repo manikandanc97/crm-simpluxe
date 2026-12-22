@@ -252,13 +252,13 @@ export async function POST(request: NextRequest) {
       });
 
       const dealStageMap: Record<string, DealStage> = {
-        NEW: DealStage.NEW,
+        NEW: DealStage.PROPOSAL,
         CONTACTED: DealStage.NEGOTIATION,
         PROPOSAL_SENT: DealStage.PROPOSAL,
         WON: DealStage.WON,
         LOST: DealStage.LOST,
       };
-      const dealStage = dealStageMap[stage] || DealStage.NEW;
+      const dealStage = dealStageMap[stage] || DealStage.PROPOSAL;
       const dealDisplayName = (companyName || body.name || "Deal").trim();
 
       await tx.deal.create({

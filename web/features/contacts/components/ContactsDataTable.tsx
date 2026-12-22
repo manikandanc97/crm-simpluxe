@@ -5,7 +5,6 @@ import { Mail, Phone, Edit, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge } from "@/shared/components/StatusBadge";
-import { Badge } from "@/shared/ui/badge";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { formatCurrency, formatDate } from "@/shared/utils/formatters";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
@@ -127,63 +126,47 @@ function ContactsDataTableInner({
         className: "min-w-[200px] max-w-[280px]",
       },
 
-      // 3. Type Badge
-      {
-        header: "Type",
-        sortable: true,
-        sortDirection: sortConfig?.key === "type" ? sortConfig.direction : null,
-        onSort: (dir) => onSort("type", dir),
-        cell: (contact) => (
-          <Badge
-            variant={contact.type === "Customer" ? "info" : "secondary"}
-            className="font-bold text-[10px] tracking-wider"
-          >
-            {contact.type}
-          </Badge>
-        ),
-        className: "w-28",
-      },
-
-      // 4. Status
+      // 3. Status (synced with 4-stage Deals pipeline for Leads)
       {
         header: "Status",
         cell: (contact) => {
-          // Status badge mapping — use raw DB value for color variant
           let statusVariant: "slate" | "emerald" | "indigo" | "neutral" | "rose" | "amber" | "blue" = "slate";
+          let resolvedStatus = "";
+
           if (contact.type === "Customer") {
-            statusVariant =
-              contact.status === "ACTIVE"
-                ? "emerald"
-                : contact.status === "PREMIUM"
-                ? "indigo"
-                : "neutral";
+            const customerStatus = (contact.status || "ACTIVE").toUpperCase();
+            if (customerStatus === "ACTIVE") {
+              statusVariant = "emerald";
+              resolvedStatus = "Active";
+            } else if (customerStatus === "PREMIUM") {
+              statusVariant = "indigo";
+              resolvedStatus = "Premium";
+            } else if (customerStatus === "INACTIVE") {
+              statusVariant = "neutral";
+              resolvedStatus = "Inactive";
+            } else {
+              resolvedStatus = contact.status || "Active";
+            }
           } else {
-            const rawStage = (contact.status || contact.stage || "").toUpperCase();
-            if (rawStage === "WON") statusVariant = "emerald";
-            else if (rawStage === "LOST") statusVariant = "rose";
-            else if (rawStage === "PROPOSAL_SENT") statusVariant = "indigo";
-            else if (rawStage === "CONTACTED") statusVariant = "amber";
-            else statusVariant = "blue";
+            const rawStage = String(contact.stage || contact.status || "PROPOSAL_SENT")
+              .trim()
+              .toUpperCase()
+              .replace(/\s+/g, "_");
+
+            if (rawStage === "WON") {
+              statusVariant = "emerald";
+              resolvedStatus = "Won";
+            } else if (rawStage === "LOST") {
+              statusVariant = "rose";
+              resolvedStatus = "Lost";
+            } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
+              statusVariant = "amber";
+              resolvedStatus = "Negotiation";
+            } else {
+              statusVariant = "indigo";
+              resolvedStatus = "Proposal";
+            }
           }
-
-          // Map the raw DB stage to the pipeline display label
-          const STAGE_DISPLAY_MAP: Record<string, string> = {
-            NEW: "New Lead",
-            CONTACTED: "Negotiation",
-            PROPOSAL_SENT: "Proposal",
-            WON: "Won",
-            LOST: "Lost",
-            // Customer statuses
-            ACTIVE: "Active",
-            PREMIUM: "Premium",
-            INACTIVE: "Inactive",
-          };
-
-          const rawStageKey = (contact.status || contact.stage || "NEW").toUpperCase();
-          const resolvedStatus =
-            contact.type === "Customer"
-              ? (STAGE_DISPLAY_MAP[contact.status?.toUpperCase() || "ACTIVE"] || contact.status || "Active")
-              : (STAGE_DISPLAY_MAP[rawStageKey] || rawStageKey);
 
           return <StatusBadge status={resolvedStatus} variant={statusVariant} />;
         },

@@ -7,7 +7,6 @@ import {
   Download,
   Trash2,
   RotateCcw,
-  Settings,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/shared/ui/button";
@@ -55,14 +54,6 @@ const QuotationPreview = dynamic(
   { ssr: false }
 );
 
-const QuotationContextualSettings = dynamic(
-  () =>
-    import("@/features/quotations/components/QuotationContextualSettings").then(
-      (mod) => mod.QuotationContextualSettings
-    ),
-  { ssr: false }
-);
-
 export default function QuotationsPage() {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
   const { formatCurrency } = useCurrency();
@@ -103,8 +94,6 @@ export default function QuotationsPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState<QuotationType | null>(null);
   const [quoteToEdit, setQuoteToEdit] = useState<QuotationType | null>(null);
-  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
-  const [customizeDefaultSection, setCustomizeDefaultSection] = useState<string | undefined>();
 
   // ─── Delete state ─────────────────────────────────────────────────────────
   const [quoteToDelete, setQuoteToDelete] = useState<QuotationType | null>(null);
@@ -115,8 +104,6 @@ export default function QuotationsPage() {
   // ─── URL state sync ────────────────────────────────────────────────────────
   useQuotationsUrlState({
     safeQuotations,
-    setIsCustomizeOpen,
-    setCustomizeDefaultSection,
     setIsAddModalOpen,
     setQuoteToEdit,
   });
@@ -181,14 +168,6 @@ export default function QuotationsPage() {
         title="Quotations"
         description="Generate and manage sales quotes with real-time tracking and conversion status."
         icon={FileText}
-        secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => setIsCustomizeOpen(true),
-            variant: "outline",
-          },
-        ]}
         primaryAction={{
           label: "Create Quote",
           icon: Plus,
@@ -369,11 +348,6 @@ export default function QuotationsPage() {
         isDeleting={bulkDeleting}
       />
 
-      <QuotationContextualSettings
-        open={isCustomizeOpen}
-        onOpenChange={setIsCustomizeOpen}
-        defaultSection={customizeDefaultSection || "templates"}
-      />
     </CRMPageContainer>
   );
 }

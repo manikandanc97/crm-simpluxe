@@ -57,8 +57,8 @@ test.describe('URL Deep-Link and Query Parameter States', () => {
     await page.keyboard.press('Escape');
   });
 
-  test('DL-005 Deals with ?customize=true opens contextual customization drawer', async ({ page }) => {
-    await page.goto('/deals?customize=true');
+  test('DL-005 CRM Settings deal module opens the consolidated configuration drawer', async ({ page }) => {
+    await page.goto('/settings?section=crm&module=deals');
     await page.waitForLoadState('domcontentloaded');
 
     // Verify contextual customization drawer or sheet is open

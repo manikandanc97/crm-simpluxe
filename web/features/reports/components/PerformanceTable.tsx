@@ -122,11 +122,15 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                     </CRMTableCell>
 
                     <CRMTableCell className="pr-5 text-right">
-                      <div className="flex items-center justify-end gap-1 text-xs font-semibold text-emerald-600">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        <span>{item.trend || "0%"}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </div>
+                      {item.trend && item.trend !== "0%" && item.trend !== "0.0%" && item.trend !== "N/A" ? (
+                        <div className={`flex items-center justify-end gap-1 text-xs font-semibold ${item.trendPositive ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+                          <TrendingUp className="w-3.5 h-3.5" />
+                          <span>{item.trend}</span>
+                          {item.trendPositive && <ArrowUpRight className="w-3.5 h-3.5" />}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </CRMTableCell>
                   </CRMTableRow>
                 ))

@@ -20,12 +20,15 @@ import {
   resolveTaskBlocker,
 } from "@/shared/lib/api/crm";
 
-export function useTasks(params?: Record<string, ReturnType<typeof JSON.parse>>) {
+export function useTasks(
+  params?: Record<string, ReturnType<typeof JSON.parse>>,
+  options?: { enabled?: boolean }
+) {
   const { isAuthenticated, isHydrated } = useAuth();
   return useQuery({
     queryKey: params && Object.keys(params).length > 0 ? ["tasks", params] : ["tasks"],
     queryFn: () => fetchTasksData(params),
-    enabled: isHydrated && isAuthenticated,
+    enabled: isHydrated && isAuthenticated && (options?.enabled ?? true),
     staleTime: 3 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -86,6 +89,7 @@ export function useCreateTask() {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Task created successfully");
     },
     onError: (error: Error) => {
@@ -107,6 +111,7 @@ export function useUpdateTask() {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Task updated successfully");
     },
     onError: (error: Error) => {
@@ -127,6 +132,7 @@ export function useDeleteTask() {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Task deleted successfully");
     },
     onError: (error: Error) => {
@@ -168,6 +174,7 @@ export function useUpdateTaskStatus() {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Task status updated");
     },
     onError: (error: Error) => {
@@ -185,6 +192,7 @@ export function useCompleteTask() {
       queryClient.invalidateQueries({ queryKey: ["tasks-board"] });
       queryClient.invalidateQueries({ queryKey: ["tasks-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Task marked as completed");
     },
     onError: (error: Error) => {

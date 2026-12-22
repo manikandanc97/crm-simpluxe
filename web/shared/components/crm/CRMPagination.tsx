@@ -43,7 +43,8 @@ export function CRMPagination({
   className,
   alwaysShow = true,
 }: CRMPaginationProps) {
-  if (!alwaysShow && (totalItems === 0 || totalItems <= rowsPerPage)) return null;
+  if (totalItems === 0) return null;
+  if (!alwaysShow && totalItems <= rowsPerPage) return null;
 
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
   const endItem = totalItems === 0 ? 0 : Math.min(currentPage * rowsPerPage, totalItems);
@@ -54,7 +55,7 @@ export function CRMPagination({
       role="navigation"
       aria-label="Pagination"
       className={cn(
-        "px-4 py-2 sm:py-2.5 min-h-[44px] sm:min-h-[48px] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-border/50 text-xs font-medium text-muted-foreground bg-card shrink-0",
+        "px-4 py-2.5 min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-border text-xs font-medium text-muted-foreground bg-card shrink-0",
         className
       )}
     >

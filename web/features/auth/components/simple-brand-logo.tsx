@@ -23,9 +23,9 @@ const SIZE_STYLES: Record<BrandLogoSize, { box: string; text: string; gap: strin
 };
 
 /**
- * Single minimal brand mark definition for simpluxeCRM.
+ * Single minimal brand mark definition for Simpluxe CRM.
  * Renders a rounded-square green box with a crisp white "C", plus the
- * "simpluxeCRM" wordmark when expanded (`showText={true}`).
+ * "Simpluxe CRM" wordmark when expanded (`showText={true}`).
  */
 export function SimpleBrandLogo({
   size = "lg",
@@ -56,7 +56,7 @@ export function SimpleBrandLogo({
     >
       <span
         role={showText ? undefined : "img"}
-        aria-label={showText ? undefined : "simpluxeCRM"}
+        aria-label={showText ? undefined : "Simpluxe CRM"}
         aria-hidden={showText ? "true" : undefined}
         style={iconStyle}
         className={cn(
@@ -75,7 +75,7 @@ export function SimpleBrandLogo({
             textClassName
           )}
         >
-          simpluxeCRM
+          Simpluxe CRM
         </span>
       )}
     </div>

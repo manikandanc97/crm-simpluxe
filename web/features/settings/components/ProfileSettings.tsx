@@ -6,7 +6,6 @@ import {
   Loader2, 
   Camera,
   Upload,
-  AlertTriangle as AlertTriangleIcon,
   Trash2 as Trash2Icon,
   Pencil,
 } from "lucide-react";
@@ -23,7 +22,6 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { useMutation } from "@tanstack/react-query";
 import { updateProfile, uploadUserAvatar } from "@/shared/lib/api/auth";
-import { DeleteAccountModal } from "./DeleteAccountModal";
 
 const ImageCropperModal = dynamic(
   () => import("@/shared/components/ImageCropperModal").then((m) => ({ default: m.ImageCropperModal })),
@@ -46,7 +44,6 @@ function formatRole(role?: string) {
 
 const ProfileSettings = () => {
   const { user, refreshUser } = useAuth();
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -298,30 +295,6 @@ const ProfileSettings = () => {
         </dl>
       </CRMCard>
 
-      {/* Danger Zone */}
-      <CRMCard hoverable={false} className="p-4 sm:p-5 border-destructive/25 bg-destructive/[0.02]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <h3 className="text-sm font-semibold text-destructive flex items-center gap-1.5">
-              <AlertTriangleIcon className="w-4 h-4 shrink-0" />
-              Delete Account
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Permanently delete your account, workspace, and all associated CRM records. This cannot be undone.
-            </p>
-          </div>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setShowDeleteModal(true)}
-            className="text-xs font-medium gap-1.5 shrink-0 h-8 px-3"
-          >
-            <Trash2Icon className="w-3.5 h-3.5" />
-            Delete Account
-          </Button>
-        </div>
-      </CRMCard>
-
       {/* Edit Profile Details Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="sm:max-w-md border-border bg-card p-0 overflow-hidden rounded-xl">
@@ -408,10 +381,6 @@ const ProfileSettings = () => {
         </DialogContent>
       </Dialog>
 
-      <DeleteAccountModal
-        open={showDeleteModal}
-        onOpenChange={setShowDeleteModal}
-      />
     </div>
   );
 };

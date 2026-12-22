@@ -125,12 +125,39 @@ export interface InvoiceType {
   timelineEvents?: InvoiceTimelineEventType[];
 }
 
+export interface InvoicesSummaryStats {
+  totalInvoiced: number;
+  totalInvoicedFormatted: string;
+  totalPaid: number;
+  totalPaidFormatted: string;
+  collectedRevenue?: number;
+  collectedRevenueFormatted?: string;
+  totalPending: number;
+  totalPendingFormatted: string;
+  totalOverdue: number;
+  totalOverdueFormatted: string;
+  totalOutstanding?: number;
+  totalOutstandingFormatted?: string;
+  paidCount: number;
+  pendingCount: number;
+  overdueCount: number;
+  outstandingCount?: number;
+  totalCount: number;
+}
+
 export interface InvoicesListResponse {
   success: boolean;
+  stats?: InvoicesSummaryStats;
   invoices: InvoiceType[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   currency?: string;
 }

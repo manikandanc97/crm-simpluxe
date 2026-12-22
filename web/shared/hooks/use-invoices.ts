@@ -20,22 +20,26 @@ import {
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/shared/lib/api/error";
 
-export function useInvoices(params?: {
-  page?: number;
-  limit?: number;
-  search?: string;
-  status?: string;
-  customerId?: string;
-  companyId?: string;
-  dealId?: string;
-  dateFrom?: string;
-  dateTo?: string;
-}) {
+export function useInvoices(
+  params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: string;
+    customerId?: string;
+    companyId?: string;
+    dealId?: string;
+    projectId?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  },
+  options?: { enabled?: boolean }
+) {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: ["crm-invoices", params],
     queryFn: () => fetchInvoices(params),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && (options?.enabled ?? true),
     staleTime: 60 * 1000,
   });
 }
@@ -84,6 +88,7 @@ export function useCreateInvoice() {
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Invoice created successfully");
     },
     onError: (error: unknown) => {
@@ -102,6 +107,7 @@ export function useUpdateInvoice() {
       queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail", id] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Invoice updated successfully");
     },
     onError: (error: unknown) => {
@@ -117,6 +123,7 @@ export function useDeleteInvoice() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["crm-invoices"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Invoice deleted successfully");
     },
     onError: (error: unknown) => {
@@ -135,6 +142,7 @@ export function useRecordPayment() {
       queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail", invoiceId] });
       queryClient.invalidateQueries({ queryKey: ["crm-payments"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Payment recorded successfully");
     },
     onError: (error: unknown) => {
@@ -152,6 +160,7 @@ export function useDeletePayment() {
       queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail"] });
       queryClient.invalidateQueries({ queryKey: ["crm-payments"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Payment deleted successfully");
     },
     onError: (error: unknown) => {

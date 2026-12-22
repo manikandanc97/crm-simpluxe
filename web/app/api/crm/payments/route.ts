@@ -18,11 +18,13 @@ export async function GET(request: NextRequest) {
     const sp = request.nextUrl.searchParams;
     const { page, limit, skip } = parsePagination(sp, 20, 1000);
     const invoiceId = sp.get("invoiceId")?.trim() || undefined;
+    const projectId = sp.get("projectId")?.trim() || undefined;
     const status = sp.get("status")?.trim() || undefined;
 
     const where: Prisma.PaymentWhereInput = {
       tenantId: ctx.tenantId,
       ...(invoiceId ? { invoiceId } : {}),
+      ...(projectId ? { projectId } : {}),
       ...(status ? { status } : {}),
     };
 
@@ -57,6 +59,8 @@ export async function GET(request: NextRequest) {
         id: p.id,
         tenantId: p.tenantId,
         invoiceId: p.invoiceId,
+        projectId: p.projectId,
+        paymentType: p.paymentType,
         paymentNumber: p.paymentNumber,
         amount: toNumber(p.amount),
         amountFormatted: formatCurrency(
@@ -69,6 +73,8 @@ export async function GET(request: NextRequest) {
         referenceNumber: p.referenceNumber,
         notes: p.notes,
         status: p.status,
+        reversedAt: p.reversedAt?.toISOString() ?? null,
+        reversalReason: p.reversalReason,
         receiptUrl: p.receiptUrl,
         invoice: p.invoice
           ? {

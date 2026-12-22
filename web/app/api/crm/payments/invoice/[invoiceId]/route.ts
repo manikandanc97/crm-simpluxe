@@ -1,7 +1,13 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
+import {
+  assertPermission,
+  PAYMENT_ACTIONS,
+  PAYMENT_MODULE,
+} from "@/lib/server/auth/permissions";
 import { formatCurrency, toNumber } from "@/lib/server/crm/formatters";
+import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -22,7 +28,7 @@ async function allocatePaymentNumber(
   tx: Prisma.TransactionClient
 ): Promise<string> {
   const lockKey = `payment_number_${tenantId}`;
-  await tx.$queryRaw<Array<{ locked: null }>>`
+  await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(hashtext(${lockKey})) AS "locked"
   `;
 
@@ -45,6 +51,12 @@ export async function POST(
 ) {
   try {
     const ctx = await requireAuthContext(request);
+    assertPermission(
+      ctx,
+      PAYMENT_MODULE,
+      PAYMENT_ACTIONS.CREATE,
+      "You do not have permission to record invoice payments."
+    );
     const { invoiceId } = await context.params;
     const body = (await request.json().catch(() => ({}))) as {
       amount?: number | string;
@@ -61,20 +73,22 @@ export async function POST(
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT "id"
-        FROM "Invoice"
-        WHERE "id" = ${invoiceId} AND "tenantId" = ${ctx.tenantId}
-        FOR UPDATE
-      `;
-
-      const invoice = await tx.invoice.findFirst({
+      const invoiceSnapshot = await tx.invoice.findFirst({
         where: { id: invoiceId, tenantId: ctx.tenantId },
-        include: { customer: true, company: true },
+        select: { id: true, projectId: true },
       });
-      if (!invoice) {
+      if (!invoiceSnapshot) {
         throw new ApiError(404, "Invoice not found.");
       }
+      await tx.$queryRaw`SELECT "id" FROM "Invoice" WHERE "id" = ${invoiceId} AND "tenantId" = ${ctx.tenantId} FOR UPDATE`;
+      await assertProjectNotClosedForFinancialMutation(
+        tx,
+        ctx.tenantId,
+        invoiceSnapshot.projectId,
+        "record a payment"
+      );
+      const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, tenantId: ctx.tenantId }, include: { customer: true, company: true } });
+      if (!invoice) throw new ApiError(404, "Invoice not found.");
 
       if (invoice.status === "CANCELLED" || invoice.status === "VOID") {
         throw new ApiError(
@@ -90,10 +104,14 @@ export async function POST(
 
       const invoiceTotal = asMoney(invoice.totalAmount || invoice.amount);
       const successfulPayments = await tx.payment.aggregate({
-        where: { invoiceId, tenantId: ctx.tenantId, status: "SUCCESS" },
+        where: { invoiceId, tenantId: ctx.tenantId, status: "SUCCESS", reversedAt: null },
         _sum: { amount: true },
       });
-      const currentPaid = asMoney(successfulPayments._sum.amount);
+      const allocatedPayments = await tx.projectPaymentAllocation.aggregate({
+        where: { invoiceId, tenantId: ctx.tenantId, payment: { invoiceId: null, status: "SUCCESS", reversedAt: null } },
+        _sum: { amount: true },
+      });
+      const currentPaid = asMoney(successfulPayments._sum.amount).plus(asMoney(allocatedPayments._sum.amount)).toDecimalPlaces(2);
       const currentBalance = Prisma.Decimal.max(
         0,
         invoiceTotal.minus(currentPaid)

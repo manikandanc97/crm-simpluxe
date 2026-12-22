@@ -6,6 +6,14 @@ import {
   toNumber,
 } from "@/lib/server/crm/formatters";
 import { decryptField } from "@/lib/server/encryption";
+import {
+  calculateLeadConversionRate,
+  calculatePeriodChange,
+  calculateTargetAttainment,
+  calculateWinRate,
+  resolveCustomDateRange,
+  startOfUtcDay,
+} from "@/lib/server/insights/metrics";
 import prisma from "@/lib/server/prisma";
 
 export interface ReportFilters {
@@ -16,16 +24,25 @@ export interface ReportFilters {
   pipeline?: string;
 }
 
-interface LeadSummaryRow {
-  total_leads: number;
+interface DealSummaryRow {
+  total_deals: number;
+  open_deals: number;
   won_deals: number;
   lost_deals: number;
-  total_revenue: number;
-  forecast_revenue: number;
+  won_deal_value: number;
+  pipeline_value: number;
+  weighted_forecast: number;
+  monthly_revenue: Array<{ month: number; total: number }> | null;
+}
+
+interface LeadSummaryRow {
+  total_leads: number;
+  open_leads: number;
+  converted_leads: number;
   new_count: number;
   contacted_count: number;
   proposal_sent_count: number;
-  monthly_revenue: Array<{ month: number; total: number }> | null;
+  won_count: number;
   lead_sources: Array<{ name: string; value: number }> | null;
 }
 
@@ -33,14 +50,22 @@ interface TeamPerfRow {
   user_id: string;
   total_deals: number;
   deals_closed: number;
+  lost_deals: number;
   revenue_value: number;
+  prev_revenue_value: number;
+}
+
+interface FinanceSummaryRow {
+  collected_revenue: number;
+  outstanding_balance: number;
+  overdue_balance: number;
+  outstanding_count: number;
 }
 
 interface ActivityAndTargetRow {
   completed_tasks: number;
   pending_tasks: number;
   meetings_count: number;
-  target_value: number;
 }
 
 export async function getReportsData(
@@ -50,108 +75,182 @@ export async function getReportsData(
 ) {
   const currency = currencyOverride || (await getTenantCurrency(tenantId));
 
-  const startDate = filters.startDate ? new Date(filters.startDate) : null;
-  const endDate = filters.endDate ? new Date(filters.endDate) : null;
+  const { start, endExclusive, prevStart, prevEndExclusive } =
+    resolveCustomDateRange(filters.startDate, filters.endDate);
   const assignedToId = filters.assignedToId || null;
+  const teamId = filters.teamId || null;
+  const todayStart = startOfUtcDay(new Date());
 
   const taskWhere: Prisma.TaskWhereInput = { tenantId, deletedAt: null };
-  if (startDate || endDate) {
+  if (start || endExclusive) {
     taskWhere.createdAt = {};
-    if (startDate) taskWhere.createdAt.gte = startDate;
-    if (endDate) taskWhere.createdAt.lte = endDate;
+    if (start) taskWhere.createdAt.gte = start;
+    if (endExclusive) taskWhere.createdAt.lt = endExclusive;
   }
   if (assignedToId) taskWhere.assignedToId = assignedToId;
+  if (teamId) taskWhere.teamId = teamId;
 
   const meetingWhere: Prisma.MeetingWhereInput = { tenantId };
-  if (startDate || endDate) {
+  if (start || endExclusive) {
     meetingWhere.createdAt = {};
-    if (startDate) meetingWhere.createdAt.gte = startDate;
-    if (endDate) meetingWhere.createdAt.lte = endDate;
+    if (start) meetingWhere.createdAt.gte = start;
+    if (endExclusive) meetingWhere.createdAt.lt = endExclusive;
   }
   if (assignedToId) meetingWhere.assignedToId = assignedToId;
+  if (teamId) meetingWhere.teamId = teamId;
 
-  const leadDateConditions = Prisma.join(
+  const leadFilterConditions = Prisma.join(
     [
-      ...(startDate ? [Prisma.sql`AND "createdAt" >= ${startDate}`] : []),
-      ...(endDate ? [Prisma.sql`AND "createdAt" <= ${endDate}`] : []),
+      ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
+      ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
+      ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
     ],
     " "
   );
-  const leadAssigneeCondition = assignedToId
-    ? Prisma.sql`AND "assignedToId" = ${assignedToId}`
-    : Prisma.empty;
-  const qualifiedLeadConditions = Prisma.join(
+
+  const dealCreatedConditions = Prisma.join(
     [
-      ...(startDate ? [Prisma.sql`AND l."createdAt" >= ${startDate}`] : []),
-      ...(endDate ? [Prisma.sql`AND l."createdAt" <= ${endDate}`] : []),
-      ...(assignedToId ? [Prisma.sql`AND l."assignedToId" = ${assignedToId}`] : []),
-    ],
-    " "
-  );
-  const dealConditions = Prisma.join(
-    [
-      ...(startDate ? [Prisma.sql`AND "createdAt" >= ${startDate}`] : []),
-      ...(endDate ? [Prisma.sql`AND "createdAt" <= ${endDate}`] : []),
+      ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "ownerId" = ${assignedToId}`] : []),
+      ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
     ],
     " "
   );
+
+  const dealOwnerConditions = Prisma.join(
+    [
+      ...(assignedToId ? [Prisma.sql`AND "ownerId" = ${assignedToId}`] : []),
+      ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
+    ],
+    " "
+  );
+
+  const dealClosedDateConditions = Prisma.join(
+    [
+      ...(start ? [Prisma.sql`AND "updatedAt" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "updatedAt" < ${endExclusive}`] : []),
+    ],
+    " "
+  );
+
+  const prevDealRevenueExpr =
+    prevStart && prevEndExclusive
+      ? Prisma.sql`COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${prevStart} AND "updatedAt" < ${prevEndExclusive}), 0)::double precision`
+      : Prisma.sql`NULL::double precision`;
+
+  const paymentDateConditions = Prisma.join(
+    [
+      ...(start ? [Prisma.sql`AND "paymentDate" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "paymentDate" < ${endExclusive}`] : []),
+    ],
+    " "
+  );
+
   const taskConditions = Prisma.join(
     [
-      ...(startDate ? [Prisma.sql`AND "createdAt" >= ${startDate}`] : []),
-      ...(endDate ? [Prisma.sql`AND "createdAt" <= ${endDate}`] : []),
+      ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
-    ],
-    " "
-  );
-  const meetingConditions = Prisma.join(
-    [
-      ...(startDate ? [Prisma.sql`AND "createdAt" >= ${startDate}`] : []),
-      ...(endDate ? [Prisma.sql`AND "createdAt" <= ${endDate}`] : []),
-      ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
+      ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
     ],
     " "
   );
 
-  // Consolidated from 17 concurrent queries down to 8 (safe under connection_limit=10).
+  const meetingConditions = Prisma.join(
+    [
+      ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
+      ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
+      ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
+      ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
+    ],
+    " "
+  );
+
   const [
+    dealAggRows,
+    monthlyCollectedRows,
     leadAggRows,
+    financeAggRows,
     teamPerfRows,
-    activityAndTargetRows,
+    activityRows,
+    revenueTargetRecord,
     topCustomersData,
     recentActivitiesData,
     upcomingTasksData,
     upcomingMeetingsData,
     allUsers,
   ] = await Promise.all([
+    prisma.$queryRaw<DealSummaryRow[]>`
+      WITH open_deals AS (
+        SELECT "value", COALESCE("probability", 0) AS probability
+        FROM "Deal"
+        WHERE "tenantId" = ${tenantId}
+          AND "deletedAt" IS NULL
+          AND "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")
+          ${dealOwnerConditions}
+      ),
+      closed_deals AS (
+        SELECT "stage", "value", "updatedAt"
+        FROM "Deal"
+        WHERE "tenantId" = ${tenantId}
+          AND "deletedAt" IS NULL
+          AND "stage" IN ('WON'::"DealStage", 'LOST'::"DealStage")
+          ${dealOwnerConditions}
+          ${dealClosedDateConditions}
+      ),
+      created_deals AS (
+        SELECT COUNT(*)::int AS total_deals
+        FROM "Deal"
+        WHERE "tenantId" = ${tenantId}
+          AND "deletedAt" IS NULL
+          ${dealCreatedConditions}
+      ),
+      monthly AS (
+        SELECT
+          EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int AS month,
+          COALESCE(SUM("value"), 0)::double precision AS total
+        FROM closed_deals
+        WHERE "stage" = 'WON'::"DealStage"
+        GROUP BY EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int
+      )
+      SELECT
+        (SELECT total_deals FROM created_deals) AS total_deals,
+        (SELECT COUNT(*)::int FROM open_deals) AS open_deals,
+        (SELECT COUNT(*)::int FROM closed_deals WHERE "stage" = 'WON'::"DealStage") AS won_deals,
+        (SELECT COUNT(*)::int FROM closed_deals WHERE "stage" = 'LOST'::"DealStage") AS lost_deals,
+        COALESCE((SELECT SUM("value")::double precision FROM closed_deals WHERE "stage" = 'WON'::"DealStage"), 0) AS won_deal_value,
+        COALESCE((SELECT SUM("value")::double precision FROM open_deals), 0) AS pipeline_value,
+        COALESCE((SELECT SUM("value" * LEAST(GREATEST(probability, 0), 100) / 100.0)::double precision FROM open_deals), 0) AS weighted_forecast,
+        (SELECT jsonb_agg(jsonb_build_object('month', m.month, 'total', m.total)) FROM monthly m) AS monthly_revenue
+    `,
+    prisma.$queryRaw<Array<{ month: number; total: number }>>`
+      SELECT EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int AS month,
+        COALESCE(SUM("amount"), 0)::double precision AS total
+      FROM "Payment"
+      WHERE "tenantId" = ${tenantId} AND "status" = 'SUCCESS' AND "reversedAt" IS NULL
+        ${paymentDateConditions}
+      GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
+    `,
     prisma.$queryRaw<LeadSummaryRow[]>`
       WITH filtered_leads AS (
-        SELECT "stage", "value", "source", "updatedAt"
+        SELECT "stage", "source", "isConverted"
         FROM "Lead"
         WHERE "tenantId" = ${tenantId}
           AND "deletedAt" IS NULL
-          ${leadDateConditions}
-          ${leadAssigneeCondition}
+          ${leadFilterConditions}
       ),
       summary AS (
         SELECT
           COUNT(*)::int AS total_leads,
-          COUNT(*) FILTER (WHERE "stage" = 'WON')::int AS won_deals,
-          COUNT(*) FILTER (WHERE "stage" = 'LOST')::int AS lost_deals,
-          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'), 0)::double precision AS total_revenue,
-          COALESCE(SUM("value") FILTER (WHERE "stage" NOT IN ('WON', 'LOST')), 0)::double precision AS forecast_revenue,
-          COUNT(*) FILTER (WHERE "stage" = 'NEW')::int AS new_count,
-          COUNT(*) FILTER (WHERE "stage" = 'CONTACTED')::int AS contacted_count,
-          COUNT(*) FILTER (WHERE "stage" = 'PROPOSAL_SENT')::int AS proposal_sent_count
+          COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"LeadStage", 'LOST'::"LeadStage") AND "isConverted" = false)::int AS open_leads,
+          COUNT(*) FILTER (WHERE "isConverted" = true OR "stage" = 'WON'::"LeadStage")::int AS converted_leads,
+          COUNT(*) FILTER (WHERE "stage" = 'NEW'::"LeadStage")::int AS new_count,
+          COUNT(*) FILTER (WHERE "stage" = 'CONTACTED'::"LeadStage")::int AS contacted_count,
+          COUNT(*) FILTER (WHERE "stage" = 'PROPOSAL_SENT'::"LeadStage")::int AS proposal_sent_count,
+          COUNT(*) FILTER (WHERE "stage" = 'WON'::"LeadStage")::int AS won_count
         FROM filtered_leads
-      ),
-      monthly AS (
-        SELECT
-          EXTRACT(MONTH FROM "updatedAt")::int AS month,
-          COALESCE(SUM("value"), 0)::double precision AS total
-        FROM filtered_leads
-        WHERE "stage" = 'WON'
-        GROUP BY EXTRACT(MONTH FROM "updatedAt")::int
       ),
       sources AS (
         SELECT
@@ -163,61 +262,63 @@ export async function getReportsData(
       )
       SELECT
         summary.*,
-        (SELECT jsonb_agg(jsonb_build_object('month', m.month, 'total', m.total)) FROM monthly m) AS monthly_revenue,
         (SELECT jsonb_agg(jsonb_build_object('name', s.name, 'value', s.value) ORDER BY s.value DESC) FROM sources s) AS lead_sources
       FROM summary
     `,
-    prisma.$queryRaw<TeamPerfRow[]>`
-      WITH filtered_deals AS (
-        SELECT "ownerId", "stage", "value", "leadId"
-        FROM "Deal"
-        WHERE "tenantId" = ${tenantId}
-          AND "deletedAt" IS NULL
-          AND "ownerId" IS NOT NULL
-          ${dealConditions}
-      ),
-      counted_leads AS (
-        SELECT DISTINCT "leadId"
-        FROM filtered_deals
-        WHERE "leadId" IS NOT NULL
-      ),
-      combined AS (
-        SELECT
-          "ownerId" AS user_id,
-          COUNT(*)::int AS total_deals,
-          COUNT(*) FILTER (WHERE "stage" = 'WON')::int AS deals_closed,
-          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'), 0)::double precision AS revenue_value
-        FROM filtered_deals
-        GROUP BY "ownerId"
-        UNION ALL
-        SELECT
-          l."assignedToId" AS user_id,
-          COUNT(*)::int AS total_deals,
-          COUNT(*) FILTER (WHERE l."stage" = 'WON')::int AS deals_closed,
-          COALESCE(SUM(l."value") FILTER (WHERE l."stage" = 'WON'), 0)::double precision AS revenue_value
-        FROM "Lead" l
-        WHERE l."tenantId" = ${tenantId}
-          AND l."deletedAt" IS NULL
-          AND l."assignedToId" IS NOT NULL
-          ${qualifiedLeadConditions}
-          AND NOT EXISTS (
-            SELECT 1 FROM counted_leads cl WHERE cl."leadId" = l."id"
-          )
-        GROUP BY l."assignedToId"
-      )
+    prisma.$queryRaw<FinanceSummaryRow[]>`
       SELECT
-        user_id,
-        SUM(total_deals)::int AS total_deals,
-        SUM(deals_closed)::int AS deals_closed,
-        COALESCE(SUM(revenue_value), 0)::double precision AS revenue_value
-      FROM combined
-      GROUP BY user_id
+        COALESCE((
+          SELECT SUM("amount")::double precision
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" = 'SUCCESS'
+            AND "reversedAt" IS NULL
+            ${paymentDateConditions}
+        ), 0) AS collected_revenue,
+        COALESCE((
+          SELECT SUM("balanceAmount")::double precision
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "balanceAmount" > 0
+        ), 0) AS outstanding_balance,
+        COALESCE((
+          SELECT SUM("balanceAmount")::double precision
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "dueDate" IS NOT NULL
+            AND "dueDate" < ${todayStart}
+            AND "balanceAmount" > 0
+        ), 0) AS overdue_balance,
+        COALESCE((
+          SELECT COUNT(*)::int
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "balanceAmount" > 0
+        ), 0) AS outstanding_count
+    `,
+    prisma.$queryRaw<TeamPerfRow[]>`
+      SELECT
+        "ownerId" AS user_id,
+        COUNT(*)::int AS total_deals,
+        COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage" ${dealClosedDateConditions})::int AS deals_closed,
+        COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage" ${dealClosedDateConditions})::int AS lost_deals,
+        COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" ${dealClosedDateConditions}), 0)::double precision AS revenue_value,
+        ${prevDealRevenueExpr} AS prev_revenue_value
+      FROM "Deal"
+      WHERE "tenantId" = ${tenantId}
+        AND "deletedAt" IS NULL
+        AND "ownerId" IS NOT NULL
+        ${dealOwnerConditions}
+      GROUP BY "ownerId"
     `,
     prisma.$queryRaw<ActivityAndTargetRow[]>`
       WITH task_counts AS (
         SELECT
-          COUNT(*) FILTER (WHERE "status" = 'COMPLETED')::int AS completed_tasks,
-          COUNT(*) FILTER (WHERE "status" IN ('PENDING', 'IN_PROGRESS'))::int AS pending_tasks
+          COUNT(*) FILTER (WHERE "status" = 'COMPLETED'::"TaskStatus")::int AS completed_tasks,
+          COUNT(*) FILTER (WHERE "status" IN ('PENDING'::"TaskStatus", 'IN_PROGRESS'::"TaskStatus"))::int AS pending_tasks
         FROM "Task"
         WHERE "tenantId" = ${tenantId}
           AND "deletedAt" IS NULL
@@ -231,20 +332,14 @@ export async function getReportsData(
           FROM "Meeting"
           WHERE "tenantId" = ${tenantId}
             ${meetingConditions}
-        ) AS meetings_count,
-        COALESCE(
-          (
-            SELECT "value"::double precision
-            FROM "RevenueTarget"
-            WHERE "tenantId" = ${tenantId}
-              AND "isActive" = true
-            ORDER BY "createdAt" DESC
-            LIMIT 1
-          ),
-          0
-        ) AS target_value
+        ) AS meetings_count
       FROM task_counts
     `,
+    prisma.revenueTarget.findFirst({
+      where: { tenantId, isActive: true },
+      orderBy: { createdAt: "desc" },
+      select: { value: true, startDate: true, endDate: true, periodType: true },
+    }),
     prisma.customer.findMany({
       where: { tenantId, deletedAt: null },
       orderBy: { revenue: "desc" },
@@ -302,20 +397,32 @@ export async function getReportsData(
     }),
   ]);
 
+  const dealSummary = dealAggRows[0];
   const leadSummary = leadAggRows[0];
-  const activityAndTarget = activityAndTargetRows[0];
+  const financeSummary = financeAggRows[0];
+  const activity = activityRows[0];
 
   const totalLeadsCount = Number(leadSummary?.total_leads || 0);
-  const wonDealsCount = Number(leadSummary?.won_deals || 0);
-  const lostDealsCount = Number(leadSummary?.lost_deals || 0);
-  const openDealsCount = totalLeadsCount - wonDealsCount - lostDealsCount;
-  const totalRevenue = Number(leadSummary?.total_revenue || 0);
-  const averageDealSize = wonDealsCount > 0 ? totalRevenue / wonDealsCount : 0;
-  const forecastRevenue = Number(leadSummary?.forecast_revenue || 0);
-  const conversionRate =
-    wonDealsCount + lostDealsCount > 0
-      ? (wonDealsCount / (wonDealsCount + lostDealsCount)) * 100
-      : 0;
+  const openLeadsCount = Number(leadSummary?.open_leads || 0);
+  const convertedLeadsCount = Number(leadSummary?.converted_leads || 0);
+  const leadConversionRate = calculateLeadConversionRate(
+    convertedLeadsCount,
+    totalLeadsCount
+  );
+
+  const openDealsCount = Number(dealSummary?.open_deals || 0);
+  const wonDealsCount = Number(dealSummary?.won_deals || 0);
+  const lostDealsCount = Number(dealSummary?.lost_deals || 0);
+  const wonDealValue = Number(dealSummary?.won_deal_value || 0);
+  const pipelineValue = Number(dealSummary?.pipeline_value || 0);
+  const weightedForecast = Number(dealSummary?.weighted_forecast || 0);
+  const averageDealSize = wonDealsCount > 0 ? wonDealValue / wonDealsCount : 0;
+  const winRate = calculateWinRate(wonDealsCount, lostDealsCount);
+
+  const collectedRevenue = Number(financeSummary?.collected_revenue || 0);
+  const outstandingBalance = Number(financeSummary?.outstanding_balance || 0);
+  const overdueBalance = Number(financeSummary?.overdue_balance || 0);
+  const outstandingCount = Number(financeSummary?.outstanding_count || 0);
 
   const months = [
     "Jan",
@@ -332,7 +439,7 @@ export async function getReportsData(
     "Dec",
   ];
   const revenueChart = months.map((month) => ({ name: month, total: 0 }));
-  for (const row of leadSummary?.monthly_revenue || []) {
+  for (const row of monthlyCollectedRows) {
     const idx = Number(row.month) - 1;
     if (idx >= 0 && idx < 12) {
       revenueChart[idx].total += Number(row.total || 0);
@@ -351,7 +458,7 @@ export async function getReportsData(
       count: Number(leadSummary?.proposal_sent_count || 0),
       percentage: 0,
     },
-    { stage: "WON", count: wonDealsCount, percentage: 0 },
+    { stage: "WON", count: Number(leadSummary?.won_count || 0), percentage: 0 },
   ];
 
   for (let i = 0; i < funnel.length; i++) {
@@ -391,7 +498,9 @@ export async function getReportsData(
       name: string;
       role: string;
       dealsClosed: number;
+      lostDeals: number;
       revenueValue: number;
+      prevRevenueValue: number | null;
       totalDeals: number;
     }
   >();
@@ -402,7 +511,9 @@ export async function getReportsData(
       name: user.name || "Unknown",
       role: formatRoleLabel(user),
       dealsClosed: 0,
+      lostDeals: 0,
       revenueValue: 0,
+      prevRevenueValue: null,
       totalDeals: 0,
     });
   }
@@ -417,31 +528,42 @@ export async function getReportsData(
         name: user?.name || "Unknown",
         role: user ? formatRoleLabel(user) : "Team Member",
         dealsClosed: 0,
+        lostDeals: 0,
         revenueValue: 0,
+        prevRevenueValue: null,
         totalDeals: 0,
       });
     }
     const member = teamMap.get(userId)!;
     member.totalDeals = Number(row.total_deals || 0);
     member.dealsClosed = Number(row.deals_closed || 0);
+    member.lostDeals = Number(row.lost_deals || 0);
     member.revenueValue = Number(row.revenue_value || 0);
+    member.prevRevenueValue =
+      row.prev_revenue_value === null || row.prev_revenue_value === undefined
+        ? null
+        : Number(row.prev_revenue_value);
   }
 
   const performance = Array.from(teamMap.values())
-    .map((member) => ({
-      id: member.id,
-      name: member.name,
-      role: member.role,
-      dealsClosed: member.dealsClosed,
-      revenueValue: member.revenueValue,
-      revenue: formatCurrency(member.revenueValue, currency),
-      conversionRate:
-        member.totalDeals > 0
-          ? formatPercentage(member.dealsClosed / member.totalDeals)
-          : "0%",
-      trend: "0%",
-      trendPositive: true,
-    }))
+    .map((member) => {
+      const memberWinRate = calculateWinRate(member.dealsClosed, member.lostDeals);
+      const trendInfo = calculatePeriodChange(
+        member.revenueValue,
+        member.prevRevenueValue
+      );
+      return {
+        id: member.id,
+        name: member.name,
+        role: member.role,
+        dealsClosed: member.dealsClosed,
+        revenueValue: member.revenueValue,
+        revenue: formatCurrency(member.revenueValue, currency),
+        conversionRate: formatPercentage(memberWinRate, 1),
+        trend: trendInfo.isAvailable ? trendInfo.change : "N/A",
+        trendPositive: trendInfo.positive,
+      };
+    })
     .sort((a, b) => b.revenueValue - a.revenueValue);
 
   const topCustomers = topCustomersData.map((c) => ({
@@ -479,38 +601,51 @@ export async function getReportsData(
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 5);
 
-  const targetValue = Number(activityAndTarget?.target_value || 0);
-  const targetChange = targetValue > 0 ? (totalRevenue / targetValue) * 100 : 0;
+  const targetValue = revenueTargetRecord ? toNumber(revenueTargetRecord.value) : 0;
+  let targetActualRevenue = collectedRevenue;
+  if (revenueTargetRecord && targetValue > 0) {
+    const targetWindowAgg = await prisma.payment.aggregate({
+      where: { tenantId, status: "SUCCESS", reversedAt: null, paymentDate: { gte: revenueTargetRecord.startDate, lte: revenueTargetRecord.endDate } },
+      _sum: { amount: true },
+    });
+    targetActualRevenue = toNumber(targetWindowAgg._sum.amount);
+  }
+  const attainment = calculateTargetAttainment(targetActualRevenue, targetValue);
   const revenueTarget = {
-    revenue: totalRevenue,
+    revenue: targetActualRevenue,
     target: targetValue,
-    change: formatPercentage(targetChange / 100),
-    positive: targetChange >= 100,
+    change: attainment.change,
+    positive: attainment.positive,
+    percentage: attainment.percentage,
+    remaining: attainment.remaining,
+    periodType: revenueTargetRecord?.periodType ?? null,
+    startDate: revenueTargetRecord?.startDate?.toISOString() ?? null,
+    endDate: revenueTargetRecord?.endDate?.toISOString() ?? null,
   };
 
-  const completedTasks = Number(activityAndTarget?.completed_tasks || 0);
-  const pendingTasks = Number(activityAndTarget?.pending_tasks || 0);
+  const completedTasks = Number(activity?.completed_tasks || 0);
+  const pendingTasks = Number(activity?.pending_tasks || 0);
   const salesActivities = [
     { name: "Completed Tasks", value: completedTasks },
     { name: "Pending Tasks", value: pendingTasks },
-    { name: "Meetings", value: Number(activityAndTarget?.meetings_count || 0) },
+    { name: "Meetings", value: Number(activity?.meetings_count || 0) },
   ];
 
   const insights: Array<{ id: string; type: string; title: string; description: string }> =
     [];
-  if (conversionRate > 20 && wonDealsCount > 0) {
+  if (winRate > 20 && wonDealsCount > 0) {
     insights.push({
       id: "ins-1",
       type: "leads",
-      title: "High Conversion",
-      description: `Your team is converting at ${conversionRate.toFixed(1)}%, which is excellent.`,
+      title: "Strong Win Rate",
+      description: `Your team is winning ${winRate.toFixed(1)}% of closed deals.`,
     });
-  } else if (conversionRate < 10 && wonDealsCount + lostDealsCount > 0) {
+  } else if (winRate < 10 && wonDealsCount + lostDealsCount > 0) {
     insights.push({
       id: "ins-1",
       type: "leads",
-      title: "Low Conversion",
-      description: `Your conversion rate is ${conversionRate.toFixed(1)}%. Consider reviewing lost deals.`,
+      title: "Low Win Rate",
+      description: `Your closed-deal win rate is ${winRate.toFixed(1)}%. Consider reviewing lost deals.`,
     });
   }
 
@@ -518,8 +653,8 @@ export async function getReportsData(
     insights.push({
       id: "ins-2",
       type: "revenue",
-      title: "Top Performer",
-      description: `${topCustomers[0].name} is your top customer generating ${formatCurrency(topCustomers[0].revenue, currency)}.`,
+      title: "Top Customer",
+      description: `${topCustomers[0].name} is your top customer with ${formatCurrency(topCustomers[0].revenue, currency)} recorded revenue.`,
     });
   }
 
@@ -528,59 +663,92 @@ export async function getReportsData(
       id: "ins-3",
       type: "team",
       title: "Top Sales Rep",
-      description: `${performance[0].name} leads the team with ${performance[0].dealsClosed} deals.`,
+      description: `${performance[0].name} leads the team with ${performance[0].dealsClosed} won deals.`,
     });
   }
 
   return {
+    financialSummary: {
+      wonDealValue,
+      collectedRevenue,
+      outstandingBalance,
+      overdueBalance,
+      outstandingCount,
+      pipelineValue,
+      weightedForecast,
+    },
     stats: [
       {
         title: "Total Leads",
         value: totalLeadsCount.toString(),
-        change: `${openDealsCount} open`,
+        change: `${openLeadsCount} open`,
         positive: true,
       },
       {
         title: "Open Leads",
-        value: openDealsCount.toString(),
-        change: `${totalLeadsCount > 0 ? ((openDealsCount / totalLeadsCount) * 100).toFixed(0) : 0}% of total`,
+        value: openLeadsCount.toString(),
+        change: `${totalLeadsCount > 0 ? Math.round((openLeadsCount / totalLeadsCount) * 100) : 0}% of total`,
         positive: true,
+      },
+      {
+        title: "Lead Conversion %",
+        value: `${leadConversionRate.toFixed(1)}%`,
+        change: `${convertedLeadsCount} of ${totalLeadsCount} leads`,
+        positive: leadConversionRate > 0,
       },
       {
         title: "Won Deals",
         value: wonDealsCount.toString(),
-        change: `${wonDealsCount > 0 ? "+" : ""}${wonDealsCount} closed`,
+        change: `${wonDealsCount} closed won`,
         positive: wonDealsCount > 0,
       },
       {
         title: "Lost Deals",
         value: lostDealsCount.toString(),
-        change: `${lostDealsCount} lost`,
+        change: `${lostDealsCount} closed lost`,
         positive: lostDealsCount === 0,
       },
       {
         title: "Conversion %",
-        value: `${conversionRate.toFixed(1)}%`,
-        change: `${wonDealsCount} of ${totalLeadsCount}`,
-        positive: conversionRate > 0,
+        value: `${winRate.toFixed(1)}%`,
+        change: `${wonDealsCount} of ${wonDealsCount + lostDealsCount} closed deals`,
+        positive: winRate > 0,
       },
       {
         title: "Revenue",
-        value: totalRevenue,
+        value: wonDealValue,
         change: `${wonDealsCount} deals won`,
-        positive: true,
+        positive: wonDealValue > 0,
+      },
+      {
+        title: "Collected Revenue",
+        value: collectedRevenue,
+        change: "settled payments",
+        positive: collectedRevenue > 0,
+      },
+      {
+        title: "Outstanding Balance",
+        value: outstandingBalance,
+        change: `${outstandingCount} open invoices`,
+        positive: outstandingBalance === 0,
       },
       {
         title: "Avg Deal Size",
         value: averageDealSize,
-        change: "per deal",
-        positive: true,
+        change: "per won deal",
+        positive: averageDealSize > 0,
+      },
+      {
+        title: "Pipeline Value",
+        value: pipelineValue,
+        change: `${openDealsCount} open deals`,
+        positive: pipelineValue > 0,
       },
       {
         title: "Forecast Revenue",
-        value: forecastRevenue,
+        value: weightedForecast,
         change: "weighted pipeline",
-        positive: true,
+        positive: weightedForecast > 0,
       },
     ],
     revenueChart,

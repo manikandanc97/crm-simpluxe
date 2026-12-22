@@ -1,6 +1,7 @@
-import { LeadPriority, LeadStage, Prisma } from "@prisma/client";
+import { DealStage, LeadPriority, LeadStage, Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
+import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
 import {
   decryptField,
   decryptFields,
@@ -231,6 +232,65 @@ export async function PATCH(
       });
 
       if (stageChanged) {
+        const dealStageMap: Record<LeadStage, DealStage> = {
+          [LeadStage.NEW]: DealStage.PROPOSAL,
+          [LeadStage.PROPOSAL_SENT]: DealStage.PROPOSAL,
+          [LeadStage.CONTACTED]: DealStage.NEGOTIATION,
+          [LeadStage.WON]: DealStage.WON,
+          [LeadStage.LOST]: DealStage.LOST,
+        };
+        const syncedDealStage = dealStageMap[body.stage!];
+        if (syncedDealStage) {
+          await tx.deal.updateMany({
+            where: {
+              leadId: id,
+              tenantId: ctx.tenantId,
+              deletedAt: null,
+            },
+            data: {
+              stage: syncedDealStage,
+              ...(syncedDealStage === DealStage.WON
+                ? { status: "WON", probability: 100 }
+                : syncedDealStage === DealStage.LOST
+                  ? { status: "LOST", probability: 0 }
+                  : { status: "OPEN" }),
+            },
+          });
+
+          if (syncedDealStage === DealStage.WON) {
+            const syncedDeals = await tx.deal.findMany({
+              where: {
+                leadId: id,
+                tenantId: ctx.tenantId,
+                deletedAt: null,
+              },
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                value: true,
+                companyId: true,
+                customerId: true,
+                ownerId: true,
+              },
+            });
+            for (const syncedDeal of syncedDeals) {
+              await ensureProjectForWonDeal(tx, {
+                tenantId: ctx.tenantId,
+                dealId: syncedDeal.id,
+                userId: ctx.user.id,
+                companyId: syncedDeal.companyId,
+                customerId: syncedDeal.customerId,
+                ownerId: syncedDeal.ownerId,
+                name: syncedDeal.name,
+                description: syncedDeal.description,
+                contractValue: syncedDeal.value,
+                sourcePath: "LEAD_SYNC_WON",
+              });
+            }
+          }
+        }
+
         let description = `Moved from ${existingLead.stage} to ${body.stage}`;
         if (body.stage === LeadStage.WON) {
           description +=

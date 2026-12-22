@@ -151,10 +151,39 @@ export function useContactsData({
         if (!isInactive) return false;
       }
 
-      // 2. Status Filter
+      // 2. Status Filter (aligned with 4-stage Deals pipeline for Leads)
       if (statusFilter !== "ALL") {
-        const curStatus = (contact.status || contact.stage || "").toLowerCase();
-        if (!curStatus.includes(statusFilter.toLowerCase())) return false;
+        const filterKey = statusFilter.toLowerCase();
+        if (contact.type === "Customer") {
+          const customerStatus = (contact.status || "").toLowerCase();
+          if (filterKey === "lost") {
+            if (customerStatus !== "inactive") return false;
+          } else if (filterKey === "active") {
+            if (customerStatus !== "active" && customerStatus !== "premium") return false;
+          } else if (!customerStatus.includes(filterKey)) {
+            return false;
+          }
+        } else {
+          const rawStage = String(contact.stage || contact.status || "")
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, "_");
+          const normalizedDealStage =
+            rawStage === "WON"
+              ? "won"
+              : rawStage === "LOST"
+                ? "lost"
+                : rawStage === "CONTACTED" || rawStage === "NEGOTIATION"
+                  ? "negotiation"
+                  : "proposal";
+          if (filterKey === "active") {
+            if (normalizedDealStage === "lost") return false;
+          } else if (filterKey === "contacted") {
+            if (normalizedDealStage !== "negotiation") return false;
+          } else if (normalizedDealStage !== filterKey) {
+            return false;
+          }
+        }
       }
 
       // 3. Search Filter (name, company, email, phone)

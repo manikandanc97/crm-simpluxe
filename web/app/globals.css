@@ -425,7 +425,7 @@
   }
 
   .crm-card {
-    @apply rounded-xl border border-border bg-card text-card-foreground shadow-card transition-all duration-200;
+    @apply rounded-xl border border-border bg-card text-card-foreground;
   }
 
   .crm-section-title {
@@ -437,11 +437,11 @@
   }
 
   .crm-icon-box {
-    @apply flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground shadow-xs;
+    @apply flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground;
   }
 
   .crm-toolbar {
-    @apply flex flex-col items-stretch justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:items-center;
+    @apply flex flex-col items-stretch justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center;
   }
 
   /* When toolbar is inside the unified card container directly above table */

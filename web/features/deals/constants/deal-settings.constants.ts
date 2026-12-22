@@ -28,12 +28,10 @@ export interface StandardFieldConfig {
 }
 
 export const DEFAULT_STAGES: Stage[] = [
-  { id: "lead_in", name: "Lead In / Discovery", probability: 10, slaDays: 3, color: "bg-blue-500", type: "OPEN" },
-  { id: "qualified", name: "Contact Made / Qualified", probability: 30, slaDays: 5, color: "bg-indigo-500", type: "OPEN" },
-  { id: "proposal", name: "Proposal Sent", probability: 60, slaDays: 7, color: "bg-amber-500", type: "OPEN" },
-  { id: "negotiation", name: "Negotiation", probability: 80, slaDays: 4, color: "bg-purple-500", type: "OPEN" },
-  { id: "won", name: "Closed Won", probability: 100, slaDays: 0, color: "bg-emerald-500", type: "WON", isSystem: true },
-  { id: "lost", name: "Closed Lost", probability: 0, slaDays: 0, color: "bg-rose-500", type: "LOST", isSystem: true },
+  { id: "proposal", name: "Proposal", probability: 50, slaDays: 7, color: "bg-indigo-500", type: "OPEN" },
+  { id: "negotiation", name: "Negotiation", probability: 75, slaDays: 4, color: "bg-amber-500", type: "OPEN" },
+  { id: "won", name: "Won", probability: 100, slaDays: 0, color: "bg-emerald-500", type: "WON", isSystem: true },
+  { id: "lost", name: "Lost", probability: 0, slaDays: 0, color: "bg-rose-500", type: "LOST", isSystem: true },
 ];
 
 export const DEFAULT_STANDARD_FIELDS: StandardFieldConfig[] = [

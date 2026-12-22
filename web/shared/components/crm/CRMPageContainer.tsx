@@ -29,19 +29,7 @@ export const CRMPageContainer = ({
     className
   );
 
-  if (twoStageScroll) {
-    return (
-      <div className={cn(baseClass, "animate-in fade-in duration-300")}>
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <div className={cn(baseClass, "animate-in fade-in slide-in-from-bottom-2 duration-300")}>
-      {children}
-    </div>
-  );
+  return <div className={baseClass}>{children}</div>;
 };
 
 

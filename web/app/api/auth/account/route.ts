@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
-import { isDemoAccountIdentity } from "@/lib/server/auth/owner";
+import { isAuthorizedOwnerContext, isDemoAccountIdentity } from "@/lib/server/auth/owner";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -11,6 +11,15 @@ export const dynamic = "force-dynamic";
 export async function DELETE(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
+
+    if (ctx.user.isSuperAdmin || isAuthorizedOwnerContext(ctx.user)) {
+      throw new ApiError(403, "The production owner account cannot be deleted.");
+    }
+
+    if (isDemoAccountIdentity({ id: ctx.user.id, email: ctx.user.email })) {
+      throw new ApiError(403, "The controlled demo account cannot be deleted.");
+    }
+
     const body = (await request.json().catch(() => ({}))) as {
       confirm1?: string;
       confirm2?: string;
@@ -23,6 +32,7 @@ export async function DELETE(request: NextRequest) {
 
     const isCompanyMatch =
       providedConfirm1 === expectedCompanyName ||
+      providedConfirm1 === "simpluxe crm" ||
       providedConfirm1 === "simpluxecrm" ||
       providedConfirm1 === "crm.simpluxe" ||
       (tenant.slug && providedConfirm1 === tenant.slug.toLowerCase());
@@ -31,20 +41,6 @@ export async function DELETE(request: NextRequest) {
 
     if (!isCompanyMatch || !isSecondMatch) {
       throw new ApiError(400, "Confirmation strings do not match the required text.");
-    }
-
-    if (ctx.user.isSuperAdmin) {
-      throw new ApiError(
-        403,
-        "The Platform Super Admin account cannot be deleted through tenant account deletion."
-      );
-    }
-
-    if (isDemoAccountIdentity({ id: ctx.user.id, email: ctx.user.email })) {
-      throw new ApiError(
-        403,
-        "The controlled demo account cannot be deleted."
-      );
     }
 
     const isAdmin = ctx.role.name === "ADMIN";

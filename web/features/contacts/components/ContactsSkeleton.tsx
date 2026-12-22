@@ -1,5 +1,5 @@
 import React from "react";
-import { Users, UserPlus, Settings, Upload } from "lucide-react";
+import { Users, UserPlus, Upload } from "lucide-react";
 import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 
 export function ContactsSkeleton() {
@@ -9,13 +9,6 @@ export function ContactsSkeleton() {
       description="Manage leads and customers in one unified view."
       icon={Users}
       secondaryActions={[
-        {
-          label: "Customize",
-          icon: Settings,
-          onClick: () => {},
-          disabled: true,
-          variant: "outline",
-        },
         {
           label: "Bulk Upload",
           icon: Upload,

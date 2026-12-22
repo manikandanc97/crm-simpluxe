@@ -1,8 +1,6 @@
 // pipeline types
 
 export enum DealStage {
-  NEW = "NEW",
-  QUALIFIED = "QUALIFIED",
   PROPOSAL = "PROPOSAL",
   NEGOTIATION = "NEGOTIATION",
   WON = "WON",

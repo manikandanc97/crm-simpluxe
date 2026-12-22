@@ -46,7 +46,6 @@ const variantStyles: Record<StatusVariant, { bg: string; text: string; dot: stri
 export function StatusBadge({
   status,
   variant = "neutral",
-  pulse = false,
   showDot = false,
   className,
 }: StatusBadgeProps) {
@@ -56,7 +55,7 @@ export function StatusBadge({
     <Badge 
       variant="outline" 
       className={cn(
-        "inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shadow-xs transition-colors",
+        "inline-flex items-center justify-center rounded-md text-xs font-medium border transition-colors",
         showDot && "gap-1.5",
         styles.bg,
         styles.text,
@@ -66,9 +65,6 @@ export function StatusBadge({
     >
       {showDot && (
         <span className="relative flex h-1.5 w-1.5">
-          {pulse && (
-            <span className={cn("animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75", styles.dot)} />
-          )}
           <span className={cn("relative inline-flex rounded-full h-1.5 w-1.5", styles.dot)} />
         </span>
       )}

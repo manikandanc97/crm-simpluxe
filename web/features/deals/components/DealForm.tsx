@@ -21,7 +21,7 @@ const dealSchema = z.object({
   customerId: z.string().optional(),
   leadId: z.string().optional(),
   value: z.string().optional(),
-  stage: z.enum([DealStage.NEW, DealStage.QUALIFIED, DealStage.PROPOSAL, DealStage.NEGOTIATION, DealStage.WON, DealStage.LOST]).optional(),
+  stage: z.enum([DealStage.PROPOSAL, DealStage.NEGOTIATION, DealStage.WON, DealStage.LOST]).optional(),
   probability: z.string().optional(),
   expectedCloseDate: z.string().optional(),
 });
@@ -54,7 +54,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
       customerId: initialData?.customerId || "none",
       leadId: initialData?.leadId || "none",
       value: initialData?.value?.toString() || "",
-      stage: initialData?.stage || initialStage || DealStage.NEW,
+      stage: initialData?.stage || initialStage || DealStage.PROPOSAL,
       probability: initialData?.probability?.toString() || "0",
       expectedCloseDate: initialData?.expectedCloseDate ? new Date(initialData.expectedCloseDate).toISOString().split('T')[0] : "",
     },
@@ -138,8 +138,6 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
             label="Stage" 
             placeholder="Select stage"
             options={[
-              { label: PIPELINE_STAGE_LABELS[DealStage.NEW], value: DealStage.NEW },
-              { label: PIPELINE_STAGE_LABELS[DealStage.QUALIFIED], value: DealStage.QUALIFIED },
               { label: PIPELINE_STAGE_LABELS[DealStage.PROPOSAL], value: DealStage.PROPOSAL },
               { label: PIPELINE_STAGE_LABELS[DealStage.NEGOTIATION], value: DealStage.NEGOTIATION },
               { label: PIPELINE_STAGE_LABELS[DealStage.WON], value: DealStage.WON },

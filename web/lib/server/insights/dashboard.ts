@@ -1,20 +1,18 @@
 import {
-  calculateTrend,
   formatCurrency,
   formatPercentage,
   formatRelativeDate,
   getTenantCurrency,
   toNumber,
 } from "@/lib/server/crm/formatters";
+import {
+  calculatePeriodChange,
+  calculateTargetAttainment,
+  calculateWinRate,
+  resolvePeriodBounds,
+  startOfUtcDay,
+} from "@/lib/server/insights/metrics";
 import prisma from "@/lib/server/prisma";
-
-function getMonthRanges() {
-  const now = new Date();
-  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  return { currentMonthStart, previousMonthStart, nextMonthStart };
-}
 
 export async function getDashboardData(
   tenantId: string,
@@ -22,48 +20,26 @@ export async function getDashboardData(
   currencyOverride?: string
 ) {
   const currency = currencyOverride || (await getTenantCurrency(tenantId));
-
   const now = new Date();
-  let currentStart = new Date(now);
-  let nextStart = new Date(now);
-  let previousStart = new Date(now);
+  const bounds = resolvePeriodBounds(timeframe, now);
 
-  if (timeframe === "today") {
-    currentStart.setHours(0, 0, 0, 0);
-    previousStart = new Date(currentStart);
-    previousStart.setDate(previousStart.getDate() - 1);
-    nextStart = new Date(currentStart);
-    nextStart.setDate(nextStart.getDate() + 1);
-  } else if (timeframe === "week") {
-    currentStart.setDate(currentStart.getDate() - currentStart.getDay());
-    currentStart.setHours(0, 0, 0, 0);
-    previousStart = new Date(currentStart);
-    previousStart.setDate(previousStart.getDate() - 7);
-    nextStart = new Date(currentStart);
-    nextStart.setDate(nextStart.getDate() + 7);
-  } else if (timeframe === "year") {
-    currentStart = new Date(now.getFullYear(), 0, 1);
-    previousStart = new Date(now.getFullYear() - 1, 0, 1);
-    nextStart = new Date(now.getFullYear() + 1, 0, 1);
-  } else {
-    const ranges = getMonthRanges();
-    currentStart = ranges.currentMonthStart;
-    previousStart = ranges.previousMonthStart;
-    nextStart = ranges.nextMonthStart;
-  }
+  // When timeframe is "all", compare against an unbounded range (no previous period).
+  const hasPeriod = bounds.start !== null && bounds.end !== null;
+  const currentStart = bounds.start ?? new Date(Date.UTC(1970, 0, 1));
+  const nextStart = bounds.end ?? new Date(Date.UTC(2100, 0, 1));
+  const previousStart = bounds.prevStart ?? currentStart;
+  const previousEnd = bounds.prevEnd ?? currentStart;
 
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
+  const todayStart = startOfUtcDay(now);
   const sevenDaysAgo = new Date(todayStart);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
 
-  const currentYear = new Date().getFullYear();
-  const startOfCurrentYear = new Date(currentYear, 0, 1);
+  const startOfCurrentYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
 
   const [
     summaryRaw,
+    financeRaw,
     monthlySalesRaw,
-    monthlyLeadRevenueRaw,
     sparklinesRaw,
     recentDeals,
     recentQuotations,
@@ -77,11 +53,17 @@ export async function getDashboardData(
         prev_period_deals: number;
         active_deals: number;
         prev_active_deals: number;
+        pipeline_value: number;
+        weighted_forecast: number;
         won_deals_total: number;
         lost_deals_total: number;
-        total_revenue: number;
-        current_period_revenue: number;
-        prev_period_revenue: number;
+        current_won_deals: number;
+        current_lost_deals: number;
+        prev_won_deals: number;
+        prev_lost_deals: number;
+        total_won_value: number;
+        current_period_won_value: number;
+        prev_period_won_value: number;
         total_leads: number;
         current_period_leads: number;
         prev_period_leads: number;
@@ -96,14 +78,20 @@ export async function getDashboardData(
         SELECT
           COUNT(*)::int AS total_deals,
           COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_deals,
-          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_deals,
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${previousEnd})::int AS prev_period_deals,
           COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage"))::int AS active_deals,
           COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") AND "createdAt" < ${currentStart})::int AS prev_active_deals,
+          COALESCE(SUM("value") FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")), 0)::float AS pipeline_value,
+          COALESCE(SUM("value" * LEAST(GREATEST(COALESCE("probability", 0), 0), 100) / 100.0) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")), 0)::float AS weighted_forecast,
           COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage")::int AS won_deals_total,
           COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage")::int AS lost_deals_total,
-          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage"), 0)::float AS total_revenue,
-          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart}), 0)::float AS current_period_revenue,
-          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${currentStart}), 0)::float AS prev_period_revenue
+          COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart})::int AS current_won_deals,
+          COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart})::int AS current_lost_deals,
+          COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${previousEnd})::int AS prev_won_deals,
+          COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${previousEnd})::int AS prev_lost_deals,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage"), 0)::float AS total_won_value,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < ${nextStart}), 0)::float AS current_period_won_value,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${previousStart} AND "updatedAt" < ${previousEnd}), 0)::float AS prev_period_won_value
         FROM "Deal"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
       ),
@@ -111,36 +99,27 @@ export async function getDashboardData(
         SELECT
           COUNT(*)::int AS total_leads,
           COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_leads,
-          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_leads
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${previousEnd})::int AS prev_period_leads
         FROM "Lead"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
       ),
       customer_stats AS (
         SELECT
           COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_customers,
-          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_customers
+          COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${previousEnd})::int AS prev_period_customers
         FROM "Customer"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
       ),
       task_stats AS (
         SELECT
-          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus")::int AS pending_tasks_total,
-          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_pending_tasks,
-          COUNT(*) FILTER (WHERE "status" != 'COMPLETED'::"TaskStatus" AND "createdAt" >= ${previousStart} AND "createdAt" < ${currentStart})::int AS prev_period_pending_tasks
+          COUNT(*) FILTER (WHERE "status" NOT IN ('COMPLETED'::"TaskStatus", 'CANCELLED'::"TaskStatus"))::int AS pending_tasks_total,
+          COUNT(*) FILTER (WHERE "status" NOT IN ('COMPLETED'::"TaskStatus", 'CANCELLED'::"TaskStatus") AND "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_pending_tasks,
+          COUNT(*) FILTER (WHERE "status" NOT IN ('COMPLETED'::"TaskStatus", 'CANCELLED'::"TaskStatus") AND "createdAt" >= ${previousStart} AND "createdAt" < ${previousEnd})::int AS prev_period_pending_tasks
         FROM "Task"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
       )
       SELECT
-        deal_stats.total_deals,
-        deal_stats.current_period_deals,
-        deal_stats.prev_period_deals,
-        deal_stats.active_deals,
-        deal_stats.prev_active_deals,
-        deal_stats.won_deals_total,
-        deal_stats.lost_deals_total,
-        deal_stats.total_revenue,
-        deal_stats.current_period_revenue,
-        deal_stats.prev_period_revenue,
+        deal_stats.*,
         lead_stats.total_leads,
         lead_stats.current_period_leads,
         lead_stats.prev_period_leads,
@@ -155,28 +134,75 @@ export async function getDashboardData(
       CROSS JOIN task_stats
     `,
 
-    prisma.$queryRaw<Array<{ month_index: number; total: number }>>`
+    prisma.$queryRaw<
+      Array<{
+        collected_total: number;
+        collected_period: number;
+        collected_prev_period: number;
+        outstanding_balance: number;
+        overdue_balance: number;
+        outstanding_count: number;
+      }>
+    >`
       SELECT
-        (EXTRACT(MONTH FROM "updatedAt")::int - 1) AS month_index,
-        COALESCE(SUM("value"), 0)::float AS total
-      FROM "Deal"
-      WHERE "tenantId" = ${tenantId}
-        AND "deletedAt" IS NULL
-        AND "stage" = 'WON'::"DealStage"
-        AND "updatedAt" >= ${startOfCurrentYear}
-      GROUP BY (EXTRACT(MONTH FROM "updatedAt")::int - 1)
+        COALESCE((
+          SELECT SUM("amount")::float
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId} AND "status" = 'SUCCESS' AND "reversedAt" IS NULL
+        ), 0) AS collected_total,
+        COALESCE((
+          SELECT SUM("amount")::float
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" = 'SUCCESS'
+            AND "reversedAt" IS NULL
+            AND "paymentDate" >= ${currentStart}
+            AND "paymentDate" < ${nextStart}
+        ), 0) AS collected_period,
+        COALESCE((
+          SELECT SUM("amount")::float
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" = 'SUCCESS'
+            AND "reversedAt" IS NULL
+            AND "paymentDate" >= ${previousStart}
+            AND "paymentDate" < ${previousEnd}
+        ), 0) AS collected_prev_period,
+        COALESCE((
+          SELECT SUM("balanceAmount")::float
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "balanceAmount" > 0
+        ), 0) AS outstanding_balance,
+        COALESCE((
+          SELECT SUM("balanceAmount")::float
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "dueDate" IS NOT NULL
+            AND "dueDate" < ${todayStart}
+            AND "balanceAmount" > 0
+        ), 0) AS overdue_balance,
+        COALESCE((
+          SELECT COUNT(*)::int
+          FROM "Invoice"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+            AND "balanceAmount" > 0
+        ), 0) AS outstanding_count
     `,
 
-    prisma.$queryRaw<Array<{ month_index: number; revenue: number }>>`
+    prisma.$queryRaw<Array<{ month_index: number; total: number }>>`
       SELECT
-        (EXTRACT(MONTH FROM "updatedAt")::int - 1) AS month_index,
-        COALESCE(SUM("value"), 0)::float AS revenue
-      FROM "Lead"
+        (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1) AS month_index,
+        COALESCE(SUM("amount"), 0)::float AS total
+      FROM "Payment"
       WHERE "tenantId" = ${tenantId}
-        AND "deletedAt" IS NULL
-        AND "stage" = 'WON'::"LeadStage"
-        AND "updatedAt" >= ${startOfCurrentYear}
-      GROUP BY (EXTRACT(MONTH FROM "updatedAt")::int - 1)
+        AND "status" = 'SUCCESS'
+        AND "reversedAt" IS NULL
+        AND "paymentDate" >= ${startOfCurrentYear}
+      GROUP BY (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1)
     `,
 
     prisma.$queryRaw<
@@ -196,22 +222,22 @@ export async function getDashboardData(
         SELECT generate_series(${sevenDaysAgo}::date, ${todayStart}::date, '1 day'::interval)::date AS day_date
       ) d
       LEFT JOIN (
-        SELECT DATE_TRUNC('day', "createdAt")::date AS dd, COUNT(*) AS cnt
+        SELECT DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date AS dd, COUNT(*) AS cnt
         FROM "Deal"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "createdAt")::date
+        GROUP BY DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date
       ) deals ON deals.dd = d.day_date
       LEFT JOIN (
-        SELECT DATE_TRUNC('day', "updatedAt")::date AS dd, SUM("value") AS sum_val
+        SELECT DATE_TRUNC('day', "updatedAt" AT TIME ZONE 'UTC')::date AS dd, SUM("value") AS sum_val
         FROM "Deal"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "updatedAt")::date
+        GROUP BY DATE_TRUNC('day', "updatedAt" AT TIME ZONE 'UTC')::date
       ) rev ON rev.dd = d.day_date
       LEFT JOIN (
-        SELECT DATE_TRUNC('day', "createdAt")::date AS dd, COUNT(*) AS cnt
+        SELECT DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date AS dd, COUNT(*) AS cnt
         FROM "Lead"
         WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "createdAt")::date
+        GROUP BY DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date
       ) leads ON leads.dd = d.day_date
       ORDER BY d.day_date ASC
     `,
@@ -240,61 +266,58 @@ export async function getDashboardData(
     prisma.revenueTarget.findFirst({
       where: { tenantId, isActive: true },
       orderBy: { createdAt: "desc" },
-      select: { value: true },
+      select: { value: true, startDate: true, endDate: true, periodType: true },
     }),
   ]);
 
-  const kpi = summaryRaw?.[0] || {
-    total_deals: 0,
-    current_period_deals: 0,
-    prev_period_deals: 0,
-    active_deals: 0,
-    prev_active_deals: 0,
-    won_deals_total: 0,
-    lost_deals_total: 0,
-    total_revenue: 0,
-    current_period_revenue: 0,
-    prev_period_revenue: 0,
-    total_leads: 0,
-    current_period_leads: 0,
-    prev_period_leads: 0,
-    current_period_customers: 0,
-    prev_period_customers: 0,
-    pending_tasks_total: 0,
-    current_period_pending_tasks: 0,
-    prev_period_pending_tasks: 0,
-  };
+  const kpi = summaryRaw?.[0];
+  const fin = financeRaw?.[0];
 
-  const totalDeals = Number(kpi.total_deals || 0);
-  const currentPeriodDeals = Number(kpi.current_period_deals || 0);
-  const prevPeriodDeals = Number(kpi.prev_period_deals || 0);
-  const activeDeals = Number(kpi.active_deals || 0);
-  const prevActiveDeals = Number(kpi.prev_active_deals || 0);
-  const wonDealsTotal = Number(kpi.won_deals_total || 0);
-  const lostDealsTotal = Number(kpi.lost_deals_total || 0);
+  const totalDeals = Number(kpi?.total_deals || 0);
+  const currentPeriodDeals = Number(kpi?.current_period_deals || 0);
+  const prevPeriodDeals = Number(kpi?.prev_period_deals || 0);
+  const activeDeals = Number(kpi?.active_deals || 0);
+  const prevActiveDeals = Number(kpi?.prev_active_deals || 0);
+  const pipelineValue = Number(kpi?.pipeline_value || 0);
+  const weightedForecast = Number(kpi?.weighted_forecast || 0);
 
-  const totalRevenue = Number(kpi.total_revenue || 0);
-  const currentRevenue = Number(kpi.current_period_revenue || 0);
-  const previousRevenue = Number(kpi.prev_period_revenue || 0);
+  const wonDealsTotal = Number(kpi?.won_deals_total || 0);
+  const lostDealsTotal = Number(kpi?.lost_deals_total || 0);
+  const currentWonDeals = Number(kpi?.current_won_deals || 0);
+  const currentLostDeals = Number(kpi?.current_lost_deals || 0);
+  const prevWonDeals = Number(kpi?.prev_won_deals || 0);
+  const prevLostDeals = Number(kpi?.prev_lost_deals || 0);
 
-  const totalLeads = Number(kpi.total_leads || 0);
-  const currentPeriodLeads = Number(kpi.current_period_leads || 0);
-  const prevPeriodLeads = Number(kpi.prev_period_leads || 0);
+  const currentPeriodWonValue = Number(kpi?.current_period_won_value || 0);
+  const prevPeriodWonValue = Number(kpi?.prev_period_won_value || 0);
+  const totalWonValue = Number(kpi?.total_won_value || 0);
 
-  const currentPeriodCustomers = Number(kpi.current_period_customers || 0);
-  const prevPeriodCustomers = Number(kpi.prev_period_customers || 0);
+  const collectedTotal = Number(fin?.collected_total || 0);
+  const collectedPeriod = Number(fin?.collected_period || 0);
+  const collectedPrevPeriod = Number(fin?.collected_prev_period || 0);
+  const outstandingBalance = Number(fin?.outstanding_balance || 0);
+  const overdueBalance = Number(fin?.overdue_balance || 0);
+  const outstandingCount = Number(fin?.outstanding_count || 0);
 
-  const pendingTasksTotal = Number(kpi.pending_tasks_total || 0);
-  const currentPeriodPendingTasks = Number(kpi.current_period_pending_tasks || 0);
-  const prevPeriodPendingTasks = Number(kpi.prev_period_pending_tasks || 0);
+  const totalLeads = Number(kpi?.total_leads || 0);
+  const currentPeriodLeads = Number(kpi?.current_period_leads || 0);
+  const prevPeriodLeads = Number(kpi?.prev_period_leads || 0);
 
-  const totalQualified = wonDealsTotal + lostDealsTotal;
-  const winRate =
-    totalQualified > 0
-      ? (wonDealsTotal / totalQualified) * 100
-      : totalDeals > 0
-        ? (wonDealsTotal / totalDeals) * 100
-        : 0;
+  const currentPeriodCustomers = Number(kpi?.current_period_customers || 0);
+  const prevPeriodCustomers = Number(kpi?.prev_period_customers || 0);
+
+  const pendingTasksTotal = Number(kpi?.pending_tasks_total || 0);
+  const currentPeriodPendingTasks = Number(kpi?.current_period_pending_tasks || 0);
+  const prevPeriodPendingTasks = Number(kpi?.prev_period_pending_tasks || 0);
+
+  // Win Rate = Won / (Won + Lost) on closed deals only.
+  const winRate = hasPeriod
+    ? calculateWinRate(currentWonDeals, currentLostDeals)
+    : calculateWinRate(wonDealsTotal, lostDealsTotal);
+  const prevWinRate =
+    hasPeriod && prevWonDeals + prevLostDeals > 0
+      ? calculateWinRate(prevWonDeals, prevLostDeals)
+      : null;
 
   const sparklineDeals: { value: number }[] = [];
   const sparklineRevenue: { value: number }[] = [];
@@ -314,55 +337,78 @@ export async function getDashboardData(
     }
   }
 
-  const revenueDisplayValue = totalRevenue > 0 ? totalRevenue : currentRevenue;
+  // Display period won deal value when a period is active; total won value for "all".
+  const wonDealDisplayValue = hasPeriod ? currentPeriodWonValue : totalWonValue;
 
   const stats = [
     {
       title: "Revenue",
-      value: formatCurrency(revenueDisplayValue, currency),
-      valueAmount: revenueDisplayValue,
+      metricKey: "wonDealValue",
+      value: formatCurrency(wonDealDisplayValue, currency),
+      valueAmount: wonDealDisplayValue,
       sparklineData: sparklineRevenue,
-      ...calculateTrend(currentRevenue, previousRevenue),
+      ...calculatePeriodChange(
+        currentPeriodWonValue,
+        hasPeriod ? prevPeriodWonValue : null
+      ),
     },
     {
       title: "Total Leads",
-      value: totalLeads.toLocaleString("en-US"),
-      valueAmount: totalLeads,
+      metricKey: "totalLeads",
+      value: (hasPeriod ? currentPeriodLeads : totalLeads).toLocaleString("en-US"),
+      valueAmount: hasPeriod ? currentPeriodLeads : totalLeads,
       sparklineData: sparklineLeads,
-      ...calculateTrend(currentPeriodLeads, prevPeriodLeads),
+      ...calculatePeriodChange(
+        currentPeriodLeads,
+        hasPeriod ? prevPeriodLeads : null
+      ),
     },
     {
       title: "Active Deals",
+      metricKey: "activeDeals",
       value: `${activeDeals} Deals`,
       valueAmount: activeDeals,
       sparklineData: sparklineDeals,
-      ...calculateTrend(activeDeals, prevActiveDeals),
+      ...calculatePeriodChange(activeDeals, hasPeriod ? prevActiveDeals : null),
     },
     {
       title: "Win Rate",
-      value: formatPercentage(winRate),
-      valueAmount: winRate,
+      metricKey: "winRate",
+      value: formatPercentage(winRate, 1),
+      valueAmount: Number(winRate.toFixed(1)),
       sparklineData: sparklineDeals,
-      ...calculateTrend(winRate, 0),
+      ...calculatePeriodChange(winRate, prevWinRate),
     },
     {
       title: "Total Deals",
-      value: totalDeals.toLocaleString("en-US"),
-      valueAmount: totalDeals,
+      metricKey: "totalDeals",
+      value: (hasPeriod ? currentPeriodDeals : totalDeals).toLocaleString("en-US"),
+      valueAmount: hasPeriod ? currentPeriodDeals : totalDeals,
       sparklineData: sparklineDeals,
-      ...calculateTrend(currentPeriodDeals, prevPeriodDeals),
+      ...calculatePeriodChange(
+        currentPeriodDeals,
+        hasPeriod ? prevPeriodDeals : null
+      ),
     },
     {
       title: "New Customers",
+      metricKey: "newCustomers",
       value: currentPeriodCustomers.toLocaleString("en-US"),
       valueAmount: currentPeriodCustomers,
-      ...calculateTrend(currentPeriodCustomers, prevPeriodCustomers),
+      ...calculatePeriodChange(
+        currentPeriodCustomers,
+        hasPeriod ? prevPeriodCustomers : null
+      ),
     },
     {
       title: "Pending Tasks",
+      metricKey: "pendingTasks",
       value: pendingTasksTotal.toLocaleString("en-US"),
       valueAmount: pendingTasksTotal,
-      ...calculateTrend(currentPeriodPendingTasks, prevPeriodPendingTasks),
+      ...calculatePeriodChange(
+        currentPeriodPendingTasks,
+        hasPeriod ? prevPeriodPendingTasks : null
+      ),
     },
   ];
 
@@ -384,11 +430,7 @@ export async function getDashboardData(
     })),
   ]
     .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
-    .slice(0, 5)
-    .map((a) => ({
-      ...a,
-      time: formatRelativeDate(a.time, { fallback: "Just now" }),
-    }));
+    .slice(0, 5);
 
   const months = [
     "Jan",
@@ -412,37 +454,130 @@ export async function getDashboardData(
     }
   }
 
+  // Align target revenue with the active RevenueTarget date window when configured.
   const targetValue = revenueTargetData ? toNumber(revenueTargetData.value) : 0;
-  const targetChange = targetValue > 0 ? (currentRevenue / targetValue) * 100 : 0;
+  let targetActualRevenue = collectedPeriod;
+  if (revenueTargetData && targetValue > 0) {
+    const targetWindowAgg = await prisma.payment.aggregate({
+      where: { tenantId, status: "SUCCESS", reversedAt: null, paymentDate: { gte: revenueTargetData.startDate, lte: revenueTargetData.endDate } },
+      _sum: { amount: true },
+    });
+    targetActualRevenue = toNumber(targetWindowAgg._sum.amount);
+  }
+  const attainment = calculateTargetAttainment(targetActualRevenue, targetValue);
   const revenueTarget = {
-    revenue: currentRevenue,
+    revenue: targetActualRevenue,
     target: targetValue,
-    change: formatPercentage(targetChange / 100),
-    positive: targetChange >= 100,
+    change: attainment.change,
+    positive: attainment.positive,
+    percentage: attainment.percentage,
+    remaining: attainment.remaining,
+    periodType: revenueTargetData?.periodType ?? null,
+    startDate: revenueTargetData?.startDate?.toISOString() ?? null,
+    endDate: revenueTargetData?.endDate?.toISOString() ?? null,
   };
 
   const monthlyTarget = targetValue > 0 ? Math.round(targetValue / 12) : 0;
-  const revenueOverview = months.map((month) => ({
+  const revenueOverview = months.map((month, idx) => ({
     name: month,
     target: monthlyTarget,
-    revenue: 0,
+    revenue: salesChartData[idx].total,
   }));
-  for (const row of monthlyLeadRevenueRaw) {
-    const monthIndex = Number(row.month_index);
-    if (monthIndex >= 0 && monthIndex < 12) {
-      revenueOverview[monthIndex].revenue = Number(row.revenue || 0);
-    }
-  }
+
+  const [projectStatusRows, collectionRows, financialRows, projectActivityRows] = await Promise.all([
+    prisma.project.groupBy({ by: ["status"], where: { tenantId, deletedAt: null }, _count: { _all: true } }),
+    prisma.$queryRaw<Array<{ id: string; project_id: string; project_name: string; name: string; due_date: Date | null; remaining: number }>>`
+      WITH schedule_remaining AS (
+        SELECT s."id", s."projectId" AS project_id, p."name" AS project_name, s."name", s."dueDate" AS due_date,
+          GREATEST(s."amount" - COALESCE((SELECT SUM(a."amount") FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId" WHERE a."tenantId" = s."tenantId" AND a."scheduleId" = s."id" AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL), 0), 0)::float AS remaining
+        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
+      ), ranked AS (
+        SELECT schedule_remaining.*, ROW_NUMBER() OVER (PARTITION BY CASE WHEN due_date < ${todayStart} THEN 'overdue' ELSE 'upcoming' END ORDER BY due_date ASC NULLS LAST) AS bucket_row
+        FROM schedule_remaining WHERE remaining > 0
+      )
+      SELECT id, project_id, project_name, name, due_date, remaining FROM ranked WHERE bucket_row <= 5
+      ORDER BY due_date ASC NULLS LAST
+    `,
+    prisma.$queryRaw<Array<{ invoiced: number; outstanding: number; unbilled: number; ambiguous: number; upcoming_collections: number; overdue_collections: number }>>`
+      WITH active_invoices AS (
+        SELECT "projectId", SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) AS total,
+          SUM(COALESCE(NULLIF("taxableAmount", 0), GREATEST(COALESCE(NULLIF("totalAmount", 0), "amount") - "cgstAmount" - "sgstAmount" - "igstAmount" - "otherTaxAmount", 0))) AS taxable
+        FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT') GROUP BY "projectId"
+      ), schedule_allocations AS (
+        SELECT a."scheduleId", SUM(a."amount") AS allocated
+        FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId"
+        WHERE a."tenantId" = ${tenantId} AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL
+        GROUP BY a."scheduleId"
+      ), schedule_remaining AS (
+        SELECT GREATEST(s."amount" - COALESCE(a.allocated, 0), 0) AS remaining, s."dueDate"
+        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+        LEFT JOIN schedule_allocations a ON a."scheduleId" = s."id"
+        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
+      )
+      SELECT COALESCE((SELECT SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT')),0)::float AS invoiced,
+        COALESCE((SELECT SUM("balanceAmount") FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('PAID','CANCELLED','VOID','REFUNDED','DRAFT') AND "balanceAmount" > 0),0)::float AS outstanding,
+        COALESCE((SELECT SUM(GREATEST(p."contractValue" - CASE WHEN p."taxBasis" = 'INCLUSIVE_OF_TAX'::"ProjectTaxBasis" THEN COALESCE(i.total,0) ELSE COALESCE(i.taxable,0) END, 0)) FROM "Project" p LEFT JOIN active_invoices i ON i."projectId" = p."id" WHERE p."tenantId" = ${tenantId} AND p."deletedAt" IS NULL AND p."taxBasis" <> 'UNSPECIFIED'::"ProjectTaxBasis"),0)::float AS unbilled,
+        (SELECT COUNT(*)::int FROM "Project" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "taxBasis" = 'UNSPECIFIED'::"ProjectTaxBasis") AS ambiguous,
+        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" >= ${todayStart}),0)::float AS upcoming_collections,
+        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" < ${todayStart}),0)::float AS overdue_collections
+    `,
+    prisma.timelineEvent.findMany({ where: { tenantId, projectId: { not: null }, action: { in: ["PROJECT_AUTO_CREATED", "PROJECT_CREATED", "PROJECT_STATUS_CHANGED", "PROJECT_CLOSED", "PROJECT_REOPENED", "PAYMENT_RECORDED", "PAYMENT_REVERSED", "PAYMENT_ALLOCATION_REMOVED", "PAYMENT_ALLOCATED", "PAYMENT_SCHEDULE_CREATED", "PAYMENT_SCHEDULE_UPDATED", "PAYMENT_SCHEDULE_CANCELLED"] } }, orderBy: { createdAt: "desc" }, take: 8, select: { id: true, action: true, description: true, createdAt: true } }),
+  ]);
+  const dashboardFinancialRows = financialRows[0];
+  const projectCollections = collectionRows.map((row) => ({ ...row, remaining: Number(row.remaining), overdue: Boolean(row.due_date && row.due_date < todayStart) }));
+  const upcomingCollections = projectCollections.filter((row) => !row.overdue).slice(0, 5);
+  const overdueCollections = projectCollections.filter((row) => row.overdue).slice(0, 5);
+  const combinedRecentActivities = [
+    ...recentActivities,
+    ...projectActivityRows.map((event) => ({
+      id: `project-event-${event.id}`,
+      title: event.description || event.action.replaceAll("_", " ").toLowerCase(),
+      time: event.createdAt,
+    })),
+  ]
+    .sort((a, b) => {
+      const aTime = new Date(a.time).getTime();
+      const bTime = new Date(b.time).getTime();
+      return bTime - aTime;
+    })
+    .slice(0, 5)
+    .map(({ id, title, time }) => ({ id, title, time: formatRelativeDate(time, { fallback: "Just now" }) }));
 
   return {
+    period: bounds.period,
+    periodLabel: bounds.label,
     stats,
-    recentActivities,
+    financialSummary: {
+      wonDealValue: wonDealDisplayValue,
+      totalWonDealValue: totalWonValue,
+      collectedRevenue: hasPeriod ? collectedPeriod : collectedTotal,
+      totalCollectedRevenue: collectedTotal,
+      collectedGrowth: calculatePeriodChange(
+        collectedPeriod,
+        hasPeriod ? collectedPrevPeriod : null
+      ),
+      outstandingBalance,
+      overdueBalance,
+      outstandingCount,
+      invoicedAmount: Number(dashboardFinancialRows?.invoiced ?? 0),
+      unbilledAmount: Number(dashboardFinancialRows?.unbilled ?? 0),
+      unbilledAmbiguousProjects: Number(dashboardFinancialRows?.ambiguous ?? 0),
+      upcomingCollectionTotal: Number(dashboardFinancialRows?.upcoming_collections ?? 0),
+      overdueCollectionTotal: Number(dashboardFinancialRows?.overdue_collections ?? 0),
+      upcomingCollections,
+      overdueCollections,
+      projectStatusCounts: projectStatusRows.map((row) => ({ status: row.status, count: row._count._all })),
+      pipelineValue,
+      weightedForecast,
+    },
+    recentActivities: combinedRecentActivities,
     salesChartData,
-    activeUsers: 0,
-    liveTraffic: 0,
-    weeklyGrowth: 0,
-    liveTrafficGrowth: 0,
-    activeUsersGrowth: 0,
+    activeUsers: null,
+    liveTraffic: null,
+    weeklyGrowth: null,
+    liveTrafficGrowth: null,
+    activeUsersGrowth: null,
     revenueTarget,
     revenueOverview,
   };
@@ -450,13 +585,12 @@ export async function getDashboardData(
 
 export async function getEmployeeDashboardData(tenantId: string, userId: string) {
   const now = new Date();
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
+  const todayStart = startOfUtcDay(now);
   const todayEnd = new Date(todayStart);
-  todayEnd.setDate(todayEnd.getDate() + 1);
+  todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
 
   const sevenDaysAgo = new Date(todayStart);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
 
   const [countsRaw, recentTasks, recentLeads] = await Promise.all([
     prisma.$queryRaw<
@@ -536,13 +670,7 @@ export async function getEmployeeDashboardData(tenantId: string, userId: string)
     }),
   ]);
 
-  const counts = countsRaw?.[0] || {
-    my_pending_tasks: 0,
-    my_today_meetings: 0,
-    my_upcoming_meetings: 0,
-    my_assigned_leads: 0,
-    my_assigned_deals: 0,
-  };
+  const counts = countsRaw?.[0];
 
   const recentActivities = [
     ...recentTasks.map((t) => ({
@@ -566,11 +694,11 @@ export async function getEmployeeDashboardData(tenantId: string, userId: string)
     }));
 
   return {
-    myTasks: Number(counts.my_pending_tasks || 0),
-    myTodayMeetings: Number(counts.my_today_meetings || 0),
-    myUpcomingMeetings: Number(counts.my_upcoming_meetings || 0),
-    myLeads: Number(counts.my_assigned_leads || 0),
-    myDeals: Number(counts.my_assigned_deals || 0),
+    myTasks: Number(counts?.my_pending_tasks || 0),
+    myTodayMeetings: Number(counts?.my_today_meetings || 0),
+    myUpcomingMeetings: Number(counts?.my_upcoming_meetings || 0),
+    myLeads: Number(counts?.my_assigned_leads || 0),
+    myDeals: Number(counts?.my_assigned_deals || 0),
     myActivities: recentTasks.length + recentLeads.length,
     recentActivities,
   };

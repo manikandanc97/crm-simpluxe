@@ -198,13 +198,13 @@ export function TableRowSkeleton({
   hasActions?: boolean;
 }) {
   return (
-    <tr className="border-b border-border/40 h-16 animate-pulse">
+    <tr className="h-14 border-b border-border/40">
       {Array.from({ length: cols }).map((_, i) => {
         if (i === 0 && hasAvatar) {
           return (
             <td key={i} className="px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
+                <Skeleton className="size-8 rounded-full shrink-0" />
                 <div className="space-y-1.5">
                   <Skeleton className="h-3.5 w-28" />
                   <Skeleton className="h-2.5 w-20" />
@@ -246,12 +246,12 @@ export function TableSkeleton({
 }) {
   return (
     <div className="space-y-4 w-full">
-      <div className="w-full overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
+      <div className="w-full overflow-hidden rounded-xl border border-border bg-card">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-primary/15 bg-primary/[0.06] h-10">
+            <tr className="h-10 border-b border-border bg-muted">
               {Array.from({ length: cols }).map((_, i) => (
-                <th key={i} className="px-4 py-2 text-left border-r border-primary/10 last:border-r-0">
+                <th key={i} className="px-4 py-2 text-left">
                   <Skeleton className="h-3 w-20" />
                 </th>
               ))}
@@ -286,18 +286,17 @@ export function TableSkeleton({
 
 export function PageHeaderSkeleton() {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="space-y-2">
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="h-7 w-7 rounded-lg" />
+        <div className="flex items-center gap-2">
           <Skeleton className="h-7 w-48 sm:w-64" />
-          <Skeleton className="h-5 w-20 rounded-full" />
+          <Skeleton className="h-5 w-20 rounded-md" />
         </div>
         <Skeleton className="h-3.5 w-60 sm:w-96" />
       </div>
       <div className="flex items-center gap-2.5">
-        <Skeleton className="h-9 w-24 rounded-xl" />
-        <Skeleton className="h-9 w-32 rounded-xl" />
+        <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-32 rounded-md" />
       </div>
     </div>
   );
@@ -305,12 +304,12 @@ export function PageHeaderSkeleton() {
 
 export function ToolbarSkeleton() {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
-      <Skeleton className="h-10 w-full sm:w-80 rounded-xl" />
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 border-b border-border">
+      <Skeleton className="h-9 w-full sm:w-80 rounded-md" />
       <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-        <Skeleton className="h-9 w-24 rounded-xl" />
-        <Skeleton className="h-9 w-24 rounded-xl" />
-        <Skeleton className="h-9 w-16 rounded-xl" />
+        <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-16 rounded-md" />
       </div>
     </div>
   );

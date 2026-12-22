@@ -33,21 +33,17 @@ export const CRMCard = ({
   onClick,
   hoverable = true,
   noPadding = false,
-  animate = true,
-  delay = 0,
   withAccent = false,
 }: CRMCardProps) => {
   return (
     <div
       onClick={onClick}
-      style={delay > 0 ? { animationDelay: `${delay}s` } : undefined}
       className={cn(
         "overflow-hidden",
         crmSurface.card,
         hoverable && crmSurface.interactive,
         !noPadding && "p-4 sm:p-5",
         withAccent && "border-l-4 border-l-primary",
-        animate && "animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-both",
         className,
         "rounded-xl"
       )}

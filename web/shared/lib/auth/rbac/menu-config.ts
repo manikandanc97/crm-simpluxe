@@ -1,14 +1,13 @@
 import {
   BarChart3,
-  Building2,
   CalendarDays,
   CheckSquare,
   FileText,
+  FolderKanban,
   Handshake,
   LayoutDashboard,
   Receipt,
   Settings,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { CRM_ROLES, type RoleKey } from "./roles";
@@ -17,9 +16,8 @@ import type { NavGroup, NavItem } from "./types";
 export const navLibrary: Record<string, NavItem> = {
   dashboard: { title: "Dashboard", href: "/", icon: LayoutDashboard, exact: true },
   contacts: { title: "Contacts", href: "/contacts", icon: Users },
-  companies: { title: "Companies", href: "/companies", icon: Building2 },
-  leads: { title: "Leads", href: "/contacts?type=lead", icon: UserPlus },
   deals: { title: "Deals", href: "/deals", icon: Handshake },
+  projects: { title: "Projects", href: "/projects", icon: FolderKanban },
   tasks: { title: "Tasks", href: "/tasks", icon: CheckSquare },
   calendar: { title: "Calendar", href: "/calendar", icon: CalendarDays },
   quotations: { title: "Quotations", href: "/quotations", icon: FileText },
@@ -34,14 +32,11 @@ export const CORE_NAVIGATION_GROUPS: NavGroup[] = [
   },
   {
     label: "CRM",
-    items: [
-      navLibrary.contacts,
-      navLibrary.companies,
-      navLibrary.leads,
-      navLibrary.deals,
-      navLibrary.tasks,
-      navLibrary.calendar,
-    ],
+    items: [navLibrary.contacts, navLibrary.deals],
+  },
+  {
+    label: "Work Management",
+    items: [navLibrary.projects, navLibrary.tasks, navLibrary.calendar],
   },
   {
     label: "Finance",

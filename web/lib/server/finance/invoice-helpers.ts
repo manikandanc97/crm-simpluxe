@@ -9,23 +9,28 @@ export function checkIsInvoiceOverdue(
   status: string
 ): boolean {
   if (!dueDate || balanceAmount <= 0) return false;
+  const normalized = String(status || "").toUpperCase();
   if (
-    status === "PAID" ||
-    status === "CANCELLED" ||
-    status === "VOID" ||
-    status === "REFUNDED"
+    normalized === "PAID" ||
+    normalized === "CANCELLED" ||
+    normalized === "VOID" ||
+    normalized === "REFUNDED" ||
+    normalized === "DRAFT"
   ) {
     return false;
   }
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return new Date(dueDate) < today;
+  const now = new Date();
+  const todayUtc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+  return new Date(dueDate) < todayUtc;
 }
 
 export interface InvoiceTenantRelationInput {
   customerId?: string | null;
   companyId?: string | null;
   dealId?: string | null;
+  projectId?: string | null;
   quotationId?: string | null;
   productIds?: Array<string | null | undefined>;
 }
@@ -39,7 +44,7 @@ export async function assertRelatedRecordsBelongToTenant(
     new Set((relations.productIds || []).filter((id): id is string => Boolean(id)))
   );
 
-  const [customer, company, deal, quotation, products] = await Promise.all([
+  const [customer, company, deal, project, quotation, products] = await Promise.all([
     relations.customerId
       ? tx.customer.findFirst({
           where: { id: relations.customerId, tenantId },
@@ -55,6 +60,12 @@ export async function assertRelatedRecordsBelongToTenant(
     relations.dealId
       ? tx.deal.findFirst({
           where: { id: relations.dealId, tenantId },
+          select: { id: true },
+        })
+      : null,
+    relations.projectId
+      ? tx.project.findFirst({
+          where: { id: relations.projectId, tenantId, deletedAt: null },
           select: { id: true },
         })
       : null,
@@ -76,6 +87,7 @@ export async function assertRelatedRecordsBelongToTenant(
     (relations.customerId && !customer) ||
     (relations.companyId && !company) ||
     (relations.dealId && !deal) ||
+    (relations.projectId && !project) ||
     (relations.quotationId && !quotation) ||
     products.length !== productIds.length;
 
@@ -121,6 +133,7 @@ export const INVOICE_LIST_SELECT = {
   customerId: true,
   companyId: true,
   dealId: true,
+  projectId: true,
   quotationId: true,
   invoiceNumber: true,
   invoiceDate: true,
@@ -166,15 +179,27 @@ export async function getInvoiceByIdForTenant(tenantId: string, id: string) {
   if (!invoice) return null;
 
   const currency = invoice.currency || "INR";
-  const tot = toNumber(invoice.totalAmount || invoice.amount);
+  const tot = toNumber(invoice.totalAmount) || toNumber(invoice.amount);
   const pd = toNumber(invoice.paidAmount);
-  const bal = toNumber(invoice.balanceAmount) || tot - pd;
+  const normalizedStatus = String(invoice.status || "").toUpperCase();
+  const bal =
+    normalizedStatus === "PAID" ||
+    normalizedStatus === "CANCELLED" ||
+    normalizedStatus === "VOID" ||
+    normalizedStatus === "REFUNDED"
+      ? 0
+      : invoice.balanceAmount !== null && invoice.balanceAmount !== undefined
+        ? Math.max(0, toNumber(invoice.balanceAmount))
+        : Math.max(0, tot - pd);
   const isOverdue = checkIsInvoiceOverdue(invoice.dueDate, bal, invoice.status);
 
   return {
     ...invoice,
     status:
-      isOverdue && invoice.status !== "CANCELLED" && invoice.status !== "VOID"
+      isOverdue &&
+      normalizedStatus !== "CANCELLED" &&
+      normalizedStatus !== "VOID" &&
+      normalizedStatus !== "DRAFT"
         ? "OVERDUE"
         : invoice.status,
     amount: tot,

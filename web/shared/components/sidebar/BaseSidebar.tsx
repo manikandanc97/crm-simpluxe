@@ -98,7 +98,7 @@ export function BaseSidebarContent({
       <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col">
         <TooltipProvider delayDuration={0}>
           <div
-            className={`flex-1 overflow-y-auto sidebar-scroll py-3 ${
+            className={`flex-1 overflow-y-auto sidebar-scroll py-4 ${
               collapsed ? "px-2" : "px-3"
             }`}
             {...scrollbarProps}
@@ -111,20 +111,20 @@ export function BaseSidebarContent({
                   className={
                     groupIdx > 0
                       ? showDivider || collapsed
-                        ? "mt-3 pt-3 border-t border-sidebar-border/60"
-                        : "mt-4"
+                        ? "mt-4 pt-4 border-t border-sidebar-border/60"
+                        : "mt-5"
                       : ""
                   }
                 >
                   {group.label && !collapsed && (
-                    <div className="px-2.5 mb-1.5">
+                    <div className="px-2.5 mb-2">
                       <h4 className="text-[11px] font-medium text-muted-foreground/80 uppercase tracking-[0.06em] leading-none">
                         {group.label}
                       </h4>
                     </div>
                   )}
 
-                  <nav className="flex flex-col gap-0.5">
+                  <nav className="flex flex-col gap-1">
                     {group.items.map((item) => {
                       const hasChildren = item.children && item.children.length > 0;
 

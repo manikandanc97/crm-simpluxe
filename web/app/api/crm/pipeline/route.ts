@@ -2,13 +2,17 @@ import { DealStage } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import {
-  calculateTrend,
   formatCurrency,
   formatDate,
   formatPercentage,
   formatRelativeDate,
   toNumber,
 } from "@/lib/server/crm/formatters";
+import {
+  calculatePeriodChange,
+  calculateWinRate,
+  startOfUtcDay,
+} from "@/lib/server/insights/metrics";
 import { decryptField } from "@/lib/server/encryption";
 import { handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -61,56 +65,57 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      if (d.stage === DealStage.QUALIFIED) {
-        d.stage = DealStage.NEGOTIATION;
-      } else if (d.lead && d.stage === DealStage.NEW) {
-        if (d.lead.stage === "CONTACTED") d.stage = DealStage.NEGOTIATION;
-        else if (d.lead.stage === "PROPOSAL_SENT") {
-          d.stage = DealStage.PROPOSAL;
-        } else if (d.lead.stage === "WON") d.stage = DealStage.WON;
-        else if (d.lead.stage === "LOST") d.stage = DealStage.LOST;
+      if (d.stage === DealStage.NEW || d.stage === DealStage.QUALIFIED) {
+        if (d.lead?.stage === "WON") d.stage = DealStage.WON;
+        else if (d.lead?.stage === "LOST") d.stage = DealStage.LOST;
+        else d.stage = DealStage.PROPOSAL;
       }
     }
 
     const now = new Date();
     const nowTime = now.getTime();
-    const todayStart = new Date(now);
-    todayStart.setHours(0, 0, 0, 0);
+    const todayStart = startOfUtcDay(now);
 
     const dEndTimes: number[] = [0, 0, 0, 0, 0, 0, 0];
     for (let i = 6; i >= 0; i--) {
       const dStart = new Date(todayStart);
-      dStart.setDate(dStart.getDate() - i);
+      dStart.setUTCDate(dStart.getUTCDate() - i);
       const dEnd = new Date(dStart);
-      dEnd.setDate(dEnd.getDate() + 1);
+      dEnd.setUTCDate(dEnd.getUTCDate() + 1);
       dEndTimes[6 - i] = dEnd.getTime();
     }
 
     const sevenDaysAgo = new Date(todayStart);
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
     const sevenDaysAgoTime = sevenDaysAgo.getTime();
 
     let openDealsCount = 0;
     let wonDealsCount = 0;
+    let lostDealsCount = 0;
     let totalValue = 0;
     let weightedPipeline = 0;
 
     let prevOpenDeals = 0;
-    let prevTotalDeals = 0;
     let prevWonDeals = 0;
+    let prevLostDeals = 0;
 
     const activeDealsOnDay = [0, 0, 0, 0, 0, 0, 0];
-    const totalDealsUpToDay = [0, 0, 0, 0, 0, 0, 0];
+    const closedDealsUpToDay = [0, 0, 0, 0, 0, 0, 0];
     const wonDealsOnDay = [0, 0, 0, 0, 0, 0, 0];
 
-    const dealCount = deals.length;
     const items = deals.map((deal) => {
       const stage = deal.stage;
       const isWon = stage === DealStage.WON;
       const isLost = stage === DealStage.LOST;
       const isOpen = !isWon && !isLost;
       const dealValue = toNumber(deal.value);
-      const probability = deal.probability || 10;
+      const rawProb =
+        deal.probability === null || deal.probability === undefined
+          ? 0
+          : Number(deal.probability);
+      const probability = Number.isFinite(rawProb)
+        ? Math.min(100, Math.max(0, rawProb))
+        : 0;
 
       const createdTime = deal.createdAt
         ? new Date(deal.createdAt).getTime()
@@ -125,12 +130,15 @@ export async function GET(request: NextRequest) {
         weightedPipeline += dealValue * (probability / 100);
       } else if (isWon) {
         wonDealsCount++;
+      } else if (isLost) {
+        lostDealsCount++;
       }
 
       if (createdTime < sevenDaysAgoTime) {
-        prevTotalDeals++;
         if (isWon && updatedTime < sevenDaysAgoTime) {
           prevWonDeals++;
+        } else if (isLost && updatedTime < sevenDaysAgoTime) {
+          prevLostDeals++;
         }
         if (isOpen || updatedTime >= sevenDaysAgoTime) {
           prevOpenDeals++;
@@ -140,9 +148,11 @@ export async function GET(request: NextRequest) {
       for (let j = 0; j < 7; j++) {
         const dEndTime = dEndTimes[j];
         if (createdTime < dEndTime) {
-          totalDealsUpToDay[j]++;
-          if (isWon) {
+          if (isWon && updatedTime < dEndTime) {
             wonDealsOnDay[j]++;
+            closedDealsUpToDay[j]++;
+          } else if (isLost && updatedTime < dEndTime) {
+            closedDealsUpToDay[j]++;
           }
           if (isOpen || updatedTime >= dEndTime) {
             activeDealsOnDay[j]++;
@@ -233,10 +243,8 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const winRate = dealCount ? (wonDealsCount / dealCount) * 100 : 0;
-    const previousWinRate = prevTotalDeals
-      ? (prevWonDeals / prevTotalDeals) * 100
-      : 0;
+    const winRate = calculateWinRate(wonDealsCount, lostDealsCount);
+    const previousWinRate = calculateWinRate(prevWonDeals, prevLostDeals);
 
     return NextResponse.json({
       success: true,
@@ -257,16 +265,19 @@ export async function GET(request: NextRequest) {
             value: `${openDealsCount} Deals`,
             valueAmount: openDealsCount,
             sparklineData: activeDealsOnDay.map((value) => ({ value })),
-            ...calculateTrend(openDealsCount, prevOpenDeals),
+            ...calculatePeriodChange(openDealsCount, prevOpenDeals),
           },
           {
             title: "Win Rate",
             value: formatPercentage(winRate),
             valueAmount: winRate,
-            sparklineData: totalDealsUpToDay.map((tot, j) => ({
+            sparklineData: closedDealsUpToDay.map((tot, j) => ({
               value: tot ? Math.round((wonDealsOnDay[j] / tot) * 100) : 0,
             })),
-            ...calculateTrend(winRate, previousWinRate),
+            ...calculatePeriodChange(
+              winRate,
+              prevWonDeals + prevLostDeals > 0 ? previousWinRate : null
+            ),
           },
         ],
         items,

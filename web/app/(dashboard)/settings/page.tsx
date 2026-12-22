@@ -21,6 +21,10 @@ const WorkspaceSettings = dynamic(
   () => import("@/features/settings/components/WorkspaceSettings"),
   { loading: () => <WorkspaceSettingsSkeleton /> }
 );
+const CRMSettings = dynamic(
+  () => import("@/features/settings/components/CRMSettings"),
+  { loading: () => <WorkspaceSettingsSkeleton /> }
+);
 const SecuritySettings = dynamic(
   () => import("@/features/settings/components/SecuritySettings"),
   { loading: () => <SecuritySettingsSkeleton /> }
@@ -62,17 +66,17 @@ const SettingsPage = () => {
     if (!rawSectionParam) return;
     const resolved = resolveCanonicalSectionId(rawSectionParam);
     if (resolved === "invoicing_redirect") {
-      router.replace("/invoices?customize=true");
+      router.replace("/settings?section=crm&module=invoices");
     } else if (resolved === "preferences_redirect") {
       router.replace("/settings?section=profile");
     } else if (resolved === "pipelines_redirect") {
-      router.replace("/deals?customize=pipelines");
+      router.replace("/settings?section=crm&module=deals&panel=pipelines");
     } else if (resolved === "lead_sources_redirect") {
-      router.replace("/contacts?type=lead&customize=sources");
+      router.replace("/settings?section=crm&module=leads&panel=sources");
     } else if (resolved === "sales_preferences_redirect") {
-      router.replace("/deals?customize=probability");
+      router.replace("/settings?section=crm&module=deals&panel=probability");
     } else if (resolved === "revenue_targets_redirect") {
-      router.replace("/reports?customize=targets");
+      router.replace("/settings?section=crm&module=revenue-targets");
     }
   }, [rawSectionParam, router]);
 
@@ -137,6 +141,8 @@ const SettingsPage = () => {
         return <NotificationsSettings />;
       case "general":
         return <WorkspaceSettings />;
+      case "crm":
+        return <CRMSettings />;
       case "security-privacy":
         return <SecuritySettings />;
       case "demo-management":

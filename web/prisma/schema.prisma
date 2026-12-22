@@ -57,6 +57,10 @@ model Tenant {
   timelineEvents  TimelineEvent[]
   companies       Company[]
   deals           Deal[]
+  projects        Project[]
+  projectMilestones ProjectMilestone[]
+  projectPaymentSchedules ProjectPaymentSchedule[]
+  projectPaymentAllocations ProjectPaymentAllocation[]
   invoiceCounter  InvoiceCounter?
 }
 
@@ -86,10 +90,12 @@ model User {
   createdTasks       Task[]          @relation("TaskCreatedBy")
   createdInvoices    Invoice[]       @relation("InvoiceCreatedBy")
   createdPayments    Payment[]       @relation("PaymentCreatedBy")
+  reversedPayments   Payment[]       @relation("PaymentReversedBy")
   memberships        TenantUser[]
   timelineEvents     TimelineEvent[] @relation("TimelineEventActor")
   ownedCompanies     Company[]
   ownedDeals         Deal[]          @relation("DealOwner")
+  ownedProjects      Project[]       @relation("ProjectOwner")
   completedTasks     Task[]          @relation("TaskCompletedBy")
   ownedMeetings      Meeting[]       @relation("MeetingOwner")
   sessions           UserSession[]
@@ -152,6 +158,7 @@ model Customer {
   companyId      String?
   companyRecord  Company?        @relation(fields: [companyId], references: [id])
   deals          Deal[]
+  projects       Project[]
   timelineEvents TimelineEvent[]
   teamId         String?
   branchId       String?
@@ -256,6 +263,10 @@ model Task {
   tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   relatedDealId    String?
   relatedDeal      Deal?      @relation("TaskDeal", fields: [relatedDealId], references: [id])
+  projectId        String?
+  // DB migration enforces composite FK ("projectId", "tenantId") -> Project("id", "tenantId")
+  // with PG 15+ ON DELETE SET NULL ("projectId") to preserve NOT NULL tenantId.
+  project          Project?   @relation("TaskProject", fields: [projectId], references: [id], onDelete: SetNull)
   teamId           String?
   branchId         String?
 
@@ -276,6 +287,8 @@ model Task {
   @@index([createdById])
   @@index([relatedLeadId])
   @@index([relatedCustomerId])
+  @@index([projectId])
+  @@index([tenantId, projectId])
   @@index([tenantId, teamId])
 }
 
@@ -385,6 +398,7 @@ model Invoice {
   customerId    String?
   companyId     String?
   dealId        String?
+  projectId     String?
   quotationId   String?
   invoiceNumber String?
   invoiceDate   DateTime  @default(now())
@@ -430,10 +444,14 @@ model Invoice {
   customer       Customer?       @relation(fields: [customerId], references: [id])
   company        Company?        @relation(fields: [companyId], references: [id])
   deal           Deal?           @relation("InvoiceDeal", fields: [dealId], references: [id])
+  // DB migration enforces composite FK ("projectId", "tenantId") -> Project("id", "tenantId")
+  // with PG 15+ ON DELETE SET NULL ("projectId") to preserve NOT NULL tenantId.
+  project        Project?        @relation("InvoiceProject", fields: [projectId], references: [id], onDelete: SetNull)
   quotation      Quotation?      @relation(fields: [quotationId], references: [id])
   createdBy      User?           @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
   items          InvoiceItem[]
   payments       Payment[]
+  paymentAllocations ProjectPaymentAllocation[]
   timelineEvents TimelineEvent[]
 
   @@unique([tenantId, invoiceNumber])
@@ -441,6 +459,8 @@ model Invoice {
   @@index([customerId])
   @@index([companyId])
   @@index([dealId])
+  @@index([projectId])
+  @@index([tenantId, projectId])
   @@index([status])
   @@index([dueDate])
   @@index([tenantId, status])
@@ -475,7 +495,9 @@ model InvoiceItem {
 model Payment {
   id              String   @id @default(uuid())
   tenantId        String
-  invoiceId       String
+  invoiceId       String?
+  projectId       String?
+  paymentType     ProjectPaymentType?
   paymentNumber   String
   amount          Decimal  @default(0) @db.Decimal(12, 2)
   currency        String   @default("INR")
@@ -485,17 +507,25 @@ model Payment {
   notes           String?
   status          String   @default("SUCCESS") // SUCCESS, PENDING, FAILED, REFUNDED
   receiptUrl      String?
+  reversedAt      DateTime?
+  reversalReason  String?
+  reversedById    String?
   createdById     String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
   createdBy User?   @relation("PaymentCreatedBy", fields: [createdById], references: [id])
+  reversedBy User?  @relation("PaymentReversedBy", fields: [reversedById], references: [id], onDelete: SetNull)
+  allocations ProjectPaymentAllocation[]
 
   @@unique([tenantId, paymentNumber])
+  @@unique([id, tenantId])
   @@index([tenantId])
   @@index([invoiceId])
+  @@index([tenantId, projectId, paymentDate])
   @@index([paymentDate])
   @@index([status])
 }
@@ -649,6 +679,7 @@ model TimelineEvent {
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user        User?    @relation("TimelineEventActor", fields: [userId], references: [id])
   dealId      String?
+  projectId   String?
   companyId   String?
   customerId  String?
   taskId      String?
@@ -656,6 +687,9 @@ model TimelineEvent {
   metadata    Json?
 
   deal     Deal?     @relation("TimelineDeal", fields: [dealId], references: [id], onDelete: Cascade)
+  // DB migration enforces composite FK ("projectId", "tenantId") -> Project("id", "tenantId")
+  // with PG 15+ ON DELETE SET NULL ("projectId") to preserve NOT NULL tenantId and audit history.
+  project  Project?  @relation("TimelineProject", fields: [projectId], references: [id], onDelete: SetNull)
   company  Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
   task     Task?     @relation("TimelineTask", fields: [taskId], references: [id], onDelete: Cascade)
@@ -663,6 +697,7 @@ model TimelineEvent {
 
   @@index([tenantId])
   @@index([leadId])
+  @@index([projectId])
   @@index([invoiceId])
   @@index([tenantId, leadId])
   @@index([tenantId, createdAt])
@@ -787,6 +822,157 @@ enum DealStage {
   LOST
 }
 
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  CLIENT_REVIEW
+  ON_HOLD
+  COMPLETED
+  CLOSED
+  CANCELLED
+}
+
+enum ProjectTaxBasis {
+  UNSPECIFIED
+  EXCLUSIVE_OF_TAX
+  INCLUSIVE_OF_TAX
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+}
+
+enum ProjectPaymentType {
+  ADVANCE
+  PARTIAL
+  MILESTONE
+  FINAL
+  OTHER
+}
+
+model Project {
+  id            String          @id @default(uuid())
+  tenantId      String
+  dealId        String          @unique
+  companyId     String?
+  customerId    String?
+  ownerId       String?
+  name          String
+  description   String?
+  // Agreed won-deal contract value; Invoice and Payment remain the financial sources of truth.
+  // No derived paidAmount, balanceAmount, or paymentStatus columns are stored here.
+  contractValue Decimal         @default(0) @db.Decimal(12, 2)
+  taxBasis      ProjectTaxBasis @default(EXCLUSIVE_OF_TAX)
+  currency      String          @default("INR")
+  status        ProjectStatus   @default(NOT_STARTED)
+  startDate     DateTime?
+  deadline      DateTime?
+  deliveredAt   DateTime?
+  completedAt   DateTime?
+  closedAt      DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deal           Deal               @relation("DealProject", fields: [dealId], references: [id], onDelete: Restrict)
+  company        Company?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  customer       Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  owner          User?              @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  milestones     ProjectMilestone[]
+  tasks          Task[]             @relation("TaskProject")
+  invoices       Invoice[]          @relation("InvoiceProject")
+  payments       Payment[]
+  paymentSchedules ProjectPaymentSchedule[]
+  timelineEvents TimelineEvent[]    @relation("TimelineProject")
+
+  @@unique([id, tenantId])
+  @@index([tenantId])
+  @@index([tenantId, deletedAt])
+  @@index([tenantId, status])
+  @@index([tenantId, deletedAt, status])
+  @@index([tenantId, ownerId])
+  @@index([tenantId, companyId])
+  @@index([tenantId, customerId])
+  @@index([tenantId, deadline])
+}
+
+model ProjectMilestone {
+  id          String          @id @default(uuid())
+  tenantId    String
+  projectId   String
+  title       String
+  description String?
+  // Planned billing milestone amount only (not a payment ledger).
+  amount      Decimal         @default(0) @db.Decimal(12, 2)
+  dueDate     DateTime?
+  status      MilestoneStatus @default(PENDING)
+  sortOrder   Int             @default(0)
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // DB migration enforces composite FK ("projectId", "tenantId") -> Project("id", "tenantId") ON DELETE CASCADE.
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  paymentSchedules ProjectPaymentSchedule[]
+
+  @@index([tenantId])
+  @@index([tenantId, projectId])
+  @@index([projectId, sortOrder])
+  @@index([tenantId, status])
+  @@index([tenantId, dueDate])
+}
+
+model ProjectPaymentSchedule {
+  id          String   @id @default(uuid())
+  tenantId    String
+  projectId   String
+  milestoneId String?
+  name        String
+  amount      Decimal  @db.Decimal(12, 2)
+  currency    String   @default("INR")
+  dueDate     DateTime?
+  status      String   @default("SCHEDULED") // SCHEDULED, CANCELLED
+  notes       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant                       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  project     Project                      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  milestone   ProjectMilestone?            @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  allocations ProjectPaymentAllocation[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, projectId, dueDate])
+  @@index([tenantId, milestoneId])
+  @@index([tenantId, status, dueDate])
+}
+
+model ProjectPaymentAllocation {
+  id         String   @id @default(uuid())
+  tenantId   String
+  paymentId  String
+  invoiceId  String?
+  scheduleId String?
+  amount     Decimal  @db.Decimal(12, 2)
+  createdAt  DateTime @default(now())
+
+  tenant   Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payment  Payment                @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  invoice  Invoice?               @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  schedule ProjectPaymentSchedule? @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+
+  @@unique([id, tenantId])
+  @@index([tenantId, paymentId])
+  @@index([tenantId, invoiceId])
+  @@index([tenantId, scheduleId])
+}
+
 model Company {
   id        String    @id @default(uuid())
   tenantId  String
@@ -810,6 +996,7 @@ model Company {
   owner          User?           @relation(fields: [ownerId], references: [id])
   customers      Customer[]
   deals          Deal[]
+  projects       Project[]
   invoices       Invoice[]
   leads          Lead[]
   timelineEvents TimelineEvent[]
@@ -830,7 +1017,7 @@ model Deal {
   companyId         String?
   customerId        String?
   value             Decimal   @default(0) @db.Decimal(12, 2)
-  stage             DealStage @default(NEW)
+  stage             DealStage @default(PROPOSAL)
   probability       Int       @default(0)
   expectedCloseDate DateTime?
   ownerId           String?
@@ -854,6 +1041,7 @@ model Deal {
   quotations     Quotation[]     @relation("QuotationDeal")
   invoices       Invoice[]       @relation("InvoiceDeal")
   timelineEvents TimelineEvent[] @relation("TimelineDeal")
+  project        Project?        @relation("DealProject")
   teamId         String?
   branchId       String?
 

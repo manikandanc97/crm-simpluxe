@@ -9,14 +9,6 @@ export interface UseEntityUrlStateOptions {
 }
 
 export interface UseEntityUrlStateReturn {
-  // Customize state
-  isCustomizeOpen: boolean;
-  setIsCustomizeOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  customizeDefaultSection: string | undefined;
-  setCustomizeDefaultSection: React.Dispatch<React.SetStateAction<string | undefined>>;
-  openCustomize: (section?: string) => void;
-  closeCustomize: () => void;
-
   // New entity state & cleanup
   isNewEntityRequested: boolean;
   clearNewParam: () => void;
@@ -27,29 +19,10 @@ export interface UseEntityUrlStateReturn {
 
 /**
  * Standardized URL query parameters synchronization hook for entities (invoices, tasks, etc):
- * - ?customize=true or ?customize=<sectionId>
  * - ?new=true (triggers create modal on mount, then cleans URL via history replacement)
  */
 export function useEntityUrlState(options?: UseEntityUrlStateOptions): UseEntityUrlStateReturn {
   const searchParams = useSearchParams();
-
-  const cust = searchParams.get("customize");
-  const [prevCust, setPrevCust] = useState(cust);
-  const [isCustomizeOpen, setIsCustomizeOpen] = useState(Boolean(cust));
-  const [customizeDefaultSection, setCustomizeDefaultSection] = useState<string | undefined>(
-    cust && cust !== "true" ? cust : undefined
-  );
-
-  // Synchronize state when customize URL parameter changes without cascading renders
-  if (cust !== prevCust) {
-    setPrevCust(cust);
-    if (cust) {
-      setIsCustomizeOpen(true);
-      if (cust !== "true") {
-        setCustomizeDefaultSection(cust);
-      }
-    }
-  }
 
   const [isNewEntityRequested, setIsNewEntityRequested] = useState(false);
   const newHandledRef = useRef(false);
@@ -78,24 +51,7 @@ export function useEntityUrlState(options?: UseEntityUrlStateOptions): UseEntity
     }
   }, [options, clearNewParam]);
 
-  const openCustomize = useCallback((section?: string) => {
-    if (section) {
-      setCustomizeDefaultSection(section);
-    }
-    setIsCustomizeOpen(true);
-  }, []);
-
-  const closeCustomize = useCallback(() => {
-    setIsCustomizeOpen(false);
-  }, []);
-
   return {
-    isCustomizeOpen,
-    setIsCustomizeOpen,
-    customizeDefaultSection,
-    setCustomizeDefaultSection,
-    openCustomize,
-    closeCustomize,
     isNewEntityRequested,
     clearNewParam,
     searchParams,

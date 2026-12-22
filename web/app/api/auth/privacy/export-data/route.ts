@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
       exportMetadata: {
         exportedAt: new Date().toISOString(),
         exportId: `EXP-${Date.now()}-${userId.slice(0, 8)}`,
-        system: "simpluxeCRM Privacy Center",
+        system: "Simpluxe CRM Privacy Center",
         compliance: "GDPR / DPDP Personal Data Portability",
       },
       userProfile: {

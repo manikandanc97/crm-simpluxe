@@ -35,9 +35,7 @@ function ExpandedNavLink({
       <Link
         href={item.href || "#"}
         aria-current={isActive ? "page" : undefined}
-        className={`w-full flex items-center gap-2.5 ${
-          isMobile ? "px-3 py-2.5" : "px-2.5 py-2"
-        } rounded-lg transition-colors duration-150 text-[13px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors duration-150 text-[13px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
           isActive
             ? `${themeClasses.itemActiveText} font-semibold`
             : "text-sidebar-foreground/80 hover:text-foreground hover:bg-muted/70 font-medium"
@@ -159,7 +157,7 @@ function ExpandableNavGroupItem({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             className={`overflow-hidden space-y-0.5 ${
-              isMobile ? "mt-1 ml-4 pl-3" : "mt-0.5 ml-3 pl-3"
+              isMobile ? "mt-1 ml-4 pl-3" : "mt-1 ml-3 pl-3"
             } border-l border-sidebar-border/50`}
           >
             {item.children?.map((child) => {
@@ -172,7 +170,7 @@ function ExpandableNavGroupItem({
                   className={`w-full flex items-center gap-2.5 ${
                     isMobile
                       ? "px-3 py-2 text-[13px]"
-                      : "px-2.5 py-1.5 text-[12.5px]"
+                      : "px-2.5 py-2 text-[12.5px]"
                   } rounded-md transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     active
                       ? `${themeClasses.itemActiveText} font-semibold ${themeClasses.itemActiveBg}`

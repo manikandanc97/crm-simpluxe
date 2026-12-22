@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
+import {
+  assertPermission,
+  INVOICE_ACTIONS,
+  INVOICE_MODULE,
+} from "@/lib/server/auth/permissions";
+import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -12,6 +18,7 @@ export async function POST(
 ) {
   try {
     const ctx = await requireAuthContext(request);
+    assertPermission(ctx, INVOICE_MODULE, INVOICE_ACTIONS.UPDATE);
     const { id } = await context.params;
     const body = (await request.json().catch(() => ({}))) as {
       recipientEmail?: string;
@@ -27,6 +34,13 @@ export async function POST(
       if (!invoice) {
         throw new ApiError(404, "Invoice not found.");
       }
+
+      await assertProjectNotClosedForFinancialMutation(
+        tx,
+        ctx.tenantId,
+        invoice.projectId,
+        "send an invoice"
+      );
 
       const nextStatus =
         invoice.status === "DRAFT" ? "SENT" : invoice.status;

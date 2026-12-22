@@ -1,18 +1,40 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useWorkspace } from "@/shared/hooks/use-settings";
-import { CORE_NAVIGATION_GROUPS } from "@/shared/lib/auth/rbac";
+import {
+  CORE_NAVIGATION_GROUPS,
+  isRouteAllowed,
+  normalizeRole,
+  roleRouteConfig,
+} from "@/shared/lib/auth/rbac";
 import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/BaseSidebar";
 import { SimpluxeIcon } from "@/shared/ui/logo";
 import { useSidebar } from "./SidebarContext";
+
+function useRbacNavigationGroups() {
+  const { user } = useAuth();
+  return useMemo(() => {
+    if (!user) return CORE_NAVIGATION_GROUPS;
+    const roleKey = normalizeRole(user.role);
+    const allowedRoutes = roleRouteConfig[roleKey] ?? [];
+    if (allowedRoutes.includes("*")) return CORE_NAVIGATION_GROUPS;
+    return CORE_NAVIGATION_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => isRouteAllowed(item.href, allowedRoutes)),
+    })).filter((group) => group.items.length > 0);
+  }, [user]);
+}
 
 function useSidebarHeader() {
   const { user } = useAuth();
   const { data: workspace } = useWorkspace();
 
-  const companyName = workspace?.name || user?.companyName || "simpluxeCRM";
+  const savedName = workspace?.name || user?.companyName || "Simpluxe CRM";
+  const companyName = /^(crm\.simpluxe|simpluxecrm)$/i.test(savedName.trim())
+    ? "Simpluxe CRM"
+    : savedName;
   const companyLogo = workspace?.logo ?? user?.companyLogo;
 
   const logoElement = companyLogo ? (
@@ -34,10 +56,11 @@ function useSidebarHeader() {
 
 export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
   const header = useSidebarHeader();
+  const groups = useRbacNavigationGroups();
 
   return (
     <BaseSidebarContent
-      groups={CORE_NAVIGATION_GROUPS}
+      groups={groups}
       header={header}
       isMobile={isMobile}
       variant="primary"
@@ -48,11 +71,12 @@ export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
 
 export default function Sidebar() {
   const header = useSidebarHeader();
+  const groups = useRbacNavigationGroups();
   const { isCollapsed, toggleSidebar } = useSidebar();
 
   return (
     <BaseSidebar
-      groups={CORE_NAVIGATION_GROUPS}
+      groups={groups}
       header={header}
       isCollapsed={isCollapsed}
       onToggleCollapse={toggleSidebar}

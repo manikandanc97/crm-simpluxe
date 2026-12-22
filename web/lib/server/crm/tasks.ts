@@ -22,6 +22,8 @@ export interface RawTaskJsonRow {
   relatedCustomerId?: string | null;
   relatedMeetingId?: string | null;
   relatedQuotationId?: string | null;
+  relatedDealId?: string | null;
+  projectId?: string | null;
   tags?: string[] | null;
   checklist?: ChecklistItem[] | null;
   attachments?: unknown[] | null;
@@ -52,6 +54,11 @@ export interface RawTaskJsonRow {
     company?: string | null;
     amount?: number | string | null;
   } | null;
+  project?: {
+    id: string;
+    name: string;
+    status: string;
+  } | null;
 }
 
 export interface TaskQueryOptions {
@@ -64,6 +71,7 @@ export interface TaskQueryOptions {
   createdById?: string;
   relatedLeadId?: string;
   relatedCustomerId?: string;
+  projectId?: string;
   tags?: string[];
   startDate?: string;
   endDate?: string;
@@ -134,6 +142,10 @@ export async function queryTasksForTenant(
     whereConditions.push(
       Prisma.sql`t."relatedCustomerId" = ${options.relatedCustomerId}`
     );
+  }
+
+  if (options.projectId) {
+    whereConditions.push(Prisma.sql`t."projectId" = ${options.projectId}`);
   }
 
   if (options.tags && options.tags.length > 0) {
@@ -214,6 +226,8 @@ export async function queryTasksForTenant(
         t."relatedCustomerId",
         t."relatedMeetingId",
         t."relatedQuotationId",
+        t."relatedDealId",
+        t."projectId",
         t."tags",
         t."checklist",
         t."attachments",
@@ -226,13 +240,15 @@ export async function queryTasksForTenant(
         CASE WHEN l.id IS NOT NULL THEN json_build_object('id', l.id, 'name', l.name, 'company', l.company, 'email', l.email) ELSE NULL END AS "relatedLead",
         CASE WHEN c.id IS NOT NULL THEN json_build_object('id', c.id, 'name', c.name, 'company', c.company, 'email', c.email) ELSE NULL END AS "relatedCustomer",
         CASE WHEN m.id IS NOT NULL THEN json_build_object('id', m.id, 'title', m.title) ELSE NULL END AS "relatedMeeting",
-        CASE WHEN q.id IS NOT NULL THEN json_build_object('id', q.id, 'quoteNumber', q."quoteNumber", 'client', q.client, 'amount', q.amount::float) ELSE NULL END AS "relatedQuotation"
+        CASE WHEN q.id IS NOT NULL THEN json_build_object('id', q.id, 'quoteNumber', q."quoteNumber", 'client', q.client, 'amount', q.amount::float) ELSE NULL END AS "relatedQuotation",
+        CASE WHEN p.id IS NOT NULL THEN json_build_object('id', p.id, 'name', p.name, 'status', p.status) ELSE NULL END AS "project"
       FROM "Task" t
       LEFT JOIN "User" u ON t."assignedToId" = u.id
       LEFT JOIN "Lead" l ON t."relatedLeadId" = l.id
       LEFT JOIN "Customer" c ON t."relatedCustomerId" = c.id
       LEFT JOIN "Meeting" m ON t."relatedMeetingId" = m.id
       LEFT JOIN "Quotation" q ON t."relatedQuotationId" = q.id
+      LEFT JOIN "Project" p ON t."projectId" = p.id AND p."tenantId" = t."tenantId" AND p."deletedAt" IS NULL
       WHERE ${whereSql}
       ORDER BY ${orderSql}
       LIMIT ${limit} OFFSET ${offset}
@@ -375,6 +391,15 @@ export async function queryTasksForTenant(
       relatedCustomerId: task.relatedCustomerId,
       relatedMeetingId: task.relatedMeetingId,
       relatedQuotationId: task.relatedQuotationId,
+      relatedDealId: task.relatedDealId ?? null,
+      projectId: task.projectId ?? null,
+      project: task.project
+        ? {
+            id: task.project.id,
+            name: task.project.name,
+            status: task.project.status,
+          }
+        : null,
       tags: task.tags || [],
       checklist: checklistArray,
       attachments: Array.isArray(task.attachments) ? task.attachments : [],

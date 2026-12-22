@@ -94,7 +94,7 @@ const WIDGETS_BY_ROLE: Record<string, string[]> = {
     "salesChart", "upcomingMeetings", "hotLeads", "teamPerformance",
     "leadFunnel", "revenueTracker", "recentActivities", "pendingFollowups",
     "calendarWidget", "revenueChart", "revenueTarget",
-    "recentCustomers",
+    "recentCustomers", "financialOverview", "projectStatus", "upcomingCollections",
   ],
   [CRM_ROLES.ADMIN]: [
     // Org-wide KPI cards
@@ -103,7 +103,7 @@ const WIDGETS_BY_ROLE: Record<string, string[]> = {
     "salesChart", "upcomingMeetings", "hotLeads", "teamPerformance",
     "leadFunnel", "revenueTracker", "recentActivities", "pendingFollowups",
     "calendarWidget", "revenueChart", "revenueTarget",
-    "recentCustomers",
+    "recentCustomers", "financialOverview", "projectStatus", "upcomingCollections",
   ],
   [CRM_ROLES.MANAGER]: [
     // Team-scoped KPI cards (org-wide metrics visible to managers)
@@ -111,7 +111,7 @@ const WIDGETS_BY_ROLE: Record<string, string[]> = {
     // Widgets
     "salesChart", "upcomingMeetings", "hotLeads", "teamPerformance",
     "leadFunnel", "recentActivities", "pendingFollowups", "calendarWidget",
-    "revenueChart", "revenueTarget",
+    "revenueChart", "revenueTarget", "financialOverview", "projectStatus", "upcomingCollections",
   ],
   [CRM_ROLES.SALES]: [
     // Own KPI cards

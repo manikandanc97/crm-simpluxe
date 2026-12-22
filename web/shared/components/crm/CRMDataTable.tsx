@@ -72,12 +72,12 @@ export interface CRMDataTableProps<T = unknown> {
 export const crmTableStyles = {
   container: "bg-transparent border-0 rounded-none shadow-none overflow-hidden flex flex-col flex-1 min-h-0",
   table: "w-full border-collapse text-left text-xs",
-  header: "sticky top-0 z-20 bg-muted border-b border-border shadow-xs",
+  header: "sticky top-0 z-20 bg-muted border-b border-border",
   body: "divide-y divide-border/40 text-xs",
   row: "group h-14 border-b border-border/40 align-middle hover:bg-muted/30 transition-colors",
   rowInteractive: "cursor-pointer transition-colors duration-150 hover:bg-muted/30",
   cell: "h-14 px-4 py-2.5 align-middle text-xs",
-  headerCell: "h-10 px-4 py-2 text-left text-xs font-bold text-foreground border-r border-border/60 bg-muted whitespace-nowrap last:border-r-0 select-none",
+  headerCell: "h-10 px-4 py-2 text-left text-xs font-semibold text-foreground bg-muted whitespace-nowrap select-none",
 } as const;
 
 export function CRMDataTable<T = unknown>({
@@ -164,12 +164,12 @@ export function CRMDataTable<T = unknown>({
         <TableBody>
           {isLoading ? (
             Array.from({ length: loadingRows }).map((_, rIdx) => (
-              <TableRow key={`skeleton-row-${rIdx}`} className="h-16 animate-pulse hover:bg-transparent">
+              <TableRow key={`skeleton-row-${rIdx}`} className="h-14 hover:bg-transparent">
                 {columns.map((column, cIdx) => (
                   <TableCell key={`skeleton-col-${cIdx}`} className={column.className}>
                     {cIdx === 0 ? (
                       <div className="flex items-center gap-3">
-                        <Skeleton className="h-8 w-8 rounded-lg shrink-0" />
+                        <Skeleton className="size-8 rounded-full shrink-0" />
                         <div className="space-y-1.5 flex-1">
                           <Skeleton className="h-3.5 w-28 max-w-[80%]" />
                           <Skeleton className="h-2.5 w-20 max-w-[60%]" />

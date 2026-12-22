@@ -2,6 +2,7 @@ import { EventVisibility, Prisma, TaskPriority, TaskStatus } from "@prisma/clien
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { queryTasksForTenant } from "@/lib/server/crm/tasks";
+import { resolveAndValidateProjectLink } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
       createdById: sp.get("createdById") || undefined,
       relatedLeadId: sp.get("relatedLeadId") || undefined,
       relatedCustomerId: sp.get("relatedCustomerId") || undefined,
+      projectId: sp.get("projectId") || undefined,
       tags: tagsParam
         ? tagsParam
             .split(",")
@@ -64,6 +66,7 @@ export async function POST(request: NextRequest) {
       relatedMeetingId?: string | null;
       relatedQuotationId?: string | null;
       relatedDealId?: string | null;
+      projectId?: string | null;
       tags?: string[];
       checklist?: Prisma.InputJsonValue;
       attachments?: Prisma.InputJsonValue;
@@ -91,6 +94,13 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      const projectLink = await resolveAndValidateProjectLink(tx, ctx.tenantId, {
+        projectId: body.projectId === undefined ? undefined : body.projectId || null,
+        dealId: body.relatedDealId || null,
+        customerId: body.relatedCustomerId || null,
+        autoLinkFromDeal: true,
+      });
+
       const task = await tx.task.create({
         data: {
           tenantId: ctx.tenantId,
@@ -107,7 +117,8 @@ export async function POST(request: NextRequest) {
           relatedCustomerId: body.relatedCustomerId || null,
           relatedMeetingId: body.relatedMeetingId || null,
           relatedQuotationId: body.relatedQuotationId || null,
-          relatedDealId: body.relatedDealId || null,
+          relatedDealId: projectLink.dealId,
+          projectId: projectLink.projectId,
           tags: Array.isArray(body.tags) ? body.tags : [],
           checklist: body.checklist ?? [],
           attachments: body.attachments ?? [],
@@ -118,6 +129,7 @@ export async function POST(request: NextRequest) {
           createdBy: { select: { id: true, name: true, email: true } },
           relatedLead: { select: { id: true, name: true, company: true } },
           relatedCustomer: { select: { id: true, name: true, company: true } },
+          project: { select: { id: true, name: true, status: true } },
         },
       });
 
@@ -126,6 +138,8 @@ export async function POST(request: NextRequest) {
           tenantId: ctx.tenantId,
           taskId: task.id,
           leadId: task.relatedLeadId || null,
+          projectId: task.projectId || null,
+          dealId: task.relatedDealId || null,
           userId: ctx.user.id,
           action: "TASK_CREATED",
           description: `Task "${task.title}" created${task.assignedToId ? " and assigned" : ""}.`,
@@ -133,6 +147,8 @@ export async function POST(request: NextRequest) {
             taskId: task.id,
             assignedToId: task.assignedToId,
             priority: task.priority,
+            projectId: task.projectId,
+            autoLinkedProject: projectLink.autoLinked,
           },
         },
       });

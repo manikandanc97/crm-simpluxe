@@ -104,10 +104,7 @@ export const CRMPageHeader = ({
         variant={variant}
         size="default"
         disabled={action.disabled || action.loading}
-        className={cn(
-          "flex-1 sm:flex-none transition-all duration-150",
-          isPrimary && "shadow-xs"
-        )}
+        className="flex-1 sm:flex-none"
       >
         {action.loading ? (
           <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin shrink-0" />
@@ -133,24 +130,20 @@ export const CRMPageHeader = ({
 
   return (
     <header className={cn("flex flex-col justify-between gap-3 sm:flex-row sm:items-center", className)}>
-      <div className="flex items-start sm:items-center gap-3 min-w-0">
+      <div className="flex items-start gap-2.5 min-w-0">
         {Icon && (
-          <div
-            className="h-9 w-9 rounded-lg bg-muted/60 border border-border/70 flex items-center justify-center text-muted-foreground shrink-0 select-none mt-0.5 sm:mt-0"
-          >
-            <AppIcon
-              name={title}
-              icon={Icon}
-              size={18}
-              className={cn("w-4.5 h-4.5 text-muted-foreground", iconColor)}
-            />
-          </div>
+          <AppIcon
+            name={title}
+            icon={Icon}
+            size={18}
+            className={cn("mt-0.5 size-5 shrink-0 text-muted-foreground", iconColor)}
+          />
         )}
 
         <div className="min-w-0 flex-1">
           {renderBreadcrumbs()}
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="crm-type-h1 text-foreground truncate">
+            <h1 className="crm-type-h1 truncate text-foreground">
               {title}
             </h1>
             {badge && (

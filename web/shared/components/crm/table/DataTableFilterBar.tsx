@@ -33,7 +33,7 @@ export function DataTableFilterBar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 py-2 px-1 text-xs animate-in fade-in duration-200",
+        "flex flex-wrap items-center gap-2 py-2 px-1 text-xs",
         className
       )}
     >
@@ -47,7 +47,7 @@ export function DataTableFilterBar({
           <Badge
             key={filter.id}
             variant="secondary"
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-muted/90 border border-border/80 text-foreground"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-muted text-foreground"
           >
             <span className="text-muted-foreground">{filter.label}:</span>
             <span className="font-semibold">{filter.value}</span>

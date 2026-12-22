@@ -24,12 +24,21 @@ import { cn } from "@/shared/lib/utils";
 
 export type ContactFormType = "lead" | "customer";
 
-const stageToStatus: Record<string, "NEW" | "CONTACTED" | "PROPOSAL_SENT" | "WON" | "LOST"> = {
-  "New Lead": "NEW",
-  Contacted: "CONTACTED",
+const stageToStatus: Record<string, "PROPOSAL_SENT" | "CONTACTED" | "WON" | "LOST"> = {
+  Proposal: "PROPOSAL_SENT",
   "Proposal Sent": "PROPOSAL_SENT",
+  PROPOSAL: "PROPOSAL_SENT",
+  PROPOSAL_SENT: "PROPOSAL_SENT",
+  NEW: "PROPOSAL_SENT",
+  "New Lead": "PROPOSAL_SENT",
+  Negotiation: "CONTACTED",
+  Contacted: "CONTACTED",
+  NEGOTIATION: "CONTACTED",
+  CONTACTED: "CONTACTED",
   Won: "WON",
+  WON: "WON",
   Lost: "LOST",
+  LOST: "LOST",
 };
 
 const contactSchema = z
@@ -108,15 +117,14 @@ export const ContactForm = ({
   const isPending =
     isCreatingLead || isUpdatingLead || isCreatingCustomer || isUpdatingCustomer;
 
-  const resolvedLeadStatus = initialLead?.status
-    ? Object.values(stageToStatus).includes(
-        initialLead.status as "NEW" | "CONTACTED" | "PROPOSAL_SENT" | "WON" | "LOST"
-      )
-      ? (initialLead.status as "NEW" | "CONTACTED" | "PROPOSAL_SENT" | "WON" | "LOST")
-      : "NEW"
-    : initialStage && stageToStatus[initialStage]
-      ? stageToStatus[initialStage]
-      : "NEW";
+  const initialLeadStageKey =
+    (initialLead as (LeadType & { stage?: string }) | undefined)?.stage ||
+    initialLead?.status ||
+    initialStage ||
+    "";
+  const resolvedLeadStatus =
+    (initialLeadStageKey && stageToStatus[initialLeadStageKey]) ||
+    "PROPOSAL_SENT";
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
@@ -277,9 +285,8 @@ export const ContactForm = ({
                 label="Status"
                 placeholder="Select status"
                 options={[
-                  { label: "New Lead", value: "NEW" },
-                  { label: "Contacted", value: "CONTACTED" },
-                  { label: "Proposal Sent", value: "PROPOSAL_SENT" },
+                  { label: "Proposal", value: "PROPOSAL_SENT" },
+                  { label: "Negotiation", value: "CONTACTED" },
                   { label: "Won", value: "WON" },
                   { label: "Lost", value: "LOST" },
                 ]}

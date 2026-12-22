@@ -237,7 +237,7 @@ client.interceptors.request.use(
       // If running on a live deployed domain but API_URL still points to 127.0.0.1/localhost
       if (!isLocalhost && (config.baseURL?.includes("127.0.0.1") || config.baseURL?.includes("localhost"))) {
         console.error(
-          "[simpluxeCRM API] NEXT_PUBLIC_API_URL environment variable is missing in production. Frontend is attempting to connect to localhost API."
+          "[Simpluxe CRM API] NEXT_PUBLIC_API_URL environment variable is missing in production. Frontend is attempting to connect to localhost API."
         );
       }
 

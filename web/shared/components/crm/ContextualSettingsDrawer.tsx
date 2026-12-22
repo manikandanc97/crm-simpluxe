@@ -22,7 +22,6 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { LucideIcon, Save, X, Check, Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { m, AnimatePresence } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 
 export interface ContextualSettingSection {
@@ -106,7 +105,7 @@ export function ContextualSettingsDrawer({
       <Dialog open={open} onOpenChange={handleRequestClose}>
         <DialogContent
           className={cn(
-            "w-full sm:max-w-4xl lg:max-w-5xl md:w-[860px] lg:w-[980px] h-[600px] max-h-[85vh] p-0 gap-0 overflow-hidden border border-border/80 bg-card text-foreground shadow-2xl rounded-2xl flex flex-col duration-200 outline-none",
+            "w-full sm:max-w-4xl lg:max-w-5xl md:w-[860px] lg:w-[980px] h-[600px] max-h-[85vh] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none",
             className
           )}
           showCloseButton={false}
@@ -115,11 +114,7 @@ export function ContextualSettingsDrawer({
           <DialogHeader className="shrink-0 px-5 sm:px-6 py-3 border-b border-border/60 bg-muted/20 flex-row items-center justify-between gap-4 space-y-0">
             <div className="flex items-center gap-3 min-w-0">
               {Icon && (
-                <div
-                  className="w-9 h-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs group"
-                >
-                  <AppIcon name={title} icon={Icon} size={18} className="w-4.5 h-4.5" />
-                </div>
+                <AppIcon name={title} icon={Icon} size={18} className="size-5 shrink-0 text-primary" />
               )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -168,10 +163,10 @@ export function ContextualSettingsDrawer({
                     type="button"
                     onClick={() => setActiveSectionId(section.id)}
                     className={cn(
-                      "group relative flex items-center gap-2.5 px-3 py-2 text-xs rounded-xl transition-all duration-150 text-left outline-none cursor-pointer whitespace-nowrap md:whitespace-normal font-medium",
+                      "group relative flex items-center gap-2.5 px-3 py-2 text-xs rounded-md transition-colors duration-150 text-left outline-none cursor-pointer whitespace-nowrap md:whitespace-normal font-medium focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
-                        ? "text-primary font-semibold bg-primary/10 border border-primary/20 shadow-xs"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
+                        ? "text-primary font-semibold bg-primary/10"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     )}
                   >
                     {SecIcon && (
@@ -197,18 +192,9 @@ export function ContextualSettingsDrawer({
 
             {/* Active Section Content */}
             <div className="flex-1 min-w-0 h-full overflow-y-auto p-4 sm:p-5 custom-scrollbar bg-background/50">
-              <AnimatePresence mode="wait" initial={false}>
-                <m.div
-                  key={activeSection?.id || "empty"}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="space-y-4 max-w-4xl"
-                >
-                  {activeSection?.component}
-                </m.div>
-              </AnimatePresence>
+              <div key={activeSection?.id || "empty"} className="space-y-4 max-w-4xl">
+                {activeSection?.component}
+              </div>
             </div>
           </div>
 
@@ -217,12 +203,12 @@ export function ContextualSettingsDrawer({
             <div className="flex items-center gap-2 text-xs">
               {autoSave ? (
                 autoSaveStatus === "saving" ? (
-                  <span className="flex items-center gap-1.5 text-muted-foreground font-medium animate-in fade-in duration-150">
+                  <span className="flex items-center gap-1.5 text-muted-foreground font-medium">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
                     Saving...
                   </span>
                 ) : autoSaveStatus === "saved" ? (
-                  <span className="flex items-center gap-1.5 text-primary font-semibold animate-in fade-in duration-150">
+                  <span className="flex items-center gap-1.5 text-primary font-semibold">
                     <AppIcon name="check" icon={Check} size={13} className="w-3.5 h-3.5 text-primary" />
                     ✓ Saved
                   </span>
@@ -233,7 +219,7 @@ export function ContextualSettingsDrawer({
                   </span>
                 )
               ) : hasUnsavedChanges ? (
-                <span className="flex items-center gap-1.5 text-amber-600 font-semibold animate-in fade-in duration-200">
+                <span className="flex items-center gap-1.5 text-warning font-semibold">
                   <AppIcon name="alert" icon={AlertTriangle} size={14} className="w-3.5 h-3.5 text-amber-500" />
                   Unsaved changes
                 </span>
@@ -263,9 +249,9 @@ export function ContextualSettingsDrawer({
                   onClick={onSave}
                   disabled={isSaving || !hasUnsavedChanges}
                   className={cn(
-                    "group h-8.5 px-4 text-xs font-semibold gap-1.5 rounded-lg shadow-sm transition-all duration-150",
+                    "group h-8.5 px-4 text-xs font-semibold gap-1.5 rounded-lg transition-colors duration-150",
                     hasUnsavedChanges
-                      ? "bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs active:bg-primary/80"
+                      ? "bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer active:bg-primary/80"
                       : "bg-muted text-muted-foreground/60 border border-border/50 cursor-not-allowed opacity-60 hover:bg-muted hover:text-muted-foreground/60"
                   )}
                 >

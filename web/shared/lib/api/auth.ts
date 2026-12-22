@@ -114,7 +114,7 @@ export const loginUser = async (data: LoginPayload) => {
       await logoutUser();
       throw new Error(
         meError.response?.data?.message ||
-          "This account is not authorized to access simpluxeCRM."
+          "This account is not authorized to access Simpluxe CRM."
       );
     }
     throw meError;
@@ -159,7 +159,7 @@ export const fetchCurrentUser = async (
       const msg =
         error.response?.data?.message ||
         error.response?.data?.error ||
-        "This account is not authorized to access simpluxeCRM.";
+        "This account is not authorized to access Simpluxe CRM.";
       const authErr = new Error(String(msg));
       (authErr as Error & { code?: string; status?: number }).code =
         typeof code === "string" ? code : "UNAUTHORIZED_ACCOUNT";
@@ -333,11 +333,4 @@ export const signInWithGoogle = async (
   }
 
   return { success: true, redirected: true };
-};
-
-export const deleteAccount = async (confirmation: { confirm1: string; confirm2: string }) => {
-  const response = await client.delete<{ success: boolean; message: string }>("/auth/account", {
-    data: confirmation,
-  });
-  return response.data;
 };

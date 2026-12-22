@@ -27,15 +27,15 @@ export const crmRadius = {
 // ---------------------------------------------------------------------------
 export const crmSurface = {
   card:
-    "rounded-xl border border-border bg-card text-card-foreground shadow-card",
+    "rounded-xl border border-border bg-card text-card-foreground",
   interactive:
-    "transition-all duration-200 hover:border-primary/30 hover:shadow-card-hover",
+    "transition-colors duration-150 hover:bg-muted/20",
   mutedPanel: "rounded-xl border border-border bg-muted/40",
   elevated:
     "rounded-2xl border border-border bg-surface-elevated shadow-elevated",
   /** Canonical data table & module card wrapper */
   tableContainer:
-    "rounded-xl border border-border/80 bg-card shadow-xs overflow-hidden flex flex-col flex-1 min-h-0",
+    "rounded-xl border border-border bg-card overflow-hidden flex flex-col flex-1 min-h-0",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -71,7 +71,7 @@ export const crmLayout = {
   /** Canonical PageShell base class */
   pageShell: "mx-auto w-full flex flex-col gap-4 sm:gap-5 px-4 sm:px-6 pt-4 sm:pt-5 pb-24 md:pb-6 relative",
   /** Canonical data table card container */
-  tableContainer: "bg-card border border-border/80 rounded-xl shadow-xs overflow-hidden flex flex-col flex-1 min-h-0",
+  tableContainer: "bg-card border border-border rounded-xl overflow-hidden flex flex-col flex-1 min-h-0",
   /** Page header flex container */
   header: "flex flex-col justify-between gap-3 sm:flex-row sm:items-center",
   /** Action group flex container */
@@ -85,24 +85,24 @@ export const crmLayout = {
 // ---------------------------------------------------------------------------
 export const crmControl = {
   /** h-7 — inline table actions */
-  xs: "h-7 rounded-md border border-input bg-background px-2 text-xs font-medium shadow-xs transition-colors",
+  xs: "h-7 rounded-md border border-input bg-background px-2 text-xs font-medium transition-colors",
   /** h-8 — toolbar buttons, header secondary actions */
-  sm: "h-8 rounded-md border border-input bg-background px-3 text-xs font-medium shadow-xs transition-colors",
+  sm: "h-8 rounded-md border border-input bg-background px-3 text-xs font-medium transition-colors",
   /** h-9 — CRM standard: primary page CTAs, form submits */
-  base: "h-9 rounded-md border border-input bg-background px-3.5 text-xs font-medium shadow-xs transition-colors",
+  base: "h-9 rounded-md border border-input bg-background px-3.5 text-xs font-medium transition-colors",
   /** h-10 — onboarding / billing upgrade CTAs */
-  lg: "h-10 rounded-md border border-input bg-background px-4 text-sm font-medium shadow-xs transition-colors",
+  lg: "h-10 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors",
   /** Icon box — 36px */
   iconBox:
-    "flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground shadow-xs",
+    "flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground",
 } as const;
 
 // ---------------------------------------------------------------------------
 // State classes — reusable interactive state tokens
 // ---------------------------------------------------------------------------
 export const crmState = {
-  resting: "border-border bg-card shadow-xs",
-  hover: "hover:border-primary/40 hover:shadow-card-hover",
+  resting: "border-border bg-card",
+  hover: "hover:border-primary/40 hover:bg-muted/20",
   active: "active:bg-muted/80",
   focusVisible:
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",

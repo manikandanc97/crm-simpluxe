@@ -24,7 +24,6 @@ import PipelineCard from "./PipelineCard";
 import { PipelineToolbar } from "./PipelineToolbar";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { WonLostModal, WonLostSubmitData } from "./WonLostModal";
@@ -35,7 +34,12 @@ const DealDrawer = dynamic(
   { ssr: false }
 );
 
-const stages: PipelineLeadType["stage"][] = [DealStage.NEW, DealStage.PROPOSAL, DealStage.NEGOTIATION, DealStage.WON, DealStage.LOST];
+const stages: PipelineLeadType["stage"][] = [
+  DealStage.PROPOSAL,
+  DealStage.NEGOTIATION,
+  DealStage.WON,
+  DealStage.LOST,
+];
 
 interface PipelineBoardProps {
   items: PipelineLeadType[];
@@ -164,7 +168,7 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     // Capture the original stage reliably
-    const originalStage = originalStageRef.current || activeItem?.stage || active.data.current?.item?.stage || "New Lead";
+    const originalStage = originalStageRef.current || activeItem?.stage || active.data.current?.item?.stage || DealStage.PROPOSAL;
     setActiveItem(null);
     originalStageRef.current = null;
 
@@ -254,12 +258,6 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
     setConfirmMoveModal(prev => ({ ...prev, isOpen: false }));
   };
 
-  const handleAddStage = () => {
-    toast.info("Add Pipeline Stage", {
-      description: "Opening stage configuration panel...",
-    });
-  };
-
   const handleWonLostSubmit = (data: WonLostSubmitData) => {
     if (!wonLostModal.deal || !wonLostModal.type) return;
     
@@ -273,7 +271,7 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
       data: {
         stage,
         ...(stage === DealStage.WON 
-            ? { wonReason: data.reason, wonDate: data.wonDate, actualRevenue: data.actualRevenue, notes: data.notes } 
+            ? { wonReason: data.reason, wonDate: data.wonDate, projectWorkType: data.projectWorkType, actualRevenue: data.actualRevenue, notes: data.notes } 
             : { lostReason: data.reason, competitor: data.competitor, notes: data.notes })
       }
     }, {
@@ -326,7 +324,7 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex-1 min-h-0 flex gap-3.5 overflow-x-auto overflow-y-hidden pb-2 kanban-board-scroll items-stretch">
+        <div className="flex-1 min-h-0 flex lg:grid lg:grid-cols-4 gap-3.5 overflow-x-auto lg:overflow-x-visible overflow-y-hidden pb-2 kanban-board-scroll items-stretch">
           {stages.map((stage) => {
             const stageItems = filteredItems.filter((item) => item.stage === stage);
 
@@ -340,23 +338,6 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
               />
             );
           })}
-          
-          {/* Add Stage Placeholder */}
-          <div 
-            onClick={handleAddStage}
-            className="min-w-[268px] max-w-[288px] h-full rounded-xl border-2 border-dashed border-border/60 bg-muted/10 flex flex-col items-center justify-center gap-4 text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all cursor-pointer group shadow-sm relative overflow-hidden shrink-0"
-          >
-             {/* Subtle Background Pattern/Glow */}
-             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-muted/20 pointer-events-none" />
-             
-             <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-sm flex items-center justify-center group-hover:scale-110 group-hover:-translate-y-1 group-hover:shadow-md transition-all duration-300 relative z-10">
-               <Plus className="w-6 h-6" />
-             </div>
-             <div className="flex flex-col items-center gap-1 z-10">
-                <span className="text-[13px] font-bold uppercase tracking-widest text-foreground group-hover:text-primary transition-colors">Add New Stage</span>
-                <span className="text-[11px] font-medium text-muted-foreground/70">Customize your pipeline</span>
-             </div>
-          </div>
         </div>
 
         <DragOverlay dropAnimation={{

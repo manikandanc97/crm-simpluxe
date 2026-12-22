@@ -71,8 +71,8 @@ export const CRMToolbar = ({
     <div
       ref={toolbarRef}
       className={cn(
-        "crm-toolbar animate-in fade-in slide-in-from-bottom-1 duration-150",
-        sticky && "sticky top-0 z-30 bg-card/95 backdrop-blur-md shadow-xs",
+        "crm-toolbar",
+        sticky && "sticky top-0 z-30 bg-card",
         className
       )}
     >
@@ -96,7 +96,7 @@ export const CRMToolbar = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer size-6 inline-flex items-center justify-center"
                 aria-label="Clear search"
               >
                 <AppIcon icon={X} name="close" size={13} />

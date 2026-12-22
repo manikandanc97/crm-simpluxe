@@ -44,7 +44,7 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
     isDragging
   } = useSortable({ id: item.id, data: { type: 'Card', item } });
   
-  const { formatCurrency, CurrencyIcon } = useCurrency();
+  const { formatCurrency } = useCurrency();
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -56,7 +56,7 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       <div 
         ref={setNodeRef}
         style={style}
-        className="bg-muted/50 rounded-xl border-2 border-dashed border-border h-[100px] w-full"
+        className="bg-muted/50 rounded-lg border border-dashed border-border h-[96px] w-full"
       />
     );
   }
@@ -66,10 +66,10 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group relative flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground shadow-card transition-all duration-200 cursor-pointer",
-        isDragging && "opacity-50 ring-2 ring-primary ring-offset-2 scale-95",
-        isOverlay && "opacity-100 ring-2 ring-primary scale-105 shadow-xl rotate-2 cursor-grabbing",
-        !isDragging && !isOverlay && "hover:shadow-card-hover hover:border-primary/50"
+        "group relative flex flex-col gap-1.5 rounded-lg border border-border bg-card p-2.5 text-card-foreground shadow-xs transition-colors cursor-pointer",
+        isDragging && "opacity-50 ring-2 ring-primary ring-offset-2",
+        isOverlay && "opacity-100 ring-2 ring-primary shadow-md cursor-grabbing",
+        !isDragging && !isOverlay && "hover:border-primary/40 hover:bg-card"
       )}
       {...attributes}
       {...listeners}
@@ -80,21 +80,21 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
           <StatusBadge
             status={item.priority || "Low"}
             variant={getPriorityVariant(item.priority)}
-            className="text-[9px] px-1.5 py-0 h-4 shrink-0"
+            className="text-[10px] px-1.5 py-0 h-4 shrink-0"
           />
           {item.isStuck && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div
-                    className="w-4 h-4 rounded-full bg-destructive text-white flex items-center justify-center shrink-0 shadow-xs"
+                    className="w-4 h-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shrink-0"
                     aria-label="Overdue deal: no activity for 10 days"
                   >
                     <Clock className="w-2.5 h-2.5" />
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-[10px] font-bold">STUCK: No activity for 10 days</p>
+                  <p className="text-[10px] font-semibold">STUCK: No activity for 10 days</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -103,7 +103,7 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
         
         <CRMActionMenu
           triggerOrientation="horizontal"
-          triggerClassName="h-7 w-7 p-0 -mr-1"
+          triggerClassName="h-6 w-6 p-0 -mr-1"
           items={[
             {
               label: "Edit / Quick Note",
@@ -115,10 +115,10 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       </div>
 
       {/* Title & Company */}
-      <div className="flex flex-col gap-0.5 mt-0.5">
+      <div className="flex flex-col gap-0.5">
         <h3
           onClick={(e) => { e.stopPropagation(); onSelect?.(); }}
-          className="font-bold text-foreground group-hover:text-primary transition-colors text-sm truncate cursor-pointer"
+          className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm truncate cursor-pointer"
         >
           {item.name}
         </h3>
@@ -128,23 +128,15 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       </div>
 
       {/* Metrics */}
-      <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-border/50">
-        <div className="flex items-center gap-1 text-sm font-bold text-foreground">
-          <span className="text-success"><CurrencyIcon className="w-3.5 h-3.5" /></span>
-          {item.valueAmount ? formatCurrency(item.valueAmount) : formatCurrency(Number(String(item.value || "0").replace(/[^0-9.-]+/g,"")))}
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-            <div 
-              style={{ width: `${item.probability}%` }}
-              className={cn(
-                "h-full rounded-full transition-all duration-500 ease-out",
-                item.probability > 70 ? 'bg-success' : item.probability > 30 ? 'bg-primary' : 'bg-muted-foreground'
-              )}
-            />
-          </div>
-          <span className="text-[10px] font-bold text-muted-foreground">{item.probability}%</span>
-        </div>
+      <div className="flex items-center justify-between pt-1.5 border-t border-border/60">
+        <span className="text-sm font-semibold text-foreground tabular-nums">
+          {item.valueAmount
+            ? formatCurrency(item.valueAmount)
+            : formatCurrency(Number(String(item.value || "0").replace(/[^0-9.-]+/g, "")))}
+        </span>
+        <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+          {item.probability}%
+        </span>
       </div>
     </div>
   );

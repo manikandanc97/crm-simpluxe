@@ -663,7 +663,7 @@ export async function requireAuthContext(request: NextRequest): Promise<AuthCont
   if (!dbUser) {
     throw new ApiError(
       403,
-      "This account is not authorized to access simpluxeCRM.",
+      "This account is not authorized to access Simpluxe CRM.",
       "UNAUTHORIZED_ACCOUNT"
     );
   }

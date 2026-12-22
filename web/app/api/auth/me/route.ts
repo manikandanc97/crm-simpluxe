@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     if (!dbUser) {
       throw new ApiError(
         403,
-        "This account is not authorized to access simpluxeCRM.",
+        "This account is not authorized to access Simpluxe CRM.",
         "UNAUTHORIZED_ACCOUNT"
       );
     }
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
             status: dbUser.status,
             mustResetPassword: Boolean(dbUser.mustResetPassword),
             tenantId: null,
-            companyName: "simpluxeCRM Platform",
+            companyName: "Simpluxe CRM Platform",
             role: "SUPER_ADMIN",
             isSuperAdmin: true,
             canManageDemoAccount: true,

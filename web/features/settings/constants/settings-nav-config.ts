@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   ShieldAlert,
+  SlidersHorizontal,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -57,7 +58,7 @@ export const SETTINGS_NAVIGATION: SettingsCategory[] = [
     items: [
       {
         id: "general",
-        label: "General",
+        label: "Business Settings",
         icon: Building2,
         description: "Manage workspace details, company branding, and timezone.",
         aliases: ["workspace"],
@@ -66,6 +67,19 @@ export const SETTINGS_NAVIGATION: SettingsCategory[] = [
           const r = normalizeRole(role);
           if (r === CRM_ROLES.SUPER_ADMIN || r === CRM_ROLES.ADMIN) return true;
           return permissions.includes(PERMISSIONS.SETTINGS_MANAGE) || permissions.includes("settings.general");
+        },
+      },
+      {
+        id: "crm",
+        label: "CRM Settings",
+        icon: SlidersHorizontal,
+        description: "Manage CRM fields, stages, workflows, documents, and business rules.",
+        aliases: ["crm-settings"],
+        isAuthorized: ({ role, permissions, isSuperAdmin }) => {
+          if (isSuperAdmin) return true;
+          const r = normalizeRole(role);
+          if (r === CRM_ROLES.SUPER_ADMIN || r === CRM_ROLES.ADMIN) return true;
+          return permissions.includes(PERMISSIONS.SETTINGS_MANAGE);
         },
       },
     ],

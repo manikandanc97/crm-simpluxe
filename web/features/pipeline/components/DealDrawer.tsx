@@ -33,24 +33,19 @@ interface DealDrawerProps {
 }
 
 const stageToProbability: Record<string, number> = {
-  [DealStage.NEW]: 10,
-  [DealStage.QUALIFIED]: 30,
-  [DealStage.PROPOSAL]: 60,
-  [DealStage.NEGOTIATION]: 80,
+  [DealStage.PROPOSAL]: 50,
+  [DealStage.NEGOTIATION]: 75,
   [DealStage.WON]: 100,
   [DealStage.LOST]: 0,
 };
 
-
 const getStageColor = (stage?: string) => {
   if (!stage) return "bg-muted text-muted-foreground border-border";
   switch (stage.toUpperCase()) {
-    case"NEW": return"bg-blue-500/10 text-blue-700 border-blue-500/25";
-    case"QUALIFIED": return"bg-purple-500/10 text-purple-700 border-purple-500/25";
-    case"PROPOSAL": return"bg-orange-500/10 text-orange-700 border-orange-500/25";
-    case"NEGOTIATION": return"bg-amber-500/10 text-amber-700 border-amber-500/25";
-    case"WON": return"bg-emerald-500/10 text-emerald-700 border-emerald-500/25";
-    case"LOST": return"bg-rose-500/10 text-rose-700 border-rose-500/25";
+    case "PROPOSAL": return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25";
+    case "NEGOTIATION": return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25";
+    case "WON": return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25";
+    case "LOST": return "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25";
     default: return "bg-muted text-muted-foreground border-border";
   }
 };
@@ -74,7 +69,7 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
   if (!item) return null;
 
   const currentData = { ...item, ...formData };
-  const currentStage = (currentData.stage || item.stage || DealStage.NEW) as string;
+  const currentStage = (currentData.stage || item.stage || DealStage.PROPOSAL) as string;
   const currentPriority = (currentData.priority || item.priority || "Low") as string;
   const stageDisplay = PIPELINE_STAGE_LABELS[currentStage] || currentStage;
 
@@ -200,12 +195,10 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
                       <SelectValue placeholder="Select stage" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={DealStage.NEW} className="text-xs">New Lead</SelectItem>
-                      <SelectItem value={DealStage.QUALIFIED} className="text-xs">Qualified</SelectItem>
-                      <SelectItem value={DealStage.PROPOSAL} className="text-xs">Proposal Sent</SelectItem>
-                      <SelectItem value={DealStage.NEGOTIATION} className="text-xs">Negotiation</SelectItem>
-                      <SelectItem value={DealStage.WON} className="text-xs">Won</SelectItem>
-                      <SelectItem value={DealStage.LOST} className="text-xs">Lost</SelectItem>
+                      <SelectItem value={DealStage.PROPOSAL} className="text-xs">{PIPELINE_STAGE_LABELS[DealStage.PROPOSAL]}</SelectItem>
+                      <SelectItem value={DealStage.NEGOTIATION} className="text-xs">{PIPELINE_STAGE_LABELS[DealStage.NEGOTIATION]}</SelectItem>
+                      <SelectItem value={DealStage.WON} className="text-xs">{PIPELINE_STAGE_LABELS[DealStage.WON]}</SelectItem>
+                      <SelectItem value={DealStage.LOST} className="text-xs">{PIPELINE_STAGE_LABELS[DealStage.LOST]}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

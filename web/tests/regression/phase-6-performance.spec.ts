@@ -8,7 +8,7 @@ test.describe("Phase 6: Frontend Rendering, Network & Runtime Performance Regres
     resetSpreadsheetLoadersForTest();
   });
 
-  test("brand logo renders inline crm.simpluxe mark without legacy image asset requests", async ({
+  test("brand logo renders inline Simpluxe CRM mark without legacy image asset requests", async ({
     page,
   }) => {
     const legacyLogoRequests: string[] = [];
@@ -20,8 +20,8 @@ test.describe("Phase 6: Frontend Rendering, Network & Runtime Performance Regres
 
     await page.goto("/login", { waitUntil: "domcontentloaded" });
     const brandMark = page
-      .locator('[role="img"][aria-label="crm.simpluxe"]')
-      .or(page.getByText("crm.simpluxe", { exact: true }))
+      .locator('[role="img"][aria-label="Simpluxe CRM"]')
+      .or(page.getByText("Simpluxe CRM", { exact: true }))
       .first();
     await expect(brandMark).toBeVisible();
 

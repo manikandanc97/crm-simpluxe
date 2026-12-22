@@ -11,9 +11,9 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "simpluxeCRM",
+  title: "Simpluxe CRM",
   description:
-    "simpluxeCRM dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
+    "Simpluxe CRM dashboard for sales, customers, pipeline, quotations, tasks, and reports.",
 };
 
 export default function RootLayout({

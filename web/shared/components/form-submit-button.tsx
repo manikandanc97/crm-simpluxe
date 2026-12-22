@@ -4,7 +4,6 @@ import { Button, ButtonProps } from '@/shared/ui/button';
 import { Loader2, type LucideIcon } from 'lucide-react';
 import { AppIcon } from '@/shared/components/icons/icon-registry';
 import { cn } from '@/shared/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export interface FormSubmitButtonProps extends ButtonProps {
   isDirty: boolean;
@@ -44,34 +43,19 @@ export const FormSubmitButton = React.forwardRef<HTMLButtonElement, FormSubmitBu
         type="submit"
         disabled={disabled}
         className={cn(
-          "min-w-32 relative overflow-hidden transition-all duration-150", 
+          "min-w-32",
           disabled ? "opacity-50 cursor-not-allowed" : "",
           className
         )}
         {...props}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {isPending ? (
-            <motion.span
-              key="pending"
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center justify-center gap-1.5"
-            >
+        {isPending ? (
+            <span className="inline-flex items-center justify-center gap-1.5" role="status" aria-live="polite">
               <Loader2 className="h-4 w-4 animate-spin shrink-0" />
               <span>{loadingText}</span>
-            </motion.span>
+            </span>
           ) : (
-            <motion.span
-              key="idle"
-              initial={{ opacity: 0, y: -3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 3 }}
-              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center justify-center gap-1.5"
-            >
+            <span className="inline-flex items-center justify-center gap-1.5">
               {!hideIcon && (
                 <AppIcon
                   name={resolvedIcon}
@@ -82,9 +66,8 @@ export const FormSubmitButton = React.forwardRef<HTMLButtonElement, FormSubmitBu
                 />
               )}
               <span>{children}</span>
-            </motion.span>
+            </span>
           )}
-        </AnimatePresence>
       </Button>
     );
   }

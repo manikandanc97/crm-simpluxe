@@ -2,6 +2,7 @@ import { DealStage, Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { parsePagination } from "@/lib/server/crm/formatters";
+import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
 import { decryptField } from "@/lib/server/encryption";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -127,6 +128,19 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      const validStages: DealStage[] = [
+        DealStage.PROPOSAL,
+        DealStage.NEGOTIATION,
+        DealStage.WON,
+        DealStage.LOST,
+      ];
+      if (body.stage && !validStages.includes(body.stage)) {
+        throw new ApiError(
+          400,
+          "Invalid deal stage. Allowed stages: PROPOSAL, NEGOTIATION, WON, LOST."
+        );
+      }
+
       const created = await tx.deal.create({
         data: {
           tenantId: ctx.tenantId,
@@ -134,7 +148,7 @@ export async function POST(request: NextRequest) {
           companyId: body.companyId ?? null,
           customerId: body.customerId ?? null,
           value: body.value ?? 0,
-          stage: body.stage || DealStage.NEW,
+          stage: body.stage || DealStage.PROPOSAL,
           probability: body.probability ?? 0,
           expectedCloseDate: body.expectedCloseDate
             ? new Date(body.expectedCloseDate)
@@ -156,6 +170,21 @@ export async function POST(request: NextRequest) {
           dealId: created.id,
         },
       });
+
+      if (created.stage === DealStage.WON) {
+        await ensureProjectForWonDeal(tx, {
+          tenantId: ctx.tenantId,
+          dealId: created.id,
+          userId: ctx.user.id,
+          companyId: created.companyId,
+          customerId: created.customerId,
+          ownerId: created.ownerId,
+          name: created.name,
+          description: created.description,
+          contractValue: created.value,
+          sourcePath: "DEAL_CREATE_WON",
+        });
+      }
 
       return created;
     });

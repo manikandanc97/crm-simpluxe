@@ -197,10 +197,10 @@ function EmptyStateButton({
   const variant = act.variant || (isPrimary ? "default" : "outline");
 
   const sizeClass = isSmall
-    ? "h-7.5 px-3 text-xs rounded-lg min-w-[90px]"
+    ? "h-7 px-3 text-xs rounded-md min-w-24"
     : isLarge
-    ? "h-10 px-6 text-sm rounded-xl min-w-[130px]"
-    : "h-8.5 px-4 text-xs font-semibold rounded-xl min-w-[110px]";
+    ? "h-10 px-4 text-sm rounded-md min-w-32"
+    : "h-9 px-3.5 text-xs font-semibold rounded-md min-w-28";
 
   const btnContent = (
     <>
@@ -225,10 +225,10 @@ function EmptyStateButton({
         variant={variant}
         disabled={act.disabled}
         className={cn(
-          "font-semibold transition-colors duration-150",
+          "font-semibold",
           isPrimary
-            ? "shadow-xs hover:shadow-sm bg-primary hover:bg-primary/90 text-primary-foreground"
-            : "hover:bg-muted/80 border-border/80 text-foreground",
+            ? "bg-primary hover:bg-primary/90 text-primary-foreground"
+            : "hover:bg-muted/80 border-border text-foreground",
           sizeClass,
           act.className
         )}
@@ -245,10 +245,10 @@ function EmptyStateButton({
       variant={variant}
       disabled={act.disabled}
       className={cn(
-        "font-semibold transition-colors duration-150",
+        "font-semibold",
         isPrimary
-          ? "shadow-xs hover:shadow-sm bg-primary hover:bg-primary/90 text-primary-foreground"
-          : "hover:bg-muted/80 border-border/80 text-foreground",
+          ? "bg-primary hover:bg-primary/90 text-primary-foreground"
+          : "hover:bg-muted/80 border-border text-foreground",
         sizeClass,
         act.className
       )}

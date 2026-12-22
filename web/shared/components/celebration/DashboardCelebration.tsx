@@ -205,7 +205,7 @@ export function DashboardCelebration() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground font-normal mt-0.5 truncate">
-                  Welcome to simpluxeCRM. Your CRM workspace is ready.
+                  Welcome to Simpluxe CRM. Your CRM workspace is ready.
                 </p>
               </div>
             </div>

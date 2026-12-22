@@ -21,6 +21,7 @@ export interface CreateInvoicePayload {
   customerId?: string;
   companyId?: string;
   dealId?: string;
+  projectId?: string;
   quotationId?: string;
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -88,6 +89,7 @@ export async function fetchInvoices(params?: {
   customerId?: string;
   companyId?: string;
   dealId?: string;
+  projectId?: string;
   dateFrom?: string;
   dateTo?: string;
 }): Promise<InvoicesListResponse> {
@@ -99,6 +101,7 @@ export async function fetchInvoices(params?: {
   if (params?.customerId) query.set("customerId", params.customerId);
   if (params?.companyId) query.set("companyId", params.companyId);
   if (params?.dealId) query.set("dealId", params.dealId);
+  if (params?.projectId) query.set("projectId", params.projectId);
   if (params?.dateFrom) query.set("dateFrom", params.dateFrom);
   if (params?.dateTo) query.set("dateTo", params.dateTo);
 

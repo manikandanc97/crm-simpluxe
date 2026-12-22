@@ -8,7 +8,6 @@ import {
   Download,
   Trash2,
   RotateCcw,
-  Settings,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -50,11 +49,6 @@ const RecordPaymentModal = dynamic(
   { ssr: false }
 );
 
-const InvoiceContextualSettings = dynamic(
-  () => import("@/features/invoices/components/InvoiceContextualSettings").then((mod) => mod.InvoiceContextualSettings),
-  { ssr: false }
-);
-
 export default function InvoicesPage() {
   const { formatCurrency } = useCurrency();
 
@@ -72,11 +66,7 @@ export default function InvoicesPage() {
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
   // URL state hook
-  const {
-    isCustomizeOpen,
-    setIsCustomizeOpen,
-    customizeDefaultSection,
-  } = useInvoicesUrlState({
+  useInvoicesUrlState({
     setIsCreateModalOpen,
   });
 
@@ -176,14 +166,6 @@ export default function InvoicesPage() {
         title="Invoices"
         description="Manage billing, tax breakdowns, track payments, and download PDF receipts."
         icon={Receipt}
-        secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => setIsCustomizeOpen(true),
-            variant: "outline",
-          },
-        ]}
         primaryAction={{
           label: "Create Invoice",
           icon: Plus,
@@ -370,11 +352,6 @@ export default function InvoicesPage() {
         isDeleting={bulkDeleting}
       />
 
-      <InvoiceContextualSettings
-        open={isCustomizeOpen}
-        onOpenChange={setIsCustomizeOpen}
-        defaultSection={customizeDefaultSection || "numbering"}
-      />
     </CRMPageContainer>
   );
 }

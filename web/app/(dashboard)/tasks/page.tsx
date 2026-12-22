@@ -7,7 +7,6 @@ import {
   Download,
   Trash2,
   RotateCcw,
-  Settings,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/shared/ui/button";
@@ -55,15 +54,6 @@ const TaskDetailsModal = dynamic(
   { ssr: false }
 );
 
-// Lazy-loaded: TaskContextualSettings (~66 KB) is only needed when "Customize" is opened
-const TaskContextualSettings = dynamic(
-  () =>
-    import("@/features/tasks/components/TaskContextualSettings").then(
-      (m) => ({ default: m.TaskContextualSettings })
-    ),
-  { ssr: false }
-);
-
 export default function TasksPage() {
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -80,11 +70,7 @@ export default function TasksPage() {
   const [density, setDensity] = useState<"compact" | "default" | "comfortable">("default");
 
   // URL state synchronization
-  const {
-    isCustomizeOpen,
-    setIsCustomizeOpen,
-    customizeDefaultSection,
-  } = useTasksUrlState({
+  useTasksUrlState({
     setIsAddModalOpen,
   });
 
@@ -219,14 +205,6 @@ export default function TasksPage() {
         title="Tasks"
         description="Organize your workflow, track productivity, and collaborate with your team."
         icon={CheckSquare}
-        secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => setIsCustomizeOpen(true),
-            variant: "outline",
-          },
-        ]}
         primaryAction={{
           label: "Create Task",
           icon: Plus,
@@ -442,11 +420,6 @@ export default function TasksPage() {
         />
       </FormModal>
 
-      <TaskContextualSettings
-        open={isCustomizeOpen}
-        onOpenChange={setIsCustomizeOpen}
-        defaultSection={customizeDefaultSection || "types"}
-      />
     </CRMPageContainer>
   );
 }

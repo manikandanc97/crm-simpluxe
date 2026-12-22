@@ -4,9 +4,10 @@ import React, { useState, useCallback } from "react";
 import {
   Users,
   UserPlus,
+  Building2,
+  Plus,
   RotateCcw,
   Download,
-  Settings,
   Upload,
   Trash2,
 } from "lucide-react";
@@ -38,15 +39,13 @@ import {
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { FormSkeleton } from "@/shared/components/skeletons";
 import { useContactSettings } from "@/features/contacts/hooks/use-contact-settings";
-import {
-  useContactsUrlState,
-  type ContactTypeFilter,
-} from "@/features/contacts/hooks/use-contacts-url-state";
+import { useContactsUrlState } from "@/features/contacts/hooks/use-contacts-url-state";
 import {
   useContactsData,
   type ContactItem,
 } from "@/features/contacts/hooks/use-contacts-data";
 import { ContactsDataTable } from "@/features/contacts/components/ContactsDataTable";
+import { ContactsCompaniesPanel } from "@/features/contacts/components/ContactsCompaniesPanel";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 const BulkImportModal = dynamic(
@@ -65,20 +64,10 @@ const ContactForm = dynamic(
   { loading: () => <FormSkeleton /> }
 );
 
-const LeadContextualSettings = dynamic(
-  () => import("@/features/leads/components/LeadContextualSettings").then((mod) => mod.LeadContextualSettings),
-  { ssr: false }
-);
-
-const ContactContextualSettings = dynamic(
-  () => import("@/features/contacts/components/ContactContextualSettings").then((mod) => mod.ContactContextualSettings),
-  { ssr: false }
-);
-
 export default function ContactsPage() {
   const { currency } = useCurrency();
   const { settings: contactSettings } = useContactSettings();
-  const { typeFilter, setTypeFilter, customizeParam, newParam } = useContactsUrlState();
+  const { typeFilter, newParam } = useContactsUrlState();
 
   // Local Filter & Pagination State
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -96,9 +85,11 @@ export default function ContactsPage() {
     () => (typeFilter === "customer" ? "customer" : "lead")
   );
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] = useState(false);
-  const [isCustomizeOpen, setIsCustomizeOpen] = useState(() => Boolean(customizeParam));
-  const customizeDefaultSection = customizeParam && customizeParam !== "true" ? customizeParam : undefined;
   const [selectedContact, setSelectedContact] = useState<ContactItem | null>(null);
+  const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(() =>
+    Boolean(newParam && typeFilter === "companies")
+  );
+  const isCompaniesView = typeFilter === "companies";
 
   // Deletion State
   const [contactToDelete, setContactToDelete] = useState<ContactItem | null>(null);
@@ -130,14 +121,6 @@ export default function ContactsPage() {
     rowsPerPage,
   });
 
-  const handleTypeChange = useCallback(
-    (newType: ContactTypeFilter) => {
-      setTypeFilter(newType);
-      setCurrentPage(1);
-    },
-    [setTypeFilter]
-  );
-
   const handleStatusChange = useCallback((newStatus: string) => {
     setStatusFilter(newStatus);
     setCurrentPage(1);
@@ -153,14 +136,13 @@ export default function ContactsPage() {
   }, []);
 
   const hasActiveFilters =
-    typeFilter !== "ALL" || statusFilter !== "ALL" || search.trim().length > 0;
+    statusFilter !== "ALL" || search.trim().length > 0;
 
   const handleClearFilters = useCallback(() => {
-    setTypeFilter("ALL");
     setStatusFilter("ALL");
     setSearch("");
     setCurrentPage(1);
-  }, [setTypeFilter]);
+  }, []);
 
   // Row Selection Handlers
   const handleToggleSelectAll = useCallback(
@@ -296,30 +278,50 @@ export default function ContactsPage() {
       {/* 1. Page Header */}
       <CRMPageHeader
         title="Contacts"
-        description="Manage leads and customers in one unified view."
-        icon={Users}
-        secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => setIsCustomizeOpen(true),
-          },
-          {
-            label: "Bulk Upload",
-            icon: Upload,
-            onClick: () => setIsBulkImportModalOpen(true),
-          },
-        ]}
+        description={
+          isCompaniesView
+            ? "Manage B2B accounts, track pipeline value, and view customer health at the company level."
+            : "Manage leads, customers, and companies in one unified view."
+        }
+        icon={isCompaniesView ? Building2 : Users}
+        secondaryActions={
+          isCompaniesView
+            ? undefined
+            : [
+                {
+                  label: "Bulk Upload",
+                  icon: Upload,
+                  onClick: () => setIsBulkImportModalOpen(true),
+                },
+              ]
+        }
       >
-        <Button
-          onClick={handleOpenAddContact}
-          className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
-        >
-          <UserPlus className="w-3.5 h-3.5 shrink-0" />
-          <span>Add Contact</span>
-        </Button>
+        {isCompaniesView ? (
+          <Button
+            onClick={() => setIsCompanyModalOpen(true)}
+            className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span>Create Company</span>
+          </Button>
+        ) : (
+          <Button
+            onClick={handleOpenAddContact}
+            className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5 shrink-0" />
+            <span>Add Contact</span>
+          </Button>
+        )}
       </CRMPageHeader>
 
+      {isCompaniesView ? (
+        <ContactsCompaniesPanel
+          isAddModalOpen={isCompanyModalOpen}
+          onAddModalOpenChange={setIsCompanyModalOpen}
+        />
+      ) : (
+        <>
       {/* 2. Main Data Card with Toolbar & Table */}
       <CRMTableCard>
         <CRMToolbar
@@ -339,26 +341,7 @@ export default function ContactsPage() {
             </Button>
           }
           filters={
-            <div className="flex items-center gap-2">
-              {/* Type Filter */}
-              <Select
-                value={typeFilter}
-                onValueChange={(val) => handleTypeChange(val as ContactTypeFilter)}
-              >
-                <SelectTrigger
-                  aria-label="Filter by contact type"
-                  className="h-9 w-[130px] text-xs font-semibold bg-background"
-                >
-                  <SelectValue placeholder="All Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Types</SelectItem>
-                  <SelectItem value="lead">Leads</SelectItem>
-                  <SelectItem value="customer">Customers</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
-
+            <div className="flex flex-wrap items-center gap-2">
               {/* Status Filter */}
               <Select
                 value={statusFilter}
@@ -372,12 +355,11 @@ export default function ContactsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="won">Won / Converted</SelectItem>
                   <SelectItem value="proposal">Proposal</SelectItem>
-                  <SelectItem value="contacted">Negotiation</SelectItem>
-                  <SelectItem value="new">New Lead</SelectItem>
+                  <SelectItem value="negotiation">Negotiation</SelectItem>
+                  <SelectItem value="won">Won / Converted</SelectItem>
                   <SelectItem value="lost">Lost / Inactive</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -546,21 +528,9 @@ export default function ContactsPage() {
           }}
         />
       )}
-
-      {/* 10. Settings Drawer */}
-      {typeFilter === "lead" ? (
-        <LeadContextualSettings
-          open={isCustomizeOpen}
-          onOpenChange={setIsCustomizeOpen}
-          defaultSection={customizeDefaultSection || "sources"}
-        />
-      ) : (
-        <ContactContextualSettings
-          open={isCustomizeOpen}
-          onOpenChange={setIsCustomizeOpen}
-          defaultSection={customizeDefaultSection || "fields"}
-        />
+        </>
       )}
+
     </CRMPageContainer>
   );
 }

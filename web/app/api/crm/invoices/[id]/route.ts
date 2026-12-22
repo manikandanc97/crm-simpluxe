@@ -1,7 +1,16 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
+import {
+  assertPermission,
+  INVOICE_ACTIONS,
+  INVOICE_MODULE,
+} from "@/lib/server/auth/permissions";
 import { toNumber } from "@/lib/server/crm/formatters";
+import {
+  assertProjectNotClosedForFinancialMutation,
+  resolveAndValidateProjectLink,
+} from "@/lib/server/crm/projects";
 import { calculateInvoiceTotals } from "@/lib/server/finance/invoice-calculation";
 import {
   assertRelatedRecordsBelongToTenant,
@@ -56,11 +65,13 @@ export async function PATCH(
 ) {
   try {
     const ctx = await requireAuthContext(request);
+    assertPermission(ctx, INVOICE_MODULE, INVOICE_ACTIONS.UPDATE);
     const { id } = await context.params;
     const body = (await request.json().catch(() => ({}))) as {
       customerId?: string;
       companyId?: string;
       dealId?: string;
+      projectId?: string | null;
       quotationId?: string;
       invoiceDate?: string;
       dueDate?: string;
@@ -95,23 +106,32 @@ export async function PATCH(
         );
       }
 
-      const existing = await prisma.invoice.findFirst({
-        where: { id, tenantId: ctx.tenantId },
-        select: { id: true },
-      });
-      if (!existing) {
-        throw new ApiError(404, "Invoice not found.");
-      }
+      const updated = await prisma.$transaction(async (tx) => {
+        const existing = await tx.invoice.findFirst({
+          where: { id, tenantId: ctx.tenantId },
+          select: { id: true, projectId: true },
+        });
+        if (!existing) {
+          throw new ApiError(404, "Invoice not found.");
+        }
 
-      const updated = await prisma.invoice.update({
-        where: { id, tenantId: ctx.tenantId },
-        data: {
-          status: upper,
-          ...(upper === "SENT" ? { sentAt: new Date() } : {}),
-          ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
-          ...(upper === "PAID" ? { paidAt: new Date() } : {}),
-          ...(upper === "CANCELLED" ? { cancelledAt: new Date() } : {}),
-        },
+        await assertProjectNotClosedForFinancialMutation(
+          tx,
+          ctx.tenantId,
+          existing.projectId,
+          "change invoice status"
+        );
+
+        return tx.invoice.update({
+          where: { id, tenantId: ctx.tenantId },
+          data: {
+            status: upper,
+            ...(upper === "SENT" ? { sentAt: new Date() } : {}),
+            ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
+            ...(upper === "PAID" ? { paidAt: new Date() } : {}),
+            ...(upper === "CANCELLED" ? { cancelledAt: new Date() } : {}),
+          },
+        });
       });
 
       return NextResponse.json({
@@ -135,13 +155,63 @@ export async function PATCH(
         );
       }
 
+      await assertProjectNotClosedForFinancialMutation(
+        tx,
+        ctx.tenantId,
+        existing.projectId,
+        "modify an invoice"
+      );
+
       await assertRelatedRecordsBelongToTenant(tx, ctx.tenantId, {
         customerId: body.customerId,
         companyId: body.companyId,
         dealId: body.dealId,
+        projectId: body.projectId,
         quotationId: body.quotationId,
         productIds: body.items?.map((item) => item.productId),
       });
+
+      const nextCustomerId =
+        body.customerId !== undefined ? body.customerId || null : existing.customerId;
+      const nextCompanyId =
+        body.companyId !== undefined ? body.companyId || null : existing.companyId;
+      const nextDealId =
+        body.dealId !== undefined ? body.dealId || null : existing.dealId;
+
+      const shouldResolveProjectLink =
+        body.projectId !== undefined ||
+        body.dealId !== undefined ||
+        body.customerId !== undefined ||
+        body.companyId !== undefined;
+
+      const projectLink = shouldResolveProjectLink
+        ? await resolveAndValidateProjectLink(tx, ctx.tenantId, {
+            projectId:
+              body.projectId === undefined
+                ? existing.projectId === null && body.dealId !== undefined
+                  ? undefined
+                  : existing.projectId
+                : body.projectId || null,
+            dealId: nextDealId,
+            customerId: nextCustomerId,
+            companyId: nextCompanyId,
+            autoLinkFromDeal:
+              body.projectId === undefined && body.dealId !== undefined,
+          })
+        : {
+            projectId: existing.projectId,
+            dealId: existing.dealId,
+            autoLinked: false,
+          };
+
+      if (projectLink.projectId && projectLink.projectId !== existing.projectId) {
+        await assertProjectNotClosedForFinancialMutation(
+          tx,
+          ctx.tenantId,
+          projectLink.projectId,
+          "attach an invoice"
+        );
+      }
 
       let calcUpdate: Prisma.InvoiceUncheckedUpdateInput = {};
       if (body.items && body.items.length > 0) {
@@ -216,7 +286,12 @@ export async function PATCH(
           ...(body.companyId !== undefined
             ? { companyId: body.companyId || null }
             : {}),
-          ...(body.dealId !== undefined ? { dealId: body.dealId || null } : {}),
+          ...(body.dealId !== undefined || projectLink.dealId !== existing.dealId
+            ? { dealId: projectLink.dealId }
+            : {}),
+          ...(body.projectId !== undefined || projectLink.projectId !== existing.projectId
+            ? { projectId: projectLink.projectId }
+            : {}),
           ...(body.quotationId !== undefined
             ? { quotationId: body.quotationId || null }
             : {}),
@@ -270,6 +345,7 @@ export async function DELETE(
 ) {
   try {
     const ctx = await requireAuthContext(request);
+    assertPermission(ctx, INVOICE_MODULE, INVOICE_ACTIONS.DELETE);
     const { id } = await context.params;
 
     await prisma.$transaction(async (tx) => {
@@ -280,6 +356,14 @@ export async function DELETE(
       if (!invoice) {
         throw new ApiError(404, "Invoice not found.");
       }
+
+      await assertProjectNotClosedForFinancialMutation(
+        tx,
+        ctx.tenantId,
+        invoice.projectId,
+        "delete an invoice"
+      );
+
       if (invoice.payments.length > 0) {
         throw new ApiError(
           400,

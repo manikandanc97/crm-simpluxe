@@ -6,7 +6,7 @@ import {
   ToolbarSkeleton, 
   TableSkeleton 
 } from "@/shared/components/skeletons";
-import { Users, UserPlus, Settings, Upload } from "lucide-react";
+import { Users, UserPlus, Upload } from "lucide-react";
 
 export function LeadsSkeleton() {
   return (
@@ -16,13 +16,6 @@ export function LeadsSkeleton() {
         description="Manage leads and customers in one unified view."
         icon={Users}
         secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => {},
-            disabled: true,
-            variant: "outline",
-          },
           {
             label: "Bulk Upload",
             icon: Upload,

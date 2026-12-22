@@ -2,10 +2,19 @@ import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import {
+  assertPermission,
+  INVOICE_ACTIONS,
+  INVOICE_MODULE,
+} from "@/lib/server/auth/permissions";
+import {
   formatCurrency,
   parsePagination,
   toNumber,
 } from "@/lib/server/crm/formatters";
+import {
+  assertProjectNotClosedForFinancialMutation,
+  resolveAndValidateProjectLink,
+} from "@/lib/server/crm/projects";
 import { calculateInvoiceTotals } from "@/lib/server/finance/invoice-calculation";
 import {
   allocateInvoiceNumber,
@@ -13,6 +22,10 @@ import {
   checkIsInvoiceOverdue,
   INVOICE_LIST_SELECT,
 } from "@/lib/server/finance/invoice-helpers";
+import {
+  resolveInvoiceBalance,
+  startOfUtcDay,
+} from "@/lib/server/insights/metrics";
 import { handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -28,6 +41,7 @@ export async function GET(request: NextRequest) {
     const customerId = sp.get("customerId")?.trim();
     const companyId = sp.get("companyId")?.trim();
     const dealId = sp.get("dealId")?.trim();
+    const projectId = sp.get("projectId")?.trim();
     const dateFrom = sp.get("dateFrom")?.trim();
     const dateTo = sp.get("dateTo")?.trim();
 
@@ -37,6 +51,7 @@ export async function GET(request: NextRequest) {
       ...(customerId ? { customerId } : {}),
       ...(companyId ? { companyId } : {}),
       ...(dealId ? { dealId } : {}),
+      ...(projectId ? { projectId } : {}),
       ...(dateFrom || dateTo
         ? {
             invoiceDate: {
@@ -55,11 +70,10 @@ export async function GET(request: NextRequest) {
         : {}),
     };
 
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
+    const todayStart = startOfUtcDay(new Date());
 
     const currency = ctx.tenantUser.tenant.currency || "INR";
-    const [invoices, total, statsRows] = await Promise.all([
+    const [invoices, total, statsRows, collectedPayments] = await Promise.all([
       prisma.invoice.findMany({
         where,
         orderBy: { createdAt: "desc" },
@@ -72,7 +86,6 @@ export async function GET(request: NextRequest) {
         Array<{
           totalCount: number;
           sumTotalAmount: number;
-          sumAmount: number;
           sumPaidAmount: number;
           paidCount: number;
           overdueCount: number;
@@ -83,67 +96,92 @@ export async function GET(request: NextRequest) {
       >`
         SELECT
           COUNT(*)::int AS "totalCount",
-          COALESCE(SUM("totalAmount"), 0)::double precision AS "sumTotalAmount",
-          COALESCE(SUM("amount"), 0)::double precision AS "sumAmount",
-          COALESCE(SUM("paidAmount"), 0)::double precision AS "sumPaidAmount",
+          COALESCE(SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) FILTER (
+            WHERE "status" NOT IN ('CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+          ), 0)::double precision AS "sumTotalAmount",
+          COALESCE(SUM("paidAmount") FILTER (
+            WHERE "status" NOT IN ('CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+          ), 0)::double precision AS "sumPaidAmount",
           COUNT(*) FILTER (WHERE "status" = 'PAID')::int AS "paidCount",
           COUNT(*) FILTER (
-            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
               AND "dueDate" IS NOT NULL
               AND "dueDate" < ${todayStart}
               AND "balanceAmount" > 0
           )::int AS "overdueCount",
           COALESCE(SUM("balanceAmount") FILTER (
-            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
               AND "dueDate" IS NOT NULL
               AND "dueDate" < ${todayStart}
               AND "balanceAmount" > 0
           ), 0)::double precision AS "totalOverdue",
           COUNT(*) FILTER (
-            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
-              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart} OR "balanceAmount" <= 0)
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart})
+              AND "balanceAmount" > 0
           )::int AS "pendingCount",
           COALESCE(SUM("balanceAmount") FILTER (
-            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED')
-              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart} OR "balanceAmount" <= 0)
+            WHERE "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+              AND ("dueDate" IS NULL OR "dueDate" >= ${todayStart})
+              AND "balanceAmount" > 0
           ), 0)::double precision AS "totalPending"
         FROM "Invoice"
         WHERE "tenantId" = ${ctx.tenantId}
       `,
+      prisma.payment.aggregate({
+        where: { tenantId: ctx.tenantId, status: "SUCCESS" },
+        _sum: { amount: true },
+      }),
     ]);
 
     const statsRow = statsRows[0];
-    const totalInvoiced =
-      Number(statsRow?.sumTotalAmount || 0) || Number(statsRow?.sumAmount || 0);
+    const totalInvoiced = Number(statsRow?.sumTotalAmount || 0);
     const totalPaid = Number(statsRow?.sumPaidAmount || 0);
+    const collectedRevenue = toNumber(collectedPayments._sum.amount);
     const totalOverdue = Number(statsRow?.totalOverdue || 0);
     const totalPending = Number(statsRow?.totalPending || 0);
+    const totalOutstanding = Number((totalPending + totalOverdue).toFixed(2));
     const paidCount = Number(statsRow?.paidCount || 0);
     const overdueCount = Number(statsRow?.overdueCount || 0);
     const pendingCount = Number(statsRow?.pendingCount || 0);
+    const outstandingCount = pendingCount + overdueCount;
 
     const stats = {
       totalInvoiced,
       totalInvoicedFormatted: formatCurrency(totalInvoiced, currency),
       totalPaid,
       totalPaidFormatted: formatCurrency(totalPaid, currency),
+      collectedRevenue,
+      collectedRevenueFormatted: formatCurrency(collectedRevenue, currency),
       totalPending,
       totalPendingFormatted: formatCurrency(totalPending, currency),
       totalOverdue,
       totalOverdueFormatted: formatCurrency(totalOverdue, currency),
+      totalOutstanding,
+      totalOutstandingFormatted: formatCurrency(totalOutstanding, currency),
       paidCount,
       pendingCount,
       overdueCount,
+      outstandingCount,
       totalCount: Number(statsRow?.totalCount || 0),
     };
 
     const mappedInvoices = invoices.map((inv) => {
-      const tot = toNumber(inv.totalAmount || inv.amount);
+      const tot = toNumber(inv.totalAmount) || toNumber(inv.amount);
       const pd = toNumber(inv.paidAmount);
-      const bal = toNumber(inv.balanceAmount) || tot - pd;
+      const bal = resolveInvoiceBalance({
+        status: inv.status,
+        totalAmount: toNumber(inv.totalAmount),
+        amount: toNumber(inv.amount),
+        paidAmount: toNumber(inv.paidAmount),
+        balanceAmount:
+          inv.balanceAmount !== null && inv.balanceAmount !== undefined
+            ? toNumber(inv.balanceAmount)
+            : null,
+      });
       const isOverdue = checkIsInvoiceOverdue(inv.dueDate, bal, inv.status);
       const displayStatus =
-        isOverdue && inv.status !== "CANCELLED" && inv.status !== "VOID"
+        isOverdue && inv.status !== "CANCELLED" && inv.status !== "VOID" && inv.status !== "DRAFT"
           ? "OVERDUE"
           : inv.status;
       const curr = inv.currency || currency;
@@ -154,6 +192,7 @@ export async function GET(request: NextRequest) {
         customerId: inv.customerId,
         companyId: inv.companyId,
         dealId: inv.dealId,
+        projectId: inv.projectId,
         quotationId: inv.quotationId,
         invoiceNumber: inv.invoiceNumber || inv.id.slice(0, 8),
         invoiceDate: inv.invoiceDate.toISOString(),
@@ -204,10 +243,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
+    assertPermission(ctx, INVOICE_MODULE, INVOICE_ACTIONS.CREATE);
     const body = (await request.json().catch(() => ({}))) as {
       customerId?: string;
       companyId?: string;
       dealId?: string;
+      projectId?: string;
       quotationId?: string;
       invoiceNumber?: string;
       invoiceDate?: string;
@@ -267,9 +308,25 @@ export async function POST(request: NextRequest) {
         customerId,
         companyId,
         dealId: body.dealId,
+        projectId: body.projectId,
         quotationId: body.quotationId,
         productIds: body.items?.map((item) => item.productId),
       });
+
+      const projectLink = await resolveAndValidateProjectLink(tx, ctx.tenantId, {
+        projectId: body.projectId === undefined ? undefined : body.projectId || null,
+        dealId: body.dealId || null,
+        customerId,
+        companyId,
+        autoLinkFromDeal: true,
+      });
+
+      await assertProjectNotClosedForFinancialMutation(
+        tx,
+        ctx.tenantId,
+        projectLink.projectId,
+        "create an invoice"
+      );
 
       const custState =
         typeof body.customerBillingAddress?.state === "string"
@@ -338,7 +395,8 @@ export async function POST(request: NextRequest) {
           tenantId: ctx.tenantId,
           customerId,
           companyId,
-          dealId: body.dealId || null,
+          dealId: projectLink.dealId,
+          projectId: projectLink.projectId,
           quotationId: body.quotationId || null,
           invoiceNumber,
           invoiceDate: body.invoiceDate
@@ -410,11 +468,14 @@ export async function POST(request: NextRequest) {
           customerId: created.customerId,
           companyId: created.companyId,
           dealId: created.dealId,
+          projectId: created.projectId,
           metadata: {
             invoiceId: created.id,
             invoiceNumber,
             totalAmount: calc.totalAmount,
             status: created.status,
+            projectId: created.projectId,
+            autoLinkedProject: projectLink.autoLinked,
           },
         },
       });

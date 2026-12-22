@@ -2,6 +2,7 @@ import { EventVisibility, Prisma, TaskPriority, TaskStatus } from "@prisma/clien
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { formatRelativeDate } from "@/lib/server/crm/formatters";
+import { resolveAndValidateProjectLink } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -110,6 +111,7 @@ export async function PUT(
       relatedMeetingId?: string | null;
       relatedQuotationId?: string | null;
       relatedDealId?: string | null;
+      projectId?: string | null;
       tags?: string[];
       checklist?: Prisma.InputJsonValue;
       attachments?: Prisma.InputJsonValue;
@@ -152,6 +154,43 @@ export async function PUT(
       if (isCompleting) completedAtValue = new Date();
       else if (isReopening) completedAtValue = null;
 
+      const nextProjectInput =
+        body.projectId !== undefined
+          ? body.projectId || null
+          : existing.projectId;
+      const nextDealId =
+        body.relatedDealId !== undefined
+          ? body.relatedDealId || null
+          : existing.relatedDealId;
+      const nextCustomerId =
+        body.relatedCustomerId !== undefined
+          ? body.relatedCustomerId || null
+          : existing.relatedCustomerId;
+
+      const shouldResolveProjectLink =
+        body.projectId !== undefined ||
+        body.relatedDealId !== undefined ||
+        body.relatedCustomerId !== undefined;
+
+      const projectLink = shouldResolveProjectLink
+        ? await resolveAndValidateProjectLink(tx, ctx.tenantId, {
+            projectId:
+              body.projectId === undefined
+                ? existing.projectId === null && body.relatedDealId !== undefined
+                  ? undefined
+                  : nextProjectInput
+                : nextProjectInput,
+            dealId: nextDealId,
+            customerId: nextCustomerId,
+            autoLinkFromDeal:
+              body.projectId === undefined && body.relatedDealId !== undefined,
+          })
+        : {
+            projectId: existing.projectId,
+            dealId: existing.relatedDealId,
+            autoLinked: false,
+          };
+
       const updated = await tx.task.update({
         where: { id, tenantId: ctx.tenantId },
         data: {
@@ -189,8 +228,11 @@ export async function PUT(
           ...(body.relatedQuotationId !== undefined
             ? { relatedQuotationId: body.relatedQuotationId }
             : {}),
-          ...(body.relatedDealId !== undefined
-            ? { relatedDealId: body.relatedDealId }
+          ...(body.relatedDealId !== undefined || projectLink.dealId !== existing.relatedDealId
+            ? { relatedDealId: projectLink.dealId }
+            : {}),
+          ...(body.projectId !== undefined || projectLink.projectId !== existing.projectId
+            ? { projectId: projectLink.projectId }
             : {}),
           ...(body.tags !== undefined ? { tags: body.tags } : {}),
           ...(body.checklist !== undefined

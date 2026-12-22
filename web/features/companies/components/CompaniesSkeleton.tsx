@@ -1,5 +1,5 @@
 import React from "react";
-import { Building2, Plus, Settings } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 
 export function CompaniesSkeleton() {
@@ -8,15 +8,6 @@ export function CompaniesSkeleton() {
       title="Companies"
       description="Manage B2B accounts, track pipeline value, and view customer health at the company level."
       icon={Building2}
-      secondaryActions={[
-        {
-          label: "Customize",
-          icon: Settings,
-          onClick: () => {},
-          disabled: true,
-          variant: "outline",
-        },
-      ]}
       primaryAction={{
         label: "Create Company",
         icon: Plus,

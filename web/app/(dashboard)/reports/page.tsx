@@ -12,7 +12,6 @@ import {
   ChevronDown 
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { ReportsSkeleton } from "@/features/reports/components/ReportsSkeleton";
 import { useReports } from "@/shared/hooks/use-crm";
@@ -28,17 +27,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/shared/ui/dialog";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/components/auth-provider";
 
-const RevenueTargetSettings = dynamic(() => import("@/features/settings/components/RevenueTargetSettings"), { ssr: false });
 const RevenueChart = dynamic(() => import("@/features/reports/components/RevenueChart"));
 const RevenueTarget = dynamic(() => import("@/features/reports/components/RevenueTarget"));
 const LeadSourceChart = dynamic(() => import("@/features/reports/components/LeadSourceChart"));
@@ -61,30 +52,45 @@ const PERIOD_LABELS: Record<PeriodKey, string> = {
 
 function getPeriodFilters(period: PeriodKey): { startDate?: string; endDate?: string } {
   const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+  const d = now.getUTCDate();
   if (period === "all") return {};
   if (period === "today") {
-    return { startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString() };
+    return {
+      startDate: new Date(Date.UTC(y, m, d)).toISOString(),
+      endDate: new Date(Date.UTC(y, m, d + 1) - 1).toISOString(),
+    };
   }
   if (period === "this_week") {
-    const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
-    return { startDate: startOfWeek.toISOString() };
+    const startOfWeek = new Date(Date.UTC(y, m, d - now.getUTCDay()));
+    const endOfWeek = new Date(startOfWeek.getTime() + 7 * 24 * 60 * 60 * 1000 - 1);
+    return { startDate: startOfWeek.toISOString(), endDate: endOfWeek.toISOString() };
   }
   if (period === "this_month") {
-    return { startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString() };
+    return {
+      startDate: new Date(Date.UTC(y, m, 1)).toISOString(),
+      endDate: new Date(Date.UTC(y, m + 1, 1) - 1).toISOString(),
+    };
   }
   if (period === "this_quarter") {
-    const quarterMonth = Math.floor(now.getMonth() / 3) * 3;
-    return { startDate: new Date(now.getFullYear(), quarterMonth, 1).toISOString() };
+    const quarterMonth = Math.floor(m / 3) * 3;
+    return {
+      startDate: new Date(Date.UTC(y, quarterMonth, 1)).toISOString(),
+      endDate: new Date(Date.UTC(y, quarterMonth + 3, 1) - 1).toISOString(),
+    };
   }
   if (period === "this_year") {
-    return { startDate: new Date(now.getFullYear(), 0, 1).toISOString() };
+    return {
+      startDate: new Date(Date.UTC(y, 0, 1)).toISOString(),
+      endDate: new Date(Date.UTC(y + 1, 0, 1) - 1).toISOString(),
+    };
   }
   return {};
 }
 
 const ReportsPage = () => {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
-  const searchParams = useSearchParams();
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("this_month");
   const [filters, setFilters] = useState<{ startDate?: string; endDate?: string; assignedToId?: string }>(
     () => getPeriodFilters("this_month")
@@ -92,64 +98,14 @@ const ReportsPage = () => {
   const { data, isLoading: loading, isPending, error, refetch, isFetching } = useReports(filters);
   const { CurrencyIcon, formatCurrency } = useCurrency();
 
-  const custParam = searchParams.get("customize");
-  const [prevCustParam, setPrevCustParam] = useState(custParam);
-  const [isTargetsConfigOpen, setIsTargetsConfigOpen] = useState(
-    () => custParam === "targets" || custParam === "true"
-  );
-
-  if (custParam !== prevCustParam) {
-    setPrevCustParam(custParam);
-    if (custParam === "targets" || custParam === "true") {
-      setIsTargetsConfigOpen(true);
-    }
-  }
-
   // Handle date period selection
   const handlePeriodSelect = (period: PeriodKey) => {
     setSelectedPeriod(period);
-    const now = new Date();
-
+    setFilters(getPeriodFilters(period));
     if (period === "all") {
-      setFilters({});
       toast.success("Showing All Time reports");
-      return;
-    }
-
-    if (period === "today") {
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-      setFilters({ startDate: today });
-      toast.info("Filtered by Today");
-      return;
-    }
-
-    if (period === "this_week") {
-      const firstDayOfWeek = new Date(now.setDate(now.getDate() - now.getDay())).toISOString();
-      setFilters({ startDate: firstDayOfWeek });
-      toast.info("Filtered by This Week");
-      return;
-    }
-
-    if (period === "this_month") {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-      setFilters({ startDate: firstDay });
-      toast.info("Filtered by This Month");
-      return;
-    }
-
-    if (period === "this_quarter") {
-      const quarterMonth = Math.floor(now.getMonth() / 3) * 3;
-      const firstDay = new Date(now.getFullYear(), quarterMonth, 1).toISOString();
-      setFilters({ startDate: firstDay });
-      toast.info("Filtered by This Quarter");
-      return;
-    }
-
-    if (period === "this_year") {
-      const firstDay = new Date(now.getFullYear(), 0, 1).toISOString();
-      setFilters({ startDate: firstDay });
-      toast.info("Filtered by This Year");
-      return;
+    } else {
+      toast.info(`Filtered by ${PERIOD_LABELS[period]}`);
     }
   };
 
@@ -215,13 +171,13 @@ const ReportsPage = () => {
         trend: (wonDealsStat?.positive ? "up" : "neutral") as "up" | "down" | "neutral",
       },
       revenue: {
-        title: "Revenue",
+        title: "Won Deal Value",
         value: revenueVal,
         change: revenueStat?.change || undefined,
         trend: (revenueStat?.positive ? "up" : "neutral") as "up" | "down" | "neutral",
       },
       conversionRate: {
-        title: "Conversion Rate",
+        title: "Win Rate",
         value: typeof conversionVal === "number" ? `${conversionVal}%` : conversionVal,
         change: conversionStat?.change || undefined,
         trend: (conversionStat?.positive ? "up" : "neutral") as "up" | "down" | "neutral",
@@ -279,9 +235,9 @@ const ReportsPage = () => {
             {/* Export Button */}
             <Button
               onClick={handleDownload}
-              className="group bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs h-9 px-3.5 rounded-lg shadow-xs gap-1.5 cursor-pointer transition-colors"
+              className="group bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-3.5 rounded-lg shadow-xs gap-1.5 cursor-pointer transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-white shrink-0" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Export</span>
             </Button>
           </div>
@@ -341,10 +297,7 @@ const ReportsPage = () => {
           <RevenueChart data={data?.revenueChart || []} loading={isFetching} />
         </div>
         <div className="lg:col-span-5 min-w-0 min-h-[350px] flex flex-col">
-          <RevenueTarget 
-            data={data?.revenueTarget ?? null} 
-            onOpenSettings={() => setIsTargetsConfigOpen(true)} 
-          />
+          <RevenueTarget data={data?.revenueTarget ?? null} />
         </div>
       </div>
 
@@ -376,30 +329,6 @@ const ReportsPage = () => {
         <PerformanceTable performance={data?.performance || []} />
       </div>
 
-      {/* Revenue Targets Configuration Modal */}
-      <Dialog open={isTargetsConfigOpen} onOpenChange={setIsTargetsConfigOpen}>
-        <DialogContent
-          className="p-0 sm:max-w-2xl md:max-w-3xl lg:max-w-4xl w-[95vw] max-h-[85vh] flex flex-col bg-card border border-border/80 shadow-2xl rounded-2xl overflow-hidden z-50"
-        >
-          <DialogHeader className="px-6 py-4.5 border-b border-border/60 bg-muted/20 flex-row items-center justify-between gap-4 space-y-0">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-                <Target className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <DialogTitle className="text-base font-bold text-foreground">Revenue Targets</DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  Set and manage monthly, quarterly, and annual sales quotas and milestones.
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          <div className="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar bg-background/50">
-            <RevenueTargetSettings />
-          </div>
-        </DialogContent>
-      </Dialog>
     </CRMPageContainer>
   );
 };

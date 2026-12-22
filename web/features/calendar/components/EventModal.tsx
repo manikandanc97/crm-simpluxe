@@ -19,13 +19,13 @@ interface EventModalProps {
 }
 
 const TYPE_CONFIG: Record<string, { label: string; bg: string; text: string; border: string }> = {
-  MEETING: { label:"Meeting", bg:"bg-emerald-500/10", text:"text-emerald-700", border:"border-emerald-500/20" },
-  CALL: { label:"Call", bg:"bg-orange-500/10", text:"text-orange-700", border:"border-orange-500/20" },
-  TASK: { label:"Task", bg:"bg-indigo-500/10", text:"text-indigo-700", border:"border-indigo-500/20" },
-  FOLLOW_UP: { label:"Follow-up", bg:"bg-violet-500/10", text:"text-violet-700", border:"border-violet-500/20" },
-  HOLIDAY: { label:"Holiday", bg:"bg-rose-500/10", text:"text-rose-700", border:"border-rose-500/20" },
-  LEAVE:     { label: "Leave",     bg: "bg-muted",             text: "text-muted-foreground",                  border: "border-border" },
-  BIRTHDAY: { label:"Birthday", bg:"bg-pink-500/10", text:"text-pink-700", border:"border-pink-500/20" },
+  MEETING: { label: "Meeting", bg: "bg-success/10", text: "text-success", border: "border-success/25" },
+  CALL: { label: "Call", bg: "bg-warning/15", text: "text-warning-foreground", border: "border-warning/30" },
+  TASK: { label: "Task", bg: "bg-info/10", text: "text-info", border: "border-info/25" },
+  FOLLOW_UP: { label: "Follow-up", bg: "bg-primary/10", text: "text-primary", border: "border-primary/25" },
+  HOLIDAY: { label: "Holiday", bg: "bg-destructive/10", text: "text-destructive", border: "border-destructive/25" },
+  LEAVE: { label: "Leave", bg: "bg-muted", text: "text-muted-foreground", border: "border-border" },
+  BIRTHDAY: { label: "Birthday", bg: "bg-accent", text: "text-accent-foreground", border: "border-primary/20" },
 };
 
 function DetailRow({ icon: Icon, label, value }: { icon: ReturnType<typeof JSON.parse>; label: string; value: React.ReactNode }) {

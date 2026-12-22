@@ -38,7 +38,7 @@ export function DataTableBulkActions({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-primary/10 border border-primary/20 rounded-xl shadow-sm text-xs animate-in slide-in-from-top-1 fade-in duration-200",
+        "flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-primary/10 border border-primary/20 rounded-lg text-xs",
         className
       )}
     >

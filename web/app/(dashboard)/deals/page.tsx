@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Handshake, Plus, Settings } from "lucide-react";
+import { Handshake, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
@@ -25,11 +25,6 @@ const DealForm = dynamic(
   () => import("@/features/deals/components/DealForm").then((mod) => mod.DealForm)
 );
 
-const DealContextualSettings = dynamic(
-  () => import("@/features/deals/components/DealContextualSettings").then((mod) => mod.DealContextualSettings),
-  { ssr: false }
-);
-
 const DealsPage = () => {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
   const searchParams = useSearchParams();
@@ -38,10 +33,7 @@ const DealsPage = () => {
 
   const { pipelineItems, setPipelineItems } = useCRMStore();
 
-  const customizeParam = searchParams.get("customize");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isCustomizeOpen, setIsCustomizeOpen] = useState(() => Boolean(customizeParam));
-  const customizeDefaultSection = customizeParam && customizeParam !== "true" ? customizeParam : undefined;
   const [selectedDeal, setSelectedDeal] = useState<PipelineLeadType | null>(null);
   const [preselectedStage, setPreselectedStage] = useState<string | undefined>();
 
@@ -97,14 +89,6 @@ const DealsPage = () => {
         title="Deals & Pipeline"
         description="Track sales opportunities, manage stages, and forecast revenue."
         icon={Handshake}
-        secondaryActions={[
-          {
-            label: "Customize",
-            icon: Settings,
-            onClick: () => setIsCustomizeOpen(true),
-            variant: "outline",
-          },
-        ]}
         primaryAction={{
           label: "Create Deal",
           icon: Plus,
@@ -152,11 +136,6 @@ const DealsPage = () => {
         />
       </FormModal>
 
-      <DealContextualSettings
-        open={isCustomizeOpen}
-        onOpenChange={setIsCustomizeOpen}
-        defaultSection={customizeDefaultSection || "pipelines"}
-      />
     </CRMPageContainer>
   );
 };
