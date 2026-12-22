@@ -6,11 +6,13 @@ import {
   assertAuthorizedOwner,
   getConfiguredOwnerEmail,
   isAuthorizedOwnerUser,
-  isDemoAccountIdentity,
   requireConfiguredOwnerEmail,
 } from "./auth/owner";
 import { checkDemoMutationRateLimitDistributed } from "./auth/rate-limit";
-import { checkDemoAccessAllowed } from "./demo/config";
+import {
+  checkDemoAccessAllowed,
+  isConfiguredOrPersistedDemoIdentity,
+} from "./demo/config";
 import { ApiError } from "./http";
 import prisma from "./prisma";
 
@@ -467,7 +469,7 @@ async function loadUserWithMembershipsSingleQuery(where: {
               FROM (
                 SELECT
                   tu."id", tu."tenantId", tu."userId", tu."roleId",
-                  tu."departmentId", tu."reportingManagerId", tu."branchId",
+                  tu."reportingManagerId", tu."branchId",
                   tu."designation", tu."dataScope", tu."isOrgOwner",
                   tu."status", tu."joinedAt", tu."releasedAt",
                   tu."createdAt", tu."updatedAt",
@@ -516,7 +518,7 @@ async function loadUserWithMembershipsSingleQuery(where: {
                 FROM (
                   SELECT
                     tu."id", tu."tenantId", tu."userId", tu."roleId",
-                    tu."departmentId", tu."reportingManagerId", tu."branchId",
+                    tu."reportingManagerId", tu."branchId",
                     tu."designation", tu."dataScope", tu."isOrgOwner",
                     tu."status", tu."joinedAt", tu."releasedAt",
                     tu."createdAt", tu."updatedAt",
@@ -600,7 +602,7 @@ export async function resolveVerifiedAuthPair(
   if (cacheKey) {
     const cached = authContextCache.get(cacheKey);
     if (cached && cached.expiresAt > now) {
-      const isDemo = isDemoAccountIdentity(cached.supabaseUser);
+      const isDemo = await isConfiguredOrPersistedDemoIdentity(cached.supabaseUser);
       if (isDemo) {
         const access = await checkDemoAccessAllowed({
           userId: cached.supabaseUser.id,
@@ -627,7 +629,7 @@ export async function resolveVerifiedAuthPair(
   const useLiveUser = Boolean(options?.skipCache) || requiresLiveSupabaseUser(request);
   const supabaseUser = await verifySupabaseUser(request, { live: useLiveUser });
 
-  const isDemo = isDemoAccountIdentity(supabaseUser);
+  const isDemo = await isConfiguredOrPersistedDemoIdentity(supabaseUser);
   if (isDemo) {
     const access = await checkDemoAccessAllowed({
       userId: supabaseUser.id,
@@ -751,7 +753,7 @@ export async function requireAuthContext(request: NextRequest): Promise<AuthCont
       tenantId: membership.tenantId,
       userId: membership.userId,
       roleId: membership.roleId,
-      departmentId: membership.departmentId,
+      departmentId: null,
       designation: membership.designation,
       dataScope: membership.dataScope,
       isOrgOwner: membership.isOrgOwner,

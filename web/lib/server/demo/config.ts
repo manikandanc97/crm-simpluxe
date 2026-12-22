@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import {
   getConfiguredDemoIdentity,
   getConfiguredOwnerEmail,
+  isDemoAccountIdentity,
   normalizeEmail,
 } from "@/lib/server/auth/owner";
 import prisma from "@/lib/server/prisma";
@@ -10,6 +11,7 @@ export const DEMO_CONFIG_KEY = "default";
 export const DEMO_TENANT_SLUG = "simpluxe-demo";
 
 export type DemoAuditAction =
+  | "DEMO_PROVISIONED"
   | "USERNAME_UPDATED"
   | "PASSWORD_UPDATED"
   | "STATUS_ENABLED"
@@ -306,6 +308,33 @@ export async function resolveDemoLoginState(identifier: string): Promise<{
     email: resolvedEmail,
     migrationMissing: lookup.status === "migration_required",
   };
+}
+
+/**
+ * Checks whether a user identity matches either the env-configured demo account
+ * or the persisted DemoAccountConfig record in PostgreSQL. Never matches the owner.
+ */
+export async function isConfiguredOrPersistedDemoIdentity(user: {
+  id?: string | null;
+  email?: string | null;
+} | null | undefined): Promise<boolean> {
+  if (!user) return false;
+
+  const ownerEmail = getConfiguredOwnerEmail();
+  if (ownerEmail && user.email && normalizeEmail(user.email) === ownerEmail) {
+    return false;
+  }
+
+  if (isDemoAccountIdentity(user)) {
+    return true;
+  }
+
+  const lookup = await getDemoAccountConfig();
+  if (lookup.status !== "found") {
+    return false;
+  }
+
+  return Boolean(user.id && user.id.trim() === lookup.config.userId);
 }
 
 /**

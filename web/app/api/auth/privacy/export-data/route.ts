@@ -52,11 +52,6 @@ export async function GET(request: NextRequest) {
             name: true,
           },
         },
-        department: {
-          select: {
-            name: true,
-          },
-        },
       },
     });
 
@@ -121,7 +116,7 @@ export async function GET(request: NextRequest) {
             workspaceName: membership.tenant.name,
             workspaceSlug: membership.tenant.slug,
             role: membership.role?.name || "MEMBER",
-            department: membership.department?.name || null,
+            department: null,
             isOrgOwner: membership.isOrgOwner,
             joinedAt: membership.joinedAt,
           }

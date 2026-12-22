@@ -40,7 +40,6 @@ model Tenant {
 
   attachments     Attachment[]
   customers       Customer[]
-  departments     Department[]
   invoices        Invoice[]
   payments        Payment[]
   invoiceSettings TenantInvoiceSettings?
@@ -48,7 +47,6 @@ model Tenant {
   meetings        Meeting[]
   notes           Note[]
   notifications   Notification[]
-  products        Product[]
   quotations      Quotation[]
   revenueTargets  RevenueTarget[]
   roles           Role[]
@@ -106,7 +104,6 @@ model TenantUser {
   tenantId           String
   userId             String
   roleId             String
-  departmentId       String?
   reportingManagerId String?
   branchId           String?
   designation        String?
@@ -117,7 +114,6 @@ model TenantUser {
   releasedAt         DateTime?
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
-  department         Department?  @relation(fields: [departmentId], references: [id])
   reportingManager   TenantUser?  @relation("ReportingManager", fields: [reportingManagerId], references: [id])
   subordinates       TenantUser[] @relation("ReportingManager")
   role               Role         @relation(fields: [roleId], references: [id])
@@ -127,7 +123,6 @@ model TenantUser {
   @@unique([tenantId, userId])
   @@index([tenantId])
   @@index([userId])
-  @@index([departmentId])
   @@index([tenantId, isOrgOwner])
 }
 
@@ -351,20 +346,6 @@ model Role {
   @@unique([tenantId, name])
 }
 
-model Department {
-  id          String       @id @default(uuid())
-  tenantId    String
-  name        String
-  description String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  users       TenantUser[]
-
-  @@unique([tenantId, name])
-  @@index([tenantId])
-}
-
 model RolePermission {
   roleId    String
   module    String
@@ -375,21 +356,6 @@ model RolePermission {
 
   @@id([roleId, module])
   @@index([roleId])
-}
-
-model Product {
-  id          String   @id @default(uuid())
-  tenantId    String
-  name        String
-  sku         String?
-  description String?
-  price       Decimal  @default(0) @db.Decimal(12, 2)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@index([tenantId])
 }
 
 model Invoice {

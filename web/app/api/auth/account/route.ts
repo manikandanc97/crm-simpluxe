@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
-import { isAuthorizedOwnerContext, isDemoAccountIdentity } from "@/lib/server/auth/owner";
+import { isAuthorizedOwnerContext } from "@/lib/server/auth/owner";
+import { isConfiguredOrPersistedDemoIdentity } from "@/lib/server/demo/config";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -16,7 +17,7 @@ export async function DELETE(request: NextRequest) {
       throw new ApiError(403, "The production owner account cannot be deleted.");
     }
 
-    if (isDemoAccountIdentity({ id: ctx.user.id, email: ctx.user.email })) {
+    if (await isConfiguredOrPersistedDemoIdentity({ id: ctx.user.id, email: ctx.user.email })) {
       throw new ApiError(403, "The controlled demo account cannot be deleted.");
     }
 
@@ -52,7 +53,7 @@ export async function DELETE(request: NextRequest) {
         if (isAdmin) {
           // Break circular / self-referential / non-cascading FK references
           await tx.$executeRawUnsafe(
-            `UPDATE "TenantUser" SET "reportingManagerId" = NULL, "departmentId" = NULL WHERE "tenantId" = $1`,
+            `UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE "tenantId" = $1`,
             tenantId
           );
           await tx.$executeRawUnsafe(
@@ -96,7 +97,6 @@ export async function DELETE(request: NextRequest) {
           await tx.lead.deleteMany({ where: { tenantId } });
           await tx.customer.deleteMany({ where: { tenantId } });
           await tx.company.deleteMany({ where: { tenantId } });
-          await tx.product.deleteMany({ where: { tenantId } });
           await tx.revenueTarget.deleteMany({ where: { tenantId } });
 
           const tenantUsers = await tx.tenantUser.findMany({
@@ -117,7 +117,6 @@ export async function DELETE(request: NextRequest) {
             });
           }
           await tx.role.deleteMany({ where: { tenantId } });
-          await tx.department.deleteMany({ where: { tenantId } });
 
           await tx.tenant.delete({ where: { id: tenantId } });
 

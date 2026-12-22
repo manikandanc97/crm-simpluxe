@@ -2,10 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   getConfiguredOwnerEmail,
-  isDemoAccountIdentity,
   normalizeEmail,
 } from "@/lib/server/auth/owner";
-import { resolveDemoLoginState } from "@/lib/server/demo/config";
+import {
+  isConfiguredOrPersistedDemoIdentity,
+  resolveDemoLoginState,
+} from "@/lib/server/demo/config";
 import {
   checkLoginRateLimitDistributed,
   clearLoginRateLimitDistributed,
@@ -176,7 +178,7 @@ export async function POST(request: NextRequest) {
     !demoLoginState.userId || data.user.id === demoLoginState.userId;
   if (
     !matchesAuthoritativeId ||
-    !isDemoAccountIdentity(data.user) ||
+    !(await isConfiguredOrPersistedDemoIdentity(data.user)) ||
     normalizeEmail(data.user.email) === ownerEmail
   ) {
     await supabase.auth.signOut().catch(() => {});

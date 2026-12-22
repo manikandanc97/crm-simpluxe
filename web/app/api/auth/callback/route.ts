@@ -195,29 +195,46 @@ export async function GET(request: NextRequest) {
       return rejectResponse
     }
 
-    // Sync Google/OAuth profile picture into User.avatar if the user doesn't already have one
-    if (oauthUser?.id) {
+    // Sync Google/OAuth profile picture into User.avatar (or provision the authorized owner on a fresh DB)
+    if (oauthUser?.id && oauthUser.email) {
       const meta = (oauthUser.user_metadata || {}) as Record<string, unknown>
       const rawAvatar =
         (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
         (typeof meta.picture === 'string' && meta.picture.trim()) ||
         null
-      if (rawAvatar && /^https:\/\//i.test(rawAvatar)) {
-        try {
-          const existing = await prisma.user.findUnique({
-            where: { id: oauthUser.id },
-            select: { id: true, avatar: true },
+      const safeAvatar = rawAvatar && /^https:\/\//i.test(rawAvatar) ? rawAvatar : null
+      const rawName =
+        (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+        (typeof meta.name === 'string' && meta.name.trim()) ||
+        oauthUser.email.split('@')[0] ||
+        'Super Admin'
+      try {
+        const existing = await prisma.user.findUnique({
+          where: { id: oauthUser.id },
+          select: { id: true, avatar: true },
+        })
+        if (!existing) {
+          await prisma.user.create({
+            data: {
+              id: oauthUser.id,
+              email: oauthUser.email.trim().toLowerCase(),
+              name: rawName,
+              avatar: safeAvatar,
+              isSuperAdmin: true,
+              status: 'ACTIVE',
+              securityStatus: 'ACTIVE',
+            },
           })
-          if (existing && !existing.avatar) {
-            await prisma.user.update({
-              where: { id: existing.id },
-              data: { avatar: rawAvatar },
-            })
-            invalidateAuthContextCache(existing.id)
-          }
-        } catch (syncErr) {
-          console.error('OAuth avatar sync error:', syncErr)
+          invalidateAuthContextCache(oauthUser.id)
+        } else if (safeAvatar && !existing.avatar) {
+          await prisma.user.update({
+            where: { id: existing.id },
+            data: { avatar: safeAvatar },
+          })
+          invalidateAuthContextCache(existing.id)
         }
+      } catch (syncErr) {
+        console.error('OAuth owner sync error:', syncErr)
       }
     }
 

@@ -40,11 +40,7 @@ export async function assertRelatedRecordsBelongToTenant(
   tenantId: string,
   relations: InvoiceTenantRelationInput
 ): Promise<void> {
-  const productIds = Array.from(
-    new Set((relations.productIds || []).filter((id): id is string => Boolean(id)))
-  );
-
-  const [customer, company, deal, project, quotation, products] = await Promise.all([
+  const [customer, company, deal, project, quotation] = await Promise.all([
     relations.customerId
       ? tx.customer.findFirst({
           where: { id: relations.customerId, tenantId },
@@ -75,12 +71,6 @@ export async function assertRelatedRecordsBelongToTenant(
           select: { id: true },
         })
       : null,
-    productIds.length
-      ? tx.product.findMany({
-          where: { id: { in: productIds }, tenantId },
-          select: { id: true },
-        })
-      : [],
   ]);
 
   const invalidRelation =
@@ -88,8 +78,7 @@ export async function assertRelatedRecordsBelongToTenant(
     (relations.companyId && !company) ||
     (relations.dealId && !deal) ||
     (relations.projectId && !project) ||
-    (relations.quotationId && !quotation) ||
-    products.length !== productIds.length;
+    (relations.quotationId && !quotation);
 
   if (invalidRelation) {
     throw new ApiError(

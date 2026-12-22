@@ -5,7 +5,11 @@ import {
   getConfiguredOwnerEmail,
   normalizeEmail,
 } from "@/lib/server/auth/owner";
-import { DEMO_CONFIG_KEY, DEMO_TENANT_SLUG } from "@/lib/server/demo/config";
+import {
+  DEMO_CONFIG_KEY,
+  DEMO_TENANT_SLUG,
+  getDemoAccountConfig,
+} from "@/lib/server/demo/config";
 import { ApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -32,8 +36,22 @@ export async function resolveDemoAuthUser(
 ): Promise<{
   configured: boolean;
   user: SupabaseAuthUser | null;
-  configSource: "DEMO_ACCOUNT_USER_ID" | "DEMO_ACCOUNT_EMAIL" | null;
+  configSource: "DEMO_ACCOUNT_CONFIG" | "DEMO_ACCOUNT_USER_ID" | "DEMO_ACCOUNT_EMAIL" | null;
 }> {
+  const dbConfig = await getDemoAccountConfig();
+  if (dbConfig.status === "found" && dbConfig.config.userId) {
+    const { data, error } = await supabaseAdmin.auth.admin.getUserById(
+      dbConfig.config.userId
+    );
+    if (!error && data?.user) {
+      return {
+        configured: true,
+        user: data.user,
+        configSource: "DEMO_ACCOUNT_CONFIG",
+      };
+    }
+  }
+
   const demo = getConfiguredDemoIdentity();
 
   if (!demo.userId && !demo.email) {
@@ -96,7 +114,8 @@ export async function resolveVerifiedDemoTenant(demoUserId: string) {
 
   const membership = await prisma.tenantUser.findUnique({
     where: { tenantId_userId: { tenantId: tenant.id, userId: demoUserId } },
-    include: {
+    select: {
+      id: true,
       user: { select: { id: true, email: true, isSuperAdmin: true, name: true, updatedAt: true } },
     },
   });

@@ -15,6 +15,7 @@ import {
 import {
   GET as demoAccountGet,
   PATCH as demoAccountPatch,
+  POST as demoAccountPost,
 } from "../../app/api/auth/demo-account/route";
 import { POST as revokeSessionsPost } from "../../app/api/auth/demo-account/revoke-sessions/route";
 import { POST as resetDemoPost } from "../../app/api/auth/demo-account/reset/route";
@@ -158,6 +159,14 @@ test.describe("Phase 5 Owner-Only Demo Account Management", () => {
     });
     const patchRes = await demoAccountPatch(patchReq);
     expect([401, 403, 500]).toContain(patchRes.status);
+
+    const postReq = new NextRequest("http://localhost:3000/api/auth/demo-account", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "demo@simpluxe.in", password: "Simpluxe@4829" }),
+    });
+    const postRes = await demoAccountPost(postReq);
+    expect([401, 403, 500]).toContain(postRes.status);
 
     const revokeReq = new NextRequest(
       "http://localhost:3000/api/auth/demo-account/revoke-sessions",

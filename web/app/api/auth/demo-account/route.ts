@@ -17,6 +17,11 @@ import {
   isMissingDemoTableError,
   writeDemoAuditLog,
 } from "@/lib/server/demo/config";
+import {
+  generateSimpleDemoEmail,
+  generateSimpleDemoPassword,
+  provisionDemoAccount,
+} from "@/lib/server/demo/provision";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -54,6 +59,21 @@ const updateDemoAccountSchema = z
       data.isEnabled !== undefined,
     { message: "Provide a login email, password, or access status change to save." }
   );
+
+const provisionDemoAccountSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Please enter a valid demo login email address.")
+    .max(128, "Email must be 128 characters or fewer.")
+    .transform((v) => v.toLowerCase())
+    .optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(128, "Password must be 128 characters or fewer.")
+    .optional(),
+});
 
 function assertMigrationAppliedError(): never {
   throw new ApiError(
@@ -376,6 +396,67 @@ export async function PATCH(request: NextRequest) {
           lastPasswordChangedAt: updatedConfig.lastPasswordChangedAt?.toISOString() ?? null,
           lastUpdatedAt: updatedConfig.updatedAt.toISOString(),
           configSource,
+        },
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const ctx = await requireAuthContext(request);
+    assertOwnerApiAccess(ctx.user);
+
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = provisionDemoAccountSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message || "Invalid request payload.";
+      throw new ApiError(400, firstIssue, "VALIDATION_ERROR");
+    }
+
+    const supabaseAdmin = getServiceRoleAdminClient();
+    if (!supabaseAdmin) {
+      throw new ApiError(
+        503,
+        "SUPABASE_SERVICE_ROLE_KEY is not configured on the server.",
+        "SERVICE_ROLE_MISSING"
+      );
+    }
+
+    const email = parsed.data.email || generateSimpleDemoEmail();
+    const password = parsed.data.password || generateSimpleDemoPassword();
+
+    const result = await provisionDemoAccount({
+      supabaseAdmin,
+      email,
+      password,
+      actorUserId: ctx.user.id,
+      actorEmail: ctx.user.email,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Demo account created and sample CRM data added.",
+        data: {
+          configured: true,
+          serviceRoleReady: true,
+          migrationRequired: false,
+          userId: result.userId,
+          email: result.username,
+          username: result.username,
+          isEnabled: result.isEnabled,
+          activeSessions: 0,
+          lastPasswordChangedAt: result.lastPasswordChangedAt,
+          lastResetAt: result.resetResult.resetAt,
+          resetInProgress: false,
+          lastUpdatedAt: result.resetResult.resetAt,
+          configSource: "DEMO_ACCOUNT_CONFIG",
+          notFound: false,
+          createdCounts: result.resetResult.createdCounts,
         },
       },
       { headers: { "Cache-Control": "no-store" } }

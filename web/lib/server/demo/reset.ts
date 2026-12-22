@@ -135,7 +135,6 @@ export async function resetDemoWorkspaceData(params: {
         const delLeads = await tx.lead.deleteMany({ where: { tenantId } });
         const delCustomers = await tx.customer.deleteMany({ where: { tenantId } });
         const delCompanies = await tx.company.deleteMany({ where: { tenantId } });
-        const delProducts = await tx.product.deleteMany({ where: { tenantId } });
         const delRevenueTargets = await tx.revenueTarget.deleteMany({ where: { tenantId } });
         const delInvoiceCounters = await tx.invoiceCounter.deleteMany({ where: { tenantId } });
 
@@ -154,7 +153,6 @@ export async function resetDemoWorkspaceData(params: {
           Lead: delLeads.count,
           Customer: delCustomers.count,
           Company: delCompanies.count,
-          Product: delProducts.count,
           RevenueTarget: delRevenueTargets.count,
           InvoiceCounter: delInvoiceCounters.count,
         };
@@ -250,12 +248,9 @@ export async function resetDemoWorkspaceData(params: {
           { key: "amc_retainer", sku: "SMP-AMC-501", name: "Quarterly Support & Optimization Retainer", description: "Custom report tuning, workflow reviews, and quarterly audits (GST 18%).", price: 45000 },
         ];
 
-        const productsByKey: Record<string, { id: string; name: string }> = {};
+        const productsByKey: Record<string, { id: string | null; name: string }> = {};
         for (const p of productSeeds) {
-          const created = await tx.product.create({
-            data: { tenantId, sku: p.sku, name: p.name, description: p.description, price: p.price, isActive: true },
-          });
-          productsByKey[p.key] = { id: created.id, name: created.name };
+          productsByKey[p.key] = { id: null, name: p.name };
         }
 
         // Customers (5)
@@ -679,7 +674,6 @@ export async function resetDemoWorkspaceData(params: {
 
         const created: Record<string, number> = {
           Company: companySeeds.length,
-          Product: productSeeds.length,
           Customer: customerSeeds.length,
           Lead: leadSeeds.length,
           Deal: dealSeeds.length,

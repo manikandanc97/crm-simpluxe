@@ -4,13 +4,17 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   Eye,
   EyeOff,
   Loader2,
   LogOut,
   RotateCcw,
   Save,
+  Sparkles,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
@@ -46,8 +50,36 @@ interface DemoAccountInfo {
   resetInProgress: boolean;
   sessionInvalidatedAt: string | null;
   lastUpdatedAt: string | null;
-  configSource: "DEMO_ACCOUNT_USER_ID" | "DEMO_ACCOUNT_EMAIL" | null;
+  configSource:
+    | "DEMO_ACCOUNT_CONFIG"
+    | "DEMO_ACCOUNT_USER_ID"
+    | "DEMO_ACCOUNT_EMAIL"
+    | null;
   notFound?: boolean;
+}
+
+function randomInt(max: number): number {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0] % max;
+}
+
+function generateClientDemoEmail(current?: string): string {
+  const base = "demo@simpluxe.in";
+  if (!current || current.trim().toLowerCase() !== base) {
+    return base;
+  }
+  const tag = 100 + randomInt(900);
+  return `demo.${tag}@simpluxe.in`;
+}
+
+function generateClientDemoPassword(): string {
+  const words = ["Simpluxe", "DemoCrm", "Welcome", "Preview"];
+  const symbols = ["@", "#", "!"];
+  const word = words[randomInt(words.length)];
+  const sym = symbols[randomInt(symbols.length)];
+  const num = 1000 + randomInt(9000);
+  return `${word}${sym}${num}`;
 }
 
 function getErrorMsg(err: unknown, fallback: string): string {
@@ -97,6 +129,29 @@ export default function DemoManagementSettings() {
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [resetConfirmText, setResetConfirmText] = useState("");
 
+  // Provisioning form state (used when no demo account exists yet)
+  const [setupEmail, setSetupEmail] = useState(() => generateClientDemoEmail());
+  const [setupPassword, setSetupPassword] = useState(() => generateClientDemoPassword());
+  const [showSetupPassword, setShowSetupPassword] = useState(true);
+  const [lastCredentials, setLastCredentials] = useState<{
+    email: string;
+    password: string;
+  } | null>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const handleCopy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(label);
+      toast.success(`${label} copied to clipboard.`);
+      setTimeout(() => {
+        setCopiedField((prev) => (prev === label ? null : prev));
+      }, 2000);
+    } catch {
+      toast.error("Unable to copy to clipboard.");
+    }
+  };
+
   // Sync form state whenever server snapshot updates
   const currentSyncKey = data
     ? `${data.username ?? ""}|${data.isEnabled}|${data.lastUpdatedAt ?? ""}`
@@ -118,16 +173,44 @@ export default function DemoManagementSettings() {
         message: string;
         data: Partial<DemoAccountInfo>;
       }>("/auth/demo-account", payload);
-      return res.data;
+      return { res: res.data, payload };
     },
-    onSuccess: (res) => {
+    onSuccess: ({ res, payload }) => {
       toast.success(res.message || "Demo account settings saved.");
+      if (payload.password) {
+        setLastCredentials({
+          email: res.data.username || payload.email || data?.username || "",
+          password: payload.password,
+        });
+      }
       setPassword("");
       setConfirmPassword("");
       void queryClient.invalidateQueries({ queryKey: ["demo-account-settings"] });
     },
     onError: (err: unknown) => {
       toast.error(getErrorMsg(err, "Failed to save demo account settings."));
+    },
+  });
+
+  const provisionMutation = useMutation({
+    mutationFn: async (payload: { email: string; password: string }) => {
+      const res = await client.post<{
+        success: boolean;
+        message: string;
+        data: DemoAccountInfo;
+      }>("/auth/demo-account", payload);
+      return { res: res.data, payload };
+    },
+    onSuccess: ({ res, payload }) => {
+      toast.success(res.message || "Demo account created with sample data.");
+      setLastCredentials({
+        email: res.data.username || payload.email,
+        password: payload.password,
+      });
+      void queryClient.invalidateQueries({ queryKey: ["demo-account-settings"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMsg(err, "Failed to create demo account."));
     },
   });
 
@@ -170,7 +253,10 @@ export default function DemoManagementSettings() {
   });
 
   const isBusy =
-    updateMutation.isPending || revokeMutation.isPending || resetMutation.isPending;
+    updateMutation.isPending ||
+    provisionMutation.isPending ||
+    revokeMutation.isPending ||
+    resetMutation.isPending;
 
   const isReady = Boolean(
     data?.configured &&
@@ -269,26 +355,171 @@ export default function DemoManagementSettings() {
     );
   }
 
+  const handleProvision = (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = setupEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Please enter a valid demo login email address.");
+      return;
+    }
+    if (setupPassword.length < 8) {
+      toast.error("Password must be at least 8 characters.");
+      return;
+    }
+    provisionMutation.mutate({ email, password: setupPassword });
+  };
+
   if (!data?.configured || data?.notFound) {
     return (
-      <CRMCard hoverable={false}>
-        <div className="flex items-start gap-3 text-sm text-muted-foreground">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
-          <div className="space-y-1">
-            <p className="font-medium text-foreground">
-              {data?.notFound
-                ? "Configured demo account was not found in Supabase Auth."
-                : "Demo account is not configured yet."}
-            </p>
-            <p>
-              Set{" "}
-              <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded text-foreground">
-                DEMO_ACCOUNT_USER_ID
-              </code>{" "}
-              in the server environment and restart the app.
+      <CRMCard hoverable={false} className="space-y-6">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <UserPlus className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">
+              Generate &amp; Create Demo Account
+            </h3>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {data?.notFound
+              ? "No active demo user was found in Supabase Auth. Generate credentials below to create an isolated demo account and populate meaningful sample CRM data."
+              : "Generate a demo login email and password below to create the isolated demo workspace and populate sample CRM data."}
+          </p>
+        </div>
+
+        <Separator />
+
+        <form onSubmit={handleProvision} className="space-y-5">
+          <div className="space-y-1.5 max-w-lg">
+            <Label htmlFor="setup-demo-email" className="text-xs font-medium text-foreground">
+              Demo Login Email (Username)
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="setup-demo-email"
+                type="email"
+                value={setupEmail}
+                onChange={(e) => setSetupEmail(e.target.value)}
+                placeholder="demo@simpluxe.in"
+                autoComplete="off"
+                disabled={provisionMutation.isPending}
+                required
+                className="h-9 text-sm"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={provisionMutation.isPending}
+                onClick={() => setSetupEmail(generateClientDemoEmail(setupEmail))}
+                className="gap-1.5 shrink-0 h-9"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Generate
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!setupEmail}
+                onClick={() => void handleCopy("Demo email", setupEmail)}
+                aria-label="Copy demo email"
+                className="h-9 px-2.5 shrink-0"
+              >
+                {copiedField === "Demo email" ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5 max-w-lg">
+            <Label htmlFor="setup-demo-password" className="text-xs font-medium text-foreground">
+              Demo Password
+            </Label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Input
+                  id="setup-demo-password"
+                  type={showSetupPassword ? "text" : "password"}
+                  value={setupPassword}
+                  onChange={(e) => setSetupPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  autoComplete="new-password"
+                  disabled={provisionMutation.isPending}
+                  required
+                  className="h-9 pr-9 text-sm font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSetupPassword((prev) => !prev)}
+                  aria-label={showSetupPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  {showSetupPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={provisionMutation.isPending}
+                onClick={() => {
+                  setSetupPassword(generateClientDemoPassword());
+                  setShowSetupPassword(true);
+                }}
+                className="gap-1.5 shrink-0 h-9"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Generate
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!setupPassword}
+                onClick={() => void handleCopy("Demo password", setupPassword)}
+                aria-label="Copy demo password"
+                className="h-9 px-2.5 shrink-0"
+              >
+                {copiedField === "Demo password" ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Creates an isolated demo workspace with sample companies, contacts, leads, deals, tasks, meetings, quotations, invoices, and payments.
             </p>
           </div>
-        </div>
+
+          <div className="flex justify-end pt-1">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={provisionMutation.isPending}
+              className="gap-2"
+            >
+              {provisionMutation.isPending ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Creating Demo Account &amp; Data...
+                </>
+              ) : (
+                <>
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Create Demo Account &amp; Add Sample Data
+                </>
+              )}
+            </Button>
+          </div>
+        </form>
       </CRMCard>
     );
   }
@@ -308,6 +539,65 @@ export default function DemoManagementSettings() {
             </code>{" "}
             to enable persistent demo management controls.
           </p>
+        </div>
+      )}
+
+      {lastCredentials && (
+        <div
+          role="status"
+          className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+              <span>Demo Credentials Ready</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLastCredentials(null)}
+              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2">
+              <div className="truncate">
+                <span className="text-muted-foreground mr-1.5">Email:</span>
+                <span className="font-mono text-foreground">{lastCredentials.email}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopy("Email", lastCredentials.email)}
+                className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                aria-label="Copy email"
+              >
+                {copiedField === "Email" ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2">
+              <div className="truncate">
+                <span className="text-muted-foreground mr-1.5">Password:</span>
+                <span className="font-mono text-foreground">{lastCredentials.password}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopy("Password", lastCredentials.password)}
+                className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                aria-label="Copy password"
+              >
+                {copiedField === "Password" ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -355,21 +645,49 @@ export default function DemoManagementSettings() {
 
         {/* Credentials Form */}
         <form onSubmit={handleSave} className="space-y-5">
-          <div className="space-y-1.5 max-w-md">
+          <div className="space-y-1.5 max-w-lg">
             <Label htmlFor="demo-login-email" className="text-xs font-medium text-foreground">
               Demo Login Email
             </Label>
-            <Input
-              id="demo-login-email"
-              type="email"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="demo@domain.in"
-              autoComplete="off"
-              disabled={isBusy || !isReady}
-              required
-              className="h-9 text-sm"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="demo-login-email"
+                type="email"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="demo@simpluxe.in"
+                autoComplete="off"
+                disabled={isBusy || !isReady}
+                required
+                className="h-9 text-sm"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isBusy || !isReady}
+                onClick={() => setUsername(generateClientDemoEmail(username))}
+                className="gap-1.5 shrink-0 h-9"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Generate
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!username}
+                onClick={() => void handleCopy("Demo email", username)}
+                aria-label="Copy demo email"
+                className="h-9 px-2.5 shrink-0"
+              >
+                {copiedField === "Demo email" ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </div>
             <p className="text-xs text-muted-foreground">
               Stored in database. Maps securely to the permanent demo identity and cannot match the owner email.
             </p>
@@ -377,9 +695,41 @@ export default function DemoManagementSettings() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="demo-new-password" className="text-xs font-medium text-foreground">
-                New Password
-              </Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="demo-new-password" className="text-xs font-medium text-foreground">
+                  New Password
+                </Label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isBusy || !isReady}
+                    onClick={() => {
+                      const generated = generateClientDemoPassword();
+                      setPassword(generated);
+                      setConfirmPassword(generated);
+                      setShowPassword(true);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Generate
+                  </button>
+                  {password && (
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy("New password", password)}
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      {copiedField === "New password" ? (
+                        <Check className="h-3 w-3 text-primary" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                      Copy
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="relative">
                 <Input
                   id="demo-new-password"
