@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { assertOwnerApiAccess } from "@/lib/server/auth/owner";
+import { runWithDbMode } from "@/lib/server/db-context";
 import {
   getServiceRoleAdminClient,
   resolveDemoAuthUser,
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     assertOwnerApiAccess(ctx.user);
+
+    return await runWithDbMode("demo", async () => {
 
     const supabaseAdmin = getServiceRoleAdminClient();
     if (!supabaseAdmin) {
@@ -83,6 +86,7 @@ export async function POST(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
+    });
   } catch (error) {
     return handleApiError(error);
   }

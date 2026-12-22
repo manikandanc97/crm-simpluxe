@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { assertOwnerApiAccess } from "@/lib/server/auth/owner";
+import { runWithDbMode } from "@/lib/server/db-context";
 import {
   getServiceRoleAdminClient,
   resolveDemoAuthUser,
@@ -26,6 +27,8 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     assertOwnerApiAccess(ctx.user);
+
+    return await runWithDbMode("demo", async () => {
 
     const rawBody = await request.json().catch(() => ({}));
     const parsed = resetSchema.safeParse(rawBody);
@@ -108,6 +111,7 @@ export async function POST(request: NextRequest) {
       });
       throw resetError;
     }
+    });
   } catch (error) {
     return handleApiError(error);
   }

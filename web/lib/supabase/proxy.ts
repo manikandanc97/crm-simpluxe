@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { DB_MODE_COOKIE, getSupabasePublicConfig } from './config'
 
 export const PUBLIC_AUTH_PATHS = [
   '/login',
@@ -75,8 +76,10 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const dbMode =
+    request.cookies.get(DB_MODE_COOKIE)?.value === 'demo' ? 'demo' : 'prod'
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } =
+    getSupabasePublicConfig(dbMode)
 
   if (!supabaseUrl || !supabaseAnonKey) {
     // Fail closed if Supabase auth configuration is missing

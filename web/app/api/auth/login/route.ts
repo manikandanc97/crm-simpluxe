@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DB_MODE_COOKIE_NAME, runWithDbMode } from "@/lib/server/db-context";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import {
   getConfiguredOwnerEmail,
   normalizeEmail,
@@ -77,7 +79,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Securely resolve persisted demo username or email server-side
+  // Securely resolve persisted demo username or email server-side against Demo DB
+  return runWithDbMode("demo", async () => {
   const demoLoginState = await resolveDemoLoginState(identifier);
   if (!demoLoginState.isDemoIdentifier || !demoLoginState.email) {
     await recordLoginAttemptFailureDistributed(clientIp, identifier);
@@ -113,9 +116,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseAnonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } =
+    getSupabasePublicConfig("demo");
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return NextResponse.json(
@@ -217,13 +219,27 @@ export async function POST(request: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
     });
+    response.cookies.set(DB_MODE_COOKIE_NAME, "demo", {
+      path: "/",
+      maxAge: 30 * 24 * 60 * 60,
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+    });
   } else {
     response.cookies.set("simpluxe_remember_me", "", {
       path: "/",
       maxAge: 0,
       sameSite: "lax",
     });
+    response.cookies.set(DB_MODE_COOKIE_NAME, "demo", {
+      path: "/",
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+    });
   }
 
   return response;
+  });
 }

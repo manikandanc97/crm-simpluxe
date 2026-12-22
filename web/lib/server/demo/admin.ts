@@ -1,5 +1,7 @@
 import { createClient, type User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { invalidateAuthContextCache } from "@/lib/server/auth-context";
+import { getDbMode } from "@/lib/server/db-context";
+import { getSupabaseServiceConfig } from "@/lib/supabase/config";
 import {
   getConfiguredDemoIdentity,
   getConfiguredOwnerEmail,
@@ -17,10 +19,9 @@ const DEMO_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DISABLED_BAN_DURATION = "876000h";
 
 export function getServiceRoleAdminClient() {
-  const supabaseUrl =
-    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceRoleKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+  const { url: supabaseUrl, serviceRoleKey } = getSupabaseServiceConfig(
+    getDbMode()
+  );
 
   if (!supabaseUrl || !serviceRoleKey) {
     return null;
@@ -233,15 +234,15 @@ export async function revokeDemoSessions(params: {
 
   const now = new Date();
 
-  const [, sessionUpdate] = await prisma.$transaction([
-    prisma.demoAccountConfig.update({
+  const sessionUpdate = await prisma.$transaction(async (tx) => {
+    await tx.demoAccountConfig.update({
       where: { key: DEMO_CONFIG_KEY },
       data: {
         sessionInvalidatedAt: now,
         updatedByUserId: params.actorUserId,
       },
-    }),
-    prisma.userSession.updateMany({
+    });
+    return tx.userSession.updateMany({
       where: {
         userId: params.demoUserId,
         revokedAt: null,
@@ -249,8 +250,8 @@ export async function revokeDemoSessions(params: {
       data: {
         revokedAt: now,
       },
-    }),
-  ]);
+    });
+  });
 
   invalidateAuthContextCache(params.demoUserId);
 

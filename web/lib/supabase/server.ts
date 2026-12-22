@@ -5,13 +5,18 @@ try {
 
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { DB_MODE_COOKIE, getSupabasePublicConfig } from './config'
 
-export async function createClient() {
+export async function createClient(forceMode?: 'prod' | 'demo') {
   const cookieStore = await cookies()
+  const mode =
+    forceMode ??
+    (cookieStore.get(DB_MODE_COOKIE)?.value === 'demo' ? 'demo' : 'prod')
+  const { url, anonKey } = getSupabasePublicConfig(mode)
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url!,
+    anonKey!,
     {
       cookies: {
         getAll() {

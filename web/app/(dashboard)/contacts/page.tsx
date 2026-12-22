@@ -46,6 +46,7 @@ import {
 } from "@/features/contacts/hooks/use-contacts-data";
 import { ContactsDataTable } from "@/features/contacts/components/ContactsDataTable";
 import { ContactsCompaniesPanel } from "@/features/contacts/components/ContactsCompaniesPanel";
+import { ContactsSkeleton } from "@/features/contacts/components/ContactsSkeleton";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 const BulkImportModal = dynamic(
@@ -272,6 +273,12 @@ export default function ContactsPage() {
     setContactModalDefaultType(typeFilter === "customer" ? "customer" : "lead");
     setIsContactModalOpen(true);
   }, [typeFilter]);
+
+  // Keep the route fallback and the client-side data fallback identical. Otherwise
+  // navigation shows a full-page skeleton followed by a second, table-only skeleton.
+  if (!isCompaniesView && isLoading && !isError) {
+    return <ContactsSkeleton />;
+  }
 
   return (
     <CRMPageContainer twoStageScroll>

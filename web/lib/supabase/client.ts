@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { DB_MODE_COOKIE, getSupabasePublicConfig, type SupabaseTargetMode } from './config';
 
 function parseCookies(cookieHeader: string): Array<{ name: string; value: string }> {
   if (!cookieHeader) return [];
@@ -41,10 +42,18 @@ function serializeCookie(name: string, value: string, options: CookieSerializeOp
   return cookieStr;
 }
 
-function initBrowserClient() {
+function getBrowserDbMode(): SupabaseTargetMode {
+  if (typeof document === 'undefined') return 'prod';
+  const cookies = parseCookies(document.cookie);
+  const modeCookie = cookies.find((c) => c.name === DB_MODE_COOKIE);
+  return modeCookie?.value === 'demo' ? 'demo' : 'prod';
+}
+
+function initBrowserClient(mode: SupabaseTargetMode) {
+  const { url, anonKey } = getSupabasePublicConfig(mode);
   return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url!,
+    anonKey!,
     {
       cookies: {
         getAll() {
@@ -103,17 +112,25 @@ function initBrowserClient() {
   );
 }
 
-let clientInstance: ReturnType<typeof initBrowserClient> | null = null;
+let prodClientInstance: ReturnType<typeof initBrowserClient> | null = null;
+let demoClientInstance: ReturnType<typeof initBrowserClient> | null = null;
 
 export function createClient() {
-  if (typeof window !== 'undefined' && clientInstance) {
-    return clientInstance;
-  }
-
-  const client = initBrowserClient();
+  const mode = getBrowserDbMode();
 
   if (typeof window !== 'undefined') {
-    clientInstance = client;
+    if (mode === 'demo' && demoClientInstance) return demoClientInstance;
+    if (mode === 'prod' && prodClientInstance) return prodClientInstance;
+  }
+
+  const client = initBrowserClient(mode);
+
+  if (typeof window !== 'undefined') {
+    if (mode === 'demo') {
+      demoClientInstance = client;
+    } else {
+      prodClientInstance = client;
+    }
   }
 
   return client;

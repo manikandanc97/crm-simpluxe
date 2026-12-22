@@ -1,4 +1,6 @@
 import { Prisma } from "@prisma/client";
+import { getDbMode } from "@/lib/server/db-context";
+import { getSupabaseServiceConfig } from "@/lib/supabase/config";
 import {
   getConfiguredDemoIdentity,
   getConfiguredOwnerEmail,
@@ -65,7 +67,11 @@ export function isMissingDemoTableError(error: unknown): boolean {
  * effect immediately across requests and server instances.
  */
 export async function getDemoAccountConfig(): Promise<DemoConfigLookupResult> {
-  if (!process.env.DATABASE_URL?.trim()) {
+  const hasDbUrl =
+    getDbMode() === "demo"
+      ? Boolean(process.env.DEMO_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim())
+      : Boolean(process.env.DATABASE_URL?.trim());
+  if (!hasDbUrl) {
     return { status: "missing" };
   }
   try {
@@ -190,7 +196,11 @@ export async function checkDemoAccessAllowed(params: {
  * Rejects any Super Admin or production owner identity.
  */
 async function resolveInternalDemoEmailByUserId(userId: string): Promise<string | null> {
-  if (!process.env.DATABASE_URL?.trim()) {
+  const hasDbUrl =
+    getDbMode() === "demo"
+      ? Boolean(process.env.DEMO_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim())
+      : Boolean(process.env.DATABASE_URL?.trim());
+  if (!hasDbUrl) {
     return null;
   }
   const ownerEmail = getConfiguredOwnerEmail();
@@ -209,9 +219,9 @@ async function resolveInternalDemoEmailByUserId(userId: string): Promise<string 
   }
 
   // Prefer the live Supabase Auth email when service role credentials are available
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceRoleKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+  const { url: supabaseUrl, serviceRoleKey } = getSupabaseServiceConfig(
+    getDbMode()
+  );
   if (supabaseUrl && serviceRoleKey) {
     try {
       const { createClient } = await import("@supabase/supabase-js");

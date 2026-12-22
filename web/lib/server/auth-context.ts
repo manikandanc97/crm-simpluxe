@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { createClient as createSupabaseClient, type User as SupabaseAuthUser } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { DB_MODE_COOKIE, getSupabasePublicConfig } from "@/lib/supabase/config";
 import {
   assertAuthorizedOwner,
   getConfiguredOwnerEmail,
@@ -321,9 +322,10 @@ export async function verifySupabaseUser(
   request: NextRequest,
   options?: { live?: boolean }
 ): Promise<SupabaseAuthUser> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseAnonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  const dbMode =
+    request.cookies.get(DB_MODE_COOKIE)?.value === "demo" ? "demo" : "prod";
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } =
+    getSupabasePublicConfig(dbMode);
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new ApiError(500, "Supabase authentication is not configured.");

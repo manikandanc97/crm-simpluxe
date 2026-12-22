@@ -245,6 +245,11 @@ export async function GET(request: NextRequest) {
     cookiesToApply.forEach(({ name, value, options }) => {
       response.cookies.set(name, value, options as Parameters<typeof response.cookies.set>[2])
     })
+    response.cookies.set('simpluxe_db_mode', '', {
+      path: '/',
+      maxAge: 0,
+      sameSite: 'lax',
+    })
 
     authDiagnostic('session_redirect_ready')
 

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { assertOwnerApiAccess, normalizeEmail } from "@/lib/server/auth/owner";
+import { runWithDbMode } from "@/lib/server/db-context";
 import {
   getServiceRoleAdminClient,
   resolveDemoAuthUser,
@@ -87,6 +88,8 @@ export async function GET(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     assertOwnerApiAccess(ctx.user);
+
+    return await runWithDbMode("demo", async () => {
 
     const supabaseAdmin = getServiceRoleAdminClient();
     if (!supabaseAdmin) {
@@ -189,6 +192,7 @@ export async function GET(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
+    });
   } catch (error) {
     return handleApiError(error);
   }
@@ -198,6 +202,8 @@ export async function PATCH(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     assertOwnerApiAccess(ctx.user);
+
+    return await runWithDbMode("demo", async () => {
 
     const rawBody = await request.json().catch(() => ({}));
     const parsed = updateDemoAccountSchema.safeParse(rawBody);
@@ -400,6 +406,7 @@ export async function PATCH(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
+    });
   } catch (error) {
     return handleApiError(error);
   }
@@ -409,6 +416,8 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     assertOwnerApiAccess(ctx.user);
+
+    return await runWithDbMode("demo", async () => {
 
     const rawBody = await request.json().catch(() => ({}));
     const parsed = provisionDemoAccountSchema.safeParse(rawBody);
@@ -461,6 +470,7 @@ export async function POST(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
+    });
   } catch (error) {
     return handleApiError(error);
   }
