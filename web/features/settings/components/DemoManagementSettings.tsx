@@ -226,7 +226,7 @@ export default function DemoManagementSettings() {
 
   if (isLoading) {
     return (
-      <CRMCard hoverable={false} className="max-w-3xl space-y-6">
+      <CRMCard hoverable={false} className="space-y-6">
         <div className="space-y-2">
           <Skeleton className="h-5 w-44" />
           <Skeleton className="h-4 w-72" />
@@ -243,7 +243,7 @@ export default function DemoManagementSettings() {
 
   if (error) {
     return (
-      <CRMCard hoverable={false} className="max-w-3xl">
+      <CRMCard hoverable={false}>
         <div className="flex items-start gap-3 text-sm text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{getErrorMsg(error, "Unable to load demo account settings.")}</span>
@@ -254,7 +254,7 @@ export default function DemoManagementSettings() {
 
   if (!data?.serviceRoleReady) {
     return (
-      <CRMCard hoverable={false} className="max-w-3xl">
+      <CRMCard hoverable={false}>
         <div className="flex items-start gap-3 text-sm text-muted-foreground">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-warning" />
           <span>
@@ -271,7 +271,7 @@ export default function DemoManagementSettings() {
 
   if (!data?.configured || data?.notFound) {
     return (
-      <CRMCard hoverable={false} className="max-w-3xl">
+      <CRMCard hoverable={false}>
         <div className="flex items-start gap-3 text-sm text-muted-foreground">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
           <div className="space-y-1">
@@ -294,7 +294,7 @@ export default function DemoManagementSettings() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       {data.migrationRequired && (
         <div
           role="alert"
