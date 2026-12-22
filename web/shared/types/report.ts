@@ -41,6 +41,7 @@ export interface RevenueTargetType {
 export interface PerformanceType {
   id: string;
   name: string;
+  avatar?: string | null;
   role?: string;
   dealsClosed: number;
   revenue: string;

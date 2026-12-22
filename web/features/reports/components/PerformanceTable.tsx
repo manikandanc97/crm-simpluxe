@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { ArrowUpRight, TrendingUp, Users } from "lucide-react";
 import { PerformanceType } from "@/shared/types/report";
 import { 
@@ -31,10 +31,10 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
     <div
       className="w-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <Card className="bg-card rounded-2xl border-border/80 shadow-xs overflow-hidden w-full flex flex-col">
+      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden w-full flex flex-col group">
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <div className="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105">
               <AppIcon name="team"icon={Users} size={18} className="text-indigo-600" />
             </div>
             <div>
@@ -91,8 +91,12 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                   <CRMTableRow key={item.id} className="hover:bg-muted/30 transition-colors h-14">
                     <CRMTableCell className="pl-5">
                       <div className="flex items-center gap-3">
-                        <Avatar className="w-8 h-8 rounded-full border border-border/80 bg-muted flex items-center justify-center font-bold text-xs text-foreground shrink-0">
-                          <AvatarFallback className="bg-muted text-foreground">
+                        <Avatar className="w-8 h-8 rounded-full border border-primary/20 bg-primary/10 flex items-center justify-center font-bold text-xs text-primary shrink-0">
+                          <AvatarImage
+                            src={item.avatar || undefined}
+                            alt={item.name || "Member"}
+                          />
+                          <AvatarFallback className="bg-primary/10 text-primary rounded-full font-bold text-xs">
                             {getInitials(item.name, 'U')}
                           </AvatarFallback>
                         </Avatar>

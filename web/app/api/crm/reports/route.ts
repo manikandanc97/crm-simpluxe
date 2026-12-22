@@ -33,6 +33,18 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, data });
   } catch (error) {
-    return handleApiError(error);
+    if (error instanceof ApiError) return handleApiError(error);
+    console.error("[Reports API] Request failed", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      code:
+        typeof error === "object" && error !== null && "code" in error &&
+        typeof error.code === "string"
+          ? error.code
+          : undefined,
+    });
+    return NextResponse.json(
+      { success: false, message: "Internal server error.", statusCode: 500 },
+      { status: 500 }
+    );
   }
 }

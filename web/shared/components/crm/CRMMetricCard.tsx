@@ -39,6 +39,8 @@ export type MetricColor =
 interface MetricIconTheme {
   iconBgClass: string;
   iconColorClass: string;
+  cardBgClass: string;
+  cardBorderClass: string;
   trendUpClass: string;
   trendDownClass: string;
 }
@@ -48,86 +50,114 @@ const DEFAULT_TREND_DOWN = "text-destructive";
 
 const ICON_THEMES: Record<MetricColor, MetricIconTheme> = {
   primary: {
-    iconBgClass: "bg-primary/10 border-primary/15",
+    iconBgClass: "bg-primary/12 border-primary/20",
     iconColorClass: "text-primary",
+    cardBgClass: "bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-card",
+    cardBorderClass: "border-emerald-500/20 hover:border-emerald-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   emerald: {
-    iconBgClass: "bg-primary/10 border-primary/15",
-    iconColorClass: "text-primary",
+    iconBgClass: "bg-emerald-500/12 border-emerald-500/20",
+    iconColorClass: "text-emerald-600 dark:text-emerald-400",
+    cardBgClass: "bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-card",
+    cardBorderClass: "border-emerald-500/20 hover:border-emerald-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   success: {
-    iconBgClass: "bg-emerald-500/10 border-emerald-500/15",
+    iconBgClass: "bg-emerald-500/12 border-emerald-500/20",
     iconColorClass: "text-emerald-600 dark:text-emerald-400",
+    cardBgClass: "bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-card",
+    cardBorderClass: "border-emerald-500/20 hover:border-emerald-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   violet: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-violet-500/12 border-violet-500/20",
+    iconColorClass: "text-violet-600 dark:text-violet-400",
+    cardBgClass: "bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-card",
+    cardBorderClass: "border-violet-500/20 hover:border-violet-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   purple: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-purple-500/12 border-purple-500/20",
+    iconColorClass: "text-purple-600 dark:text-purple-400",
+    cardBgClass: "bg-gradient-to-br from-purple-500/10 via-violet-500/5 to-card",
+    cardBorderClass: "border-purple-500/20 hover:border-purple-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   orange: {
-    iconBgClass: "bg-amber-500/10 border-amber-500/15",
+    iconBgClass: "bg-amber-500/12 border-amber-500/20",
     iconColorClass: "text-amber-600 dark:text-amber-400",
+    cardBgClass: "bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-card",
+    cardBorderClass: "border-amber-500/20 hover:border-amber-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   warning: {
-    iconBgClass: "bg-amber-500/10 border-amber-500/15",
+    iconBgClass: "bg-amber-500/12 border-amber-500/20",
     iconColorClass: "text-amber-600 dark:text-amber-400",
+    cardBgClass: "bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-card",
+    cardBorderClass: "border-amber-500/20 hover:border-amber-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   pink: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-pink-500/12 border-pink-500/20",
+    iconColorClass: "text-pink-600 dark:text-pink-400",
+    cardBgClass: "bg-gradient-to-br from-pink-500/10 via-rose-500/5 to-card",
+    cardBorderClass: "border-pink-500/20 hover:border-pink-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   destructive: {
-    iconBgClass: "bg-destructive/10 border-destructive/15",
+    iconBgClass: "bg-destructive/12 border-destructive/20",
     iconColorClass: "text-destructive",
+    cardBgClass: "bg-gradient-to-br from-destructive/10 via-destructive/5 to-card",
+    cardBorderClass: "border-destructive/20 hover:border-destructive/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   blue: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-blue-500/12 border-blue-500/20",
+    iconColorClass: "text-blue-600 dark:text-blue-400",
+    cardBgClass: "bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-card",
+    cardBorderClass: "border-blue-500/20 hover:border-blue-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   cyan: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-cyan-500/12 border-cyan-500/20",
+    iconColorClass: "text-cyan-600 dark:text-cyan-400",
+    cardBgClass: "bg-gradient-to-br from-cyan-500/10 via-teal-500/5 to-card",
+    cardBorderClass: "border-cyan-500/20 hover:border-cyan-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   indigo: {
-    iconBgClass: "bg-muted border-border/60",
-    iconColorClass: "text-foreground",
+    iconBgClass: "bg-indigo-500/12 border-indigo-500/20",
+    iconColorClass: "text-indigo-600 dark:text-indigo-400",
+    cardBgClass: "bg-gradient-to-br from-indigo-500/10 via-indigo-500/5 to-card",
+    cardBorderClass: "border-indigo-500/20 hover:border-indigo-500/40",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   neutral: {
     iconBgClass: "bg-muted border-border/60",
     iconColorClass: "text-muted-foreground",
+    cardBgClass: "bg-card",
+    cardBorderClass: "border-border hover:border-primary/30",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
   slate: {
     iconBgClass: "bg-muted border-border/60",
     iconColorClass: "text-muted-foreground",
+    cardBgClass: "bg-card",
+    cardBorderClass: "border-border hover:border-primary/30",
     trendUpClass: DEFAULT_TREND_UP,
     trendDownClass: DEFAULT_TREND_DOWN,
   },
@@ -158,6 +188,8 @@ export interface CRMMetricCardProps {
   className?: string;
   /** Hide the bottom skeletons during loading state */
   hideBottomSkeletons?: boolean;
+  /** Surface variant: 'default' (neutral card) or 'tinted' (theme-matched soft gradient) */
+  variant?: "default" | "tinted";
 }
 
 export const CRMMetricCard = ({
@@ -175,6 +207,7 @@ export const CRMMetricCard = ({
   comparisonText,
   className,
   hideBottomSkeletons = false,
+  variant = "default",
 }: CRMMetricCardProps) => {
   const title = directTitle ?? label;
   const activeColor: MetricColor = color ?? directTone ?? "primary";
@@ -194,8 +227,11 @@ export const CRMMetricCard = ({
       style={delay ? { animationDelay: `${delay * 1000}ms` } : undefined}
       className={cn(
         "group relative min-w-0 flex flex-col justify-between",
-        "rounded-xl border border-border bg-card p-4 sm:p-5",
-        "shadow-xs transition-colors hover:border-primary/30",
+        "rounded-xl border p-4 sm:p-5",
+        "shadow-xs transition-all duration-200",
+        variant === "tinted"
+          ? cn(config.cardBgClass, config.cardBorderClass, "hover:shadow-sm")
+          : "border-border bg-card hover:border-primary/30",
         "animate-in fade-in duration-200 fill-mode-both",
         className
       )}

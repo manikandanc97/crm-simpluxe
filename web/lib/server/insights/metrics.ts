@@ -5,6 +5,9 @@ export type MetricPeriodKey =
   | "month"
   | "quarter"
   | "year"
+  | "1m"
+  | "6m"
+  | "1y"
   | "all";
 
 export interface PeriodBounds {
@@ -79,6 +82,9 @@ const PERIOD_ALIASES: Record<string, MetricPeriodKey> = {
   "this quarter": "quarter",
   this_quarter: "quarter",
   year: "year",
+  "1m": "1m",
+  "6m": "6m",
+  "1y": "1y",
   "this year": "year",
   this_year: "year",
   all: "all",
@@ -93,6 +99,9 @@ const PERIOD_LABELS: Record<MetricPeriodKey, string> = {
   month: "This Month",
   quarter: "This Quarter",
   year: "This Year",
+  "1m": "1 Month",
+  "6m": "6 Months",
+  "1y": "1 Year",
   all: "All Time",
 };
 
@@ -133,6 +142,16 @@ export function resolvePeriodBounds(
       prevEnd: null,
       label: PERIOD_LABELS.all,
     };
+  }
+
+  if (period === "1m" || period === "6m" || period === "1y") {
+    const months = period === "1m" ? 1 : period === "6m" ? 6 : 12;
+    const targetMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1));
+    const lastDay = new Date(Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth() + 1, 0)).getUTCDate();
+    const start = new Date(Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), Math.min(now.getUTCDate(), lastDay), now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds(), now.getUTCMilliseconds()));
+    const end = new Date(now);
+    const prevStart = new Date(start.getTime() - (end.getTime() - start.getTime()));
+    return { period, start, end, prevStart, prevEnd: start, label: PERIOD_LABELS[period] };
   }
 
   if (period === "today") {

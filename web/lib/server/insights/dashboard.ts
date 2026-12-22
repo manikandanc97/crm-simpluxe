@@ -14,6 +14,107 @@ import {
 } from "@/lib/server/insights/metrics";
 import prisma from "@/lib/server/prisma";
 
+export function buildSparklineBuckets(
+  period: string,
+  start: Date | null,
+  now: Date,
+  historyStart?: Date | null
+): Array<{ start: Date; end: Date }> {
+  const todayStart = startOfUtcDay(now);
+  const tomorrowStart = new Date(todayStart);
+  tomorrowStart.setUTCDate(tomorrowStart.getUTCDate() + 1);
+  const effectiveNow = now.getTime() > todayStart.getTime() ? now : tomorrowStart;
+
+  const splitEvenly = (from: Date, to: Date, count: number) => {
+    const startMs = from.getTime();
+    const endMs = Math.max(to.getTime(), startMs + count * 60 * 1000);
+    const step = (endMs - startMs) / count;
+    const buckets: Array<{ start: Date; end: Date }> = [];
+    for (let i = 0; i < count; i++) {
+      buckets.push({
+        start: new Date(Math.round(startMs + i * step)),
+        end: new Date(Math.round(startMs + (i + 1) * step)),
+      });
+    }
+    return buckets;
+  };
+
+  if (period === "today") {
+    return splitEvenly(todayStart, effectiveNow, 7);
+  }
+
+  if (period === "year") {
+    const yearStart = start ?? new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    const currentMonth = now.getUTCMonth();
+    if (currentMonth >= 1) {
+      const buckets: Array<{ start: Date; end: Date }> = [];
+      for (let m = 0; m <= currentMonth; m++) {
+        buckets.push({
+          start: new Date(Date.UTC(now.getUTCFullYear(), m, 1)),
+          end: new Date(Date.UTC(now.getUTCFullYear(), m + 1, 1)),
+        });
+      }
+      return buckets;
+    }
+    // January: use daily buckets up to today
+    const janDays = now.getUTCDate();
+    if (janDays >= 2) {
+      const buckets: Array<{ start: Date; end: Date }> = [];
+      for (let d = 1; d <= janDays; d++) {
+        buckets.push({
+          start: new Date(Date.UTC(now.getUTCFullYear(), 0, d)),
+          end: new Date(Date.UTC(now.getUTCFullYear(), 0, d + 1)),
+        });
+      }
+      return buckets;
+    }
+    return splitEvenly(yearStart, effectiveNow, 7);
+  }
+
+  if (period === "1m" || period === "6m" || period === "1y") {
+    return splitEvenly(start ?? todayStart, now, period === "1m" ? 15 : period === "6m" ? 6 : 12);
+  }
+
+  if (period === "all") {
+    return splitEvenly(historyStart ?? todayStart, now, 12);
+  }
+
+  // week, 7d, month, quarter: daily (or weekly for quarter) from period start up to today
+  const periodStart = start ?? new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+  const spanDays = Math.round(
+    (tomorrowStart.getTime() - periodStart.getTime()) / (24 * 60 * 60 * 1000)
+  );
+
+  if (spanDays < 2) {
+    return splitEvenly(periodStart, effectiveNow, 7);
+  }
+
+  if (period === "quarter" && spanDays > 14) {
+    const buckets: Array<{ start: Date; end: Date }> = [];
+    let cursor = new Date(periodStart);
+    while (cursor.getTime() < tomorrowStart.getTime()) {
+      const next = new Date(cursor);
+      next.setUTCDate(next.getUTCDate() + 7);
+      buckets.push({
+        start: cursor,
+        end: next.getTime() > tomorrowStart.getTime() ? tomorrowStart : next,
+      });
+      cursor = next;
+    }
+    return buckets.length >= 2 ? buckets : splitEvenly(periodStart, tomorrowStart, 7);
+  }
+
+  const buckets: Array<{ start: Date; end: Date }> = [];
+  for (let i = 0; i < spanDays; i++) {
+    const dStart = new Date(periodStart);
+    dStart.setUTCDate(dStart.getUTCDate() + i);
+    const dEnd = new Date(dStart);
+    dEnd.setUTCDate(dEnd.getUTCDate() + 1);
+    buckets.push({ start: dStart, end: dEnd });
+  }
+  return buckets;
+}
+
 export async function getDashboardData(
   tenantId: string,
   timeframe = "month",
@@ -31,10 +132,16 @@ export async function getDashboardData(
   const previousEnd = bounds.prevEnd ?? currentStart;
 
   const todayStart = startOfUtcDay(now);
-  const sevenDaysAgo = new Date(todayStart);
-  sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
-
-  const startOfCurrentYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const historyRows = bounds.period === "all" ? await prisma.$queryRaw<Array<{ first_date: Date | null }>>`
+    SELECT LEAST(
+      COALESCE((SELECT MIN("createdAt") FROM "Deal" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL), ${now}),
+      COALESCE((SELECT MIN("createdAt") FROM "Lead" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL), ${now}),
+      COALESCE((SELECT MIN("paymentDate") FROM "Payment" WHERE "tenantId" = ${tenantId} AND "status" = 'SUCCESS' AND "reversedAt" IS NULL), ${now})
+    ) AS first_date
+  ` : [];
+  const sparklineBuckets = buildSparklineBuckets(bounds.period, bounds.start, now, historyRows[0]?.first_date);
+  const bucketStarts = sparklineBuckets.map((b) => b.start);
+  const bucketEnds = sparklineBuckets.map((b) => b.end);
 
   const [
     summaryRaw,
@@ -80,7 +187,7 @@ export async function getDashboardData(
           COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < ${nextStart})::int AS current_period_deals,
           COUNT(*) FILTER (WHERE "createdAt" >= ${previousStart} AND "createdAt" < ${previousEnd})::int AS prev_period_deals,
           COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage"))::int AS active_deals,
-          COUNT(*) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") AND "createdAt" < ${currentStart})::int AS prev_active_deals,
+          COUNT(*) FILTER (WHERE "createdAt" < ${currentStart} AND ("stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") OR "updatedAt" >= ${currentStart}))::int AS prev_active_deals,
           COALESCE(SUM("value") FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")), 0)::float AS pipeline_value,
           COALESCE(SUM("value" * LEAST(GREATEST(COALESCE("probability", 0), 0), 100) / 100.0) FILTER (WHERE "stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage")), 0)::float AS weighted_forecast,
           COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage")::int AS won_deals_total,
@@ -193,53 +300,71 @@ export async function getDashboardData(
         ), 0) AS outstanding_count
     `,
 
-    prisma.$queryRaw<Array<{ month_index: number; total: number }>>`
-      SELECT
-        (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1) AS month_index,
-        COALESCE(SUM("amount"), 0)::float AS total
-      FROM "Payment"
-      WHERE "tenantId" = ${tenantId}
-        AND "status" = 'SUCCESS'
-        AND "reversedAt" IS NULL
-        AND "paymentDate" >= ${startOfCurrentYear}
-      GROUP BY (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1)
+    prisma.$queryRaw<Array<{ idx: number; total: number }>>`
+      WITH buckets AS (
+        SELECT idx::int AS idx, b_start, b_end
+        FROM UNNEST(${bucketStarts}::timestamptz[], ${bucketEnds}::timestamptz[]) WITH ORDINALITY AS t(b_start, b_end, idx)
+      )
+      SELECT b.idx, COALESCE(SUM(p."amount"), 0)::float AS total
+      FROM buckets b
+      LEFT JOIN "Payment" p ON p."tenantId" = ${tenantId}
+        AND p."status" = 'SUCCESS' AND p."reversedAt" IS NULL
+        AND p."paymentDate" >= b.b_start AND p."paymentDate" < b.b_end
+      GROUP BY b.idx ORDER BY b.idx
     `,
 
     prisma.$queryRaw<
       Array<{
-        day_date: Date;
-        deal_count: number;
-        revenue_sum: number;
-        lead_count: number;
+        idx: number;
+        deals_cum: number;
+        active_deals_count: number;
+        revenue_cum: number;
+        won_cum: number;
+        lost_cum: number;
+        leads_cum: number;
       }>
     >`
-      SELECT
-        d.day_date,
-        COALESCE(deals.cnt, 0)::int AS deal_count,
-        COALESCE(rev.sum_val, 0)::float AS revenue_sum,
-        COALESCE(leads.cnt, 0)::int AS lead_count
-      FROM (
-        SELECT generate_series(${sevenDaysAgo}::date, ${todayStart}::date, '1 day'::interval)::date AS day_date
-      ) d
-      LEFT JOIN (
-        SELECT DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date AS dd, COUNT(*) AS cnt
+      WITH buckets AS (
+        SELECT
+          idx::int AS idx,
+          b_start,
+          b_end
+        FROM UNNEST(${bucketStarts}::timestamptz[], ${bucketEnds}::timestamptz[]) WITH ORDINALITY AS t(b_start, b_end, idx)
+      ),
+      tenant_deals AS (
+        SELECT "stage", "value", "createdAt", "updatedAt"
         FROM "Deal"
-        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date
-      ) deals ON deals.dd = d.day_date
-      LEFT JOIN (
-        SELECT DATE_TRUNC('day', "updatedAt" AT TIME ZONE 'UTC')::date AS dd, SUM("value") AS sum_val
-        FROM "Deal"
-        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "updatedAt" AT TIME ZONE 'UTC')::date
-      ) rev ON rev.dd = d.day_date
-      LEFT JOIN (
-        SELECT DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date AS dd, COUNT(*) AS cnt
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      ),
+      tenant_leads AS (
+        SELECT "createdAt"
         FROM "Lead"
-        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "createdAt" >= ${sevenDaysAgo}
-        GROUP BY DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')::date
-      ) leads ON leads.dd = d.day_date
-      ORDER BY d.day_date ASC
+        WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      )
+      SELECT
+        b.idx,
+        COALESCE(d.deals_cum, 0)::int AS deals_cum,
+        COALESCE(d.active_deals_count, 0)::int AS active_deals_count,
+        COALESCE(d.revenue_cum, 0)::float AS revenue_cum,
+        COALESCE(d.won_cum, 0)::int AS won_cum,
+        COALESCE(d.lost_cum, 0)::int AS lost_cum,
+        COALESCE(l.leads_cum, 0)::int AS leads_cum
+      FROM buckets b
+      LEFT JOIN LATERAL (
+        SELECT
+          COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < b.b_end) AS deals_cum,
+          COUNT(*) FILTER (WHERE "createdAt" < b.b_end AND ("stage" NOT IN ('WON'::"DealStage", 'LOST'::"DealStage") OR "updatedAt" >= b.b_end)) AS active_deals_count,
+          COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < b.b_end), 0) AS revenue_cum,
+          COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < b.b_end) AS won_cum,
+          COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage" AND "updatedAt" >= ${currentStart} AND "updatedAt" < b.b_end) AS lost_cum
+        FROM tenant_deals
+      ) d ON true
+      LEFT JOIN LATERAL (
+        SELECT
+          COUNT(*) FILTER (WHERE "createdAt" >= ${currentStart} AND "createdAt" < b.b_end) AS leads_cum
+        FROM tenant_leads
+      ) l ON true
+      ORDER BY b.idx ASC
     `,
 
     prisma.deal.findMany({
@@ -320,20 +445,30 @@ export async function getDashboardData(
       : null;
 
   const sparklineDeals: { value: number }[] = [];
+  const sparklineActiveDeals: { value: number }[] = [];
   const sparklineRevenue: { value: number }[] = [];
   const sparklineLeads: { value: number }[] = [];
+  const sparklineWinRate: { value: number }[] = [];
 
   if (Array.isArray(sparklinesRaw) && sparklinesRaw.length > 0) {
     for (const row of sparklinesRaw) {
-      sparklineDeals.push({ value: Number(row.deal_count || 0) });
-      sparklineRevenue.push({ value: Number(row.revenue_sum || 0) });
-      sparklineLeads.push({ value: Number(row.lead_count || 0) });
+      sparklineDeals.push({ value: Number(row.deals_cum || 0) });
+      sparklineActiveDeals.push({ value: Number(row.active_deals_count || 0) });
+      sparklineRevenue.push({ value: Number(row.revenue_cum || 0) });
+      sparklineLeads.push({ value: Number(row.leads_cum || 0) });
+      sparklineWinRate.push({
+        value: Number(
+          calculateWinRate(Number(row.won_cum || 0), Number(row.lost_cum || 0)).toFixed(1)
+        ),
+      });
     }
   } else {
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < sparklineBuckets.length; i++) {
       sparklineDeals.push({ value: 0 });
+      sparklineActiveDeals.push({ value: 0 });
       sparklineRevenue.push({ value: 0 });
       sparklineLeads.push({ value: 0 });
+      sparklineWinRate.push({ value: 0 });
     }
   }
 
@@ -368,7 +503,7 @@ export async function getDashboardData(
       metricKey: "activeDeals",
       value: `${activeDeals} Deals`,
       valueAmount: activeDeals,
-      sparklineData: sparklineDeals,
+      sparklineData: sparklineActiveDeals,
       ...calculatePeriodChange(activeDeals, hasPeriod ? prevActiveDeals : null),
     },
     {
@@ -376,7 +511,7 @@ export async function getDashboardData(
       metricKey: "winRate",
       value: formatPercentage(winRate, 1),
       valueAmount: Number(winRate.toFixed(1)),
-      sparklineData: sparklineDeals,
+      sparklineData: sparklineWinRate,
       ...calculatePeriodChange(winRate, prevWinRate),
     },
     {
@@ -432,25 +567,14 @@ export async function getDashboardData(
     .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
     .slice(0, 5);
 
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const salesChartData = months.map((month) => ({ name: month, total: 0 }));
+  const salesChartData = sparklineBuckets.map((bucket) => ({
+    name: bucket.start.toLocaleDateString("en-US", bounds.period === "1m" ? { month: "short", day: "numeric", timeZone: "UTC" } : { month: "short", year: "2-digit", timeZone: "UTC" }),
+    total: 0,
+  }));
   for (const row of monthlySalesRaw) {
-    const mIndex = Number(row.month_index);
-    if (mIndex >= 0 && mIndex < 12) {
-      salesChartData[mIndex].total = Number(row.total || 0);
+    const index = Number(row.idx) - 1;
+    if (index >= 0 && index < salesChartData.length) {
+      salesChartData[index].total = Number(row.total || 0);
     }
   }
 
@@ -478,8 +602,8 @@ export async function getDashboardData(
   };
 
   const monthlyTarget = targetValue > 0 ? Math.round(targetValue / 12) : 0;
-  const revenueOverview = months.map((month, idx) => ({
-    name: month,
+  const revenueOverview = salesChartData.map((bucket, idx) => ({
+    name: bucket.name,
     target: monthlyTarget,
     revenue: salesChartData[idx].total,
   }));
@@ -547,6 +671,7 @@ export async function getDashboardData(
   return {
     period: bounds.period,
     periodLabel: bounds.label,
+    hasWorkspaceData: totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 || recentActivities.length > 0 || projectStatusRows.some((row) => row._count._all > 0),
     stats,
     financialSummary: {
       wonDealValue: wonDealDisplayValue,

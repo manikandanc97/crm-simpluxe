@@ -31,15 +31,15 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
     <div
       className="min-w-0 h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <Card className="bg-card rounded-2xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex-1 flex flex-col">
+      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex-1 flex flex-col">
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-2">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105">
               <AppIcon name="trendingUp"icon={TrendingUp} size={18} className="text-emerald-600" />
             </div>
             <div>
               <CardTitle className="font-bold text-foreground text-base tracking-tight">Revenue Trend</CardTitle>
-              <CardDescription className="text-muted-foreground text-xs mt-0.5">Monthly revenue from live CRM data</CardDescription>
+              <CardDescription className="text-muted-foreground text-xs mt-0.5">Revenue for the selected dashboard period</CardDescription>
             </div>
           </div>
         </CardHeader>

@@ -17,7 +17,6 @@ import WelcomeBanner from "@/features/dashboard/components/WelcomeBanner";
 import { DashboardWidgetWrapper } from "@/features/dashboard/components/DashboardWidgetWrapper";
 import CreateNewMenu from "@/features/dashboard/components/CreateNewMenu";
 import DashboardKPIs from "@/features/dashboard/components/DashboardKPIs";
-import DashboardFilterMenu from "@/features/dashboard/components/DashboardFilterMenu";
 import DashboardOnboardingHub from "@/features/dashboard/components/DashboardOnboardingHub";
 
 const RevenueChart = dynamic(() => import("@/features/reports/components/RevenueChart"));
@@ -194,6 +193,7 @@ const DashboardPage = () => {
 
   const isWorkspaceEmpty = useMemo(() => {
     if (!dashboardData || isDashboardLoading) return false;
+    if (dashboardData.hasWorkspaceData !== undefined) return !dashboardData.hasWorkspaceData;
 
     const stats = dashboardData?.stats || [];
     const totalLeadsCount = stats.find((s) => s.title === "Total Leads")?.valueAmount ?? 0;
@@ -227,23 +227,21 @@ const DashboardPage = () => {
       {/* Row 2: Timeframe & Action Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="crm-segment w-fit" role="group" aria-label="Dashboard timeframe">
-          {(["today", "week", "month", "year"] as const).map((t) => (
+          {([['1m', '1 Month'], ['6m', '6 Months'], ['1y', '1 Year'], ['all', 'All']] as const).map(([timeframe, label]) => (
             <Button
-              key={t}
-              variant={activeTimeframe === t ? "default" : "ghost"}
+              key={timeframe}
+              variant={activeTimeframe === timeframe ? "default" : "ghost"}
               size="sm"
-              aria-pressed={activeTimeframe === t}
-              onClick={() => setActiveTimeframe(t)}
-              className="capitalize h-7 px-3 rounded-sm text-xs font-semibold tracking-wide transition-all"
+              aria-pressed={activeTimeframe === timeframe}
+              onClick={() => setActiveTimeframe(timeframe)}
+              className="h-7 px-3 rounded-sm text-xs font-semibold tracking-wide transition-all"
             >
-              {t}
+              {label}
             </Button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <DashboardFilterMenu />
-          <div className="hidden sm:block h-4 w-px bg-border mx-1" />
           <CreateNewMenu />
         </div>
       </div>

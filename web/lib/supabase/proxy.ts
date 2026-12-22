@@ -15,6 +15,7 @@ export const PUBLIC_PATHS = [
 
 export const PUBLIC_API_PATHS = [
   '/api/auth/callback',
+  '/api/auth/login',
 ] as const
 
 function hasSupabaseAuthCookie(request: NextRequest): boolean {

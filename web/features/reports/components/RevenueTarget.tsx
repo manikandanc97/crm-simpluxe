@@ -24,10 +24,10 @@ const RevenueTarget = ({ data }: RevenueTargetProps) => {
 
   return (
     <div className="min-w-0 h-full flex flex-col">
-      <Card className="bg-card text-foreground rounded-2xl border border-border shadow-xs min-w-0 h-full flex-1 flex flex-col justify-between">
+      <Card className="bg-card text-foreground rounded-xl border border-border shadow-xs min-w-0 h-full flex-1 flex flex-col justify-between group">
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary/10 text-primary rounded-xl flex items-center justify-center border border-primary/15 shrink-0">
+            <div className="w-9 h-9 bg-primary/10 text-primary rounded-lg flex items-center justify-center border border-primary/20 shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105">
               <AppIcon name="target" icon={Target} size={18} className="text-primary" />
             </div>
             <div>

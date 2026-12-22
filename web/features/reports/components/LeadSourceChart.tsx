@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from "recharts";
+import { PieChart, Pie, Cell, Tooltip as RechartsTooltip } from "recharts";
 import { PieChart as PieChartIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { LeadSourceType } from "@/shared/types/report";
@@ -53,10 +53,10 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
     <div
       className="min-w-0 h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <Card className="bg-card rounded-2xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex flex-col flex-1">
+      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex flex-col flex-1">
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-2 min-w-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105">
               <AppIcon name="leadSources" icon={PieChartIcon} size={18} className="text-primary" />
             </div>
             <div>
@@ -92,10 +92,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
                 <div className="flex flex-col sm:flex-row items-center justify-between w-full h-full gap-4 min-w-0">
                   {/* Donut Chart with Tooltip */}
                   <div className="w-full sm:w-1/2 min-w-0 h-[180px] sm:h-[200px] relative flex items-center justify-center">
-                    <ResponsiveContainer 
-                      width="100%" 
-                      height="100%"
-                    >
+                    <ChartContainer height="100%" className="h-full w-full" skeletonType="donut">
                       <PieChart>
                         <Pie
                           data={chartData}
@@ -119,7 +116,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
                         </Pie>
                         <RechartsTooltip content={<CustomLeadSourceTooltip total={total} />} />
                       </PieChart>
-                    </ResponsiveContainer>
+                    </ChartContainer>
                   </div>
 
                   {/* Legend List with Interactive Tooltip */}

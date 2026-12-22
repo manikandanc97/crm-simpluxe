@@ -92,7 +92,9 @@ export const loginUser = async (data: LoginPayload) => {
           ? 'Invalid demo credentials.'
           : status === 503
           ? 'Owner authentication is not configured.'
-          : 'Email and password login is disabled for production accounts. Please use Continue with Google.')
+          : status === 403
+          ? 'Email and password login is disabled for production accounts. Please use Continue with Google.'
+          : loginErr?.message || 'Unable to sign in. Please try again.')
     );
   }
 

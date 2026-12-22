@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { FolderKanban } from "lucide-react";
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { Cell, Pie, PieChart, Tooltip } from "recharts";
+import { ChartContainer } from "@/shared/components/charts/ChartContainer";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
@@ -58,7 +59,7 @@ export default function ProjectStatusWidget() {
             className="relative h-32 w-32 shrink-0"
             aria-label={`${total} projects by status`}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer height="100%" className="h-full w-full" skeletonType="donut">
               <PieChart>
                 <Pie
                   data={rows}
@@ -78,7 +79,7 @@ export default function ProjectStatusWidget() {
                 </Pie>
                 <Tooltip formatter={(value) => [value, "Projects"]} />
               </PieChart>
-            </ResponsiveContainer>
+            </ChartContainer>
             <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold tabular-nums">
               {total}
             </span>

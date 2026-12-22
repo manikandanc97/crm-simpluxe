@@ -254,6 +254,7 @@ const ReportsPage = () => {
           trend={metricStats.totalLeads.trend}
           icon={Users}
           color="emerald"
+          variant="tinted"
           delay={0.05}
         />
 
@@ -265,6 +266,7 @@ const ReportsPage = () => {
           trend={metricStats.wonDeals.trend}
           icon={Target}
           color="blue"
+          variant="tinted"
           delay={0.1}
         />
 
@@ -276,6 +278,7 @@ const ReportsPage = () => {
           trend={metricStats.revenue.trend}
           icon={CurrencyIcon}
           color="purple"
+          variant="tinted"
           delay={0.15}
         />
 
@@ -287,6 +290,7 @@ const ReportsPage = () => {
           trend={metricStats.conversionRate.trend}
           icon={TrendingUp}
           color="orange"
+          variant="tinted"
           delay={0.2}
         />
       </CRMMetricsGrid>

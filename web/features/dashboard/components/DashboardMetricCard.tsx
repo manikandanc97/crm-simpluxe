@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { LucideIcon, Minus, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import React, { useId } from "react";
+import { LucideIcon, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AppIcon } from "@/shared/components/icons/app-icon";
@@ -79,6 +79,7 @@ function RealSparkline({
   data?: { value: number }[];
   strokeColor: string;
 }) {
+  const gradientId = useId();
   if (!Array.isArray(data) || data.length < 2) return null;
   const values = data.map((d) => (Number.isFinite(d?.value) ? Number(d.value) : 0));
   const min = Math.min(...values);
@@ -88,16 +89,27 @@ function RealSparkline({
   // Render real flat or trending line — never a fabricated decorative wave.
   const width = 76;
   const height = 28;
-  const padX = 2;
+  const padX = 3;
   const padY = 4;
   const usableW = width - padX * 2;
   const usableH = height - padY * 2;
+  const baselineY = height - padY;
 
-  const points = values.map((v, i) => {
+  const coords = values.map((v, i) => {
     const x = padX + (i / (values.length - 1)) * usableW;
-    const y = range === 0 ? height / 2 : padY + usableH - ((v - min) / range) * usableH;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
+    const y =
+      range === 0
+        ? max === 0
+          ? baselineY
+          : height / 2
+        : padY + usableH - ((v - min) / range) * usableH;
+    return { x, y };
   });
+
+  const linePoints = coords.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const first = coords[0];
+  const last = coords[coords.length - 1];
+  const areaPoints = `${first.x.toFixed(1)},${baselineY.toFixed(1)} ${linePoints} ${last.x.toFixed(1)},${baselineY.toFixed(1)}`;
 
   return (
     <svg
@@ -106,14 +118,31 @@ function RealSparkline({
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
       aria-hidden="true"
-      className="overflow-visible opacity-85"
+      className="overflow-visible"
     >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+          <stop offset="100%" stopColor={strokeColor} stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      {(range > 0 || max > 0) && (
+        <polygon points={areaPoints} fill={`url(#${gradientId})`} />
+      )}
       <polyline
-        points={points.join(" ")}
+        points={linePoints}
         stroke={strokeColor}
-        strokeWidth="2.2"
+        strokeOpacity={range === 0 && max === 0 ? 0.45 : 0.9}
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+      <circle
+        cx={last.x.toFixed(1)}
+        cy={last.y.toFixed(1)}
+        r="2.4"
+        fill={strokeColor}
+        fillOpacity={range === 0 && max === 0 ? 0.5 : 0.95}
       />
     </svg>
   );
@@ -191,12 +220,12 @@ export function DashboardMetricCard({
             <div
               className={cn(
                 "flex items-center gap-0.5 text-xs sm:text-sm font-bold tracking-tight shrink-0",
-                config.trendColor
+                config.trendColor,
+                !isUp && !isDown && "opacity-70 font-semibold"
               )}
             >
               {isUp && <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />}
               {isDown && <ArrowDownRight className="w-3.5 h-3.5 stroke-[2.5]" />}
-              {!isUp && !isDown && <Minus className="w-3 h-3 stroke-[2.5]" />}
               <span>{displayChange}</span>
             </div>
           )

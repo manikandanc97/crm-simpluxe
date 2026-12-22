@@ -26,10 +26,10 @@ export const ReportWidgetCard = ({
 }: ReportWidgetCardProps) => {
   return (
     <div className="h-full flex flex-col min-w-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <Card className="bg-card rounded-2xl border-border/80 shadow-xs overflow-hidden h-full flex flex-col flex-1 group">
+      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden h-full flex flex-col flex-1 group">
         <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110 ${iconContainerClassName}`}>
+            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105 ${iconContainerClassName}`}>
               <AppIcon name={iconName} icon={icon} size={18} className={iconClassName} />
             </div>
             <div>

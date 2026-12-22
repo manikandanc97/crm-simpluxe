@@ -104,6 +104,15 @@ test.describe("Phase 6A: Analytics & Financial Accuracy", () => {
     expect(custom.prevEndExclusive?.toISOString()).toBe("2026-12-01T00:00:00.000Z");
   });
 
+  test("dashboard rolling periods include the full requested history", () => {
+    const now = new Date("2026-03-31T12:30:00.000Z");
+    expect(resolvePeriodBounds("1m", now).start?.toISOString()).toBe("2026-02-28T12:30:00.000Z");
+    expect(resolvePeriodBounds("6m", now).start?.toISOString()).toBe("2025-09-30T12:30:00.000Z");
+    expect(resolvePeriodBounds("1y", now).start?.toISOString()).toBe("2025-03-31T12:30:00.000Z");
+    expect(resolvePeriodBounds("1y", now).end?.toISOString()).toBe(now.toISOString());
+    expect(resolvePeriodBounds("all", now).start).toBeNull();
+  });
+
   test("keeps deal win rate separate from lead conversion and weights open pipeline accurately", () => {
     // 3 won, 1 lost, 10 open => win rate is 3/(3+1) = 75%, NOT 3/14.
     expect(calculateWinRate(3, 1)).toBe(75);

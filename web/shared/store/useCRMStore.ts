@@ -7,6 +7,10 @@ import { PipelineLeadType as DealType } from '@/shared/types/pipeline';
 import { QuotationType } from '@/shared/types/quotation';
 
 export type LeadViewMode = 'table';
+export type DashboardTimeframe = '1m' | '6m' | '1y' | 'all';
+
+const normalizeDashboardTimeframe = (value: unknown): DashboardTimeframe =>
+  value === '1m' || value === '6m' || value === '1y' || value === 'all' ? value : '1m';
 
 const getInitialLeadViewMode = (): LeadViewMode => {
   return 'table';
@@ -23,7 +27,7 @@ interface CRMState {
 
   // UI State
   sidebarCollapsed: boolean;
-  activeTimeframe: 'today' | 'week' | 'month' | 'year';
+  activeTimeframe: DashboardTimeframe;
   leadViewMode: LeadViewMode;
 
   // Actions
@@ -40,7 +44,7 @@ interface CRMState {
   setQuotations: (quotations: QuotationType[]) => void;
   
   setSidebarCollapsed: (collapsed: boolean) => void;
-  setActiveTimeframe: (timeframe: 'today' | 'week' | 'month' | 'year') => void;
+  setActiveTimeframe: (timeframe: DashboardTimeframe) => void;
   setLeadViewMode: (mode?: string) => void;
 
   addNotification: (notification: Notification) => void;
@@ -68,7 +72,7 @@ export const useCRMStore = create<CRMState>()(
       quotations: [],
       notifications: [],
       sidebarCollapsed: false,
-      activeTimeframe: 'month',
+      activeTimeframe: '1m',
       leadViewMode: getInitialLeadViewMode(),
 
       setLeads: (leads) => set({ leads }),
@@ -116,13 +120,13 @@ export const useCRMStore = create<CRMState>()(
     }),
     {
       name: 'crm-storage',
-      version: 5,
+      version: 6,
       migrate: (persistedState: unknown, _version: number) => {
         const state = persistedState as Partial<CRMState> | undefined;
 
         return {
           sidebarCollapsed: state?.sidebarCollapsed ?? false,
-          activeTimeframe: state?.activeTimeframe ?? 'month',
+          activeTimeframe: normalizeDashboardTimeframe(state?.activeTimeframe),
           leadViewMode: 'table',
         };
       },

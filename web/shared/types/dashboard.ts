@@ -24,6 +24,7 @@ export interface SalesChartPointType {
 }
 
 export interface DashboardDataType {
+  hasWorkspaceData?: boolean;
   stats: StatCardType[];
   recentActivities: ActivityType[];
   salesChartData: SalesChartPointType[];

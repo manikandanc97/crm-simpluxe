@@ -68,6 +68,10 @@ interface ActivityAndTargetRow {
   meetings_count: number;
 }
 
+export function joinConditions(conditions: Prisma.Sql[]): Prisma.Sql {
+  return conditions.length > 0 ? Prisma.join(conditions, " ") : Prisma.empty;
+}
+
 export async function getReportsData(
   tenantId: string,
   filters: ReportFilters = {},
@@ -99,40 +103,36 @@ export async function getReportsData(
   if (assignedToId) meetingWhere.assignedToId = assignedToId;
   if (teamId) meetingWhere.teamId = teamId;
 
-  const leadFilterConditions = Prisma.join(
+  const leadFilterConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
       ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
-    ],
-    " "
+    ]
   );
 
-  const dealCreatedConditions = Prisma.join(
+  const dealCreatedConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "ownerId" = ${assignedToId}`] : []),
       ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
-    ],
-    " "
+    ]
   );
 
-  const dealOwnerConditions = Prisma.join(
+  const dealOwnerConditions = joinConditions(
     [
       ...(assignedToId ? [Prisma.sql`AND "ownerId" = ${assignedToId}`] : []),
       ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
-    ],
-    " "
+    ]
   );
 
-  const dealClosedDateConditions = Prisma.join(
+  const dealClosedDateConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "updatedAt" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "updatedAt" < ${endExclusive}`] : []),
-    ],
-    " "
+    ]
   );
 
   const prevDealRevenueExpr =
@@ -140,32 +140,29 @@ export async function getReportsData(
       ? Prisma.sql`COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${prevStart} AND "updatedAt" < ${prevEndExclusive}), 0)::double precision`
       : Prisma.sql`NULL::double precision`;
 
-  const paymentDateConditions = Prisma.join(
+  const paymentDateConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "paymentDate" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "paymentDate" < ${endExclusive}`] : []),
-    ],
-    " "
+    ]
   );
 
-  const taskConditions = Prisma.join(
+  const taskConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
       ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
-    ],
-    " "
+    ]
   );
 
-  const meetingConditions = Prisma.join(
+  const meetingConditions = joinConditions(
     [
       ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
       ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
       ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
       ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
-    ],
-    " "
+    ]
   );
 
   const [
@@ -310,7 +307,6 @@ export async function getReportsData(
       FROM "Deal"
       WHERE "tenantId" = ${tenantId}
         AND "deletedAt" IS NULL
-        AND "ownerId" IS NOT NULL
         ${dealOwnerConditions}
       GROUP BY "ownerId"
     `,
@@ -384,6 +380,7 @@ export async function getReportsData(
       select: {
         id: true,
         name: true,
+        avatar: true,
         isSuperAdmin: true,
         memberships: {
           where: { tenantId },
@@ -496,6 +493,7 @@ export async function getReportsData(
     {
       id: string;
       name: string;
+      avatar: string | null;
       role: string;
       dealsClosed: number;
       lostDeals: number;
@@ -509,6 +507,7 @@ export async function getReportsData(
     teamMap.set(user.id, {
       id: user.id,
       name: user.name || "Unknown",
+      avatar: user.avatar ?? null,
       role: formatRoleLabel(user),
       dealsClosed: 0,
       lostDeals: 0,
@@ -518,14 +517,17 @@ export async function getReportsData(
     });
   }
 
+  const soleMemberId = allUsers.length === 1 ? allUsers[0].id : null;
+
   for (const row of teamPerfRows) {
-    const userId = row.user_id;
+    const userId = row.user_id ?? soleMemberId;
     if (!userId) continue;
     if (!teamMap.has(userId)) {
       const user = userById.get(userId);
       teamMap.set(userId, {
         id: userId,
         name: user?.name || "Unknown",
+        avatar: user?.avatar ?? null,
         role: user ? formatRoleLabel(user) : "Team Member",
         dealsClosed: 0,
         lostDeals: 0,
@@ -535,14 +537,14 @@ export async function getReportsData(
       });
     }
     const member = teamMap.get(userId)!;
-    member.totalDeals = Number(row.total_deals || 0);
-    member.dealsClosed = Number(row.deals_closed || 0);
-    member.lostDeals = Number(row.lost_deals || 0);
-    member.revenueValue = Number(row.revenue_value || 0);
-    member.prevRevenueValue =
-      row.prev_revenue_value === null || row.prev_revenue_value === undefined
-        ? null
-        : Number(row.prev_revenue_value);
+    member.totalDeals += Number(row.total_deals || 0);
+    member.dealsClosed += Number(row.deals_closed || 0);
+    member.lostDeals += Number(row.lost_deals || 0);
+    member.revenueValue += Number(row.revenue_value || 0);
+    if (row.prev_revenue_value !== null && row.prev_revenue_value !== undefined) {
+      member.prevRevenueValue =
+        (member.prevRevenueValue ?? 0) + Number(row.prev_revenue_value);
+    }
   }
 
   const performance = Array.from(teamMap.values())
@@ -555,6 +557,7 @@ export async function getReportsData(
       return {
         id: member.id,
         name: member.name,
+        avatar: member.avatar,
         role: member.role,
         dealsClosed: member.dealsClosed,
         revenueValue: member.revenueValue,

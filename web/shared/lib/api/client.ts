@@ -99,9 +99,12 @@ export function setCachedAccessToken(token: string | null): void {
 }
 
 export function clearCachedAccessToken(): void {
+  const hadSession = cachedAccessToken !== null || cachedSessionIdentity !== null;
   cachedAccessToken = null;
   cachedSessionIdentity = null;
-  invalidateTenantInFlightRequests();
+  if (hadSession) {
+    invalidateTenantInFlightRequests();
+  }
 }
 
 export function getCachedAccessToken(): string | null {
@@ -258,25 +261,33 @@ client.interceptors.request.use(
         config.headers["X-Tenant-Id"] = activeTenantId;
       }
 
-      const requestConfigWithMeta = config as InternalAxiosRequestConfig & {
-        _requestEpoch?: number;
-        _abortController?: AbortController;
-      };
-      requestConfigWithMeta._requestEpoch = authSessionEpoch;
-      if (!config.signal) {
-        const controller = new AbortController();
-        requestConfigWithMeta._abortController = controller;
-        config.signal = controller.signal;
-        activeRequestControllers.add(controller);
-      }
+      const isAuthBootstrapEndpoint =
+        requestUrl === "/auth/login" ||
+        requestUrl.startsWith("/auth/login?") ||
+        requestUrl === "/auth/callback" ||
+        requestUrl.startsWith("/auth/callback?");
 
-      try {
-        const token = await getOrFetchAccessToken();
-        if (token) {
-          config.headers["Authorization"] = `Bearer ${token}`;
+      if (!isAuthBootstrapEndpoint) {
+        const requestConfigWithMeta = config as InternalAxiosRequestConfig & {
+          _requestEpoch?: number;
+          _abortController?: AbortController;
+        };
+        requestConfigWithMeta._requestEpoch = authSessionEpoch;
+        if (!config.signal) {
+          const controller = new AbortController();
+          requestConfigWithMeta._abortController = controller;
+          config.signal = controller.signal;
+          activeRequestControllers.add(controller);
         }
-      } catch {
-        // Continue request even if session retrieval failed
+
+        try {
+          const token = await getOrFetchAccessToken();
+          if (token) {
+            config.headers["Authorization"] = `Bearer ${token}`;
+          }
+        } catch {
+          // Continue request even if session retrieval failed
+        }
       }
 
       // Allow browser and Axios to set correct multipart/form-data header with boundary
