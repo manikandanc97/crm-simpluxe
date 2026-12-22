@@ -1,6 +1,6 @@
-# ClixProCRM
+# Simpluxe CRM
 
-ClixProCRM is an enterprise-grade Customer Relationship Management (CRM) platform built with a modern Next.js stack. It supports multi-tenancy, Role-Based Access Control (RBAC), advanced pipeline management, task delegation, and AI-driven insights.
+Simpluxe CRM is an enterprise-grade Customer Relationship Management (CRM) platform built with a modern Next.js stack. It supports multi-tenancy, Role-Based Access Control (RBAC), advanced pipeline management, task delegation, and AI-driven insights.
 
 ## Core Features
 - **Multi-Tenant Architecture**: Strict row-level logic ensuring data isolation per workspace/tenant.
@@ -28,8 +28,8 @@ ClixProCRM is an enterprise-grade Customer Relationship Management (CRM) platfor
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/your-org/clixprocrm.git
-cd clixprocrm/crm
+git clone https://github.com/your-org/Simpluxe CRM.git
+cd Simpluxe CRM/crm
 npm install
 ```
 

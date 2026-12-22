@@ -12,7 +12,7 @@ test.describe('Super Admin Portal', () => {
             user: {
               id: 'c43cdb34-f013-4743-9d79-5a1705a86546',
               name: 'Super Admin',
-              email: 'superadmin@clixprocrm.com',
+              email: 'superadmin@Simpluxe CRM.com',
               role: 'SUPER_ADMIN',
               isSuperAdmin: true,
               tenantId: null,

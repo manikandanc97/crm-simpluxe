@@ -1,12 +1,12 @@
-# Responsive & Adaptive System — ClixProCRM
+# Responsive & Adaptive System — Simpluxe CRM
 
-The ClixProCRM Responsive System ensures optimal usability across desktop monitors, laptops, tablets, and mobile devices without creating duplicate page architectures.
+The Simpluxe CRM Responsive System ensures optimal usability across desktop monitors, laptops, tablets, and mobile devices without creating duplicate page architectures.
 
 ---
 
 ## 1. Breakpoint Grid
 
-ClixProCRM utilizes standard Tailwind CSS breakpoints:
+Simpluxe CRM utilizes standard Tailwind CSS breakpoints:
 
 | Token | Min Width | Target Viewport | Navigation Layout | Content Behavior |
 | :--- | :--- | :--- | :--- | :--- |

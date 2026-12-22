@@ -1,5 +1,5 @@
 /**
- * ClixProCRM Enterprise Motion System
+ * Simpluxe CRM Enterprise Motion System
  * 
  * Centralized motion tokens, easing functions, animation variants,
  * and interaction transitions. Designed for enterprise SaaS:

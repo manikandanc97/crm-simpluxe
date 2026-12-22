@@ -1,6 +1,6 @@
-# Typography System — ClixProCRM
+# Typography System — Simpluxe CRM
 
-The ClixProCRM Typography System provides a clear, hierarchical, and accessible typographic scale. It ensures optimal legibility across high-density CRM tables, analytical dashboards, and administrative forms.
+The Simpluxe CRM Typography System provides a clear, hierarchical, and accessible typographic scale. It ensures optimal legibility across high-density CRM tables, analytical dashboards, and administrative forms.
 
 ---
 

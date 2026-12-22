@@ -1,6 +1,6 @@
-# Motion System — ClixProCRM
+# Motion System — Simpluxe CRM
 
-The ClixProCRM Motion System is designed for high-performance enterprise productivity: **fast, predictable, restrained, and calm**. 
+The Simpluxe CRM Motion System is designed for high-performance enterprise productivity: **fast, predictable, restrained, and calm**. 
 
 Motion is used strictly to provide spatial awareness and direct manipulation feedback. It must never delay or distract from user workflows.
 
@@ -58,7 +58,7 @@ animate-in fade-in-0 duration-150 ease-out
 
 ## 4. Accessibility & Reduced Motion
 
-ClixProCRM provides strict compliance with the CSS `prefers-reduced-motion` media query.
+Simpluxe CRM provides strict compliance with the CSS `prefers-reduced-motion` media query.
 
 Globally enforced in `globals.css`:
 ```css

@@ -1,6 +1,6 @@
-# Canonical Component Architecture — ClixProCRM
+# Canonical Component Architecture — Simpluxe CRM
 
-This document defines the canonical component system for ClixProCRM. Every UI element in the platform must utilize these designated canonical components instead of ad-hoc HTML or unstandardized wrappers.
+This document defines the canonical component system for Simpluxe CRM. Every UI element in the platform must utilize these designated canonical components instead of ad-hoc HTML or unstandardized wrappers.
 
 ---
 

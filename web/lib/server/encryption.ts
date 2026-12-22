@@ -16,7 +16,7 @@ function getEncryptionKey(): Buffer | null {
   if (masterKey.length !== 32) return null;
 
   cachedEncKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "clixprocrm-enc", "field-encryption-v1", 32)
+    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-encryption-v1", 32)
   );
   return cachedEncKey;
 }
@@ -30,7 +30,7 @@ function getHmacKey(): Buffer | null {
   if (masterKey.length !== 32) return null;
 
   cachedHmacKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "clixprocrm-enc", "field-hmac-v1", 32)
+    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-hmac-v1", 32)
   );
   return cachedHmacKey;
 }

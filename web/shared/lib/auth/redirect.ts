@@ -58,9 +58,9 @@ const EXACT_APPROVED_ORIGINS = new Set([
   "http://localhost:3000",
   "https://crm.simpluxe.in",
   "https://simpluxe.in",
-  "https://clixprocrm.vercel.app",
-  "https://clixprocrm.com",
-  "https://app.clixprocrm.com",
+  "https://Simpluxe CRM.vercel.app",
+  "https://Simpluxe CRM.com",
+  "https://app.Simpluxe CRM.com",
 ]);
 
 /**
@@ -110,6 +110,6 @@ export function isApprovedAuthOrigin(origin: string | null | undefined): boolean
     hostname === "simpluxe.in" ||
     hostname.endsWith(".simpluxe.in") ||
     hostname.endsWith(".vercel.app") ||
-    hostname.endsWith(".clixprocrm.com")
+    hostname.endsWith(".Simpluxe CRM.com")
   );
 }

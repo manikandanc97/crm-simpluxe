@@ -42,7 +42,7 @@ export function DealContextualSettings({
   const currency = "INR";
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
   const storageKey = `simpluxe_deal_settings_${tenantId}`;
-  const legacyStorageKey = `clixprocrm_deal_settings_${tenantId}`;
+  const legacyStorageKey = `Simpluxe CRM_deal_settings_${tenantId}`;
 
   // 1. Pipelines & Stages
   const [stages, setStages] = useState<Stage[]>(DEFAULT_STAGES);

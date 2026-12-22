@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [v1.0.0] - 2026-08-09
 ### Initial Production Release
 
-ClixProCRM reaches v1.0.0, completing a massive 18-phase overhaul.
+Simpluxe CRM reaches v1.0.0, completing a massive 18-phase overhaul.
 
 #### Added (Core Modules)
 - **Authentication**: Fully integrated Supabase SSR authentication for seamless Next.js App Router support.

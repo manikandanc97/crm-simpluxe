@@ -1,9 +1,9 @@
 # Security Architecture & Guidelines
 
-This document outlines the core security boundaries and architectures governing ClixProCRM.
+This document outlines the core security boundaries and architectures governing Simpluxe CRM.
 
 ## 1. Authentication
-ClixProCRM utilizes **Supabase SSR Authentication**.
+Simpluxe CRM utilizes **Supabase SSR Authentication**.
 - The Next.js middleware verifies session validity via HttpOnly, secure cookies.
 - Obsolete or fallback JWTs, custom login endpoints, and direct `jwt.sign()` operations have been entirely purged.
 - **Source of Truth**: The Supabase Auth JWT is the *only* trusted mechanism for establishing identity.

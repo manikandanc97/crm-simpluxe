@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Use an unauthenticated state for these tests
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const TEST_EMAIL = process.env.TEST_USER_EMAIL || 'testadmin@clixprocrm.com';
+const TEST_EMAIL = process.env.TEST_USER_EMAIL || 'testadmin@Simpluxe CRM.com';
 const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || 'E2ETestAdmin@123456';
 
 test.describe('Authentication Flows', () => {

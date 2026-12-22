@@ -57,7 +57,7 @@ export function TaskContextualSettings({
 
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
   const storageKey = `simpluxe_task_settings_${tenantId}`;
-  const legacyStorageKey = `clixprocrm_task_settings_${tenantId}`;
+  const legacyStorageKey = `Simpluxe CRM_task_settings_${tenantId}`;
 
   const { data: tasksData } = useTasks();
   const activeTasks: TaskType[] = useMemo(() => {
@@ -568,7 +568,7 @@ export function TaskContextualSettings({
         description={
           <>
             Are you sure you want to delete the custom task type{" "}
-            <strong className="text-foreground font-semibold">&quot;{typeToDelete?.name}&quot;</strong>?
+            <strong className="font-semibold text-foreground">&quot;{typeToDelete?.name}&quot;</strong>?
             {(!typeToDelete || getTypeUsageCount(typeToDelete.name) === 0) && (
               <span className="block mt-1">
                 This action is permanent and removes the option from creation dialogs.
@@ -596,7 +596,7 @@ export function TaskContextualSettings({
         description={
           <>
             Are you sure you want to delete status{" "}
-            <strong className="text-foreground font-semibold">&quot;{statusToDelete?.name}&quot;</strong>?
+            <strong className="font-semibold text-foreground">&quot;{statusToDelete?.name}&quot;</strong>?
             {(!statusToDelete || getStatusUsageCount(statusToDelete.key) === 0) && (
               <span className="block mt-1">This action cannot be undone.</span>
             )}

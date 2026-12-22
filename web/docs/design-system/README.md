@@ -1,6 +1,6 @@
-# ClixProCRM Design System — Core Architecture & Guide
+# Simpluxe CRM Design System — Core Architecture & Guide
 
-Welcome to the canonical design system for **ClixProCRM**.
+Welcome to the canonical design system for **Simpluxe CRM**.
 
 This design system establishes **one visual language** across every page, module, component, modal, table, form, dashboard, and administrative surface across the platform.
 
@@ -47,7 +47,7 @@ web/docs/design-system/
 
 ## 3. Technology Stack Integration
 
-The ClixProCRM design system integrates natively with:
+The Simpluxe CRM design system integrates natively with:
 - **Tailwind CSS v4** (`@import "tailwindcss"; @theme inline { ... }`)
 - **Next.js 16** (App Router & Server Components)
 - **Radix UI Primitives** (Unstyled accessible primitives)

@@ -1,5 +1,5 @@
 /**
- * ClixProCRM Enterprise Design System V2 — Chart & Visualization Token Architecture
+ * Simpluxe CRM Enterprise Design System V2 — Chart & Visualization Token Architecture
  *
  * Provides centralized semantic tokens and helpers for Recharts and SVG data visualizations.
  * All palette items resolve dynamically to CSS variables, ensuring automatic compatibility

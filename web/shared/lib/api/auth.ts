@@ -255,7 +255,7 @@ export const uploadUserAvatar = async (
 /**
  * Helper to get environment-aware auth redirect URL.
  * Local: http://localhost:3000/api/auth/callback
- * Production: https://clixprocrm.vercel.app/api/auth/callback
+ * Production: https://Simpluxe CRM.vercel.app/api/auth/callback
  */
 export const getAuthRedirectUrl = (path: string = "/api/auth/callback"): string => {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;

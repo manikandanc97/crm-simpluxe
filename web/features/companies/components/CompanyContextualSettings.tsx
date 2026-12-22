@@ -71,7 +71,7 @@ export function CompanyContextualSettings({
   const { user } = useAuth();
   const tenantId = user?.tenantId || (user as { activeTenantId?: string })?.activeTenantId || "default";
   const storageKey = `simpluxe_company_settings_${tenantId}`;
-  const legacyStorageKey = `clixprocrm_company_settings_${tenantId}`;
+  const legacyStorageKey = `Simpluxe CRM_company_settings_${tenantId}`;
 
   // Fetch active companies for reference counts and merge workflows
   const { data: companiesData, refetch: refetchCompanies } = useCompanies();

@@ -50,7 +50,7 @@ export function QuotationContextualSettings({
     (user as { activeTenantId?: string })?.activeTenantId ||
     "default";
   const storageKey = `simpluxe_quotation_settings_${tenantId}`;
-  const legacyStorageKey = `clixprocrm_quotation_settings_${tenantId}`;
+  const legacyStorageKey = `Simpluxe CRM_quotation_settings_${tenantId}`;
 
   // 1. Templates & Layout
   const [selectedTemplate, setSelectedTemplate] = useState("modern");

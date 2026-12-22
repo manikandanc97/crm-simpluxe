@@ -1,14 +1,14 @@
-# Color System — ClixProCRM
+# Color System — Simpluxe CRM
 
-The ClixProCRM Color System is formulated in the **OKLCH** color space to guarantee perceptual uniformity, predictable contrast ratios, and seamless light/dark mode transitions across tenant and administrative applications.
+The Simpluxe CRM Color System is formulated in the **OKLCH** color space to guarantee perceptual uniformity, predictable contrast ratios, and seamless light/dark mode transitions across tenant and administrative applications.
 
 ---
 
 ## 1. Palette Architecture
 
-Every color used in ClixProCRM belongs to one of four semantic layers:
+Every color used in Simpluxe CRM belongs to one of four semantic layers:
 1. **Neutral Base**: Surfaces, cards, dividers, text (`--background`, `--foreground`, `--card`, `--border`, `--muted`).
-2. **Brand Identity**: Emerald primary (`--primary`, `--primary-foreground`), calibrated to the ClixProCRM official logo emblem (`#32bd87`).
+2. **Brand Identity**: Emerald primary (`--primary`, `--primary-foreground`), calibrated to the Simpluxe CRM official logo emblem (`#32bd87`).
 3. **Semantic Status**: Direct feedback for CRM states (`--success`, `--warning`, `--destructive`, `--info`).
 4. **Theme Accents**: User/tenant selectable primary accents (Emerald, Blue, Violet, Amber, Rose, Indigo, Purple, Red, Teal, Cyan).
 
@@ -55,7 +55,7 @@ Semantic colors follow strict contrast guarantees for both light and dark modes:
 
 ## 3. Dynamic Accent Overrides
 
-ClixProCRM supports dynamic tenant-level or user-level accent themes via `data-accent="<name>"`.
+Simpluxe CRM supports dynamic tenant-level or user-level accent themes via `data-accent="<name>"`.
 
 ```
 data-accent="emerald" (Default Brand)

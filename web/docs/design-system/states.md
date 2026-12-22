@@ -1,6 +1,6 @@
-# Component States & Feedback System — ClixProCRM
+# Component States & Feedback System — Simpluxe CRM
 
-ClixProCRM enforces an explicit, unified state machine for all interactive controls, data containers, tables, and full-page views.
+Simpluxe CRM enforces an explicit, unified state machine for all interactive controls, data containers, tables, and full-page views.
 
 ---
 

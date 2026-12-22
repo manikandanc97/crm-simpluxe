@@ -1,5 +1,5 @@
 /**
- * ClixProCRM Design System — Token Reference
+ * Simpluxe CRM Design System — Token Reference
  *
  * Canonical primitive class compositions built from design tokens.
  * Components should import from here instead of composing ad-hoc class strings.

@@ -1,6 +1,6 @@
-# Layout & Shell System — ClixProCRM
+# Layout & Shell System — Simpluxe CRM
 
-The Layout System defines the responsive scaffolding of the ClixProCRM application, including the root application shells, navigation bars, page containers, data tables, and two-stage scrolling behavior.
+The Layout System defines the responsive scaffolding of the Simpluxe CRM application, including the root application shells, navigation bars, page containers, data tables, and two-stage scrolling behavior.
 
 ---
 
@@ -40,7 +40,7 @@ Root Layout (HTML / Providers)
 
 ## 3. Two-Stage Scroll Architecture
 
-ClixProCRM features an enterprise two-stage scroll pattern for data-dense routes (Contacts, Leads, Companies, Tasks, Users, Invoices):
+Simpluxe CRM features an enterprise two-stage scroll pattern for data-dense routes (Contacts, Leads, Companies, Tasks, Users, Invoices):
 
 1. **Stage 1 (Page Scroll)**: When scrolling starts, the entire page scrolls naturally, moving through the Header and KPI cards.
 2. **Stage 2 (Sticky Table Docking)**: When the table toolbar reaches the bottom of the Topbar, it docks seamlessly (`sticky top-0 z-20`). The table body becomes an independent, bounded scroll container.

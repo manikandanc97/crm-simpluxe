@@ -1,6 +1,6 @@
-# Spacing System — ClixProCRM
+# Spacing System — Simpluxe CRM
 
-The ClixProCRM Spacing System is anchored to an uncompromising **4-point spatial scale** (`0.25rem = 4px`). It governs all page containers, card paddings, grid gutters, table heights, and modal dialogs across the platform.
+The Simpluxe CRM Spacing System is anchored to an uncompromising **4-point spatial scale** (`0.25rem = 4px`). It governs all page containers, card paddings, grid gutters, table heights, and modal dialogs across the platform.
 
 ---
 

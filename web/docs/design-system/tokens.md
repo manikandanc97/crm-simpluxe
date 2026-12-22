@@ -1,6 +1,6 @@
-# Design Tokens — ClixProCRM
+# Design Tokens — Simpluxe CRM
 
-Design tokens are the foundational atomic values of the ClixProCRM Design System. They map directly to CSS custom properties declared in `web/app/globals.css` and bound through Tailwind CSS v4 `@theme inline`.
+Design tokens are the foundational atomic values of the Simpluxe CRM Design System. They map directly to CSS custom properties declared in `web/app/globals.css` and bound through Tailwind CSS v4 `@theme inline`.
 
 ---
 

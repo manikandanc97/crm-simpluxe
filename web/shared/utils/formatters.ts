@@ -1,6 +1,6 @@
 /**
  * @file shared/utils/formatters.ts
- * Canonical formatting utilities for ClixProCRM.
+ * Canonical formatting utilities for Simpluxe CRM.
  * All currency, date, percentage, trend, and status formatting lives here.
  * Import from this file — not from lib/crm-formatters.ts (which re-exports here).
  */
