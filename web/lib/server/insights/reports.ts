@@ -57,6 +57,7 @@ interface TeamPerfRow {
 
 interface FinanceSummaryRow {
   collected_revenue: number;
+  monthly_collected: Array<{ month: number; total: number }> | null;
   outstanding_balance: number;
   overdue_balance: number;
   outstanding_count: number;
@@ -167,7 +168,6 @@ export async function getReportsData(
 
   const [
     dealAggRows,
-    monthlyCollectedRows,
     leadAggRows,
     financeAggRows,
     teamPerfRows,
@@ -177,7 +177,7 @@ export async function getReportsData(
     recentActivitiesData,
     upcomingTasksData,
     upcomingMeetingsData,
-    allUsers,
+    tenantMemberships,
   ] = await Promise.all([
     prisma.$queryRaw<DealSummaryRow[]>`
       WITH open_deals AS (
@@ -222,14 +222,6 @@ export async function getReportsData(
         COALESCE((SELECT SUM("value" * LEAST(GREATEST(probability, 0), 100) / 100.0)::double precision FROM open_deals), 0) AS weighted_forecast,
         (SELECT jsonb_agg(jsonb_build_object('month', m.month, 'total', m.total)) FROM monthly m) AS monthly_revenue
     `,
-    prisma.$queryRaw<Array<{ month: number; total: number }>>`
-      SELECT EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int AS month,
-        COALESCE(SUM("amount"), 0)::double precision AS total
-      FROM "Payment"
-      WHERE "tenantId" = ${tenantId} AND "status" = 'SUCCESS' AND "reversedAt" IS NULL
-        ${paymentDateConditions}
-      GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
-    `,
     prisma.$queryRaw<LeadSummaryRow[]>`
       WITH filtered_leads AS (
         SELECT "stage", "source", "isConverted"
@@ -263,15 +255,24 @@ export async function getReportsData(
       FROM summary
     `,
     prisma.$queryRaw<FinanceSummaryRow[]>`
+      WITH filtered_payments AS (
+        SELECT "amount", "paymentDate"
+        FROM "Payment"
+        WHERE "tenantId" = ${tenantId}
+          AND "status" = 'SUCCESS'
+          AND "reversedAt" IS NULL
+          ${paymentDateConditions}
+      ),
+      monthly_payments AS (
+        SELECT
+          EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int AS month,
+          COALESCE(SUM("amount"), 0)::double precision AS total
+        FROM filtered_payments
+        GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
+      )
       SELECT
-        COALESCE((
-          SELECT SUM("amount")::double precision
-          FROM "Payment"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" = 'SUCCESS'
-            AND "reversedAt" IS NULL
-            ${paymentDateConditions}
-        ), 0) AS collected_revenue,
+        COALESCE((SELECT SUM("amount")::double precision FROM filtered_payments), 0) AS collected_revenue,
+        (SELECT jsonb_agg(jsonb_build_object('month', mp.month, 'total', mp.total)) FROM monthly_payments mp) AS monthly_collected,
         COALESCE((
           SELECT SUM("balanceAmount")::double precision
           FROM "Invoice"
@@ -375,19 +376,17 @@ export async function getReportsData(
       take: 5,
       select: { id: true, title: true, startTime: true, status: true },
     }),
-    prisma.user.findMany({
-      where: { memberships: { some: { tenantId } } },
+    prisma.tenantUser.findMany({
+      where: { tenantId },
       select: {
-        id: true,
-        name: true,
-        avatar: true,
-        isSuperAdmin: true,
-        memberships: {
-          where: { tenantId },
-          take: 1,
+        isOrgOwner: true,
+        role: { select: { name: true } },
+        user: {
           select: {
-            isOrgOwner: true,
-            role: { select: { name: true } },
+            id: true,
+            name: true,
+            avatar: true,
+            isSuperAdmin: true,
           },
         },
       },
@@ -435,8 +434,13 @@ export async function getReportsData(
     "Nov",
     "Dec",
   ];
+  const allUsers = tenantMemberships.map((m) => ({
+    ...m.user,
+    memberships: [{ isOrgOwner: m.isOrgOwner, role: m.role }],
+  }));
+
   const revenueChart = months.map((month) => ({ name: month, total: 0 }));
-  for (const row of monthlyCollectedRows) {
+  for (const row of financeSummary?.monthly_collected || []) {
     const idx = Number(row.month) - 1;
     if (idx >= 0 && idx < 12) {
       revenueChart[idx].total += Number(row.total || 0);

@@ -150,11 +150,12 @@ export function isTokenIssuedBeforeInvalidation(
 export async function checkDemoAccessAllowed(params: {
   userId: string;
   tokenIatSeconds?: number;
+  preloadedLookup?: DemoConfigLookupResult;
 }): Promise<
   | { allowed: true }
   | { allowed: false; status: 401 | 403; code: string; message: string }
 > {
-  const lookup = await getDemoAccountConfig();
+  const lookup = params.preloadedLookup ?? (await getDemoAccountConfig());
 
   // If the Phase 5 table is not yet migrated or not yet initialized,
   // allow existing Phase 4 auth behavior without breaking requests.
@@ -345,6 +346,48 @@ export async function isConfiguredOrPersistedDemoIdentity(user: {
   }
 
   return Boolean(user.id && user.id.trim() === lookup.config.userId);
+}
+
+/**
+ * Checks demo identity and access status in a single DemoAccountConfig read
+ * per request (instead of querying the same singleton row twice).
+ */
+export async function resolveDemoIdentityAndAccess(params: {
+  user: { id?: string | null; email?: string | null } | null | undefined;
+  tokenIatSeconds?: number;
+}): Promise<
+  | { isDemo: false }
+  | { isDemo: true; allowed: true }
+  | { isDemo: true; allowed: false; status: 401 | 403; code: string; message: string }
+> {
+  const { user, tokenIatSeconds } = params;
+  if (!user) return { isDemo: false };
+
+  const ownerEmail = getConfiguredOwnerEmail();
+  if (ownerEmail && user.email && normalizeEmail(user.email) === ownerEmail) {
+    return { isDemo: false };
+  }
+
+  const envMatch = isDemoAccountIdentity(user);
+  const lookup = await getDemoAccountConfig();
+  const persistedMatch =
+    lookup.status === "found" &&
+    Boolean(user.id && user.id.trim() === lookup.config.userId);
+
+  if (!envMatch && !persistedMatch) {
+    return { isDemo: false };
+  }
+
+  const access = await checkDemoAccessAllowed({
+    userId: user.id ?? "",
+    tokenIatSeconds,
+    preloadedLookup: lookup,
+  });
+
+  if (!access.allowed) {
+    return { isDemo: true, ...access };
+  }
+  return { isDemo: true, allowed: true };
 }
 
 /**

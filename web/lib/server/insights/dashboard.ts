@@ -184,6 +184,10 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
     recentQuotations,
     recentCompletedTasks,
     revenueTargetData,
+    projectStatusRows,
+    collectionRows,
+    financialRows,
+    projectActivityRows,
   ] = await Promise.all([
     prisma.$queryRaw<
       Array<{
@@ -420,6 +424,72 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
       orderBy: { createdAt: "desc" },
       select: { value: true, startDate: true, endDate: true, periodType: true },
     }),
+
+    prisma.project.groupBy({ by: ["status"], where: { tenantId, deletedAt: null }, _count: { _all: true } }),
+
+    prisma.$queryRaw<Array<{ id: string; project_id: string; project_name: string; name: string; due_date: Date | null; remaining: number }>>`
+      WITH schedule_remaining AS (
+        SELECT s."id", s."projectId" AS project_id, p."name" AS project_name, s."name", s."dueDate" AS due_date,
+          GREATEST(s."amount" - COALESCE((SELECT SUM(a."amount") FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId" WHERE a."tenantId" = s."tenantId" AND a."scheduleId" = s."id" AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL), 0), 0)::float AS remaining
+        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
+      ), ranked AS (
+        SELECT schedule_remaining.*, ROW_NUMBER() OVER (PARTITION BY CASE WHEN due_date < ${todayStart} THEN 'overdue' ELSE 'upcoming' END ORDER BY due_date ASC NULLS LAST) AS bucket_row
+        FROM schedule_remaining WHERE remaining > 0
+      )
+      SELECT id, project_id, project_name, name, due_date, remaining FROM ranked WHERE bucket_row <= 5
+      ORDER BY due_date ASC NULLS LAST
+    `,
+
+    prisma.$queryRaw<Array<{ invoiced: number; outstanding: number; unbilled: number; ambiguous: number; upcoming_collections: number; overdue_collections: number }>>`
+      WITH active_invoices AS (
+        SELECT "projectId", SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) AS total,
+          SUM(COALESCE(NULLIF("taxableAmount", 0), GREATEST(COALESCE(NULLIF("totalAmount", 0), "amount") - "cgstAmount" - "sgstAmount" - "igstAmount" - "otherTaxAmount", 0))) AS taxable
+        FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT') GROUP BY "projectId"
+      ), schedule_allocations AS (
+        SELECT a."scheduleId", SUM(a."amount") AS allocated
+        FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId"
+        WHERE a."tenantId" = ${tenantId} AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL
+        GROUP BY a."scheduleId"
+      ), schedule_remaining AS (
+        SELECT GREATEST(s."amount" - COALESCE(a.allocated, 0), 0) AS remaining, s."dueDate"
+        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+        LEFT JOIN schedule_allocations a ON a."scheduleId" = s."id"
+        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
+      )
+      SELECT COALESCE((SELECT SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT')),0)::float AS invoiced,
+        COALESCE((SELECT SUM("balanceAmount") FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('PAID','CANCELLED','VOID','REFUNDED','DRAFT') AND "balanceAmount" > 0),0)::float AS outstanding,
+        COALESCE((SELECT SUM(GREATEST(p."contractValue" - CASE WHEN p."taxBasis" = 'INCLUSIVE_OF_TAX'::"ProjectTaxBasis" THEN COALESCE(i.total,0) ELSE COALESCE(i.taxable,0) END, 0)) FROM "Project" p LEFT JOIN active_invoices i ON i."projectId" = p."id" WHERE p."tenantId" = ${tenantId} AND p."deletedAt" IS NULL AND p."taxBasis" <> 'UNSPECIFIED'::"ProjectTaxBasis"),0)::float AS unbilled,
+        (SELECT COUNT(*)::int FROM "Project" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "taxBasis" = 'UNSPECIFIED'::"ProjectTaxBasis") AS ambiguous,
+        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" >= ${todayStart}),0)::float AS upcoming_collections,
+        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" < ${todayStart}),0)::float AS overdue_collections
+    `,
+
+    prisma.timelineEvent.findMany({
+      where: {
+        tenantId,
+        projectId: { not: null },
+        action: {
+          in: [
+            "PROJECT_AUTO_CREATED",
+            "PROJECT_CREATED",
+            "PROJECT_STATUS_CHANGED",
+            "PROJECT_CLOSED",
+            "PROJECT_REOPENED",
+            "PAYMENT_RECORDED",
+            "PAYMENT_REVERSED",
+            "PAYMENT_ALLOCATION_REMOVED",
+            "PAYMENT_ALLOCATED",
+            "PAYMENT_SCHEDULE_CREATED",
+            "PAYMENT_SCHEDULE_UPDATED",
+            "PAYMENT_SCHEDULE_CANCELLED",
+          ],
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { id: true, action: true, description: true, createdAt: true },
+    }),
   ]);
 
   const kpi = summaryRaw?.[0];
@@ -636,46 +706,6 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
     revenue: salesChartData[idx].total,
   }));
 
-  const [projectStatusRows, collectionRows, financialRows, projectActivityRows] = await Promise.all([
-    prisma.project.groupBy({ by: ["status"], where: { tenantId, deletedAt: null }, _count: { _all: true } }),
-    prisma.$queryRaw<Array<{ id: string; project_id: string; project_name: string; name: string; due_date: Date | null; remaining: number }>>`
-      WITH schedule_remaining AS (
-        SELECT s."id", s."projectId" AS project_id, p."name" AS project_name, s."name", s."dueDate" AS due_date,
-          GREATEST(s."amount" - COALESCE((SELECT SUM(a."amount") FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId" WHERE a."tenantId" = s."tenantId" AND a."scheduleId" = s."id" AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL), 0), 0)::float AS remaining
-        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
-        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
-      ), ranked AS (
-        SELECT schedule_remaining.*, ROW_NUMBER() OVER (PARTITION BY CASE WHEN due_date < ${todayStart} THEN 'overdue' ELSE 'upcoming' END ORDER BY due_date ASC NULLS LAST) AS bucket_row
-        FROM schedule_remaining WHERE remaining > 0
-      )
-      SELECT id, project_id, project_name, name, due_date, remaining FROM ranked WHERE bucket_row <= 5
-      ORDER BY due_date ASC NULLS LAST
-    `,
-    prisma.$queryRaw<Array<{ invoiced: number; outstanding: number; unbilled: number; ambiguous: number; upcoming_collections: number; overdue_collections: number }>>`
-      WITH active_invoices AS (
-        SELECT "projectId", SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) AS total,
-          SUM(COALESCE(NULLIF("taxableAmount", 0), GREATEST(COALESCE(NULLIF("totalAmount", 0), "amount") - "cgstAmount" - "sgstAmount" - "igstAmount" - "otherTaxAmount", 0))) AS taxable
-        FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT') GROUP BY "projectId"
-      ), schedule_allocations AS (
-        SELECT a."scheduleId", SUM(a."amount") AS allocated
-        FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId"
-        WHERE a."tenantId" = ${tenantId} AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL
-        GROUP BY a."scheduleId"
-      ), schedule_remaining AS (
-        SELECT GREATEST(s."amount" - COALESCE(a.allocated, 0), 0) AS remaining, s."dueDate"
-        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
-        LEFT JOIN schedule_allocations a ON a."scheduleId" = s."id"
-        WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
-      )
-      SELECT COALESCE((SELECT SUM(COALESCE(NULLIF("totalAmount", 0), "amount")) FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('CANCELLED','VOID','REFUNDED','DRAFT')),0)::float AS invoiced,
-        COALESCE((SELECT SUM("balanceAmount") FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('PAID','CANCELLED','VOID','REFUNDED','DRAFT') AND "balanceAmount" > 0),0)::float AS outstanding,
-        COALESCE((SELECT SUM(GREATEST(p."contractValue" - CASE WHEN p."taxBasis" = 'INCLUSIVE_OF_TAX'::"ProjectTaxBasis" THEN COALESCE(i.total,0) ELSE COALESCE(i.taxable,0) END, 0)) FROM "Project" p LEFT JOIN active_invoices i ON i."projectId" = p."id" WHERE p."tenantId" = ${tenantId} AND p."deletedAt" IS NULL AND p."taxBasis" <> 'UNSPECIFIED'::"ProjectTaxBasis"),0)::float AS unbilled,
-        (SELECT COUNT(*)::int FROM "Project" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "taxBasis" = 'UNSPECIFIED'::"ProjectTaxBasis") AS ambiguous,
-        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" >= ${todayStart}),0)::float AS upcoming_collections,
-        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" < ${todayStart}),0)::float AS overdue_collections
-    `,
-    prisma.timelineEvent.findMany({ where: { tenantId, projectId: { not: null }, action: { in: ["PROJECT_AUTO_CREATED", "PROJECT_CREATED", "PROJECT_STATUS_CHANGED", "PROJECT_CLOSED", "PROJECT_REOPENED", "PAYMENT_RECORDED", "PAYMENT_REVERSED", "PAYMENT_ALLOCATION_REMOVED", "PAYMENT_ALLOCATED", "PAYMENT_SCHEDULE_CREATED", "PAYMENT_SCHEDULE_UPDATED", "PAYMENT_SCHEDULE_CANCELLED"] } }, orderBy: { createdAt: "desc" }, take: 8, select: { id: true, action: true, description: true, createdAt: true } }),
-  ]);
   const dashboardFinancialRows = financialRows[0];
   const projectCollections = collectionRows.map((row) => ({ ...row, remaining: Number(row.remaining), overdue: Boolean(row.due_date && row.due_date < todayStart) }));
   const upcomingCollections = projectCollections.filter((row) => !row.overdue).slice(0, 5);
@@ -700,13 +730,17 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
   const hasSummaryData = totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 ||
     combinedRecentActivities.length > 0 || projectStatusRows.some((row) => row._count._all > 0) ||
     Boolean(revenueTargetData) || Boolean(dashboardFinancialRows?.invoiced);
-  const hasWorkspaceData = hasSummaryData || (await Promise.all([
-    prisma.task.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
-    prisma.meeting.findFirst({ where: { tenantId }, select: { id: true } }),
-    prisma.invoice.findFirst({ where: { tenantId }, select: { id: true } }),
-    prisma.customer.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
-    prisma.company.findFirst({ where: { tenantId, deletedAt: null }, select: { id: true } }),
-  ])).some(Boolean);
+  const hasWorkspaceData = hasSummaryData || Boolean(
+    (await prisma.$queryRaw<Array<{ has_data: boolean }>>`
+      SELECT (
+        EXISTS (SELECT 1 FROM "Task" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL) OR
+        EXISTS (SELECT 1 FROM "Meeting" WHERE "tenantId" = ${tenantId}) OR
+        EXISTS (SELECT 1 FROM "Invoice" WHERE "tenantId" = ${tenantId}) OR
+        EXISTS (SELECT 1 FROM "Customer" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL) OR
+        EXISTS (SELECT 1 FROM "Company" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL)
+      ) AS has_data
+    `)[0]?.has_data
+  );
 
   return {
     period: bounds.period,

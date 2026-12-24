@@ -1510,34 +1510,72 @@ export async function listProjectsForTenant(
     }>
   >();
 
+  const receiptsByProject = new Map<string, Array<{ id: string; amount: Prisma.Decimal; status: string; reversedAt: Date | null }>>();
+  const allocationsByProject = new Map<string, Array<{ id: string; paymentId: string; invoiceId: string | null; scheduleId: string | null; amount: Prisma.Decimal; payment: { amount: Prisma.Decimal; invoiceId: string | null; status: string; reversedAt: Date | null } }>>();
+
   if (canViewFinancials && projectIds.length > 0) {
-    const allInvoices = await prisma.invoice.findMany({
-      where: {
-        tenantId: ctx.tenantId,
-        projectId: { in: projectIds },
-      },
-      select: {
-        id: true,
-        projectId: true,
-        status: true,
-        totalAmount: true,
-        amount: true,
-        taxableAmount: true,
-        cgstAmount: true,
-        sgstAmount: true,
-        igstAmount: true,
-        otherTaxAmount: true,
-        payments: {
-          select: {
+    const [allInvoices, receipts, allocations] = await Promise.all([
+      prisma.invoice.findMany({
+        where: {
+          tenantId: ctx.tenantId,
+          projectId: { in: projectIds },
+        },
+        select: {
+          id: true,
+          projectId: true,
+          status: true,
+          totalAmount: true,
+          amount: true,
+          taxableAmount: true,
+          cgstAmount: true,
+          sgstAmount: true,
+          igstAmount: true,
+          otherTaxAmount: true,
+          payments: {
+            select: {
               id: true,
               amount: true,
-            status: true,
+              status: true,
               reversedAt: true,
+            },
+          },
+          paymentAllocations: {
+            where: { tenantId: ctx.tenantId },
+            select: {
+              id: true,
+              paymentId: true,
+              invoiceId: true,
+              scheduleId: true,
+              amount: true,
+              payment: {
+                select: {
+                  id: true,
+                  amount: true,
+                  invoiceId: true,
+                  status: true,
+                  reversedAt: true,
+                },
+              },
+            },
           },
         },
-        paymentAllocations: { where: { tenantId: ctx.tenantId }, select: { id: true, paymentId: true, invoiceId: true, scheduleId: true, amount: true, payment: { select: { id: true, amount: true, invoiceId: true, status: true, reversedAt: true } } } },
-      },
-    });
+      }),
+      prisma.payment.findMany({
+        where: { tenantId: ctx.tenantId, projectId: { in: projectIds }, status: "SUCCESS", reversedAt: null },
+        select: { id: true, projectId: true, amount: true, status: true, reversedAt: true },
+      }),
+      prisma.projectPaymentAllocation.findMany({
+        where: { tenantId: ctx.tenantId, payment: { projectId: { in: projectIds }, status: "SUCCESS", reversedAt: null } },
+        select: {
+          id: true,
+          paymentId: true,
+          invoiceId: true,
+          scheduleId: true,
+          amount: true,
+          payment: { select: { projectId: true, amount: true, invoiceId: true, status: true, reversedAt: true } },
+        },
+      }),
+    ]);
 
     for (const inv of allInvoices) {
       if (!inv.projectId) continue;
@@ -1548,15 +1586,40 @@ export async function listProjectsForTenant(
         invoicesByProject.set(inv.projectId, [inv]);
       }
     }
-  }
 
-  const receiptsByProject = new Map<string, Array<{ id: string; amount: Prisma.Decimal; status: string; reversedAt: Date | null }>>();
-  const allocationsByProject = new Map<string, Array<{ id: string; paymentId: string; invoiceId: string | null; scheduleId: string | null; amount: Prisma.Decimal; payment: { amount: Prisma.Decimal; invoiceId: string | null; status: string; reversedAt: Date | null } }>>();
-  if (canViewFinancials && projectIds.length > 0) {
-    const receipts = await prisma.payment.findMany({ where: { tenantId: ctx.tenantId, projectId: { in: projectIds }, status: "SUCCESS", reversedAt: null }, select: { id: true, projectId: true, amount: true, status: true, reversedAt: true } });
-    for (const receipt of receipts) if (receipt.projectId) receiptsByProject.set(receipt.projectId, [...(receiptsByProject.get(receipt.projectId) ?? []), receipt]);
-    const allocations = await prisma.projectPaymentAllocation.findMany({ where: { tenantId: ctx.tenantId, payment: { projectId: { in: projectIds }, status: "SUCCESS", reversedAt: null } }, select: { id: true, paymentId: true, invoiceId: true, scheduleId: true, amount: true, payment: { select: { projectId: true, amount: true, invoiceId: true, status: true, reversedAt: true } } } });
-    for (const allocation of allocations) if (allocation.payment.projectId) allocationsByProject.set(allocation.payment.projectId, [...(allocationsByProject.get(allocation.payment.projectId) ?? []), { id: allocation.id, paymentId: allocation.paymentId, invoiceId: allocation.invoiceId, scheduleId: allocation.scheduleId, amount: allocation.amount, payment: { amount: allocation.payment.amount, invoiceId: allocation.payment.invoiceId, status: allocation.payment.status, reversedAt: allocation.payment.reversedAt } }]);
+    for (const receipt of receipts) {
+      if (!receipt.projectId) continue;
+      const bucket = receiptsByProject.get(receipt.projectId);
+      if (bucket) {
+        bucket.push(receipt);
+      } else {
+        receiptsByProject.set(receipt.projectId, [receipt]);
+      }
+    }
+
+    for (const allocation of allocations) {
+      const pid = allocation.payment.projectId;
+      if (!pid) continue;
+      const normalized = {
+        id: allocation.id,
+        paymentId: allocation.paymentId,
+        invoiceId: allocation.invoiceId,
+        scheduleId: allocation.scheduleId,
+        amount: allocation.amount,
+        payment: {
+          amount: allocation.payment.amount,
+          invoiceId: allocation.payment.invoiceId,
+          status: allocation.payment.status,
+          reversedAt: allocation.payment.reversedAt,
+        },
+      };
+      const bucket = allocationsByProject.get(pid);
+      if (bucket) {
+        bucket.push(normalized);
+      } else {
+        allocationsByProject.set(pid, [normalized]);
+      }
+    }
   }
 
   let enriched = projects.map((project) => {

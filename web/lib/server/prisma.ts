@@ -37,14 +37,19 @@ function createPrismaClient(url?: string): PrismaClient {
 
 const prodPrisma = globalForPrisma.prodPrisma ?? createPrismaClient();
 
+const primaryDatabaseUrl = process.env.DATABASE_URL?.trim();
 const demoDatabaseUrl = process.env.DEMO_DATABASE_URL?.trim();
+// Reuse prodPrisma when both URLs point to the exact same database (e.g. local dev)
+// to avoid opening two redundant connection pools against Supavisor.
 const demoPrisma = demoDatabaseUrl
-  ? (globalForPrisma.demoPrisma ?? createPrismaClient(demoDatabaseUrl))
+  ? demoDatabaseUrl === primaryDatabaseUrl
+    ? prodPrisma
+    : (globalForPrisma.demoPrisma ?? createPrismaClient(demoDatabaseUrl))
   : null;
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prodPrisma = prodPrisma;
-  if (demoPrisma) {
+  if (demoPrisma && demoPrisma !== prodPrisma) {
     globalForPrisma.demoPrisma = demoPrisma;
   }
 }

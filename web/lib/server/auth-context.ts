@@ -10,10 +10,7 @@ import {
   requireConfiguredOwnerEmail,
 } from "./auth/owner";
 import { checkDemoMutationRateLimitDistributed } from "./auth/rate-limit";
-import {
-  checkDemoAccessAllowed,
-  isConfiguredOrPersistedDemoIdentity,
-} from "./demo/config";
+import { resolveDemoIdentityAndAccess } from "./demo/config";
 import { ApiError } from "./http";
 import prisma from "./prisma";
 
@@ -604,15 +601,14 @@ export async function resolveVerifiedAuthPair(
   if (cacheKey) {
     const cached = authContextCache.get(cacheKey);
     if (cached && cached.expiresAt > now) {
-      const isDemo = await isConfiguredOrPersistedDemoIdentity(cached.supabaseUser);
-      if (isDemo) {
-        const access = await checkDemoAccessAllowed({
-          userId: cached.supabaseUser.id,
-          tokenIatSeconds: extractTokenIatSeconds(request),
-        });
-        if (!access.allowed) {
+      const demoCheck = await resolveDemoIdentityAndAccess({
+        user: cached.supabaseUser,
+        tokenIatSeconds: extractTokenIatSeconds(request),
+      });
+      if (demoCheck.isDemo) {
+        if (!demoCheck.allowed) {
           authContextCache.delete(cacheKey);
-          throw new ApiError(access.status, access.message, access.code);
+          throw new ApiError(demoCheck.status, demoCheck.message, demoCheck.code);
         }
       } else {
         assertAuthorizedOwner(cached.supabaseUser);
@@ -620,7 +616,7 @@ export async function resolveVerifiedAuthPair(
       return {
         supabaseUser: cached.supabaseUser,
         dbUser: cached.dbUser,
-        isDemo,
+        isDemo: demoCheck.isDemo,
       };
     }
     if (cached) {
@@ -631,15 +627,15 @@ export async function resolveVerifiedAuthPair(
   const useLiveUser = Boolean(options?.skipCache) || requiresLiveSupabaseUser(request);
   const supabaseUser = await verifySupabaseUser(request, { live: useLiveUser });
 
-  const isDemo = await isConfiguredOrPersistedDemoIdentity(supabaseUser);
-  if (isDemo) {
-    const access = await checkDemoAccessAllowed({
-      userId: supabaseUser.id,
-      tokenIatSeconds: extractTokenIatSeconds(request),
-    });
-    if (!access.allowed) {
+  const demoCheck = await resolveDemoIdentityAndAccess({
+    user: supabaseUser,
+    tokenIatSeconds: extractTokenIatSeconds(request),
+  });
+  const isDemo = demoCheck.isDemo;
+  if (demoCheck.isDemo) {
+    if (!demoCheck.allowed) {
       invalidateAuthContextCache(supabaseUser.id);
-      throw new ApiError(access.status, access.message, access.code);
+      throw new ApiError(demoCheck.status, demoCheck.message, demoCheck.code);
     }
   } else {
     // Reject all non-demo sessions that are not the verified Google owner
