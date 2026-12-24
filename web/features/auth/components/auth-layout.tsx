@@ -64,6 +64,7 @@ export default function AuthLayout({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -257,8 +258,6 @@ export default function AuthLayout({
             </div>
 
             <div className="auth-card">
-              <div className="auth-card-shimmer" />
-
               <AuthFormTransition>
                 {title ? (
                   <>

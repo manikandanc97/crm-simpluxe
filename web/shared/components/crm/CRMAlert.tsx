@@ -13,7 +13,7 @@ import {
 import { cn } from "@/shared/lib/utils";
 
 const alertVariants = cva(
-  "relative w-full rounded-xl border p-4 transition-all duration-200 text-xs flex gap-3 items-start",
+  "relative w-full rounded-xl border p-4 transition-colors duration-150 text-xs flex gap-3 items-start",
   {
     variants: {
       variant: {
@@ -81,7 +81,7 @@ export function CRMAlert({
     >
       {!hideIcon && (
         <div className="shrink-0 mt-0.5">
-          <IconComponent className="size-4" />
+          <IconComponent className="size-4" aria-hidden="true" />
         </div>
       )}
       <div className="flex-1 min-w-0 space-y-1">

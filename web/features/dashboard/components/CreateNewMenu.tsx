@@ -39,8 +39,9 @@ export default function CreateNewMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          aria-label="Create New"
           className="gap-1.5 font-semibold text-xs sm:text-sm px-3 sm:px-3.5 cursor-pointer" >
-          <AppIcon icon={Plus} name="plus" size={15} />
+          <AppIcon icon={Plus} name="plus" size={15} aria-hidden="true" />
           <span className="hidden sm:inline font-semibold">Create New</span>
         </Button>
       </DropdownMenuTrigger>

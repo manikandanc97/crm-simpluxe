@@ -59,7 +59,7 @@ export default function UpcomingMeetings() {
       <CRMCard 
         animate={false}
         noPadding
-        className="bg-gradient-to-br from-card to-background/50 h-[420px] flex flex-col"
+        className="h-[420px] flex flex-col"
       >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
           <div className="flex items-center gap-3 min-w-0">

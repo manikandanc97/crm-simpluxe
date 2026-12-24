@@ -28,7 +28,7 @@ export default function UpcomingCollectionsWidget() {
     <CRMCard
       animate={false}
       noPadding
-      className="bg-gradient-to-br from-card to-background/50 h-full flex flex-col"
+      className="h-full flex flex-col"
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0 gap-3">
         <div className="flex items-center gap-3 min-w-0">

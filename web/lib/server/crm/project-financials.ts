@@ -269,7 +269,7 @@ export function computeProjectFinancials(
 
   if (taxBasisAmbiguous) {
     warnings.push(
-      "Project GST tax basis is UNSPECIFIED. Set EXCLUSIVE_OF_TAX or INCLUSIVE_OF_TAX before marking settled or closing."
+      "Select Exclusive of GST or Inclusive of GST before confirming settlement or closing this project."
     );
     isSettled = false;
     paymentStatus = "UNSPECIFIED_TAX_BASIS";

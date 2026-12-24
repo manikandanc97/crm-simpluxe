@@ -34,7 +34,7 @@ export interface CRMToolbarProps {
 export const CRMToolbar = ({
   searchQuery = "",
   setSearchQuery,
-  placeholder = "Search...",
+  placeholder = "Search…",
   onFilterClick,
   filterCount,
   filters,
@@ -79,7 +79,7 @@ export const CRMToolbar = ({
       {/* ── LEFT / SEARCH & FILTERS ROW ── */}
       <div className="flex w-full flex-1 flex-wrap items-center gap-2.5 sm:w-auto">
         {hasSearch && (
-          <div className="relative flex-1 sm:max-w-xs md:max-w-sm group min-w-0 sm:min-w-[200px]">
+          <div className="relative w-full basis-full sm:w-auto sm:basis-auto sm:flex-1 sm:max-w-xs md:max-w-sm group sm:min-w-[200px]">
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none">
               <AppIcon icon={Search} name="search" size={15} />
             </div>
@@ -87,6 +87,7 @@ export const CRMToolbar = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={placeholder}
+              aria-label={placeholder}
               className={cn(
                 "h-9 text-xs border-border/80 bg-muted/40 pl-9 shadow-none focus-visible:border-primary focus-visible:bg-background transition-colors",
                 searchQuery && "pr-8"
@@ -115,7 +116,7 @@ export const CRMToolbar = ({
             <AppIcon icon={Filter} name="filter" size={14} />
             <span>Filters</span>
             {filterCount !== undefined && filterCount > 0 && (
-              <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+              <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-xs leading-none font-semibold text-primary tabular-nums">
                 {filterCount}
               </span>
             )}

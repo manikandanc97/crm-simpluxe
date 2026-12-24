@@ -72,6 +72,18 @@ test.describe("Projects Phase 3: Zod Validation & Decimal Serialization", () => 
     expect(validCreate.currency).toBe("INR");
     expect(validCreate.contractValue).toBe("125000.50");
 
+    expect(() => parseWithZod(createProjectSchema, {
+      dealId: "deal-1",
+      name: "Test",
+      taxBasis: ProjectTaxBasis.UNSPECIFIED,
+    })).toThrow();
+    expect(() => parseWithZod(updateProjectSchema, {
+      taxBasis: ProjectTaxBasis.UNSPECIFIED,
+    })).toThrow();
+    expect(parseWithZod(updateProjectSchema, {
+      taxBasis: ProjectTaxBasis.INCLUSIVE_OF_TAX,
+    }).taxBasis).toBe(ProjectTaxBasis.INCLUSIVE_OF_TAX);
+
     // Unknown field rejected by .strict()
     expect(() =>
       parseWithZod(createProjectSchema, {

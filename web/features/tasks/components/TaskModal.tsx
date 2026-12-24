@@ -620,7 +620,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     isPending={isPending}
                     size="sm"
                     className="h-9 px-6 text-xs font-bold rounded-lg shadow-sm min-w-28"
-                    loadingText={isEditMode ? "Saving..." : "Creating..."}
+                    loadingText={isEditMode ? "Saving…" : "Creating…"}
                   >
                     {isEditMode ? "Save Changes" : "Create Task"}
                   </FormSubmitButton>

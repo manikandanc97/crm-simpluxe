@@ -251,7 +251,7 @@ export const CRMRoleBadge: React.FC<CRMRoleBadgeProps> = ({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center shrink-0 border select-none transition-all duration-200 shadow-xs",
+        "inline-flex items-center justify-center shrink-0 border select-none transition-colors duration-200 shadow-xs",
         s.container,
         theme[variant],
         className

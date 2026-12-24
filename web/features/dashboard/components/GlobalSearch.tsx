@@ -92,7 +92,7 @@ export default function GlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-1 max-w-full md:max-w-[380px]">
+    <div ref={containerRef} className="relative flex flex-1 min-w-0 max-w-full md:max-w-[380px]">
       {!isOpen ? (
         <button 
           type="button"

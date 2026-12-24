@@ -196,11 +196,11 @@ export function CRMDataTable<T = unknown>({
           ) : isError && data.length === 0 ? (
             <TableRow className="hover:bg-transparent border-0">
               <TableCell colSpan={columns.length} className="p-8 text-center border-0">
-                <div className="flex flex-col items-center justify-center space-y-3 py-6">
-                  <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
-                    <AlertCircle className="w-6 h-6" />
+                <div role="alert" className="flex flex-col items-center justify-center space-y-3 py-6">
+                  <div className="w-10 h-10 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
+                    <AlertCircle className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <h4 className="text-sm font-bold text-foreground">Failed to load data</h4>
+                  <h4 className="text-sm font-semibold text-foreground">Failed to load data</h4>
                   <p className="text-xs text-muted-foreground max-w-sm">
                     {typeof error === "string"
                       ? error
@@ -213,7 +213,7 @@ export function CRMDataTable<T = unknown>({
                       onClick={onRetry}
                       className="gap-2 text-xs font-semibold mt-2"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Try Again</span>
                     </Button>
                   )}

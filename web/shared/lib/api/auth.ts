@@ -74,8 +74,7 @@ export const loginUser = async (data: LoginPayload) => {
       rememberMe,
     });
     accessToken = loginResponse.data?.accessToken || null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (loginErr: any) {
+  } catch (loginErr: unknown) {
     if (typeof window !== "undefined") {
       localStorage.removeItem("simpluxe_remember_me");
       localStorage.removeItem("clixpro_remember_me");
@@ -83,9 +82,13 @@ export const loginUser = async (data: LoginPayload) => {
       sessionStorage.removeItem("simpluxe_session_active");
       sessionStorage.removeItem("clixpro_session_active");
     }
-    const status = loginErr?.response?.status;
+    const err = loginErr as {
+      response?: { status?: number; data?: { message?: string } };
+      message?: string;
+    };
+    const status = err?.response?.status;
     throw new Error(
-      loginErr?.response?.data?.message ||
+      err?.response?.data?.message ||
         (status === 429
           ? 'Too many login attempts. Please wait a few minutes before trying again.'
           : status === 401
@@ -94,7 +97,7 @@ export const loginUser = async (data: LoginPayload) => {
           ? 'Owner authentication is not configured.'
           : status === 403
           ? 'Email and password login is disabled for production accounts. Please use Continue with Google.'
-          : loginErr?.message || 'Unable to sign in. Please try again.')
+          : err?.message || 'Unable to sign in. Please try again.')
     );
   }
 
@@ -110,12 +113,12 @@ export const loginUser = async (data: LoginPayload) => {
       throw new Error("Owner accounts must sign in using Continue with Google.");
     }
     return meResponse.data;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (meError: any) {
-    if (meError?.response?.status === 403 || meError?.response?.status === 503) {
+  } catch (meError: unknown) {
+    const err = meError as { response?: { status?: number; data?: { message?: string } } };
+    if (err?.response?.status === 403 || err?.response?.status === 503) {
       await logoutUser();
       throw new Error(
-        meError.response?.data?.message ||
+        err.response?.data?.message ||
           "This account is not authorized to access Simpluxe CRM."
       );
     }
@@ -153,14 +156,16 @@ export const fetchCurrentUser = async (
       throw new Error(response.data?.message || "Failed to load user profile");
     }
     return response.data.data.user;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    const status = error.response?.status;
+  } catch (error: unknown) {
+    const err = error as {
+      response?: { status?: number; data?: { code?: unknown; message?: unknown; error?: unknown } };
+    };
+    const status = err.response?.status;
     if (status === 403 || status === 503) {
-      const code = error.response?.data?.code;
+      const code = err.response?.data?.code;
       const msg =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
+        err.response?.data?.message ||
+        err.response?.data?.error ||
         "This account is not authorized to access Simpluxe CRM.";
       const authErr = new Error(String(msg));
       (authErr as Error & { code?: string; status?: number }).code =

@@ -42,6 +42,8 @@ import { ProjectsSummaryFooter } from "./ProjectsKpiCards";
 import { ProjectsDataTable } from "./ProjectsDataTable";
 import { ProjectFormDialog } from "./ProjectFormDialog";
 
+type TaxBasisFilter = Exclude<ProjectTaxBasis, "UNSPECIFIED"> | "ALL";
+
 export function ProjectsPageClient() {
   const router = useRouter();
   const { user, hasPermission } = useAuth();
@@ -53,7 +55,7 @@ export function ProjectsPageClient() {
   const [paymentStatus, setPaymentStatus] = useState<
     DerivedProjectPaymentStatus | "ALL"
   >("ALL");
-  const [taxBasis, setTaxBasis] = useState<ProjectTaxBasis | "ALL">("ALL");
+  const [taxBasis, setTaxBasis] = useState<TaxBasisFilter>("ALL");
   const [sortBy, setSortBy] =
     useState<NonNullable<ListProjectsParams["sortBy"]>>("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
@@ -147,6 +149,7 @@ export function ProjectsPageClient() {
   }
 
   const isEmpty = isSuccess && !hasActiveFilters && !searchInput.trim() && data?.pagination.total === 0;
+  const needsGstBasis = paymentStatus === "UNSPECIFIED_TAX_BASIS";
   const canCreate = hasPermission(PERMISSIONS.PROJECTS_CREATE) &&
     (roleKey === "SUPER_ADMIN" || roleKey === "ADMIN" || roleKey === "MANAGER");
 
@@ -168,14 +171,14 @@ export function ProjectsPageClient() {
         />
       ) : (
         <>
-      {/* 2. GST Unspecified Warning Banner */}
+      {/* 2. GST Basis Warning Banner */}
       {canViewFinancials && (data?.summary?.taxBasisAmbiguousCount ?? 0) > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="size-4 mt-0.5 shrink-0 text-amber-600" />
             <p className="text-xs sm:text-sm">
               <span className="font-semibold">
-                {data?.summary.taxBasisAmbiguousCount} project(s) have an UNSPECIFIED GST basis.
+                {data?.summary.taxBasisAmbiguousCount} project(s) need a GST basis.
               </span>{" "}
               Balances and settlement status cannot be confirmed until Exclusive or Inclusive GST is selected.
             </p>
@@ -185,16 +188,13 @@ export function ProjectsPageClient() {
             size="sm"
             className="border-amber-300 bg-white text-amber-900 hover:bg-amber-100 shrink-0"
             onClick={() => {
-              if (taxBasis === "UNSPECIFIED") {
-                setTaxBasis("ALL");
-              } else {
-                setTaxBasis("UNSPECIFIED");
-              }
+              setPaymentStatus(needsGstBasis ? "ALL" : "UNSPECIFIED_TAX_BASIS");
+              setTaxBasis("ALL");
               setPage(1);
             }}
           >
-            {taxBasis === "UNSPECIFIED" ? <List aria-hidden="true" /> : <Filter aria-hidden="true" />}
-            {taxBasis === "UNSPECIFIED" ? "Show All Projects" : "Review Unspecified"}
+            {needsGstBasis ? <List aria-hidden="true" /> : <Filter aria-hidden="true" />}
+            {needsGstBasis ? "Clear GST Review" : "Review Projects"}
           </Button>
         </div>
       )}
@@ -254,6 +254,7 @@ export function ProjectsPageClient() {
                     value={paymentStatus}
                     onValueChange={(v) => {
                       setPaymentStatus(v as DerivedProjectPaymentStatus | "ALL");
+                      if (v === "UNSPECIFIED_TAX_BASIS") setTaxBasis("ALL");
                       setPage(1);
                     }}
                   >
@@ -288,7 +289,8 @@ export function ProjectsPageClient() {
                   <Select
                     value={taxBasis}
                     onValueChange={(v) => {
-                      setTaxBasis(v as ProjectTaxBasis | "ALL");
+                      setTaxBasis(v as TaxBasisFilter);
+                      if (v !== "ALL" && needsGstBasis) setPaymentStatus("ALL");
                       setPage(1);
                     }}
                   >
@@ -301,9 +303,6 @@ export function ProjectsPageClient() {
                     <SelectContent>
                       <SelectItem value="ALL" className="text-xs font-medium cursor-pointer">
                         All GST Bases
-                      </SelectItem>
-                      <SelectItem value="UNSPECIFIED" className="text-xs font-medium cursor-pointer">
-                        Unspecified
                       </SelectItem>
                       <SelectItem value="EXCLUSIVE_OF_TAX" className="text-xs font-medium cursor-pointer">
                         Exclusive of GST

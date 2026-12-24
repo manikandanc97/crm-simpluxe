@@ -43,14 +43,15 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({
             onClick={() => setViewMode(id)}
             title={`${label} View`}
             aria-label={`${label} View`}
+            aria-pressed={isActive}
             className={cn(
-              "relative h-8 px-2.5 rounded-sm text-xs font-semibold transition-all duration-200 gap-1.5",
+              "relative h-8 px-2.5 rounded-sm text-xs font-semibold transition-colors duration-150 gap-1.5",
               isActive
                 ? "bg-background text-foreground shadow-sm font-bold border border-border/40"
                 : "text-muted-foreground hover:text-foreground hover:bg-background/40"
             )}
           >
-            <Icon className="w-4 h-4 shrink-0" />
+            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline-block">{label}</span>
           </Button>
         );

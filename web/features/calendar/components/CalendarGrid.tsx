@@ -159,8 +159,8 @@ function CalendarMonthView({
               <div
                 key={dateKey}
                 onClick={() => onDateSelect?.(day)}
-                role="gridcell"
-                aria-selected={isSelected}
+                aria-current={isToday ? "date" : undefined}
+                data-selected={isSelected ? "true" : undefined}
                 className={cn(
                   "min-w-0 overflow-hidden p-1.5 sm:p-2 transition-colors cursor-pointer group/cell",
                   !isLastCol && "border-r border-border/50",

@@ -28,9 +28,20 @@ const dealSchema = z.object({
 
 type DealFormValues = z.infer<typeof dealSchema>;
 
+interface DealFormInitialData {
+  id: string;
+  name?: string | null;
+  companyId?: string | null;
+  customerId?: string | null;
+  leadId?: string | null;
+  value?: string | number | null;
+  stage?: DealStage | string | null;
+  probability?: string | number | null;
+  expectedCloseDate?: string | Date | null;
+}
+
 interface DealFormProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initialData?: any;
+  initialData?: DealFormInitialData | null;
   initialStage?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -54,7 +65,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
       customerId: initialData?.customerId || "none",
       leadId: initialData?.leadId || "none",
       value: initialData?.value?.toString() || "",
-      stage: initialData?.stage || initialStage || DealStage.PROPOSAL,
+      stage: (initialData?.stage as DealStage | undefined) || (initialStage as DealStage | undefined) || DealStage.PROPOSAL,
       probability: initialData?.probability?.toString() || "0",
       expectedCloseDate: initialData?.expectedCloseDate ? new Date(initialData.expectedCloseDate).toISOString().split('T')[0] : "",
     },
@@ -87,19 +98,16 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
     }
   };
 
-  const companyOptions = Array.isArray(companiesData?.companies) 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ? companiesData.companies.map((c: any) => ({ label: c.name, value: c.id }))
+  const companyOptions = Array.isArray(companiesData?.companies)
+    ? companiesData.companies.map((c: { id: string; name: string }) => ({ label: c.name, value: c.id }))
     : [];
 
-  const customerOptions = Array.isArray(customersData?.customers) 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ? customersData.customers.map((c: any) => ({ label: c.name, value: c.id }))
+  const customerOptions = Array.isArray(customersData?.customers)
+    ? customersData.customers.map((c: { id: string; name: string }) => ({ label: c.name, value: c.id }))
     : [];
 
-  const leadOptions = Array.isArray(leadsData?.leads) 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ? leadsData.leads.map((l: any) => ({ label: l.name, value: l.id }))
+  const leadOptions = Array.isArray(leadsData?.leads)
+    ? leadsData.leads.map((l: { id: string; name: string }) => ({ label: l.name, value: l.id }))
     : [];
 
   return (

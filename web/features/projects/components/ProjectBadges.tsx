@@ -152,7 +152,11 @@ export function ProjectPaymentProgress({
           </span>
         )}
       </div>
-      <Progress value={percent} className="h-1.5 bg-muted" />
+      <Progress
+        value={percent}
+        aria-label={`Project payment progress: ${percent}%`}
+        className="h-1.5 bg-muted"
+      />
     </div>
   );
 }

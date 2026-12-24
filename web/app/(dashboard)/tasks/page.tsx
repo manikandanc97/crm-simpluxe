@@ -246,7 +246,7 @@ export default function TasksPage() {
             </Button>
           }
           filters={
-            <div className="flex items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               {/* Status Filter */}
               <Select
                 value={statusFilter}
@@ -257,7 +257,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by status"
-                  className="h-9 w-[140px] text-xs font-semibold bg-background"
+                  className="h-9 flex-1 min-w-[120px] sm:flex-none sm:w-[140px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -282,7 +282,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by priority"
-                  className="h-9 w-[150px] text-xs font-semibold bg-background"
+                  className="h-9 flex-1 min-w-[130px] sm:flex-none sm:w-[150px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Priorities" />
                 </SelectTrigger>

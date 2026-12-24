@@ -46,14 +46,13 @@ export function ProjectOverviewTab({
 
   return (
     <div className="space-y-4">
-      {/* GST UNSPECIFIED Warning */}
       {canViewFinancials && fin?.taxBasisAmbiguous && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-foreground">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <p className="text-sm font-semibold">
-                GST Basis is UNSPECIFIED
+                GST Basis Needed
               </p>
               <p className="text-xs text-muted-foreground">
                 Unbilled and remaining contract balances cannot be confirmed as settled until you choose Exclusive or Inclusive of GST.

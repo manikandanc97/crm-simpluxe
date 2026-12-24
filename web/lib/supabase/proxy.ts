@@ -18,6 +18,7 @@ export const PUBLIC_PATHS = [
 export const PUBLIC_API_PATHS = [
   '/api/auth/callback',
   '/api/auth/login',
+  '/api/health',
   '/api/verify',
 ] as const
 

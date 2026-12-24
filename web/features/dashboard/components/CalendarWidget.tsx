@@ -39,7 +39,7 @@ export default function CalendarWidget() {
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
-    if (selectedDate) {
+    if (selectedDate && !loading && !isLoadingError) {
       const dayEvents = events.filter((e) => isSameDay(e.date, selectedDate));
       if (dayEvents.length > 0) {
         toast.info(`Schedule for ${format(selectedDate, "MMM d")}`, {
@@ -65,18 +65,6 @@ export default function CalendarWidget() {
   }, [events, date]);
 
 
-  if (loading) {
-    return (
-      <div className="w-full h-[400px] rounded-xl border border-border/60 bg-card p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-10 w-32 rounded-xl" />
-          <Skeleton className="h-10 w-24 rounded-xl" />
-        </div>
-        <Skeleton className="flex-1 w-full rounded-xl" />
-      </div>
-    );
-  }
-
   return (
     <div className="w-full">
       <CRMCard
@@ -91,7 +79,7 @@ export default function CalendarWidget() {
         <CardContent className="relative z-10 flex flex-col gap-0 p-0">
 
           {/* ── Header ── */}
-          <div className="flex items-center justify-between border-b border-border/50 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 px-4 py-3">
             {/* Left: Icon + Title */}
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 border border-primary/15">
@@ -140,9 +128,9 @@ export default function CalendarWidget() {
                 variant="outline"
                 size="xs"
                 onClick={handleToday}
-                className="h-7 rounded-md border-border/60 bg-muted/30 px-2.5 crm-type-overline font-semibold tracking-wide text-muted-foreground hover:border-primary/30 hover:bg-primary/8 hover:text-primary active:bg-primary/15 shadow-none"
+                className="h-7 rounded-md border-border/60 bg-muted/30 px-2 crm-type-overline font-semibold tracking-wide text-muted-foreground hover:border-primary/30 hover:bg-primary/8 hover:text-primary active:bg-primary/15 shadow-none"
               >
-                <CalendarIcon className="w-3 h-3" />
+                <CalendarIcon className="w-3 h-3 hidden 2xl:inline" aria-hidden="true" />
                 Today
               </Button>
             </div>
@@ -215,7 +203,12 @@ export default function CalendarWidget() {
                 transition={{ duration: 0.2 }}
                 className="flex flex-col gap-2"
               >
-                {isLoadingError ? (
+                {loading ? (
+                  <div aria-busy="true">
+                    <span className="sr-only">Loading calendar events</span>
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                  </div>
+                ) : isLoadingError ? (
                   <div role="alert" className="space-y-2 p-3 text-center text-xs text-destructive">
                     <p>Could not load meetings.</p>
                     <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}><RefreshCw aria-hidden="true" />Try again</Button>

@@ -134,7 +134,7 @@ export function CRMDeleteDialog({
     : `Delete ${selectedCount} ${pluralize(itemName)}`;
 
   const resolvedConfirmLabel = isDeleting
-    ? "Deleting..."
+    ? "Deleting…"
     : (confirmLabel || defaultConfirmText);
 
   return (
@@ -150,7 +150,7 @@ export function CRMDeleteDialog({
         <AlertDialogHeader className="sm:place-items-start text-left gap-3">
           <div className="flex items-center gap-3 w-full">
             <AlertDialogMedia className={cn("bg-destructive/10 text-destructive border border-destructive/20 rounded-xl size-10 shrink-0 mb-0 flex items-center justify-center", mediaClassName)}>
-              {icon || <Trash2 className="h-5 w-5" />}
+              {icon || <Trash2 className="h-5 w-5" aria-hidden="true" />}
             </AlertDialogMedia>
             <div className="min-w-0 flex-1">
               <AlertDialogTitle className="text-base font-bold text-foreground">

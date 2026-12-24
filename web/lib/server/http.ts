@@ -53,9 +53,47 @@ export function handleApiError(error: unknown): NextResponse {
         { status: 409 }
       );
     }
+    if (prismaCode === "P2003") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Referenced record is invalid or still in use.",
+          statusCode: 409,
+        },
+        { status: 409 }
+      );
+    }
+    if (
+      prismaCode === "P1001" ||
+      prismaCode === "P1002" ||
+      prismaCode === "P1008" ||
+      prismaCode === "P1017" ||
+      prismaCode === "P2024"
+    ) {
+      console.error("[API Error] Database connectivity/timeout", { code: prismaCode });
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Service temporarily unavailable. Please try again shortly.",
+          statusCode: 503,
+        },
+        { status: 503 }
+      );
+    }
   }
 
-  console.error("[API Error]", error);
+  const safeSummary =
+    error instanceof Error
+      ? {
+          name: error.name,
+          code:
+            "code" in error && typeof (error as { code?: unknown }).code === "string"
+              ? (error as { code: string }).code
+              : undefined,
+          message: error.message.slice(0, 240),
+        }
+      : { type: typeof error };
+  console.error("[API Error]", safeSummary);
   return NextResponse.json(
     {
       success: false,

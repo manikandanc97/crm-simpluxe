@@ -76,7 +76,7 @@ export function EntityHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-border/80 bg-card p-5 sm:p-6 rounded-t-xl transition-all duration-200",
+        "flex flex-col gap-4 border-b border-border/80 bg-card p-5 sm:p-6 rounded-t-xl transition-[border-color,box-shadow] duration-200",
         className
       )}
     >

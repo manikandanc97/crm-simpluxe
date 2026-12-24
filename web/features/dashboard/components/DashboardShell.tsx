@@ -29,7 +29,7 @@ export default function DashboardShell({
         </div>
 
         {/* Scrollable page content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 flex flex-col kanban-board-scroll">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 flex flex-col pb-20 md:pb-0 kanban-board-scroll">
           <div
             className="w-full min-h-full shrink-0 flex flex-col animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none"
           >

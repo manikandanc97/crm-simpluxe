@@ -21,9 +21,9 @@ Root Layout (HTML / Providers)
 ## 2. Shell Specifications
 
 ### 2.1 Fixed Heights & Offsets
-- **Topbar Height**: `58px` (`h-[58px]`).
-- **Sidebar Width (Expanded)**: `260px` (`w-[260px]`).
-- **Sidebar Width (Collapsed)**: `72px` (`w-[72px]`).
+- **Topbar Height**: `56px` (`h-14`).
+- **Sidebar Width (Expanded)**: `256px` (`w-64`).
+- **Sidebar Width (Collapsed)**: `68px` (`w-[68px]`).
 - **Sidebar Inset**: `14px` (`top-3.5 left-3.5`).
 - **Content Max Width**: `1600px` (`max-w-7xl` or `max-w-[1600px]` depending on module density).
 

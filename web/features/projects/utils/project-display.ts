@@ -78,8 +78,8 @@ export const TAX_BASIS_META: Record<
   { label: string; shortLabel: string; description: string }
 > = {
   UNSPECIFIED: {
-    label: "Unspecified (Action Needed)",
-    shortLabel: "GST Unspecified",
+    label: "GST Basis Needed",
+    shortLabel: "GST Basis Needed",
     description:
       "Select whether the contract value excludes or includes GST before confirming settlement or closing.",
   },

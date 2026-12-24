@@ -85,7 +85,7 @@ export function ActivityComposer({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "rounded-xl border border-border/80 bg-card p-3 shadow-xs transition-all duration-150 space-y-3",
+        "rounded-xl border border-border/80 bg-card p-3 shadow-xs transition-[border-color,box-shadow] duration-150 space-y-3",
         className
       )}
     >

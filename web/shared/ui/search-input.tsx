@@ -22,7 +22,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       onClear,
       isLoading = false,
       shortcut,
-      placeholder = "Search...",
+      placeholder = "Search…",
       disabled,
       ...props
     },
@@ -46,7 +46,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <div className={cn("relative flex items-center w-full min-w-0", containerClassName)}>
-        <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none shrink-0" />
+        <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none shrink-0" aria-hidden="true" />
         <input
           ref={ref}
           type="text"
@@ -55,7 +55,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            "h-9 w-full rounded-md border border-border bg-background pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground/70 shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+            "h-9 w-full rounded-md border border-border bg-background pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground/70 shadow-xs transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
             shortcut && !hasValue && "pr-12",
             className
           )}
@@ -63,7 +63,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         />
         <div className="absolute right-2.5 flex items-center gap-1 shrink-0">
           {isLoading ? (
-            <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+            <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
           ) : hasValue && !disabled ? (
             <button
               type="button"

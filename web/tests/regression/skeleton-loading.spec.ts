@@ -188,6 +188,47 @@ for (const viewport of [
   test.describe(viewport.name, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: "reduce" });
 
+    test("dashboard keeps the calendar controls visible while events load", async ({ page }) => {
+      let releaseDashboard!: () => void;
+      let releaseMeetings!: () => void;
+      const dashboardGate = new Promise<void>((resolve) => { releaseDashboard = resolve; });
+      const meetingsGate = new Promise<void>((resolve) => { releaseMeetings = resolve; });
+
+      await page.route("**/api/crm/dashboard?**", async (route) => {
+        await dashboardGate;
+        await route.fulfill({ json: { success: true, data: { hasWorkspaceData: true } } });
+      });
+      await page.route("**/api/crm/meetings", async (route) => {
+        await meetingsGate;
+        await route.fulfill({ json: { success: true, data: { meetings: [] } } });
+      });
+
+      try {
+        await page.goto("/");
+        const loading = page.getByRole("status").filter({ hasText: "Loading dashboard" });
+        await expect(loading).toBeAttached();
+        const main = page.getByRole("main");
+        expect(await main.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+        const revenueChart = main.locator('[data-slot="dashboard-revenue-chart"]');
+        const chartHeight = viewport.width >= 640 ? 350 : 300;
+        await expect(revenueChart).toHaveCSS("height", `${chartHeight}px`);
+
+        releaseDashboard();
+        await expect(loading).toHaveCount(0);
+        await expect(page.getByRole("group", { name: "Dashboard timeframe" })).toBeVisible();
+        await expect(page.getByText("Revenue Trend", { exact: true })).toBeAttached();
+        await expect(revenueChart).toHaveCSS("height", `${chartHeight}px`);
+        await expect(page.getByRole("button", { name: "Today", exact: true })).toBeVisible();
+        await expect(page.getByText("Loading calendar events", { exact: true })).toBeAttached();
+        await expect(page.getByText("No events for this day", { exact: true })).toHaveCount(0);
+      } finally {
+        releaseDashboard();
+        releaseMeetings();
+      }
+
+      await expect(page.getByText("No events for this day", { exact: true })).toBeVisible();
+    });
+
     test("calendar keeps its date controls during the first request and reload", async ({ page }, testInfo) => {
       for (const reload of [false, true]) {
         let release!: () => void;

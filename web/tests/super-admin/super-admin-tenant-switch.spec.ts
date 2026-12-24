@@ -13,11 +13,6 @@ import {
   TENANT_ACCESS_ERROR_EVENT,
   TENANT_CONTEXT_CHANGED_EVENT,
 } from "../../shared/lib/auth/tenant-context";
-import {
-  returnToSuperAdmin,
-  switchToOwnCompanyCrm,
-} from "../../shared/lib/auth/super-admin-switch";
-import { useCRMStore } from "../../shared/store/useCRMStore";
 
 function makeSyntheticJwt(payload: Record<string, unknown>): string {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
@@ -44,24 +39,29 @@ function installMockBrowserStorage() {
     }
   };
 
+  const mockLocalStorage = {
+    getItem: (k: string) => localStore.get(k) ?? null,
+    setItem: (k: string, v: string) => localStore.set(k, v),
+    removeItem: (k: string) => localStore.delete(k),
+  };
+  const mockSessionStorage = {
+    getItem: (k: string) => sessionStore.get(k) ?? null,
+    setItem: (k: string, v: string) => sessionStore.set(k, v),
+    removeItem: (k: string) => sessionStore.delete(k),
+  };
+
   (globalThis as Record<string, unknown>).window = {
     location: { hostname: "localhost", pathname: "/dashboard", href: "http://localhost:3000/dashboard" },
+    localStorage: mockLocalStorage,
+    sessionStorage: mockSessionStorage,
     dispatchEvent: (ev: { type: string; detail?: unknown }) => {
       dispatchedEvents.push({ type: ev.type, detail: ev.detail });
       return true;
     },
     addEventListener: () => {},
   };
-  (globalThis as Record<string, unknown>).localStorage = {
-    getItem: (k: string) => localStore.get(k) ?? null,
-    setItem: (k: string, v: string) => localStore.set(k, v),
-    removeItem: (k: string) => localStore.delete(k),
-  };
-  (globalThis as Record<string, unknown>).sessionStorage = {
-    getItem: (k: string) => sessionStore.get(k) ?? null,
-    setItem: (k: string, v: string) => sessionStore.set(k, v),
-    removeItem: (k: string) => sessionStore.delete(k),
-  };
+  (globalThis as Record<string, unknown>).localStorage = mockLocalStorage;
+  (globalThis as Record<string, unknown>).sessionStorage = mockSessionStorage;
 
   return {
     dispatchedEvents,
@@ -91,106 +91,60 @@ test.describe("Super Admin Own-Company CRM Switching & Isolation", () => {
     expect(fs.existsSync(dialogPath)).toBe(false);
   });
 
-  test("switches directly to authorized own-company CRM and returns to Super Admin without organization picker", () => {
+  test("active tenant context stores, notifies, and clears cleanly without obsolete switch module", () => {
     const env = installMockBrowserStorage();
     try {
-      const navigated: string[] = [];
-      let cancelled = 0;
-      let cleared = 0;
-      const mockQueryClient = {
-        cancelQueries: async () => {
-          cancelled += 1;
-        },
-        clear: () => {
-          cleared += 1;
-        },
-      } as unknown as Parameters<typeof switchToOwnCompanyCrm>[0]["queryClient"];
+      const legacySwitchPath = path.resolve(
+        __dirname,
+        "../../shared/lib/auth/super-admin-switch.ts"
+      );
+      expect(fs.existsSync(legacySwitchPath)).toBe(false);
 
-      useCRMStore.setState({ leads: [{ id: "stale-lead-1" } as never] });
-
-      const result = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: {
-          tenantId: "tenant-own-co",
-          companyName: "ClixPro Own Co",
-          status: "ACTIVE",
-          role: "ADMIN",
-          isOrgOwner: true,
-          permissions: ["Leads", "Deals"],
-        },
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
+      setActiveTenantContext({
+        id: "  tenant-own-co  ",
+        name: "ClixPro Own Co",
       });
 
-      expect(result).toEqual({
-        ok: true,
-        tenantId: "tenant-own-co",
-        companyName: "ClixPro Own Co",
-      });
       expect(getActiveTenantContext()).toEqual({
         id: "tenant-own-co",
         name: "ClixPro Own Co",
       });
-      expect(navigated).toEqual(["/dashboard"]);
-      expect(cancelled).toBe(1);
-      expect(cleared).toBe(1);
-      expect(useCRMStore.getState().leads).toEqual([]);
-
-      returnToSuperAdmin({
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
+      expect(getActiveTenantId()).toBe("tenant-own-co");
+      expect(env.dispatchedEvents).toContainEqual({
+        type: TENANT_CONTEXT_CHANGED_EVENT,
+        detail: { id: "tenant-own-co", name: "ClixPro Own Co" },
       });
 
+      clearActiveTenantContext();
+
       expect(getActiveTenantContext()).toBeNull();
-      expect(navigated).toEqual(["/dashboard", "/super-admin"]);
-      expect(cancelled).toBe(2);
-      expect(cleared).toBe(2);
+      expect(getActiveTenantId()).toBeNull();
+      expect(env.dispatchedEvents).toContainEqual({
+        type: TENANT_CONTEXT_CHANGED_EVENT,
+        detail: null,
+      });
     } finally {
       env.restore();
     }
   });
 
-  test("returns setup-required or suspended error without falling back to another organization", () => {
-    const env = installMockBrowserStorage();
-    try {
-      const navigated: string[] = [];
-      const mockQueryClient = {
-        cancelQueries: async () => {},
-        clear: () => {},
-      } as unknown as Parameters<typeof switchToOwnCompanyCrm>[0]["queryClient"];
+  test("ProtectedRoute enforces missing, suspended, and stale own-company workspace guards without fallback", () => {
+    const protectedRoutePath = path.join(
+      process.cwd(),
+      "features",
+      "auth",
+      "components",
+      "protected-route.tsx"
+    );
+    const protectedSrc = fs.readFileSync(protectedRoutePath, "utf8");
 
-      const missingRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: null,
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(missingRes.ok).toBe(false);
-      if (!missingRes.ok) {
-        expect(missingRes.reason).toBe("NOT_CONFIGURED");
-      }
-      expect(getActiveTenantId()).toBeNull();
-      expect(navigated).toEqual([]);
-
-      const suspendedRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: {
-          tenantId: "tenant-own-co",
-          companyName: "ClixPro Own Co",
-          status: "SUSPENDED",
-          role: "ADMIN",
-          isOrgOwner: true,
-          permissions: [],
-        },
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(suspendedRes.ok).toBe(false);
-      if (!suspendedRes.ok) {
-        expect(suspendedRes.reason).toBe("SUSPENDED");
-      }
-      expect(getActiveTenantId()).toBeNull();
-      expect(navigated).toEqual([]);
-    } finally {
-      env.restore();
-    }
+    expect(protectedSrc).toContain("Own-Company CRM Setup Required");
+    expect(protectedSrc).toContain("Own-Company Workspace Access Denied");
+    expect(protectedSrc).toContain('ownCompany.status === "SUSPENDED" || tenantError');
+    expect(protectedSrc).toContain("TENANT_ACCESS_ERROR_EVENT");
+    expect(protectedSrc).toContain("clearActiveTenantContext()");
+    expect(protectedSrc).toContain("setActiveTenantContext({");
+    expect(protectedSrc).toContain("activeTenant?.id !== ownCompany.tenantId");
   });
 
   test("attaches X-Tenant-Id to tenant CRM API calls but not /super-admin platform calls", async () => {
@@ -319,90 +273,7 @@ test.describe("Super Admin Own-Company CRM Switching & Isolation", () => {
     }
   });
 
-  test("distinguishes profile loading, profile error, and stale profile from missing membership", () => {
-    const env = installMockBrowserStorage();
-    try {
-      const navigated: string[] = [];
-      const mockQueryClient = {
-        cancelQueries: async () => {},
-        clear: () => {},
-      } as unknown as Parameters<typeof switchToOwnCompanyCrm>[0]["queryClient"];
-
-      const loadingRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: undefined,
-        isLoading: true,
-        isSuperAdmin: true,
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(loadingRes.ok).toBe(false);
-      if (!loadingRes.ok) {
-        expect(loadingRes.reason).toBe("LOADING");
-        expect(loadingRes.title).not.toContain("Setup Required");
-      }
-
-      const errorRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: undefined,
-        profileError: "Network timeout",
-        isSuperAdmin: true,
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(errorRes.ok).toBe(false);
-      if (!errorRes.ok) {
-        expect(errorRes.reason).toBe("PROFILE_ERROR");
-        expect(errorRes.title).not.toContain("Setup Required");
-      }
-
-      const staleRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: undefined,
-        isSuperAdmin: true,
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(staleRes.ok).toBe(false);
-      if (!staleRes.ok) {
-        expect(staleRes.reason).toBe("STALE_PROFILE");
-        expect(staleRes.title).not.toContain("Setup Required");
-      }
-
-      expect(navigated).toEqual([]);
-      expect(getActiveTenantId()).toBeNull();
-
-      // Simulate profile refresh returning authoritative ownCompanyWorkspace metadata
-      const recoveredRes = switchToOwnCompanyCrm({
-        ownCompanyWorkspace: {
-          tenantId: "own-co-after-refresh",
-          companyName: "ClixPro Own Co",
-          status: "ACTIVE",
-          role: "ADMIN",
-          isOrgOwner: true,
-          permissions: ["*"],
-        },
-        isSuperAdmin: true,
-        queryClient: mockQueryClient,
-        navigate: (href) => navigated.push(href),
-      });
-      expect(recoveredRes).toEqual({
-        ok: true,
-        tenantId: "own-co-after-refresh",
-        companyName: "ClixPro Own Co",
-      });
-      expect(navigated).toEqual(["/dashboard"]);
-      expect(getActiveTenantId()).toBe("own-co-after-refresh");
-    } finally {
-      env.restore();
-    }
-  });
-
-  test("SuperAdminSidebar and ProtectedRoute auto-refresh stale profile before blocking", () => {
-    const sidebarPath = path.join(
-      process.cwd(),
-      "app",
-      "(super-admin)",
-      "components",
-      "super-admin-sidebar.tsx"
-    );
+  test("ProtectedRoute auto-refreshes stale profile before blocking", () => {
     const protectedRoutePath = path.join(
       process.cwd(),
       "features",
@@ -410,12 +281,13 @@ test.describe("Super Admin Own-Company CRM Switching & Isolation", () => {
       "components",
       "protected-route.tsx"
     );
-    const sidebarSrc = fs.readFileSync(sidebarPath, "utf8");
     const protectedSrc = fs.readFileSync(protectedRoutePath, "utf8");
 
-    expect(sidebarSrc).toContain('result.reason === "STALE_PROFILE"');
-    expect(sidebarSrc).toContain("await refreshUser()");
+    expect(protectedSrc).toContain("isStaleProfile");
+    expect(protectedSrc).toContain("user.ownCompanyWorkspace === undefined");
     expect(protectedSrc).toContain("attemptedStaleRefreshRef");
     expect(protectedSrc).toContain("staleRefreshDone");
+    expect(protectedSrc).toContain("Workspace Profile Refresh Required");
+    expect(protectedSrc).toContain("refreshUser()");
   });
 });

@@ -41,7 +41,7 @@ export function CRMPagination({
   itemName = "items",
   pageSizeOptions = [10, 20, 50, 100],
   className,
-  alwaysShow = true,
+  alwaysShow = false,
 }: CRMPaginationProps) {
   if (totalItems === 0) return null;
   if (!alwaysShow && totalItems <= rowsPerPage) return null;

@@ -332,11 +332,38 @@ export async function getReportsData(
         ) AS meetings_count
       FROM task_counts
     `,
-    prisma.revenueTarget.findFirst({
-      where: { tenantId, isActive: true },
-      orderBy: { createdAt: "desc" },
-      select: { value: true, startDate: true, endDate: true, periodType: true },
-    }),
+    prisma.$queryRaw<
+      Array<{
+        value: Prisma.Decimal;
+        startDate: Date;
+        endDate: Date;
+        periodType: string | null;
+        actual_revenue: number;
+      }>
+    >`
+      WITH active_target AS (
+        SELECT "value", "startDate", "endDate", "periodType"
+        FROM "RevenueTarget"
+        WHERE "tenantId" = ${tenantId} AND "isActive" = true
+        ORDER BY "createdAt" DESC
+        LIMIT 1
+      )
+      SELECT
+        t."value",
+        t."startDate",
+        t."endDate",
+        t."periodType",
+        COALESCE((
+          SELECT SUM(p."amount")::double precision
+          FROM "Payment" p
+          WHERE p."tenantId" = ${tenantId}
+            AND p."status" = 'SUCCESS'
+            AND p."reversedAt" IS NULL
+            AND p."paymentDate" >= t."startDate"
+            AND p."paymentDate" <= t."endDate"
+        ), 0) AS actual_revenue
+      FROM active_target t
+    `,
     prisma.customer.findMany({
       where: { tenantId, deletedAt: null },
       orderBy: { revenue: "desc" },
@@ -608,15 +635,12 @@ export async function getReportsData(
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 5);
 
-  const targetValue = revenueTargetRecord ? toNumber(revenueTargetRecord.value) : 0;
-  let targetActualRevenue = collectedRevenue;
-  if (revenueTargetRecord && targetValue > 0) {
-    const targetWindowAgg = await prisma.payment.aggregate({
-      where: { tenantId, status: "SUCCESS", reversedAt: null, paymentDate: { gte: revenueTargetRecord.startDate, lte: revenueTargetRecord.endDate } },
-      _sum: { amount: true },
-    });
-    targetActualRevenue = toNumber(targetWindowAgg._sum.amount);
-  }
+  const revenueTargetRow = revenueTargetRecord[0] ?? null;
+  const targetValue = revenueTargetRow ? toNumber(revenueTargetRow.value) : 0;
+  const targetActualRevenue =
+    revenueTargetRow && targetValue > 0
+      ? Number(revenueTargetRow.actual_revenue || 0)
+      : collectedRevenue;
   const attainment = calculateTargetAttainment(targetActualRevenue, targetValue);
   const revenueTarget = {
     revenue: targetActualRevenue,
@@ -625,9 +649,9 @@ export async function getReportsData(
     positive: attainment.positive,
     percentage: attainment.percentage,
     remaining: attainment.remaining,
-    periodType: revenueTargetRecord?.periodType ?? null,
-    startDate: revenueTargetRecord?.startDate?.toISOString() ?? null,
-    endDate: revenueTargetRecord?.endDate?.toISOString() ?? null,
+    periodType: revenueTargetRow?.periodType ?? null,
+    startDate: revenueTargetRow?.startDate?.toISOString() ?? null,
+    endDate: revenueTargetRow?.endDate?.toISOString() ?? null,
   };
 
   const completedTasks = Number(activity?.completed_tasks || 0);

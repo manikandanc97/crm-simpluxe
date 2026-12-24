@@ -47,7 +47,7 @@ const RecentActivities = () => {
     <CRMCard
       animate={false}
       noPadding
-      className="flex flex-col h-full min-h-[420px] bg-gradient-to-br from-card to-background/50"
+      className="flex flex-col h-full min-h-[420px]"
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -83,7 +83,7 @@ const RecentActivities = () => {
             key={cat}
             onClick={() => setFilter(cat)}
             aria-pressed={filter === cat}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer shrink-0 ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors border cursor-pointer shrink-0 ${
               filter === cat
                 ? "bg-primary/10 text-primary border-primary/20 shadow-xs"
                 : "bg-transparent text-muted-foreground border-transparent hover:bg-muted"

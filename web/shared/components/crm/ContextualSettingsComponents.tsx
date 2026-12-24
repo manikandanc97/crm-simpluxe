@@ -36,7 +36,7 @@ export function SettingsSection({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all space-y-4",
+        "rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-[border-color,box-shadow] duration-150 space-y-4",
         className
       )}
     >

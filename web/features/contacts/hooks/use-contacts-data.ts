@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { useLeads, useCustomers } from "@/shared/hooks/use-crm";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import type { ContactTypeFilter } from "./use-contacts-url-state";
+import type { LeadType } from "@/shared/types/lead";
+import type { CustomerType } from "@/shared/types/customer";
 
 export type ContactItem =
   | {
@@ -19,8 +21,7 @@ export type ContactItem =
       revenueValue?: number;
       createdAt?: string;
       lastContact?: string;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      raw: any;
+      raw: LeadType;
       [key: string]: unknown;
     }
   | {
@@ -36,8 +37,7 @@ export type ContactItem =
       revenueValue?: number;
       createdAt?: string;
       lastContact?: string;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      raw: any;
+      raw: CustomerType;
       [key: string]: unknown;
     };
 
@@ -94,14 +94,12 @@ export function useContactsData({
 
   // Combine Leads & Customers into strongly typed ContactItems
   const combinedContacts = useMemo<ContactItem[]>(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const mappedLeads: ContactItem[] = safeLeads.map((lead: any) => ({
+    const mappedLeads: ContactItem[] = safeLeads.map((lead: LeadType) => ({
       ...lead,
       type: "Lead" as const,
       raw: lead,
     }));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const mappedCustomers: ContactItem[] = safeCustomers.map((customer: any) => ({
+    const mappedCustomers: ContactItem[] = safeCustomers.map((customer: CustomerType) => ({
       ...customer,
       type: "Customer" as const,
       raw: customer,
@@ -117,16 +115,14 @@ export function useContactsData({
   // Derived Metrics from existing dataset
   const metrics = useMemo(() => {
     const totalContacts = safeLeads.length + safeCustomers.length;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const activeLeads = safeLeads.filter((l: any) => {
+    const activeLeads = safeLeads.filter((l: LeadType) => {
       const stage = (l.stage || l.status || "").toUpperCase();
       return stage !== "LOST";
     }).length;
     const customersCount = safeCustomers.length;
     // Sum pipeline revenue across all leads
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const pipelineRevenue = safeLeads.reduce((acc: number, l: any) => {
-      const val = l.valueAmount ?? l.revenueValue ?? 0;
+    const pipelineRevenue = safeLeads.reduce((acc: number, l: LeadType) => {
+      const val = l.valueAmount ?? 0;
       return acc + (typeof val === "number" && !isNaN(val) ? val : 0);
     }, 0);
 

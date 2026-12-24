@@ -45,7 +45,7 @@ export default function FinancialOverviewWidget() {
     <CRMCard
       animate={false}
       noPadding
-      className="bg-gradient-to-br from-card to-background/50"
+      className="h-full"
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -96,7 +96,7 @@ export default function FinancialOverviewWidget() {
         ))}
         {(summary?.unbilledAmbiguousProjects ?? 0) > 0 && (
           <p className="text-xs text-amber-700 pt-1">
-            Unbilled total excludes {summary?.unbilledAmbiguousProjects} project(s) with unspecified GST basis.
+            Unbilled total excludes {summary?.unbilledAmbiguousProjects} project(s) that need a GST basis.
           </p>
         )}
       </CardContent>

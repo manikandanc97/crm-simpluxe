@@ -357,7 +357,7 @@ export const ContactForm = ({
             iconName={isEditing ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
-            loadingText={isEditing ? "Updating..." : "Creating..."}
+            loadingText={isEditing ? "Updating…" : "Creating…"}
           >
             {submitLabel}
           </FormSubmitButton>

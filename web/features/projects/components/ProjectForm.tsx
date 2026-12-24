@@ -601,7 +601,7 @@ export function ProjectForm({
             iconName={isEdit ? "check" : "plus"}
             isDirty={isEdit ? form.formState.isDirty : true}
             isPending={isPending}
-            loadingText={isEdit ? "Saving..." : "Creating..."}
+            loadingText={isEdit ? "Saving…" : "Creating…"}
             disabled={isPending}
           >
             {isEdit ? "Save Changes" : "Create Project"}

@@ -39,8 +39,12 @@ function getSliceColor(index: number, isOther?: boolean): string {
   return SEMANTIC_CHART_COLORS.neutral;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const CustomLeadSourceTooltip = ({ active, payload }: any) => {
+interface LeadSourceTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: ChartEntry }>;
+}
+
+const CustomLeadSourceTooltip = ({ active, payload }: LeadSourceTooltipProps) => {
   if (!active || !payload?.length) return null;
   const item = payload[0].payload as ChartEntry;
 

@@ -55,6 +55,11 @@ const currencySchema = z
   .regex(/^[A-Za-z]{3,10}$/, "Currency must be a valid alphabetic code.")
   .transform((val) => val.toUpperCase());
 
+const selectableTaxBasisSchema = z.enum([
+  ProjectTaxBasis.EXCLUSIVE_OF_TAX,
+  ProjectTaxBasis.INCLUSIVE_OF_TAX,
+]);
+
 export const createProjectSchema = z
   .object({
     dealId: idSchema,
@@ -64,7 +69,7 @@ export const createProjectSchema = z
     name: z.string().trim().min(1, "Project name is required.").max(200),
     description: z.string().max(5000).nullable().optional(),
     contractValue: moneyInputSchema.optional(),
-    taxBasis: z.nativeEnum(ProjectTaxBasis).optional(),
+    taxBasis: selectableTaxBasisSchema.optional(),
     currency: currencySchema.optional(),
     startDate: optionalNullableDateSchema,
     deadline: optionalNullableDateSchema,
@@ -79,7 +84,7 @@ export const updateProjectSchema = z
     name: z.string().trim().min(1, "Project name cannot be empty.").max(200).optional(),
     description: z.string().max(5000).nullable().optional(),
     contractValue: moneyInputSchema.optional(),
-    taxBasis: z.nativeEnum(ProjectTaxBasis).optional(),
+    taxBasis: selectableTaxBasisSchema.optional(),
     currency: currencySchema.optional(),
     startDate: optionalNullableDateSchema,
     deadline: optionalNullableDateSchema,

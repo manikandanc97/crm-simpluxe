@@ -162,7 +162,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <Button className="flex-1" onClick={() => void refreshUser()}>
+              <Button className="w-full sm:flex-1" onClick={() => void refreshUser()}>
                 <RefreshCw className="w-4 h-4" />
                 Refresh Profile
               </Button>
@@ -191,7 +191,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <Button className="flex-1" onClick={() => void refreshUser()}>
+              <Button className="w-full sm:flex-1" onClick={() => void refreshUser()}>
                 <RefreshCw className="w-4 h-4" />
                 Refresh Profile
               </Button>
@@ -222,7 +222,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <Button
-                className="flex-1"
+                className="w-full sm:flex-1"
                 onClick={() => {
                   setTenantError(null);
                   void refreshUser();

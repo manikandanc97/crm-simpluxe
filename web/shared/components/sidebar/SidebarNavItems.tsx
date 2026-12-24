@@ -56,7 +56,7 @@ function ExpandedNavLink({
           </>
         )}
         <span
-          className={`flex items-center justify-center w-6 h-6 rounded-md shrink-0 z-10 transition-all duration-150 ${
+          className={`flex items-center justify-center w-6 h-6 rounded-md shrink-0 z-10 transition-transform duration-150 ${
             item.iconBgClass
               ? `${item.iconBgClass} ${isActive ? "ring-1 ring-current/20 bg-card/85" : "group-hover:scale-105"}`
               : ""
@@ -123,6 +123,7 @@ function ExpandableNavGroupItem({
     <div className="flex flex-col">
       <button
         type="button"
+        aria-expanded={isOpen}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={() => {
@@ -131,7 +132,7 @@ function ExpandableNavGroupItem({
         }}
         className={`w-full flex items-center gap-3 ${
           isMobile ? "px-3.5 py-2.5" : "px-3 py-2.5"
-        } rounded-lg transition-all duration-150 text-[13.5px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
+        } rounded-lg transition-colors duration-150 text-[13.5px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
           isAnyChildActive
             ? "text-sidebar-foreground font-semibold"
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-primary/[0.06] font-medium"
@@ -153,6 +154,7 @@ function ExpandableNavGroupItem({
         />
         <span className="truncate flex-1 text-left z-10">{item.title}</span>
         <ChevronRight
+          aria-hidden="true"
           className={`w-3.5 h-3.5 text-sidebar-foreground/40 group-hover:text-primary transition-transform duration-200 shrink-0 z-10 ${
             isOpen ? "rotate-90" : "rotate-0"
           }`}

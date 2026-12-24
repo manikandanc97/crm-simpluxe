@@ -503,10 +503,8 @@ export default function ContactsPage() {
       >
         <ContactForm
           defaultType={contactModalDefaultType}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          initialLead={selectedContact?.type === "Lead" ? (selectedContact.raw as any) : undefined}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          initialCustomer={selectedContact?.type === "Customer" ? (selectedContact.raw as any) : undefined}
+          initialLead={selectedContact?.type === "Lead" ? selectedContact.raw : undefined}
+          initialCustomer={selectedContact?.type === "Customer" ? selectedContact.raw : undefined}
           onSuccess={() => {
             setIsContactModalOpen(false);
             setSelectedContact(null);

@@ -73,7 +73,7 @@ export const CRMPageHeader = ({
             const isLast = idx === breadcrumbs.length - 1;
             return (
               <React.Fragment key={crumb.label + idx}>
-                {idx > 0 && <ChevronRight className="h-3 w-3 text-muted-foreground/60 shrink-0" />}
+                {idx > 0 && <ChevronRight className="h-3 w-3 text-muted-foreground/60 shrink-0" aria-hidden="true" />}
                 {crumb.href && !isLast ? (
                   <Link
                     href={crumb.href}
@@ -107,7 +107,7 @@ export const CRMPageHeader = ({
         className="flex-1 sm:flex-none"
       >
         {action.loading ? (
-          <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin shrink-0" />
+          <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin shrink-0" aria-hidden="true" />
         ) : action.icon ? (
           typeof action.icon === "string" ? (
             <AppIcon

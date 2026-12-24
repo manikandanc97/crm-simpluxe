@@ -105,7 +105,7 @@ export function CloseProjectDialog({
           id: "settled",
           label: "Full contract value billed & settled",
           hint: fin.taxBasisAmbiguous
-            ? "Cannot verify settlement while GST basis is unspecified."
+            ? "Select a GST basis to verify settlement."
             : fin.isSettled
             ? "Contract value is fully billed and settled."
             : "Ensure unbilled and remaining contract amounts are zero.",

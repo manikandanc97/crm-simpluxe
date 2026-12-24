@@ -71,7 +71,7 @@ export default function Topbar() {
       className="sticky top-0 z-30 w-full h-14 shrink-0 bg-background/95 backdrop-blur-md border-b border-border/60 text-sidebar-foreground px-4 sm:px-6 flex items-center justify-between gap-4"
     >
       {/* Left: Mobile Nav Drawer & Search */}
-      <div className="flex flex-1 items-center gap-2.5 max-w-full md:max-w-md">
+      <div className="flex flex-1 min-w-0 items-center gap-2.5 max-w-full md:max-w-md">
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button

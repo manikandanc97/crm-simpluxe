@@ -12,14 +12,27 @@ test("dashboard collected revenue uses active receipts and actual payment dates"
   expect(source).toContain('"paymentDate" >= ${currentStart}');
   expect(source).toContain('"paymentDate" < ${nextStart}');
   expect(source).toContain('p."paymentDate" >= b.b_start AND p."paymentDate" < b.b_end');
-  expect(source).toContain('_sum: { amount: true }');
+  expect(source).toContain("WITH active_target AS");
+  expect(source).toContain('FROM "RevenueTarget"');
+  expect(source).toContain('p."status" = \'SUCCESS\'');
+  expect(source).toContain('p."reversedAt" IS NULL');
+  expect(source).toContain('p."paymentDate" >= t."startDate"');
+  expect(source).toContain('p."paymentDate" <= t."endDate"');
+  expect(source).toContain("AS actual_revenue");
 });
 
 test("reports revenue trend and target use collected receipts without changing deal metrics", () => {
   const source = read("lib/server/insights/reports.ts");
   expect(source).toContain('FROM "Payment"');
   expect(source).toContain('"paymentDate" >= ${start}');
-  expect(source).toContain('targetActualRevenue = toNumber(targetWindowAgg._sum.amount)');
+  expect(source).toContain("WITH active_target AS");
+  expect(source).toContain('FROM "RevenueTarget"');
+  expect(source).toContain('p."status" = \'SUCCESS\'');
+  expect(source).toContain('p."reversedAt" IS NULL');
+  expect(source).toContain('p."paymentDate" >= t."startDate"');
+  expect(source).toContain('p."paymentDate" <= t."endDate"');
+  expect(source).toContain("AS actual_revenue");
+  expect(source).toContain("Number(revenueTargetRow.actual_revenue || 0)");
   expect(source).toContain("wonDealValue");
   expect(source).toContain('title: "Revenue"');
   expect(source).toContain('title: "Collected Revenue"');

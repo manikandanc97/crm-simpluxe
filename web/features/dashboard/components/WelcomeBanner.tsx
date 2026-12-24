@@ -10,6 +10,7 @@ import { useDashboardData } from "@/shared/hooks/use-dashboard";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { cn } from "@/shared/lib/utils";
+import { dashboardHeroClass, dashboardHeroContentClass } from "./DashboardLayout";
 
 export default function WelcomeBanner() {
   const { user, access, hasPermission } = useAuth();
@@ -20,7 +21,7 @@ export default function WelcomeBanner() {
   const isPositiveGrowth = hasRealGrowth && weeklyGrowth >= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-[#0b1329] p-5 sm:p-6 lg:p-7 shadow-xl border border-white/10 animate-in fade-in-0 slide-in-from-bottom-2 duration-400 ease-out motion-reduce:animate-none shrink-0 min-h-[140px]">
+    <div className={cn(dashboardHeroClass, "animate-in fade-in-0 slide-in-from-bottom-2 duration-400 ease-out motion-reduce:animate-none")}>
       {/* Dynamic Theme Reactive Ambient Gradients */}
       <div
         className="absolute top-0 right-0 w-1/2 h-full pointer-events-none transition-all duration-500"
@@ -44,7 +45,7 @@ export default function WelcomeBanner() {
         }}
       />
 
-      <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 z-10">
+      <div className={dashboardHeroContentClass}>
         <div className="flex-1 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-3">
             <div

@@ -228,7 +228,7 @@ export const CRMMetricCard = ({
       className={cn(
         "group relative min-w-0 flex flex-col justify-between",
         "rounded-xl border p-4 sm:p-5",
-        "shadow-xs transition-all duration-200",
+        "shadow-xs transition-[border-color,box-shadow] duration-200",
         variant === "tinted"
           ? cn(config.cardBgClass, config.cardBorderClass, "hover:shadow-sm")
           : "border-border bg-card hover:border-primary/30",
@@ -277,9 +277,9 @@ export const CRMMetricCard = ({
                   !isUp && !isDown && "text-muted-foreground"
                 )}
               >
-                {isUp && <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />}
-                {isDown && <ArrowDownRight className="w-3.5 h-3.5 shrink-0" />}
-                {!isUp && !isDown && <Minus className="w-3 h-3 shrink-0" />}
+                {isUp && <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                {isDown && <ArrowDownRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                {!isUp && !isDown && <Minus className="w-3 h-3 shrink-0" aria-hidden="true" />}
                 <span>{displayChange}</span>
               </span>
             )

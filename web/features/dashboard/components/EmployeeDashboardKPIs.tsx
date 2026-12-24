@@ -10,7 +10,6 @@ import {
 import { useEmployeeDashboard } from "@/shared/hooks/use-employee-dashboard";
 import { CRMMetricCard } from "@/shared/components/crm/CRMMetricCard";
 import { CRMMetricsGrid } from "@/shared/components/crm/CRMMetricsGrid";
-import { Skeleton } from "@/shared/ui/skeleton";
 
 /**
  * Personal KPI cards shown to EMPLOYEE role users on their dashboard.
@@ -26,16 +25,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
  */
 export default function EmployeeDashboardKPIs() {
   const { data, isLoading } = useEmployeeDashboard();
-
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
-        ))}
-      </div>
-    );
-  }
 
   const cards = [
     {

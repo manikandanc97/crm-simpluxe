@@ -133,7 +133,7 @@ export default function LoginPage() {
 
     try {
       setGoogleLoading(true);
-      setGoogleLoadingText("Connecting to Google...");
+      setGoogleLoadingText("Connecting to Google…");
       setGeneralError(null);
       setErrorSource(null);
       await signInWithGoogle({
@@ -175,7 +175,7 @@ export default function LoginPage() {
             role="alert"
             className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-start gap-2.5"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1 space-y-2">
               <p className="font-medium leading-relaxed">{generalError}</p>
               {errorSource === "google" && (
@@ -185,7 +185,7 @@ export default function LoginPage() {
                   disabled={isSubmitting}
                   className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Try again
                 </button>
               )}
@@ -203,6 +203,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               autoComplete="email"
+              spellCheck={false}
               placeholder="Enter email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -269,8 +270,8 @@ export default function LoginPage() {
           >
             {emailLoading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Signing in...
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Signing in…
               </>
             ) : (
               <>
@@ -296,7 +297,7 @@ export default function LoginPage() {
           className="w-full h-10 flex items-center justify-center gap-3 font-medium border-border bg-background hover:bg-muted/40 transition-colors"
         >
           {googleLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
             <svg
               width="18"

@@ -312,23 +312,27 @@ export default function InvoicesPage() {
         </CRMTableCard>
       )}
 
-      <CreateInvoiceModal
-        isOpen={isCreateModalOpen && Boolean(createAction)}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          refetch();
-        }}
-      />
+      {isCreateModalOpen && Boolean(createAction) && (
+        <CreateInvoiceModal
+          isOpen
+          onClose={() => {
+            setIsCreateModalOpen(false);
+            refetch();
+          }}
+        />
+      )}
 
-      <InvoiceDetailModal
-        invoiceId={selectedInvoiceId}
-        isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setSelectedInvoiceId(null);
-          refetch();
-        }}
-      />
+      {isDetailModalOpen && selectedInvoiceId && (
+        <InvoiceDetailModal
+          invoiceId={selectedInvoiceId}
+          isOpen
+          onClose={() => {
+            setIsDetailModalOpen(false);
+            setSelectedInvoiceId(null);
+            refetch();
+          }}
+        />
+      )}
 
       <CRMDeleteDialog
         mode="single"

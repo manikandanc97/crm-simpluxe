@@ -112,7 +112,7 @@ export default function DashboardKPIs() {
         icon: Users,
         color: "purple" as const,
         sparklineData: getRealSparkline(dashboardLeads),
-        loading: dashboardLoading || leadsLoading,
+        loading: dashboardLoading || (!dashboardLeads && leadsLoading),
         href: "/leads",
         tooltip: "Number of leads created in the selected period.",
       },
@@ -132,7 +132,7 @@ export default function DashboardKPIs() {
         color: "blue" as const,
         sparklineData:
           getRealSparkline(dashboardActiveDeals) || getRealSparkline(pipelineActiveDeals),
-        loading: dashboardLoading || pipelineLoading,
+        loading: dashboardLoading || (!dashboardActiveDeals && pipelineLoading),
         href: "/deals",
         tooltip: "Number of open deals currently in the pipeline (excludes Won and Lost).",
       },
@@ -152,7 +152,7 @@ export default function DashboardKPIs() {
         color: "pink" as const,
         sparklineData:
           getRealSparkline(dashboardWinRate) || getRealSparkline(pipelineWinRate),
-        loading: dashboardLoading || pipelineLoading,
+        loading: dashboardLoading || (!dashboardWinRate && pipelineLoading),
         href: "/reports",
         tooltip: "Won deals divided by closed deals (Won + Lost) in the selected period.",
       },

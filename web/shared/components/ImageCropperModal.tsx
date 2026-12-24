@@ -394,7 +394,7 @@ export function ImageCropperModal({
             disabled={isProcessing || !imageLoaded}
           >
             <Check className="w-4 h-4" />
-            {isProcessing ? "Processing..." : "Crop & Save"}
+            {isProcessing ? "Processing…" : "Crop & Save"}
           </Button>
         </div>
       </DialogContent>

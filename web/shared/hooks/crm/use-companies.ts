@@ -12,9 +12,9 @@ import {
 } from "@/shared/lib/api/crm";
 
 export function useCompanies() {
-  const { isAuthenticated, isHydrated } = useAuth();
+  const { isAuthenticated, isHydrated, user } = useAuth();
   return useQuery({
-    queryKey: ["companies"],
+    queryKey: ["companies", user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: fetchCompaniesData,
     enabled: isHydrated && isAuthenticated,
     staleTime: 3 * 60 * 1000,

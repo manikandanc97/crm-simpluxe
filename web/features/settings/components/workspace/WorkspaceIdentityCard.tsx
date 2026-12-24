@@ -4,10 +4,10 @@ import React from "react";
 import { Upload, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
+import type { WorkspaceDataType } from "@/shared/types/settings";
 
 interface WorkspaceIdentityCardProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  workspace: any;
+  workspace: Partial<WorkspaceDataType> | null | undefined;
   initials: string;
   uploadingLogo: boolean;
   isDragging: boolean;

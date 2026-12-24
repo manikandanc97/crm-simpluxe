@@ -87,7 +87,7 @@ export function SecurityPreferencesCards({
             ) : (
               <Download className="w-3.5 h-3.5" />
             )}
-            {isExporting ? "Exporting..." : "Export My Data"}
+            {isExporting ? "Exporting…" : "Export My Data"}
           </Button>
         </div>
       </CRMCard>

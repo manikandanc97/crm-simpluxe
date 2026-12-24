@@ -91,18 +91,18 @@ export function PageLoadingState({
         aria-live="polite"
         className={cn("flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center", className)}
       >
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
         {displayMessage && (
           <p className="text-xs font-medium text-muted-foreground">{displayMessage}</p>
         )}
-        <span className="sr-only">{displayMessage || "Loading page content..."}</span>
+        <span className="sr-only">{displayMessage || "Loading page content…"}</span>
       </div>
     );
   }
 
   return (
     <CRMPageContainer twoStageScroll={twoStageScroll} className={className}>
-      <span role="status" className="sr-only">{displayMessage || "Loading page content..."}</span>
+      <span role="status" className="sr-only">{displayMessage || "Loading page content…"}</span>
 
       {title ? (
         <CRMPageHeader
@@ -167,19 +167,16 @@ export function PageErrorState({
       )}
       role="alert"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-        {/* Top subtle status accent band */}
-        <div className="relative flex flex-col items-center px-6 pt-8 pb-6 text-center bg-gradient-to-b from-destructive/[0.04] via-destructive/[0.015] to-transparent">
-          <div className="relative flex size-14 items-center justify-center rounded-2xl bg-destructive/[0.08] ring-1 ring-destructive/15 shadow-xs">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-background border border-destructive/20 shadow-xs">
-              <AlertCircle className="size-5 text-destructive" aria-hidden="true" />
-            </div>
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
+            <AlertCircle className="size-5 text-destructive" aria-hidden="true" />
           </div>
 
-          <h2 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
+          <h2 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
             {title}
           </h2>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">
             {displayDesc}
           </p>
         </div>

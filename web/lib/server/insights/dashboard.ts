@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import {
   formatCurrency,
   formatPercentage,
@@ -419,11 +420,38 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
       take: 5,
     }),
 
-    prisma.revenueTarget.findFirst({
-      where: { tenantId, isActive: true },
-      orderBy: { createdAt: "desc" },
-      select: { value: true, startDate: true, endDate: true, periodType: true },
-    }),
+    prisma.$queryRaw<
+      Array<{
+        value: Prisma.Decimal;
+        startDate: Date;
+        endDate: Date;
+        periodType: string | null;
+        actual_revenue: number;
+      }>
+    >`
+      WITH active_target AS (
+        SELECT "value", "startDate", "endDate", "periodType"
+        FROM "RevenueTarget"
+        WHERE "tenantId" = ${tenantId} AND "isActive" = true
+        ORDER BY "createdAt" DESC
+        LIMIT 1
+      )
+      SELECT
+        t."value",
+        t."startDate",
+        t."endDate",
+        t."periodType",
+        COALESCE((
+          SELECT SUM(p."amount")::double precision
+          FROM "Payment" p
+          WHERE p."tenantId" = ${tenantId}
+            AND p."status" = 'SUCCESS'
+            AND p."reversedAt" IS NULL
+            AND p."paymentDate" >= t."startDate"
+            AND p."paymentDate" <= t."endDate"
+        ), 0) AS actual_revenue
+      FROM active_target t
+    `,
 
     prisma.project.groupBy({ by: ["status"], where: { tenantId, deletedAt: null }, _count: { _all: true } }),
 
@@ -676,16 +704,13 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
     }
   }
 
-  // Align target revenue with the active RevenueTarget date window when configured.
-  const targetValue = revenueTargetData ? toNumber(revenueTargetData.value) : 0;
-  let targetActualRevenue = collectedPeriod;
-  if (revenueTargetData && targetValue > 0) {
-    const targetWindowAgg = await prisma.payment.aggregate({
-      where: { tenantId, status: "SUCCESS", reversedAt: null, paymentDate: { gte: revenueTargetData.startDate, lte: revenueTargetData.endDate } },
-      _sum: { amount: true },
-    });
-    targetActualRevenue = toNumber(targetWindowAgg._sum.amount);
-  }
+  // Align target revenue with the active RevenueTarget date window (computed in one query above).
+  const revenueTargetRow = revenueTargetData[0] ?? null;
+  const targetValue = revenueTargetRow ? toNumber(revenueTargetRow.value) : 0;
+  const targetActualRevenue =
+    revenueTargetRow && targetValue > 0
+      ? Number(revenueTargetRow.actual_revenue || 0)
+      : collectedPeriod;
   const attainment = calculateTargetAttainment(targetActualRevenue, targetValue);
   const revenueTarget = {
     revenue: targetActualRevenue,
@@ -694,9 +719,9 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
     positive: attainment.positive,
     percentage: attainment.percentage,
     remaining: attainment.remaining,
-    periodType: revenueTargetData?.periodType ?? null,
-    startDate: revenueTargetData?.startDate?.toISOString() ?? null,
-    endDate: revenueTargetData?.endDate?.toISOString() ?? null,
+    periodType: revenueTargetRow?.periodType ?? null,
+    startDate: revenueTargetRow?.startDate?.toISOString() ?? null,
+    endDate: revenueTargetRow?.endDate?.toISOString() ?? null,
   };
 
   const monthlyTarget = targetValue > 0 ? Math.round(targetValue / 12) : 0;
@@ -729,7 +754,7 @@ export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
   // The dashboard period must not determine whether the workspace is empty.
   const hasSummaryData = totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 ||
     combinedRecentActivities.length > 0 || projectStatusRows.some((row) => row._count._all > 0) ||
-    Boolean(revenueTargetData) || Boolean(dashboardFinancialRows?.invoiced);
+    Boolean(revenueTargetRow) || Boolean(dashboardFinancialRows?.invoiced);
   const hasWorkspaceData = hasSummaryData || Boolean(
     (await prisma.$queryRaw<Array<{ has_data: boolean }>>`
       SELECT (

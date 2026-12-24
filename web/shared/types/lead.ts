@@ -39,7 +39,7 @@ export interface LeadType {
   notes?: NoteType[];
   notesCount?: number;
   meetingsCount?: number;
-  upcomingMeeting?: ReturnType<typeof JSON.parse>;
+  upcomingMeeting?: Record<string, unknown> | null;
 }
 
 export interface NoteType {

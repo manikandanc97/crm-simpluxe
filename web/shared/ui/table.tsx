@@ -11,7 +11,7 @@ function Table({ className, wrapperClassName, ...props }: React.ComponentProps<"
       className={cn("bg-transparent border-0 rounded-none shadow-none overflow-hidden flex flex-col flex-1 min-h-0", wrapperClassName)}
     >
       {/* Inner scroll owner: handles both horizontal table scroll and vertical row scroll */}
-      <div className="overflow-auto flex-1 min-h-0 relative flex flex-col">
+      <div tabIndex={0} className="overflow-auto flex-1 min-h-0 relative flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">
         <table
           data-slot="table"
           className={cn("w-full text-xs caption-bottom border-collapse text-left", className)}

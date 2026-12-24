@@ -62,9 +62,9 @@ async function upstashPipeline(
 ): Promise<Array<{ result: unknown; error?: string }> | null> {
   const cfg = getUpstashConfig();
   if (!cfg) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
     const res = await fetch(`${cfg.url}/pipeline`, {
       method: "POST",
       headers: {
@@ -75,12 +75,13 @@ async function upstashPipeline(
       signal: controller.signal,
       cache: "no-store",
     });
-    clearTimeout(timer);
     if (!res.ok) return null;
     const data = (await res.json()) as Array<{ result: unknown; error?: string }>;
     return Array.isArray(data) ? data : null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

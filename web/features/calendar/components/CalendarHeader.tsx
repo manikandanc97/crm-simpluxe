@@ -175,9 +175,10 @@ export function CalendarHeader({
         <Button
           onClick={onNewEvent}
           size="sm"
+          aria-label="New Event"
           className="gap-1.5 h-8 crm-type-caption font-semibold shrink-0 shadow-xs"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">New Event</span>
         </Button>
       </div>

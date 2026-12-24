@@ -25,36 +25,41 @@ const getStageColor = (t: string) => {
       return {
         dot: "bg-indigo-500",
         ring: "ring-indigo-500/35",
+        surface: "bg-indigo-500/10",
         header: "bg-indigo-500/[0.06] border-indigo-500/20",
-        badge: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
+        badge: "bg-indigo-500/10 text-indigo-800 border-indigo-500/20",
       };
     case "NEGOTIATION":
       return {
         dot: "bg-amber-500",
         ring: "ring-amber-500/35",
+        surface: "bg-amber-500/10",
         header: "bg-amber-500/[0.06] border-amber-500/20",
-        badge: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+        badge: "bg-amber-500/10 text-amber-800 border-amber-500/25",
       };
     case "WON":
       return {
         dot: "bg-emerald-500",
         ring: "ring-emerald-500/35",
+        surface: "bg-emerald-500/10",
         header: "bg-emerald-500/[0.06] border-emerald-500/20",
-        badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+        badge: "bg-emerald-500/10 text-emerald-800 border-emerald-500/20",
       };
     case "LOST":
       return {
         dot: "bg-rose-500",
         ring: "ring-rose-500/35",
+        surface: "bg-rose-500/10",
         header: "bg-rose-500/[0.06] border-rose-500/20",
-        badge: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+        badge: "bg-rose-500/10 text-rose-800 border-rose-500/20",
       };
     default:
       return {
         dot: "bg-muted-foreground",
         ring: "ring-border",
+        surface: "bg-muted/40",
         header: "bg-card/60 border-border/70",
-        badge: "bg-muted text-muted-foreground border-border",
+        badge: "bg-muted border-border",
       };
   }
 };
@@ -75,8 +80,9 @@ const PipelineColumn = ({ title, items, onSelectDeal, onAddDeal }: Props) => {
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-col bg-muted/40 rounded-xl min-w-[260px] lg:min-w-0 h-full border border-border transition-colors overflow-hidden shrink-0 lg:shrink",
-        isOver && cn("ring-2 bg-muted/60", colors.ring)
+        "flex flex-col rounded-xl min-w-[260px] lg:min-w-0 h-full border border-border transition-colors overflow-hidden shrink-0 lg:shrink",
+        colors.surface,
+        isOver && cn("ring-2", colors.ring)
       )}
     >
       {/* Column Header */}

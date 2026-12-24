@@ -272,7 +272,7 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
             disabled={isPending || !hasChanges} 
             className="w-full font-semibold text-xs h-9 gap-2 shadow-xs"
           >
-            <Save className="w-4 h-4" /> {isPending ? "Saving..." : "Save Changes"}
+            <Save className="w-4 h-4" /> {isPending ? "Saving…" : "Save Changes"}
           </Button>
         </div>
       </DialogContent>

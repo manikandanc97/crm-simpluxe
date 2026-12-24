@@ -2,31 +2,9 @@
  * @file shared/lib/api/quotations.api.ts
  * Quotations API endpoints.
  */
-import axios from "axios";
 import client from "./client";
-import { ApiResponseType } from "@/shared/types/api";
+import { unwrapResponse } from "./unwrap";
 import { QuotationsDataType, QuotationType } from "@/shared/types/quotation";
-
-async function unwrapResponse<T>(request: Promise<{ data: ApiResponseType<T> }>) {
-  try {
-    const response = await request;
-    if (!response.data?.success || response.data.data === undefined) {
-      throw new Error(response.data?.message || "Invalid API response.");
-    }
-    return response.data.data;
-  } catch (error: unknown) {
-    if (axios.isAxiosError(error)) {
-      const msg = error.response?.data?.message;
-      if (msg) {
-        if (typeof msg === "string") throw new Error(msg);
-        else if (typeof msg === "object" && msg !== null) {
-          throw new Error((msg as { message?: string }).message || JSON.stringify(msg));
-        }
-      }
-    }
-    throw error;
-  }
-}
 
 export function fetchQuotationsData() {
   return unwrapResponse<QuotationsDataType>(client.get("/crm/quotations"));

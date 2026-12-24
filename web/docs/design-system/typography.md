@@ -6,12 +6,12 @@ The Simpluxe CRM Typography System provides a clear, hierarchical, and accessibl
 
 ## 1. Font Family System
 
-Typography is driven by three canonical font stacks declared in `globals.css`:
+Typography is driven by the Geist font variable wired in `globals.css`:
 
 ```css
---font-display: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
---font-sans:    "Segoe UI", "Helvetica Neue", "Arial Nova", sans-serif;
---font-mono:    "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
+--font-display: var(--font-geist), sans-serif;
+--font-sans:    var(--font-geist), sans-serif;
+--font-mono:    var(--font-geist), sans-serif;
 ```
 
 - **`font-display`**: Used strictly for page titles (`h1`, `h2`), auth headline displays, and KPI metric numbers.

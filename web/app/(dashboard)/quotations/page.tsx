@@ -286,7 +286,6 @@ export default function QuotationsPage() {
           onRowsPerPageChange={setRowsPerPage}
           itemName="Quotes"
           pageSizeOptions={[10, 20, 50, 100]}
-          alwaysShow
         />
       </CRMTableCard>
       )}

@@ -4,10 +4,10 @@ import React from "react";
 import { Building2, Hash, IndianRupee, Globe, MapPin, Pencil } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
+import type { WorkspaceDataType } from "@/shared/types/settings";
 
 interface WorkspaceOverviewCardProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  workspace: any;
+  workspace: Partial<WorkspaceDataType> | null | undefined;
   onOpenEditModal: () => void;
 }
 

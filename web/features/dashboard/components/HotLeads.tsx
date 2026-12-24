@@ -23,7 +23,7 @@ export default function HotLeads() {
       <CRMCard
         animate={false}
         noPadding
-        className="h-full min-h-[420px] flex flex-col bg-gradient-to-br from-card to-background/50"
+        className="h-full min-h-[420px] flex flex-col"
       >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -89,7 +89,7 @@ export default function HotLeads() {
                     <button
                       type="button"
                       aria-label="View lead"
-                      className="w-0 overflow-hidden opacity-0 group-hover:w-8 group-hover:ml-2 group-hover:opacity-100 h-8 flex items-center justify-center bg-muted hover:bg-warning/10 text-muted-foreground hover:text-warning rounded-lg transition-all cursor-pointer shrink-0"
+                      className="w-0 overflow-hidden opacity-0 group-hover:w-8 group-hover:ml-2 group-hover:opacity-100 h-8 flex items-center justify-center bg-muted hover:bg-warning/10 text-muted-foreground hover:text-warning rounded-lg transition-[width,margin,opacity,background-color,color] cursor-pointer shrink-0"
                     >
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
                     </button>

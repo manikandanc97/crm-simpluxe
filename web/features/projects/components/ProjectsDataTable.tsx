@@ -277,7 +277,11 @@ export function ProjectsDataTable({
                 )}
                 {pct !== null && (
                   <div className="flex items-center gap-1.5">
-                    <Progress value={pct} className="h-1.5 flex-1 bg-muted" />
+                    <Progress
+                      value={pct}
+                      aria-label={`Payment received: ${pct}%`}
+                      className="h-1.5 flex-1 bg-muted"
+                    />
                     <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
                       {pct}%
                     </span>

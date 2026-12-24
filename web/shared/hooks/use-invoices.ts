@@ -35,9 +35,9 @@ export function useInvoices(
   },
   options?: { enabled?: boolean }
 ) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["crm-invoices", params],
+    queryKey: ["crm-invoices", user?.tenantId ?? "anon", user?.id ?? "anon", params],
     queryFn: () => fetchInvoices(params),
     enabled: isAuthenticated && (options?.enabled ?? true),
     staleTime: 60 * 1000,
@@ -45,9 +45,9 @@ export function useInvoices(
 }
 
 export function useInvoiceDetails(id: string | null | undefined) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["crm-invoice-detail", id],
+    queryKey: ["crm-invoice-detail", id, user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchInvoiceById(id!),
     enabled: isAuthenticated && Boolean(id),
     staleTime: 30 * 1000,
@@ -55,9 +55,9 @@ export function useInvoiceDetails(id: string | null | undefined) {
 }
 
 export function useInvoiceSettings() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["crm-invoice-settings"],
+    queryKey: ["crm-invoice-settings", user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: fetchInvoiceSettings,
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
@@ -70,9 +70,9 @@ export function useInvoicePayments(params?: {
   invoiceId?: string;
   status?: string;
 }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["crm-payments", params],
+    queryKey: ["crm-payments", user?.tenantId ?? "anon", user?.id ?? "anon", params],
     queryFn: () => fetchPayments(params),
     enabled: isAuthenticated,
     staleTime: 60 * 1000,

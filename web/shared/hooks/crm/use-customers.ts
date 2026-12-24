@@ -15,10 +15,13 @@ export function useCustomers(
   params?: import("@/shared/lib/api/crm").CustomersQueryParams,
   options?: { enabled?: boolean }
 ) {
-  const { isAuthenticated, isHydrated } = useAuth();
+  const { isAuthenticated, isHydrated, user } = useAuth();
   const isEnabled = (options?.enabled !== undefined ? options.enabled : true) && isHydrated && isAuthenticated;
   return useQuery({
-    queryKey: params && Object.keys(params).length > 0 ? ["customers", params] : ["customers"],
+    queryKey:
+      params && Object.keys(params).length > 0
+        ? ["customers", params, user?.tenantId ?? "anon", user?.id ?? "anon"]
+        : ["customers", user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchCustomersData(params),
     enabled: isEnabled,
     staleTime: 3 * 60 * 1000,

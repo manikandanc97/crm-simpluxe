@@ -23,9 +23,18 @@ const companySchema = z.object({
 
 type CompanyFormValues = z.infer<typeof companySchema>;
 
+interface CompanyFormInitialData {
+  id: string;
+  name?: string | null;
+  industry?: string | null;
+  website?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  status?: string | null;
+}
+
 interface CompanyFormProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initialData?: any;
+  initialData?: CompanyFormInitialData | null;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -44,7 +53,7 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
       website: initialData?.website || "",
       phone: initialData?.phone || "",
       email: initialData?.email || "",
-      status: initialData?.status || "ACTIVE",
+      status: initialData?.status === "INACTIVE" ? "INACTIVE" : "ACTIVE",
     },
   });
 

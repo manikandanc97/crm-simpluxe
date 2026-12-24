@@ -21,6 +21,13 @@ import { DashboardWidgetWrapper } from "@/features/dashboard/components/Dashboar
 import CreateNewMenu from "@/features/dashboard/components/CreateNewMenu";
 import DashboardKPIs from "@/features/dashboard/components/DashboardKPIs";
 import DashboardOnboardingHub from "@/features/dashboard/components/DashboardOnboardingHub";
+import {
+  DashboardLayout,
+  DashboardRevenueChartFrame,
+  DashboardToolbar,
+  dashboardTimeframeItemClass,
+  type DashboardWidgetId,
+} from "@/features/dashboard/components/DashboardLayout";
 
 const RevenueChart = dynamic(() => import("@/features/reports/components/RevenueChart"));
 const RevenueTarget = dynamic(() => import("@/features/reports/components/RevenueTarget"));
@@ -57,14 +64,13 @@ const RevenueChartWidget = () => {
     <DashboardWidgetWrapper
       id="revenueChart"
       title="Revenue Chart"
-      skeletonType="chart"
       isLoading={isLoading}
       isError={isError}
       onRetry={refetch}
     >
-      <div className="w-full min-w-0 h-[300px] sm:h-[350px]">
+      <DashboardRevenueChartFrame>
         <RevenueChart data={chartData} loading={isLoading} />
-      </div>
+      </DashboardRevenueChartFrame>
     </DashboardWidgetWrapper>
   );
 };
@@ -75,7 +81,6 @@ const RevenueTargetWidget = () => {
     <DashboardWidgetWrapper
       id="revenueTarget"
       title="Revenue Target"
-      skeletonType="donut"
       isLoading={isLoading}
       isError={isError}
       onRetry={refetch}
@@ -117,7 +122,7 @@ const FinancialOverviewWidget = () => {
 
 const ProjectStatusWidget = () => {
   const { isLoading, isError, refetch } = useDashboardData();
-  return <DashboardWidgetWrapper id="projectStatus" title="Project Status" skeletonType="donut" isLoading={isLoading} isError={isError} onRetry={refetch}><ProjectStatusWidgetContent /></DashboardWidgetWrapper>;
+  return <DashboardWidgetWrapper id="projectStatus" title="Project Status" isLoading={isLoading} isError={isError} onRetry={refetch}><ProjectStatusWidgetContent /></DashboardWidgetWrapper>;
 };
 
 const UpcomingCollectionsWidget = () => {
@@ -186,6 +191,24 @@ const RecentActivitiesWidget = () => {
 };
 
 
+const widgets: Record<DashboardWidgetId, React.ComponentType> = {
+  revenueChart: RevenueChartWidget,
+  financialOverview: FinancialOverviewWidget,
+  pipelineSummary: PipelineSummaryWidget,
+  revenueTarget: RevenueTargetWidget,
+  calendarWidget: () => (
+    <DashboardWidgetWrapper id="calendarWidget" title="Calendar">
+      <CalendarWidget />
+    </DashboardWidgetWrapper>
+  ),
+  projectStatus: ProjectStatusWidget,
+  upcomingCollections: UpcomingCollectionsWidget,
+  upcomingMeetings: UpcomingMeetingsWidget,
+  pendingFollowups: PendingFollowupsWidget,
+  hotLeads: HotLeadsWidget,
+  recentActivities: RecentActivitiesWidget,
+};
+
 const DashboardPage = () => {
   const activeTimeframe = useCRMStore((state) => state.activeTimeframe);
   const setActiveTimeframe = useCRMStore((state) => state.setActiveTimeframe);
@@ -193,7 +216,7 @@ const DashboardPage = () => {
   const dashboard = useDashboardData(activeTimeframe);
   const dashboardData = dashboard.data;
   if (dashboard.isPending) {
-    return <CRMPageContainer><DashboardSkeleton /></CRMPageContainer>;
+    return <DashboardSkeleton />;
   }
 
   if (dashboard.isLoadingError) {
@@ -211,79 +234,37 @@ const DashboardPage = () => {
   }
 
   return (
-    <CRMPageContainer>
-      {/* Row 1: Hero Banner */}
-      <WelcomeBanner />
-
-      {/* Row 2: Timeframe & Action Bar */}
-      <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:flex-wrap md:items-center">
-        <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" role="group" aria-label="Dashboard timeframe">
-          {([['1m', '1 Month'], ['6m', '6 Months'], ['1y', '1 Year'], ['all', 'All']] as const).map(([timeframe, label]) => (
-            <Button
-              key={timeframe}
-              type="button"
-              variant={activeTimeframe === timeframe ? "default" : "ghost"}
-              size="sm"
-              aria-pressed={activeTimeframe === timeframe}
-              onClick={() => setActiveTimeframe(timeframe)}
-              className="h-10 rounded-sm px-2 text-xs font-semibold tracking-wide sm:h-7 sm:px-3"
-            >
-              <CalendarDays aria-hidden="true" />
-              {label}
-            </Button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <CreateNewMenu />
-        </div>
-      </div>
-
-      {/* Row 3: Pastel KPI Grid with Real Sparklines */}
-      <DashboardKPIs />
-
-      {/* Row 4: Analytical Charts + Sticky Sidebar */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 sm:gap-5 min-w-0">
-        <div className="xl:col-span-3 flex flex-col gap-4 sm:gap-5 min-w-0">
-          <div className="grid grid-cols-1 gap-4 sm:gap-5 min-w-0">
-            <RevenueChartWidget />
-          </div>
-
-          <FinancialOverviewWidget />
-
-          <PipelineSummaryWidget />
-        </div>
-
-        {/* Right Sidebar (Sticky) */}
-        <div className="flex flex-col gap-4 sm:gap-5 w-full xl:sticky xl:top-5 self-start">
-          <RevenueTargetWidget />
-
-          <DashboardWidgetWrapper
-            id="calendarWidget"
-            title="Calendar"
-            skeletonType="calendar"
-          >
-            <CalendarWidget />
-          </DashboardWidgetWrapper>
-        </div>
-      </div>
-
-      {/* Row 5: Full-Width Operational Grids */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 min-w-0">
-        <ProjectStatusWidget />
-        <UpcomingCollectionsWidget />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 min-w-0">
-        <UpcomingMeetingsWidget />
-        <PendingFollowupsWidget />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 min-w-0">
-        <HotLeadsWidget />
-        <RecentActivitiesWidget />
-      </div>
-    </CRMPageContainer>
+    <DashboardLayout
+      hero={<WelcomeBanner />}
+      toolbar={
+        <DashboardToolbar
+          timeframe={
+            <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" role="group" aria-label="Dashboard timeframe">
+              {([["1m", "1 Month"], ["6m", "6 Months"], ["1y", "1 Year"], ["all", "All"]] as const).map(([timeframe, label]) => (
+                <Button
+                  key={timeframe}
+                  type="button"
+                  variant={activeTimeframe === timeframe ? "default" : "ghost"}
+                  size="sm"
+                  aria-pressed={activeTimeframe === timeframe}
+                  onClick={() => setActiveTimeframe(timeframe)}
+                  className={dashboardTimeframeItemClass}
+                >
+                  <CalendarDays aria-hidden="true" />
+                  {label}
+                </Button>
+              ))}
+            </div>
+          }
+          actions={<CreateNewMenu />}
+        />
+      }
+      metrics={<DashboardKPIs />}
+      renderWidget={(id) => {
+        const Widget = widgets[id];
+        return <Widget key={id} />;
+      }}
+    />
   );
 };
 

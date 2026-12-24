@@ -118,13 +118,16 @@ export function BaseSidebarContent({
                 >
                   {group.label && !collapsed && (
                     <div className="px-2.5 mb-2">
-                      <h4 className="text-[11px] font-medium text-muted-foreground/80 uppercase tracking-[0.06em] leading-none">
+                      <p className="text-[11px] font-medium text-muted-foreground/80 uppercase tracking-[0.06em] leading-none">
                         {group.label}
-                      </h4>
+                      </p>
                     </div>
                   )}
 
-                  <nav className="flex flex-col gap-1">
+                  <nav
+                    aria-label={group.label || "Sidebar navigation"}
+                    className="flex flex-col gap-1"
+                  >
                     {group.items.map((item) => {
                       const hasChildren = item.children && item.children.length > 0;
 

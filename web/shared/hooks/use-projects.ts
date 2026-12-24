@@ -63,12 +63,12 @@ function invalidateFinancialViews(queryClient: ReturnType<typeof useQueryClient>
 }
 
 export function useProjectPayments(id: string, enabled = true) {
-  const { isAuthenticated } = useAuth();
-  return useQuery({ queryKey: projectQueryKeys.payments(id), queryFn: () => fetchProjectPayments(id), enabled: isAuthenticated && enabled && Boolean(id), staleTime: 15_000 });
+  const { isAuthenticated, user } = useAuth();
+  return useQuery({ queryKey: [...projectQueryKeys.payments(id), user?.tenantId ?? "anon", user?.id ?? "anon"], queryFn: () => fetchProjectPayments(id), enabled: isAuthenticated && enabled && Boolean(id), staleTime: 15_000 });
 }
 export function useProjectPaymentSchedules(id: string, enabled = true) {
-  const { isAuthenticated } = useAuth();
-  return useQuery({ queryKey: projectQueryKeys.schedules(id), queryFn: () => fetchPaymentSchedules(id), enabled: isAuthenticated && enabled && Boolean(id), staleTime: 15_000 });
+  const { isAuthenticated, user } = useAuth();
+  return useQuery({ queryKey: [...projectQueryKeys.schedules(id), user?.tenantId ?? "anon", user?.id ?? "anon"], queryFn: () => fetchPaymentSchedules(id), enabled: isAuthenticated && enabled && Boolean(id), staleTime: 15_000 });
 }
 export function useCreateProjectPayment(projectId: string) {
   const queryClient = useQueryClient();
@@ -166,9 +166,9 @@ export function useReverseProjectReceipt(projectId: string) {
 }
 
 export function useProjects(params?: ListProjectsParams) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: projectQueryKeys.list(params),
+    queryKey: [...projectQueryKeys.list(params), user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchProjects(params),
     enabled: isAuthenticated,
     staleTime: 30 * 1000,
@@ -176,9 +176,9 @@ export function useProjects(params?: ListProjectsParams) {
 }
 
 export function useProjectDetail(id: string | null | undefined) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: projectQueryKeys.detail(id || ""),
+    queryKey: [...projectQueryKeys.detail(id || ""), user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchProjectById(id!),
     enabled: isAuthenticated && Boolean(id),
     staleTime: 30 * 1000,
@@ -189,9 +189,9 @@ export function useProjectFinancials(
   id: string | null | undefined,
   enabled = true
 ) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: projectQueryKeys.financials(id || ""),
+    queryKey: [...projectQueryKeys.financials(id || ""), user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchProjectFinancials(id!),
     enabled: isAuthenticated && Boolean(id) && enabled,
     staleTime: 30 * 1000,
@@ -202,9 +202,9 @@ export function useProjectMilestones(
   id: string | null | undefined,
   enabled = true
 ) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: projectQueryKeys.milestones(id || ""),
+    queryKey: [...projectQueryKeys.milestones(id || ""), user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchProjectMilestones(id!),
     enabled: isAuthenticated && Boolean(id) && enabled,
     staleTime: 30 * 1000,
@@ -215,9 +215,9 @@ export function useProjectActivity(
   id: string | null | undefined,
   enabled = true
 ) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: projectQueryKeys.activity(id || ""),
+    queryKey: [...projectQueryKeys.activity(id || ""), user?.tenantId ?? "anon", user?.id ?? "anon"],
     queryFn: () => fetchProjectActivity(id!),
     enabled: isAuthenticated && Boolean(id) && enabled,
     staleTime: 15 * 1000,
