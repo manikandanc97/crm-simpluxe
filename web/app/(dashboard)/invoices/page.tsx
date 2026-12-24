@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  Receipt,
+  ReceiptIndianRupee,
   Plus,
   Download,
   Trash2,
@@ -20,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { toast } from "sonner";
 import type { InvoiceType } from "@/shared/types/invoice";
 import {
   CRMPageContainer,
@@ -31,7 +30,7 @@ import {
   CRMDeleteDialog,
 } from "@/shared/components/crm";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
-import { useDeleteInvoice } from "@/shared/hooks/use-invoices";
+import { useDeleteInvoice, useUpdateInvoice } from "@/shared/hooks/use-invoices";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { InvoicesDataTable } from "@/features/invoices/components/InvoicesDataTable";
 import { useInvoicesUrlState } from "@/features/invoices/hooks/use-invoices-url-state";
@@ -47,34 +46,25 @@ const InvoiceDetailModal = dynamic(
   { ssr: false }
 );
 
-const RecordPaymentModal = dynamic(
-  () => import("@/features/invoices/components/RecordPaymentModal").then((mod) => mod.RecordPaymentModal),
-  { ssr: false }
-);
-
 export default function InvoicesPage() {
   const { hasPermission } = useAuth();
   const { formatCurrency } = useCurrency();
 
-  // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [paymentTargetInvoice, setPaymentTargetInvoice] = useState<InvoiceType | null>(null);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
-  // Delete modal state
   const [invoiceToDelete, setInvoiceToDelete] = useState<InvoiceType | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [invoiceToCancel, setInvoiceToCancel] = useState<InvoiceType | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [bulkDeleteModalOpen, setBulkDeleteModalOpen] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
-  // URL state hook
   useInvoicesUrlState({
     setIsCreateModalOpen,
   });
 
-  // Data & list derivation hook
   const {
     data,
     refetch,
@@ -101,26 +91,21 @@ export default function InvoicesPage() {
     filteredInvoices,
     paginatedInvoices,
     exportCSV,
-    getInvoiceColor,
   } = useInvoicesData();
 
   const { mutateAsync: deleteInvoiceMutate } = useDeleteInvoice();
+  const { mutateAsync: updateInvoiceMutate } = useUpdateInvoice();
 
   const handleOpenDetail = (id: string) => {
     setSelectedInvoiceId(id);
     setIsDetailModalOpen(true);
   };
 
-  const handleOpenPayment = (inv: InvoiceType) => {
-    setPaymentTargetInvoice(inv);
-    setIsPaymentModalOpen(true);
-  };
-
   const handlePrintPdf = (id: string) => {
-    window.open(`/api/crm/invoices/${id}/pdf`, "_blank");
+    window.open(`/invoices/${id}/pdf`, "_blank");
   };
 
-  const handleDeleteSingle = async () => {
+  const handleDeleteDraft = async () => {
     if (!invoiceToDelete) return;
     try {
       setDeleting(true);
@@ -135,6 +120,20 @@ export default function InvoicesPage() {
     }
   };
 
+  const handleCancelInvoice = async () => {
+    if (!invoiceToCancel) return;
+    try {
+      setCancelling(true);
+      await updateInvoiceMutate({ id: invoiceToCancel.id, payload: { status: "CANCELLED" } });
+      setInvoiceToCancel(null);
+      refetch();
+    } catch {
+      // Handled by mutation toast
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   const handleBulkDelete = async () => {
     if (selectedInvoiceIds.length === 0) return;
     try {
@@ -146,13 +145,21 @@ export default function InvoicesPage() {
       setBulkDeleteModalOpen(false);
       refetch();
     } catch {
-      toast.error("An error occurred during bulk deletion");
+      // Error toast is handled by useDeleteInvoice
     } finally {
       setBulkDeleting(false);
     }
   };
 
-  if (isError) {
+  const selectedDraftCount = filteredInvoices.filter(
+    (inv) =>
+      selectedInvoiceIds.includes(inv.id) &&
+      (inv.lifecycleStatus || inv.status || "DRAFT").toUpperCase() === "DRAFT"
+  ).length;
+  const allSelectedAreDrafts =
+    selectedInvoiceIds.length > 0 && selectedDraftCount === selectedInvoiceIds.length;
+
+  if (isError && !data) {
     return (
       <CRMPageContainer twoStageScroll>
         <PageErrorState
@@ -171,141 +178,140 @@ export default function InvoicesPage() {
 
   return (
     <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
-      {/* 1. Page Header */}
       <CRMPageHeader
         title="Invoices"
-        description="Manage billing, tax breakdowns, track payments, and download PDF receipts."
-        icon={Receipt}
+        description="Official client billing documents linked to projects."
+        icon={ReceiptIndianRupee}
         primaryAction={isEmpty ? undefined : createAction}
       />
 
-      {/* 2. Main Card Container */}
       {isEmpty ? (
         <PageEmptyState
-          icon={Receipt}
+          icon={ReceiptIndianRupee}
           title="No invoices yet"
-          description="Create an invoice to bill a customer and track payment."
+          description="Generate an invoice from a project to bill a customer."
           primaryAction={createAction}
         />
       ) : (
-      <CRMTableCard>
-        {/* Canonical Toolbar */}
-        <CRMToolbar
-          searchQuery={search}
-          setSearchQuery={setSearch}
-          placeholder="Search invoices by number, client..."
-          selectedCount={selectedInvoiceIds.length}
-          filters={
-            <Select
-              value={statusFilter}
-              onValueChange={(val) => setStatusFilter(val)}
-            >
-              <SelectTrigger
-                aria-label="Filter by status"
-                className="h-9 w-[140px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+        <CRMTableCard>
+          <CRMToolbar
+            searchQuery={search}
+            setSearchQuery={setSearch}
+            placeholder="Search by invoice number, customer, project..."
+            selectedCount={selectedInvoiceIds.length}
+            filters={
+              <Select
+                value={statusFilter}
+                onValueChange={(val) => setStatusFilter(val)}
               >
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL" className="text-xs font-medium cursor-pointer">
-                  All Status
-                </SelectItem>
-                <SelectItem value="DRAFT" className="text-xs font-medium cursor-pointer">
-                  Draft
-                </SelectItem>
-                <SelectItem value="SENT" className="text-xs font-medium cursor-pointer">
-                  Sent
-                </SelectItem>
-                <SelectItem value="PARTIALLY_PAID" className="text-xs font-medium cursor-pointer">
-                  Partially Paid
-                </SelectItem>
-                <SelectItem value="PAID" className="text-xs font-medium cursor-pointer">
-                  Paid
-                </SelectItem>
-                <SelectItem value="OVERDUE" className="text-xs font-medium cursor-pointer">
-                  Overdue
-                </SelectItem>
-                <SelectItem value="CANCELLED" className="text-xs font-medium cursor-pointer">
-                  Cancelled
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          }
-          bulkActions={
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setBulkDeleteModalOpen(true)}
-              className="h-8 text-xs font-semibold px-2.5 gap-1.5 cursor-pointer shadow-xs"
-            >
-              <Trash2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Delete ({selectedInvoiceIds.length})</span>
-            </Button>
-          }
-          actions={
-            <>
-              {hasActiveFilters && (
+                <SelectTrigger
+                  aria-label="Filter by status"
+                  className="h-9 w-[150px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                >
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL" className="text-xs font-medium cursor-pointer">
+                    All Status
+                  </SelectItem>
+                  <SelectItem value="DRAFT" className="text-xs font-medium cursor-pointer">
+                    Draft
+                  </SelectItem>
+                  <SelectItem value="SENT" className="text-xs font-medium cursor-pointer">
+                    Sent
+                  </SelectItem>
+                  <SelectItem value="UNPAID" className="text-xs font-medium cursor-pointer">
+                    Unpaid
+                  </SelectItem>
+                  <SelectItem value="PARTIALLY_PAID" className="text-xs font-medium cursor-pointer">
+                    Partially Paid
+                  </SelectItem>
+                  <SelectItem value="PAID" className="text-xs font-medium cursor-pointer">
+                    Paid
+                  </SelectItem>
+                  <SelectItem value="OVERDUE" className="text-xs font-medium cursor-pointer">
+                    Overdue
+                  </SelectItem>
+                  <SelectItem value="CANCELLED" className="text-xs font-medium cursor-pointer">
+                    Cancelled
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            }
+            bulkActions={
+              allSelectedAreDrafts ? (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setBulkDeleteModalOpen(true)}
+                  className="h-8 text-xs font-semibold px-2.5 gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Delete Drafts ({selectedInvoiceIds.length})</span>
+                </Button>
+              ) : undefined
+            }
+            actions={
+              <>
+                {hasActiveFilters && (
+                  <Button
+                    variant="outline"
+                    onClick={handleClearFilters}
+                    className="gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <span>Reset Filters</span>
+                  </Button>
+                )}
                 <Button
                   variant="outline"
-                  onClick={handleClearFilters}
-                  className="gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150" >
-                  <RotateCcw className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  <span>Reset Filters</span>
+                  onClick={exportCSV}
+                  className="gap-1.5 text-xs font-semibold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  <span>Export</span>
                 </Button>
-              )}
-              <Button
-                variant="outline"
-                onClick={exportCSV}
-                className="gap-1.5 text-xs font-semibold cursor-pointer" >
-                <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                <span>Export</span>
-              </Button>
-            </>
-          }
-        />
+              </>
+            }
+          />
 
-        {/* Table Content */}
-        <InvoicesDataTable
-          paginatedInvoices={paginatedInvoices}
-          isInitialLoading={isInitialLoading}
-          selectedInvoiceIds={selectedInvoiceIds}
-          setSelectedInvoiceIds={setSelectedInvoiceIds}
-          isAllCurrentPageSelected={isAllCurrentPageSelected}
-          toggleSelectAllCurrentPage={toggleSelectAllCurrentPage}
-          toggleSelectInvoice={toggleSelectInvoice}
-          sortConfig={sortConfig}
-          setSort={setSort}
-          emptyPage={currentPage > 1 && filteredInvoices.length > 0}
-          hasActiveFilters={hasActiveFilters}
-          search={search}
-          handleClearFilters={handleClearFilters}
-          formatCurrency={formatCurrency}
-          getInvoiceColor={getInvoiceColor}
-          onOpenDetail={handleOpenDetail}
-          onOpenPayment={handleOpenPayment}
-          onPrintPdf={handlePrintPdf}
-          onDeleteInvoice={(inv) => setInvoiceToDelete(inv)}
-          onCreateInvoice={() => setIsCreateModalOpen(true)}
-        />
+          <InvoicesDataTable
+            paginatedInvoices={paginatedInvoices}
+            isInitialLoading={isInitialLoading}
+            selectedInvoiceIds={selectedInvoiceIds}
+            setSelectedInvoiceIds={setSelectedInvoiceIds}
+            isAllCurrentPageSelected={isAllCurrentPageSelected}
+            toggleSelectAllCurrentPage={toggleSelectAllCurrentPage}
+            toggleSelectInvoice={toggleSelectInvoice}
+            sortConfig={sortConfig}
+            setSort={setSort}
+            emptyPage={currentPage > 1 && filteredInvoices.length > 0}
+            hasActiveFilters={hasActiveFilters}
+            search={search}
+            handleClearFilters={handleClearFilters}
+            formatCurrency={formatCurrency}
+            onOpenDetail={handleOpenDetail}
+            onPrintPdf={handlePrintPdf}
+            onDeleteDraft={(inv) => setInvoiceToDelete(inv)}
+            onCancelInvoice={(inv) => setInvoiceToCancel(inv)}
+          />
 
-        {/* Bottom Pagination */}
-        <CRMPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filteredInvoices.length}
-          rowsPerPage={rowsPerPage}
-          onPageChange={setCurrentPage}
-          onRowsPerPageChange={(rows) => {
-            setRowsPerPage(rows);
-            setCurrentPage(1);
-          }}
-          itemName="Invoices"
-          pageSizeOptions={[10, 20, 50, 100]}
-        />
-      </CRMTableCard>
+          <CRMPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredInvoices.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setCurrentPage}
+            onRowsPerPageChange={(rows) => {
+              setRowsPerPage(rows);
+              setCurrentPage(1);
+            }}
+            itemName="Invoices"
+            pageSizeOptions={[10, 20, 50, 100]}
+          />
+        </CRMTableCard>
       )}
 
-      {/* Modals */}
       <CreateInvoiceModal
         isOpen={isCreateModalOpen && Boolean(createAction)}
         onClose={() => {
@@ -324,51 +330,54 @@ export default function InvoicesPage() {
         }}
       />
 
-      {paymentTargetInvoice && (
-        <RecordPaymentModal
-          isOpen={isPaymentModalOpen}
-          onClose={() => {
-            setIsPaymentModalOpen(false);
-            setPaymentTargetInvoice(null);
-            refetch();
-          }}
-          invoice={paymentTargetInvoice}
-        />
-      )}
-
-      {/* Single Delete Dialog */}
       <CRMDeleteDialog
         mode="single"
         isOpen={Boolean(invoiceToDelete)}
         onOpenChange={(open) => !open && setInvoiceToDelete(null)}
-        title="Delete Invoice?"
-        itemName="Invoice"
+        title="Delete Draft Invoice?"
+        itemName="Draft Invoice"
         description={
           <>
-            Are you sure you want to delete invoice{" "}
+            Are you sure you want to delete draft invoice{" "}
             <strong className="text-foreground">{invoiceToDelete?.invoiceNumber}</strong>? This action cannot
             be undone.
           </>
         }
-        confirmLabel="Delete Invoice"
-        onConfirm={handleDeleteSingle}
+        confirmLabel="Delete Draft"
+        onConfirm={handleDeleteDraft}
         isDeleting={deleting}
       />
 
-      {/* Bulk Delete Dialog */}
+      <CRMDeleteDialog
+        mode="single"
+        isOpen={Boolean(invoiceToCancel)}
+        onOpenChange={(open) => !open && setInvoiceToCancel(null)}
+        title="Cancel Invoice?"
+        itemName="Invoice"
+        description={
+          <>
+            Cancel issued invoice{" "}
+            <strong className="text-foreground">{invoiceToCancel?.invoiceNumber}</strong>? The record will be
+            preserved for audit history and removed from collectible balances.
+          </>
+        }
+        confirmLabel="Cancel Invoice"
+        onConfirm={handleCancelInvoice}
+        isDeleting={cancelling}
+      />
+
       <CRMDeleteDialog
         mode="bulk"
         isOpen={bulkDeleteModalOpen}
         onOpenChange={setBulkDeleteModalOpen}
-        title={`Delete ${selectedInvoiceIds.length} Selected Invoices?`}
-        itemName="Invoice"
+        title={`Delete ${selectedInvoiceIds.length} Selected Drafts?`}
+        itemName="Draft Invoice"
         selectedCount={selectedInvoiceIds.length}
-        description="This will permanently delete all selected invoices. This action cannot be undone."
-        confirmLabel="Delete Selected"
+        description="This will permanently delete the selected draft invoices. Issued invoices cannot be permanently deleted."
+        confirmLabel="Delete Drafts"
         onConfirm={handleBulkDelete}
         isDeleting={bulkDeleting}
       />
-
     </CRMPageContainer>
   );
 }

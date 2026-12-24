@@ -6,7 +6,7 @@ export function ContactsSkeleton() {
   return (
     <PageLoadingState
       title="Contacts"
-      description="Manage leads and customers in one unified view."
+      description="Manage leads, customers, and companies in one unified view."
       icon={Users}
       secondaryActions={[
         {

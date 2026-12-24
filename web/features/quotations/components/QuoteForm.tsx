@@ -1,5 +1,7 @@
 "use client";
 
+import { QuoteFormSkeleton } from "@/shared/components/skeletons";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import {
@@ -379,12 +381,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
   }
 
   if (!isHydrated || isInitializing) {
-    return (
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin text-primary" />
-        Loading quotation editor…
-      </div>
-    );
+    return <QuoteFormSkeleton editing={Boolean(initialData)} />;
   }
   if (!permitted) {
     return (
@@ -883,8 +880,8 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
 
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Total investment
+                    <span className="text-xs font-semibold tracking-wide text-muted-foreground">
+                      Total Investment
                     </span>
                     <output className="text-xl font-bold tracking-tight tabular-nums text-foreground" aria-live="polite">
                       {formatQuotationMoney(total, currency)}
@@ -1031,7 +1028,7 @@ function ProjectEditorBlock({
     <fieldset
       disabled={isLocked}
       className={cn(
-        "min-w-0 space-y-4 rounded-xl border border-border/80 bg-muted/10 p-4",
+        "min-w-0 space-y-4 rounded-xl bg-muted/10 p-4",
         isLocked && "opacity-80"
       )}
     >
@@ -1412,7 +1409,8 @@ function MoneyField({
                 type="number"
                 min="0"
                 step="0.01"
-                value={Number.isNaN(field.value) ? "" : field.value}
+                placeholder="0"
+                value={field.value || ""}
                 className={cn("bg-background tabular-nums", prefix && "pl-7")}
                 onChange={(event) => {
                   const val = event.target.value;

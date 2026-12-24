@@ -114,6 +114,10 @@ export interface QuotationType {
   tax?: number;
   discount?: number;
   lastActivity?: string;
+  revisionNumber?: number;
+  issuedAt?: string | null;
+  verificationQrUrl?: string | null;
+  integrityHash?: string | null;
 }
 
 export interface QuotationsDataType {

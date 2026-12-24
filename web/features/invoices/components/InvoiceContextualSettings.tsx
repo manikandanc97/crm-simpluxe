@@ -6,7 +6,7 @@ import {
   ContextualSettingSection,
 } from "@/shared/components/crm/ContextualSettingsDrawer";
 import {
-  Receipt,
+  ReceiptIndianRupee,
   Hash,
   Percent,
   CreditCard,
@@ -407,7 +407,7 @@ export function InvoiceContextualSettings({
         onOpenChange={onOpenChange}
         title="Invoice & GST Settings"
         subtitle="Configure legal tax details, bank accounts, numbering format, payment terms, and PDF templates."
-        icon={Receipt}
+        icon={ReceiptIndianRupee}
         sections={sections}
         defaultSection={defaultSection}
         isSaving={isPending}

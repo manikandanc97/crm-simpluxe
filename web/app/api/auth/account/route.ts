@@ -54,44 +54,27 @@ export async function DELETE(request: NextRequest) {
       async (tx) => {
         if (isAdmin) {
           // Break circular / self-referential / non-cascading FK references
-          await tx.$executeRawUnsafe(
-            `UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Task" SET "relatedCustomerId" = NULL, "relatedLeadId" = NULL, "relatedMeetingId" = NULL, "relatedQuotationId" = NULL, "relatedDealId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Meeting" SET "customerId" = NULL, "leadId" = NULL, "quotationId" = NULL, "dealId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Quotation" SET "customerId" = NULL, "dealId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Deal" SET "companyId" = NULL, "customerId" = NULL, "leadId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Lead" SET "customerId" = NULL, "companyId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Customer" SET "companyId" = NULL WHERE "tenantId" = $1`,
-            tenantId
-          );
+          await tx.$executeRaw`UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Task" SET "relatedCustomerId" = NULL, "relatedLeadId" = NULL, "relatedMeetingId" = NULL, "relatedQuotationId" = NULL, "relatedDealId" = NULL, "projectId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Meeting" SET "customerId" = NULL, "leadId" = NULL, "quotationId" = NULL, "dealId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Quotation" SET "customerId" = NULL, "dealId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Deal" SET "companyId" = NULL, "customerId" = NULL, "leadId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Lead" SET "customerId" = NULL, "companyId" = NULL WHERE "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Customer" SET "companyId" = NULL WHERE "tenantId" = ${tenantId}`;
 
           await tx.timelineEvent.deleteMany({ where: { tenantId } });
           await tx.attachment.deleteMany({ where: { tenantId } });
           await tx.note.deleteMany({ where: { tenantId } });
           await tx.notification.deleteMany({ where: { tenantId } });
 
+          await tx.projectPaymentAllocation.deleteMany({ where: { tenantId } });
           await tx.payment.deleteMany({ where: { tenantId } });
+          await tx.projectPaymentSchedule.deleteMany({ where: { tenantId } });
           await tx.invoice.deleteMany({ where: { tenantId } });
           await tx.invoiceCounter.deleteMany({ where: { tenantId } });
           await tx.tenantInvoiceSettings.deleteMany({ where: { tenantId } });
+          await tx.projectMilestone.deleteMany({ where: { tenantId } });
+          await tx.project.deleteMany({ where: { tenantId } });
           await tx.quotation.deleteMany({ where: { tenantId } });
           await tx.task.deleteMany({ where: { tenantId } });
           await tx.meeting.deleteMany({ where: { tenantId } });
@@ -153,45 +136,14 @@ export async function DELETE(request: NextRequest) {
           }
         } else {
           const membershipId = ctx.tenantUser.id;
-          await tx.$executeRawUnsafe(
-            `UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE "id" = $1 OR "reportingManagerId" = $1`,
-            membershipId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Customer" SET "assignedToId" = NULL WHERE "assignedToId" = $1 AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Lead" SET "assignedToId" = NULL, "createdById" = NULL, "updatedById" = NULL WHERE ("assignedToId" = $1 OR "createdById" = $1 OR "updatedById" = $1) AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Task" SET "assignedToId" = NULL, "createdById" = NULL, "completedById" = NULL WHERE ("assignedToId" = $1 OR "createdById" = $1 OR "completedById" = $1) AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Quotation" SET "assignedToId" = NULL WHERE "assignedToId" = $1 AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Meeting" SET "assignedToId" = NULL, "ownerId" = NULL WHERE ("assignedToId" = $1 OR "ownerId" = $1) AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Company" SET "ownerId" = NULL WHERE "ownerId" = $1 AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
-          await tx.$executeRawUnsafe(
-            `UPDATE "Deal" SET "ownerId" = NULL WHERE "ownerId" = $1 AND "tenantId" = $2`,
-            userId,
-            tenantId
-          );
+          await tx.$executeRaw`UPDATE "TenantUser" SET "reportingManagerId" = NULL WHERE ("id" = ${membershipId} OR "reportingManagerId" = ${membershipId}) AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Customer" SET "assignedToId" = NULL WHERE "assignedToId" = ${userId} AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Lead" SET "assignedToId" = NULL, "createdById" = NULL, "updatedById" = NULL WHERE ("assignedToId" = ${userId} OR "createdById" = ${userId} OR "updatedById" = ${userId}) AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Task" SET "assignedToId" = NULL, "createdById" = NULL, "completedById" = NULL WHERE ("assignedToId" = ${userId} OR "createdById" = ${userId} OR "completedById" = ${userId}) AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Quotation" SET "assignedToId" = NULL WHERE "assignedToId" = ${userId} AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Meeting" SET "assignedToId" = NULL, "ownerId" = NULL WHERE ("assignedToId" = ${userId} OR "ownerId" = ${userId}) AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Company" SET "ownerId" = NULL WHERE "ownerId" = ${userId} AND "tenantId" = ${tenantId}`;
+          await tx.$executeRaw`UPDATE "Deal" SET "ownerId" = NULL WHERE "ownerId" = ${userId} AND "tenantId" = ${tenantId}`;
 
           await tx.notification.deleteMany({ where: { userId, tenantId } });
           await tx.attachment.deleteMany({ where: { userId, tenantId } });

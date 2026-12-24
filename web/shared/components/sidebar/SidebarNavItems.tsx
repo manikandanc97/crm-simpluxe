@@ -35,10 +35,10 @@ function ExpandedNavLink({
       <Link
         href={item.href || "#"}
         aria-current={isActive ? "page" : undefined}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors duration-150 text-[13px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors duration-150 text-[13px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
           isActive
-            ? `${themeClasses.itemActiveText} font-semibold`
-            : "text-sidebar-foreground/80 hover:text-foreground hover:bg-muted/70 font-medium"
+            ? `${item.activeTextClass || themeClasses.itemActiveText} font-semibold`
+            : `text-sidebar-foreground/80 font-medium ${item.hoverClass || "hover:text-foreground hover:bg-muted/70"}`
         }`}
       >
         {isActive && (
@@ -46,29 +46,39 @@ function ExpandedNavLink({
             <m.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Bg`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute inset-0 rounded-lg ${themeClasses.itemActiveBg}`}
+              className={`absolute inset-0 rounded-lg ${item.activeBgClass || themeClasses.itemActiveBg}`}
             />
             <m.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Pill`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full z-10 ${themeClasses.activePill}`}
+              className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full z-10 ${item.activePillClass || themeClasses.activePill}`}
             />
           </>
         )}
-        <NavAnimatedIcon
-          icon={Icon}
-          name={item.title}
-          href={item.href}
-          isActive={isActive}
-          isHovered={isHovered}
-          triggerAnimation={clickKey}
-          size={17}
-          className={`w-[17px] h-[17px] transition-colors shrink-0 z-10 ${
-            isActive
-              ? themeClasses.itemActiveText
-              : "text-muted-foreground group-hover:text-foreground"
+        <span
+          className={`flex items-center justify-center w-6 h-6 rounded-md shrink-0 z-10 transition-all duration-150 ${
+            item.iconBgClass
+              ? `${item.iconBgClass} ${isActive ? "ring-1 ring-current/20 bg-card/85" : "group-hover:scale-105"}`
+              : ""
           }`}
-        />
+        >
+          <NavAnimatedIcon
+            icon={Icon}
+            name={item.title}
+            href={item.href}
+            isActive={isActive}
+            isHovered={isHovered}
+            triggerAnimation={clickKey}
+            size={15}
+            className={`w-[15px] h-[15px] transition-colors shrink-0 ${
+              item.iconColorClass
+                ? item.iconColorClass
+                : isActive
+                  ? themeClasses.itemActiveText
+                  : "text-muted-foreground group-hover:text-foreground"
+            }`}
+          />
+        </span>
         <span className="truncate flex-1 z-10">{item.title}</span>
       </Link>
     </div>
@@ -250,15 +260,15 @@ function CollapsedNavLink({
             aria-label={item.title}
             className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition-colors duration-150 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
               isActive
-                ? `${themeClasses.itemActiveText} font-semibold`
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                ? `${item.activeTextClass || themeClasses.itemActiveText} font-semibold`
+                : `text-muted-foreground ${item.hoverClass || "hover:text-foreground hover:bg-muted/70"}`
             }`}
           >
             {isActive && (
               <m.div
                 layoutId={`${activeLayoutIdPrefix}CollapsedActiveBg`}
                 transition={MOTION_EASINGS.springGlider}
-                className={`absolute inset-0 rounded-lg ${themeClasses.itemActiveCollapsedBg}`}
+                className={`absolute inset-0 rounded-lg ${item.activeBgClass || themeClasses.itemActiveCollapsedBg}`}
               />
             )}
             <NavAnimatedIcon
@@ -269,10 +279,12 @@ function CollapsedNavLink({
               isHovered={isHovered}
               triggerAnimation={clickKey}
               size={18}
-              className={`w-[18px] h-[18px] shrink-0 transition-colors z-10 ${
-                isActive
-                  ? themeClasses.itemActiveText
-                  : "text-muted-foreground group-hover:text-foreground"
+              className={`w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 z-10 ${
+                item.iconColorClass
+                  ? item.iconColorClass
+                  : isActive
+                    ? themeClasses.itemActiveText
+                    : "text-muted-foreground group-hover:text-foreground"
               }`}
             />
           </Link>

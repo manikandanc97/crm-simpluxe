@@ -2,7 +2,7 @@ import { ProjectPaymentType, Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
-import { assertCanAccessProjectRecord, assertPermission, PAYMENT_ACTIONS, PAYMENT_MODULE, PROJECT_ACTIONS, PROJECT_MODULE } from "@/lib/server/auth/permissions";
+import { assertCanAccessProjectRecord, assertPermission, hasPermission, PAYMENT_ACTIONS, PAYMENT_MODULE, PROJECT_ACTIONS, PROJECT_MODULE } from "@/lib/server/auth/permissions";
 import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
@@ -23,11 +23,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const ctx = await requireAuthContext(request);
     assertPermission(ctx, PROJECT_MODULE, PROJECT_ACTIONS.VIEW_FINANCIALS);
     const { id } = await context.params;
-    const project = await prisma.project.findFirst({ where: { id, tenantId: ctx.tenantId, deletedAt: null }, select: { id: true, ownerId: true } });
+    const project = await prisma.project.findFirst({ where: { id, tenantId: ctx.tenantId, deletedAt: null }, select: { id: true, ownerId: true, status: true } });
     if (!project) throw new ApiError(404, "Project not found.");
     assertCanAccessProjectRecord(ctx, project);
     const payments = await prisma.payment.findMany({ where: { tenantId: ctx.tenantId, OR: [{ projectId: id }, { invoice: { projectId: id } }] }, orderBy: [{ paymentDate: "desc" }, { createdAt: "desc" }], include: { allocations: true, createdBy: { select: { id: true, name: true } }, reversedBy: { select: { id: true, name: true } } } });
-    return NextResponse.json({ success: true, payments });
+    const canCorrectPayments = project.status !== "CLOSED" && hasPermission(ctx, PAYMENT_MODULE, PAYMENT_ACTIONS.DELETE);
+    return NextResponse.json({
+      success: true,
+      payments: payments.map((payment) => ({
+        ...payment,
+        canEdit: canCorrectPayments && payment.projectId === id && !payment.invoiceId &&
+          payment.status === "SUCCESS" && !payment.reversedAt,
+      })),
+    });
   } catch (error) { return handleApiError(error); }
 }
 

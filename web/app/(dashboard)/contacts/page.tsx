@@ -47,7 +47,6 @@ import {
 } from "@/features/contacts/hooks/use-contacts-data";
 import { ContactsDataTable } from "@/features/contacts/components/ContactsDataTable";
 import { ContactsCompaniesPanel } from "@/features/contacts/components/ContactsCompaniesPanel";
-import { ContactsSkeleton } from "@/features/contacts/components/ContactsSkeleton";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 const BulkImportModal = dynamic(
@@ -187,9 +186,8 @@ export default function ContactsPage() {
       toast.success(`${contactToDelete.type} "${contactToDelete.name}" deleted successfully.`);
       setSelectedContactIds((prev) => prev.filter((id) => id !== contactToDelete.id));
       setContactToDelete(null);
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to delete contact.";
-      toast.error(errorMsg);
+    } catch {
+      // Error toast is handled by the delete mutation hook
     } finally {
       setIsDeletingContact(false);
     }
@@ -218,9 +216,8 @@ export default function ContactsPage() {
       toast.success(`${selectedContactIds.length} contact(s) deleted successfully.`);
       setSelectedContactIds([]);
       setBulkDeleteModalOpen(false);
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to delete selected contacts.";
-      toast.error(errorMsg);
+    } catch {
+      // Error toast is handled by the delete mutation hooks
     } finally {
       setIsBulkDeleting(false);
     }
@@ -282,14 +279,8 @@ export default function ContactsPage() {
     setIsContactModalOpen(true);
   }, [newContactType]);
 
-  // Keep the route fallback and the client-side data fallback identical. Otherwise
-  // navigation shows a full-page skeleton followed by a second, table-only skeleton.
   if (isCompaniesView) {
     return <ContactsCompaniesPanel isAddModalOpen={isCompanyModalOpen} onAddModalOpenChange={setIsCompanyModalOpen} />;
-  }
-
-  if (isLoading && !isError) {
-    return <ContactsSkeleton />;
   }
 
   const isEmpty = !isError && !isLoading && typeFilter !== "inactive" && combinedContacts.length === 0;

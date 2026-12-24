@@ -1,23 +1,24 @@
-import React from "react";
-import { Skeleton } from "@/shared/ui/skeleton";
+"use client";
 
-export default function ProjectsLoading() {
+import { FolderKanban } from "lucide-react";
+import { CRMPageContainer, CRMPageHeader, CRMTableCard } from "@/shared/components/crm";
+import { TableSkeleton, ToolbarSkeleton } from "@/shared/components/skeletons";
+import { ProjectsSummaryFooter } from "@/features/projects/components/ProjectsKpiCards";
+
+export default function Loading() {
   return (
-    <div className="space-y-5 p-4 sm:p-6">
-      <Skeleton className="h-4 w-48" />
-      <div className="flex items-center justify-between gap-4">
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-        <Skeleton className="h-9 w-32" />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-96 rounded-xl" />
-    </div>
+    <CRMPageContainer twoStageScroll>
+      <span role="status" className="sr-only">Loading projects</span>
+      <CRMPageHeader
+        title="Projects"
+        description="Track delivery status, milestones, billing, and collections across client engagements."
+        icon={FolderKanban}
+      />
+      <CRMTableCard>
+        <ToolbarSkeleton />
+        <TableSkeleton cols={7} hasAvatar={false} />
+        <ProjectsSummaryFooter canViewFinancials loading />
+      </CRMTableCard>
+    </CRMPageContainer>
   );
 }

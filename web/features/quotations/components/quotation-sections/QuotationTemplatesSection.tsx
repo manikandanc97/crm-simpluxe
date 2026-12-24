@@ -410,10 +410,10 @@ export function QuotationTemplatesSection({
             </div>
             <div className="text-right shrink-0">
               <p
-                className="text-[9px] font-bold tracking-[0.14em]"
+                className="text-[9px] font-bold tracking-[0.06em]"
                 style={{ color: tokens.accentText }}
               >
-                QUOTATION
+                Quotation
               </p>
               {showQuoteNumber && (
                 <p className="text-[11px] font-semibold">QT-1042</p>
@@ -426,7 +426,7 @@ export function QuotationTemplatesSection({
             style={{ borderColor: tokens.accentBorder }}
           >
             <div
-              className="grid grid-cols-3 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wide"
+              className="grid grid-cols-3 px-2.5 py-1.5 text-[9px] font-bold tracking-wide"
               style={{
                 backgroundColor: tokens.accentSoft,
                 color: "#111827",
@@ -456,7 +456,7 @@ export function QuotationTemplatesSection({
               color: tokens.totalInk,
             }}
           >
-            <span className="text-[9px] font-bold uppercase tracking-[0.1em]">
+            <span className="text-xs font-bold tracking-normal">
               Total Project Investment
             </span>
             <span className="text-sm font-bold tabular-nums">₹1,25,000</span>

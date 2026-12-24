@@ -5,6 +5,7 @@
 }
 
 .document {
+  position: relative;
   --quotation-ink: #111827;
   --quotation-muted: #4b5563;
   --quotation-border: #e5e7eb;
@@ -115,9 +116,9 @@
 
 .label {
   color: var(--quotation-accent-text);
-  font-size: 8.5pt;
+  font-size: 9pt;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   margin: 0 0 0.15rem;
 }
 
@@ -136,8 +137,7 @@
 .kicker {
   font-size: 8pt;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--quotation-accent-text);
   margin: 0 0 0.35rem;
   break-after: avoid;
@@ -254,8 +254,7 @@
   text-align: left;
   font-size: 8.5pt;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--quotation-ink);
   border-bottom: 1px solid var(--quotation-accent-border);
 }
@@ -330,13 +329,13 @@
 }
 
 .totalLabel {
-  font-size: 9pt;
+  font-size: 12pt;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .totalValue {
+  white-space: nowrap;
   font-size: 16pt;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -458,10 +457,82 @@
   }
 }
 
+/* Shared watermark (centered, ~60% width, 4% opacity, behind content, no rotation) */
+.watermarkLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.watermarkImg {
+  width: 60%;
+  max-width: 126mm;
+  height: auto;
+  opacity: 0.04;
+  object-fit: contain;
+  transform: none;
+  filter: grayscale(100%);
+}
+
+.document > *:not(.watermarkLayer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Minimal QR verification footer */
+.verificationFooter {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--quotation-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  break-inside: avoid;
+}
+
+.verificationQr {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border: 1px solid var(--quotation-border);
+  border-radius: 4px;
+  padding: 2px;
+  background: #ffffff;
+}
+
+.verificationMeta {
+  min-width: 0;
+}
+
+.verificationLabel {
+  margin: 0;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--quotation-ink);
+}
+
+.verificationSub {
+  margin: 0.1rem 0 0;
+  font-size: 7.5pt;
+  color: var(--quotation-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 @media print {
   :global(body):has(.preview) :global([data-sonner-toaster]),
   :global(body):has(.preview) :global(nextjs-portal) {
     display: none !important;
+  }
+  .watermarkLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
   }
   .preview {
     background: #ffffff;

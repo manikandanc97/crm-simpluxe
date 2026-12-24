@@ -35,7 +35,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Separator } from "@/shared/ui/separator";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
+import { DemoSettingsSkeleton } from "./SettingsSkeletons";
 import { Switch } from "@/shared/ui/switch";
 
 interface DemoAccountInfo {
@@ -108,7 +109,7 @@ function formatTimestamp(iso: string | null | undefined): string {
 export default function DemoManagementSettings() {
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isPending, error, refetch } = useQuery({
     queryKey: ["demo-account-settings"],
     queryFn: async () => {
       const res = await client.get<{ success: boolean; data: DemoAccountInfo }>(
@@ -312,31 +313,16 @@ export default function DemoManagementSettings() {
     updateMutation.mutate(payload);
   };
 
-  if (isLoading) {
-    return (
-      <CRMCard hoverable={false} className="space-y-6">
-        <div className="space-y-2">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-        <Separator />
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-9 w-32" />
-        </div>
-      </CRMCard>
-    );
-  }
+  if (isPending) return <DemoSettingsSkeleton />;
 
-  if (error) {
+  if (error && !data) {
     return (
-      <CRMCard hoverable={false}>
-        <div className="flex items-start gap-3 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{getErrorMsg(error, "Unable to load demo account settings.")}</span>
-        </div>
-      </CRMCard>
+      <PageErrorState
+        title="Unable to load demo account settings"
+        message={getErrorMsg(error, "Try again to view the demo account.")}
+        onRetry={() => void refetch()}
+        className="min-h-0"
+      />
     );
   }
 

@@ -102,6 +102,16 @@ export async function POST(
   try {
     const ctx = await requireAuthContext(request);
     const { id: leadId } = await context.params;
+    if (!/^[a-zA-Z0-9_-]+$/.test(leadId)) {
+      throw new ApiError(400, "Invalid lead identifier.");
+    }
+    const targetLead = await prisma.lead.findFirst({
+      where: { id: leadId, tenantId: ctx.tenantId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!targetLead) {
+      throw new ApiError(404, "Lead not found.");
+    }
     const contentType = request.headers.get("content-type") || "";
 
     // 1. Multipart form-data upload

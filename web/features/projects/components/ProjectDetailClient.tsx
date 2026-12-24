@@ -18,7 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { ProjectDetailSkeleton } from "./ProjectSkeletons";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import {
@@ -110,22 +110,15 @@ export function ProjectDetailClient({
   const [reopenOpen, setReopenOpen] = useState(false);
   const [openPaymentForm, setOpenPaymentForm] = useState(false);
 
-  const { data: project, isLoading, isError, error, refetch } =
+  const { data: project, isPending, error, refetch } =
     useProjectDetail(projectId);
   const statusMutation = useTransitionProjectStatus(projectId);
 
-  if (isLoading) {
-    return (
-      <div className="space-y-5 p-4 sm:p-6">
-        <Skeleton className="h-4 w-56" />
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-10 w-96" />
-        <Skeleton className="h-72 w-full rounded-xl" />
-      </div>
-    );
+  if (isPending) {
+    return <ProjectDetailSkeleton inModal={inModal} />;
   }
 
-  if (isError || !project) {
+  if (!project) {
     return (
       <div className="p-4 sm:p-6 space-y-4">
         <Button asChild variant="ghost" size="sm">
@@ -165,7 +158,7 @@ export function ProjectDetailClient({
   const hasMenuActions = (canTransition && !isClosed && nextStatuses.length > 0) || canReopen;
 
   return (
-    <div className={`flex h-full min-h-0 flex-col gap-3 ${inModal ? "overflow-hidden p-4 sm:p-5" : ""}`}>
+    <div className={`flex h-full min-h-0 flex-col gap-4 ${inModal ? "overflow-hidden p-4 sm:p-5" : ""}`}>
       {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
@@ -187,7 +180,7 @@ export function ProjectDetailClient({
       </nav>
 
       {/* Header */}
-      <div className="shrink-0 rounded-xl border border-border bg-card p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="shrink-0 rounded-xl border border-border bg-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="crm-type-h1 text-foreground">
@@ -288,7 +281,7 @@ export function ProjectDetailClient({
 
       {/* Single-screen Payment & Project Details (70 / 30 split on desktop) */}
       <div className={`${inModal ? "min-h-0 flex-1 overflow-y-auto custom-scrollbar pr-0.5" : ""}`}>
-        <div className={`grid grid-cols-1 gap-5 items-start ${canViewFinancials ? "lg:grid-cols-10" : ""}`}>
+        <div className={`grid grid-cols-1 gap-4 items-start ${canViewFinancials ? "lg:grid-cols-10" : ""}`}>
           {canViewFinancials && (
             <div className="min-w-0 lg:col-span-7">
               <ProjectPaymentsTab
@@ -335,10 +328,10 @@ function FinancialOverview({ project, formatCurrency }: { project: NonNullable<R
   const progress = getPaymentProgressPercent(fin);
   return (
     <section
-      className="shrink-0 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-3.5"
+      className="shrink-0 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-4"
       aria-label="Project financial overview"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <FinancialMetric label="Contract Value" value={amount(fin.contractValue)} />
         <FinancialMetric label="Total Received" value={amount(fin.receivedAmount)} green />
         <FinancialMetric label="Remaining Balance" value={amount(fin.remainingContractAmount)} />

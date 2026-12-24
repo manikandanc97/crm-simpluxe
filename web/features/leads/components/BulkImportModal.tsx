@@ -18,30 +18,51 @@ import {
   ImportFailedRow,
 } from "./import/import-types";
 import { ImportUploadStep } from "./import/ImportUploadStep";
-import { Loader2 } from "lucide-react";
+import { Skeleton } from "@/shared/ui/skeleton";
 
-const ImportStepFallback = () => (
-  <div className="flex items-center justify-center py-16 text-muted-foreground gap-2 text-xs font-medium">
-    <Loader2 className="w-4 h-4 animate-spin" />
-    <span>Loading step...</span>
-  </div>
-);
+function ImportStepFallback({ step }: { step: "mapping" | "validation" | "progress" | "summary" }) {
+  return (
+    <div className="space-y-4 py-4" aria-busy="true">
+      <span className="sr-only" role="status">Loading import {step}</span>
+      <div className="space-y-2">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-3 w-64 max-w-full" />
+      </div>
+      {step === "progress" ? (
+        <Skeleton className="h-2 w-full rounded-full" />
+      ) : step === "summary" ? (
+        <div className="grid grid-cols-3 gap-3">
+          {[0, 1, 2].map((index) => <Skeleton key={index} className="h-16 w-full" />)}
+        </div>
+      ) : (
+        <div className="divide-y divide-border rounded-lg border border-border">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="grid grid-cols-2 items-center gap-3 p-3">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const ImportMappingStep = dynamic(
   () => import("./import/ImportMappingStep").then((m) => ({ default: m.ImportMappingStep })),
-  { ssr: false, loading: () => <ImportStepFallback /> }
+  { ssr: false, loading: () => <ImportStepFallback step="mapping" /> }
 );
 const ImportValidationStep = dynamic(
   () => import("./import/ImportValidationStep").then((m) => ({ default: m.ImportValidationStep })),
-  { ssr: false, loading: () => <ImportStepFallback /> }
+  { ssr: false, loading: () => <ImportStepFallback step="validation" /> }
 );
 const ImportProgressStep = dynamic(
   () => import("./import/ImportProgressStep").then((m) => ({ default: m.ImportProgressStep })),
-  { ssr: false, loading: () => <ImportStepFallback /> }
+  { ssr: false, loading: () => <ImportStepFallback step="progress" /> }
 );
 const ImportSummaryStep = dynamic(
   () => import("./import/ImportSummaryStep").then((m) => ({ default: m.ImportSummaryStep })),
-  { ssr: false, loading: () => <ImportStepFallback /> }
+  { ssr: false, loading: () => <ImportStepFallback step="summary" /> }
 );
 
 interface BulkImportModalProps {

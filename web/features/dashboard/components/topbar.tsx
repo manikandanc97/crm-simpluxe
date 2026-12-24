@@ -18,7 +18,7 @@ const NotificationPanel = dynamic(() => import("./NotificationPanel"), {
     <Button
       variant="ghost"
       size="icon"
-      className="relative flex items-center justify-center size-9 rounded-lg border border-transparent text-sidebar-foreground/70"
+      className="relative flex items-center justify-center size-9 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-600 shadow-xs"
       aria-label="Notifications"
       disabled
     >

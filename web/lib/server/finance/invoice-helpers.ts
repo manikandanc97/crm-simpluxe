@@ -1,7 +1,224 @@
 import { Prisma } from "@prisma/client";
 import { formatCurrency, toNumber } from "@/lib/server/crm/formatters";
+import { decryptField } from "@/lib/server/encryption";
 import { ApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
+import { parseQuotationTheme } from "@/shared/lib/quotation-theme";
+import {
+  decryptVerificationToken,
+  getPublicVerifyUrl,
+} from "@/lib/server/security/document-security";
+import { generateVerificationQrDataUrl } from "@/lib/server/security/qr-code";
+
+const ZERO_DEC = new Prisma.Decimal(0);
+
+function asMoneyDec(
+  value: Prisma.Decimal | string | number | null | undefined
+): Prisma.Decimal {
+  if (value === null || value === undefined) return ZERO_DEC;
+  try {
+    return new Prisma.Decimal(value).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  } catch {
+    return ZERO_DEC;
+  }
+}
+
+export type DerivedInvoicePaymentStatus =
+  | "UNPAID"
+  | "PARTIALLY_PAID"
+  | "PAID"
+  | "OVERDUE";
+
+export interface InvoicePaymentSummary {
+  totalAmount: number;
+  paidAmount: number;
+  balanceAmount: number;
+  lifecycleStatus: string;
+  paymentStatus: DerivedInvoicePaymentStatus | null;
+  displayStatus: string;
+  isOverdue: boolean;
+  activePaymentsCount: number;
+}
+
+/**
+ * Computes authoritative invoice received/balance/payment status using precise
+ * Decimal arithmetic and deduplicating direct invoice payments against
+ * ProjectPaymentAllocation rows so payments are never double-counted.
+ */
+export function computeInvoicePaymentSummary(input: {
+  status: string;
+  totalAmount: Prisma.Decimal | string | number | null | undefined;
+  amount?: Prisma.Decimal | string | number | null | undefined;
+  dueDate?: Date | string | null;
+  payments?: Array<{
+    id?: string;
+    amount: Prisma.Decimal | string | number;
+    status: string;
+    reversedAt?: Date | null;
+  }>;
+  paymentAllocations?: Array<{
+    id?: string;
+    paymentId: string;
+    amount: Prisma.Decimal | string | number;
+    payment?: {
+      invoiceId?: string | null;
+      status: string;
+      reversedAt?: Date | null;
+    } | null;
+  }>;
+  fallbackPaidAmount?: Prisma.Decimal | string | number | null;
+}): InvoicePaymentSummary {
+  const lifecycleStatus = String(input.status || "DRAFT").toUpperCase();
+  const rawTotal = asMoneyDec(input.totalAmount);
+  const totalDec = rawTotal.gt(ZERO_DEC) ? rawTotal : Prisma.Decimal.max(ZERO_DEC, asMoneyDec(input.amount));
+
+  const seenPaymentIds = new Set<string>();
+  let paidDec = ZERO_DEC;
+  let activePaymentsCount = 0;
+  const hasLedgerRows =
+    (input.payments !== undefined && input.payments !== null) ||
+    (input.paymentAllocations !== undefined && input.paymentAllocations !== null);
+
+  if (hasLedgerRows) {
+    for (const p of input.payments ?? []) {
+      if (String(p.status || "").toUpperCase() === "SUCCESS" && !p.reversedAt) {
+        const key = p.id || `direct:${activePaymentsCount}`;
+        if (!seenPaymentIds.has(key)) {
+          seenPaymentIds.add(key);
+          paidDec = paidDec.plus(asMoneyDec(p.amount));
+          activePaymentsCount += 1;
+        }
+      }
+    }
+    for (const alloc of input.paymentAllocations ?? []) {
+      const pStatus = String(alloc.payment?.status || "").toUpperCase();
+      if (pStatus !== "SUCCESS" || alloc.payment?.reversedAt) continue;
+      // Avoid double counting if the payment itself is already directly linked to this invoice
+      if (alloc.payment?.invoiceId) continue;
+      if (seenPaymentIds.has(alloc.paymentId)) continue;
+      seenPaymentIds.add(alloc.paymentId);
+      paidDec = paidDec.plus(asMoneyDec(alloc.amount));
+      activePaymentsCount += 1;
+    }
+  } else {
+    paidDec = Prisma.Decimal.max(ZERO_DEC, asMoneyDec(input.fallbackPaidAmount));
+  }
+
+  paidDec = paidDec.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const isTerminalNonCollectible =
+    lifecycleStatus === "CANCELLED" ||
+    lifecycleStatus === "VOID" ||
+    lifecycleStatus === "REFUNDED";
+  const isDraft = lifecycleStatus === "DRAFT";
+
+  const balanceDec = isTerminalNonCollectible
+    ? ZERO_DEC
+    : Prisma.Decimal.max(ZERO_DEC, totalDec.minus(paidDec)).toDecimalPlaces(
+        2,
+        Prisma.Decimal.ROUND_HALF_UP
+      );
+
+  const isOverdue = checkIsInvoiceOverdue(
+    input.dueDate ?? null,
+    balanceDec.toNumber(),
+    lifecycleStatus
+  );
+
+  let paymentStatus: DerivedInvoicePaymentStatus | null = null;
+  if (!isDraft && !isTerminalNonCollectible) {
+    if (balanceDec.lte(ZERO_DEC) && totalDec.gt(ZERO_DEC)) {
+      paymentStatus = "PAID";
+    } else if (isOverdue) {
+      paymentStatus = "OVERDUE";
+    } else if (paidDec.gt(ZERO_DEC)) {
+      paymentStatus = "PARTIALLY_PAID";
+    } else {
+      paymentStatus = "UNPAID";
+    }
+  }
+
+  const displayStatus = isTerminalNonCollectible
+    ? lifecycleStatus
+    : isDraft
+      ? "DRAFT"
+      : paymentStatus === "PAID"
+        ? "PAID"
+        : paymentStatus === "OVERDUE"
+          ? "OVERDUE"
+          : paymentStatus === "PARTIALLY_PAID"
+            ? "PARTIALLY_PAID"
+            : lifecycleStatus;
+
+  return {
+    totalAmount: totalDec.toNumber(),
+    paidAmount: paidDec.toNumber(),
+    balanceAmount: balanceDec.toNumber(),
+    lifecycleStatus,
+    paymentStatus,
+    displayStatus,
+    isOverdue,
+    activePaymentsCount,
+  };
+}
+
+function decryptIfString(value: unknown): unknown {
+  return typeof value === "string" ? decryptField(value) : value;
+}
+
+export function decryptInvoiceRelations<
+  T extends {
+    customer?: Record<string, unknown> | null;
+    company?: Record<string, unknown> | null;
+    quotation?: Record<string, unknown> | null;
+    customerBillingAddress?: unknown;
+  },
+>(invoice: T): T {
+  const result = { ...invoice } as Record<string, unknown>;
+
+  if (invoice.customer && typeof invoice.customer === "object") {
+    const cust = { ...invoice.customer };
+    if ("name" in cust) cust.name = decryptIfString(cust.name) ?? "";
+    if ("email" in cust) cust.email = decryptIfString(cust.email);
+    if ("company" in cust) cust.company = decryptIfString(cust.company) ?? "";
+    result.customer = cust;
+  }
+
+  if (invoice.company && typeof invoice.company === "object") {
+    const comp = { ...invoice.company };
+    if ("name" in comp) comp.name = decryptIfString(comp.name) ?? "";
+    if ("email" in comp) comp.email = decryptIfString(comp.email);
+    if ("phone" in comp) comp.phone = decryptIfString(comp.phone);
+    if ("address" in comp) comp.address = decryptIfString(comp.address);
+    if ("notes" in comp) comp.notes = decryptIfString(comp.notes);
+    result.company = comp;
+  }
+
+  if (invoice.quotation && typeof invoice.quotation === "object") {
+    const quot = { ...invoice.quotation };
+    if ("client" in quot) quot.client = decryptIfString(quot.client) ?? "";
+    if ("projectTitle" in quot)
+      quot.projectTitle = decryptIfString(quot.projectTitle);
+    if ("projectDescription" in quot)
+      quot.projectDescription = decryptIfString(quot.projectDescription);
+    result.quotation = quot;
+  }
+
+  if (
+    invoice.customerBillingAddress &&
+    typeof invoice.customerBillingAddress === "object" &&
+    !Array.isArray(invoice.customerBillingAddress)
+  ) {
+    const addr = {
+      ...(invoice.customerBillingAddress as Record<string, unknown>),
+    };
+    if ("name" in addr) addr.name = decryptIfString(addr.name);
+    if ("email" in addr) addr.email = decryptIfString(addr.email);
+    if ("company" in addr) addr.company = decryptIfString(addr.company);
+    result.customerBillingAddress = addr;
+  }
+
+  return result as T;
+}
 
 export function checkIsInvoiceOverdue(
   dueDate: Date | string | null,
@@ -147,51 +364,127 @@ export const INVOICE_LIST_SELECT = {
   customer: { select: { id: true, name: true, email: true, company: true } },
   company: { select: { id: true, name: true } },
   deal: { select: { id: true, name: true } },
+  project: { select: { id: true, name: true } },
   quotation: { select: { id: true, quoteNumber: true } },
-  _count: { select: { payments: true } },
+  payments: {
+    select: { id: true, amount: true, status: true, reversedAt: true },
+  },
+  paymentAllocations: {
+    select: {
+      id: true,
+      paymentId: true,
+      amount: true,
+      payment: { select: { invoiceId: true, status: true, reversedAt: true } },
+    },
+  },
+  _count: { select: { payments: true, paymentAllocations: true } },
 } satisfies Prisma.InvoiceSelect;
 
 export async function getInvoiceByIdForTenant(tenantId: string, id: string) {
-  const invoice = await prisma.invoice.findFirst({
-    where: { id, tenantId },
-    include: {
-      items: { orderBy: { sortOrder: "asc" } },
-      customer: true,
-      company: true,
-      deal: true,
-      quotation: true,
-      payments: { orderBy: { paymentDate: "desc" } },
-      timelineEvents: { orderBy: { createdAt: "desc" }, take: 20 },
-    },
-  });
+  const [invoice, settings, tenant] = await Promise.all([
+    prisma.invoice.findFirst({
+      where: { id, tenantId },
+      include: {
+        items: { orderBy: { sortOrder: "asc" } },
+        customer: true,
+        company: true,
+        deal: true,
+        project: { select: { id: true, name: true, contractValue: true, currency: true } },
+        quotation: true,
+        payments: { orderBy: { paymentDate: "desc" } },
+        paymentAllocations: {
+          where: { tenantId },
+          include: {
+            payment: {
+              select: {
+                id: true,
+                invoiceId: true,
+                paymentNumber: true,
+                amount: true,
+                paymentMethod: true,
+                paymentDate: true,
+                status: true,
+                reversedAt: true,
+              },
+            },
+          },
+        },
+        timelineEvents: { orderBy: { createdAt: "desc" }, take: 20 },
+      },
+    }),
+    prisma.tenantInvoiceSettings.findUnique({ where: { tenantId } }),
+    prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: {
+        name: true,
+        logo: true,
+        address: true,
+        taxId: true,
+        brandPrimaryColor: true,
+        quotationTheme: true,
+      },
+    }),
+  ]);
 
   if (!invoice) return null;
 
   const currency = invoice.currency || "INR";
-  const tot = toNumber(invoice.totalAmount) || toNumber(invoice.amount);
-  const pd = toNumber(invoice.paidAmount);
-  const normalizedStatus = String(invoice.status || "").toUpperCase();
-  const bal =
-    normalizedStatus === "PAID" ||
-    normalizedStatus === "CANCELLED" ||
-    normalizedStatus === "VOID" ||
-    normalizedStatus === "REFUNDED"
-      ? 0
-      : invoice.balanceAmount !== null && invoice.balanceAmount !== undefined
-        ? Math.max(0, toNumber(invoice.balanceAmount))
-        : Math.max(0, tot - pd);
-  const isOverdue = checkIsInvoiceOverdue(invoice.dueDate, bal, invoice.status);
+  const summary = computeInvoicePaymentSummary({
+    status: invoice.status,
+    totalAmount: invoice.totalAmount,
+    amount: invoice.amount,
+    dueDate: invoice.dueDate,
+    payments: invoice.payments,
+    paymentAllocations: invoice.paymentAllocations,
+  });
 
-  return {
+  const savedTheme = parseQuotationTheme(tenant?.quotationTheme);
+  const orgSnapshot =
+    invoice.orgBillingAddress &&
+    typeof invoice.orgBillingAddress === "object" &&
+    !Array.isArray(invoice.orgBillingAddress)
+      ? (invoice.orgBillingAddress as Record<string, string | undefined>)
+      : null;
+
+  const companyName =
+    orgSnapshot?.legalName || settings?.legalName || tenant?.name || "Simpluxe";
+  const addressParts = orgSnapshot?.address
+    ? [orgSnapshot.address]
+    : [
+        settings?.billingAddress || tenant?.address,
+        settings?.city,
+        settings?.state,
+        settings?.postalCode,
+      ].filter(Boolean);
+  const gstin = orgSnapshot?.gstin || settings?.gstin || tenant?.taxId || null;
+
+  const branding = {
+    name: companyName,
+    logo: savedTheme?.logo || tenant?.logo || null,
+    address: addressParts.length > 0 ? addressParts.join(", ") : null,
+    gstin,
+    pan: orgSnapshot?.pan || settings?.pan || null,
+    accent: savedTheme?.accentColor || tenant?.brandPrimaryColor || null,
+    template: savedTheme?.template || "modern",
+    showCompanyLogo: savedTheme?.showCompanyLogo ?? true,
+    showCompanyAddress: savedTheme?.showCompanyAddress ?? true,
+    showGSTIN: savedTheme?.showGSTIN ?? true,
+  };
+
+  const plainToken = decryptVerificationToken(invoice.verificationToken);
+  const verificationQrUrl =
+    plainToken && summary.lifecycleStatus !== "DRAFT"
+      ? await generateVerificationQrDataUrl(getPublicVerifyUrl(plainToken))
+      : null;
+
+  return decryptInvoiceRelations({
     ...invoice,
-    status:
-      isOverdue &&
-      normalizedStatus !== "CANCELLED" &&
-      normalizedStatus !== "VOID" &&
-      normalizedStatus !== "DRAFT"
-        ? "OVERDUE"
-        : invoice.status,
-    amount: tot,
+    verificationToken: undefined,
+    verificationTokenHash: undefined,
+    status: summary.displayStatus,
+    lifecycleStatus: summary.lifecycleStatus,
+    paymentStatus: summary.paymentStatus,
+    amount: summary.totalAmount,
     subtotal: toNumber(invoice.subtotal),
     discountValue: toNumber(invoice.discountValue),
     discountAmount: toNumber(invoice.discountAmount),
@@ -201,12 +494,18 @@ export async function getInvoiceByIdForTenant(tenantId: string, id: string) {
     igstAmount: toNumber(invoice.igstAmount),
     otherTaxAmount: toNumber(invoice.otherTaxAmount),
     roundOff: toNumber(invoice.roundOff),
-    totalAmount: tot,
-    totalAmountFormatted: formatCurrency(tot, currency),
-    paidAmount: pd,
-    paidAmountFormatted: formatCurrency(pd, currency),
-    balanceAmount: bal,
-    balanceAmountFormatted: formatCurrency(bal, currency),
+    totalAmount: summary.totalAmount,
+    totalAmountFormatted: formatCurrency(summary.totalAmount, currency),
+    paidAmount: summary.paidAmount,
+    paidAmountFormatted: formatCurrency(summary.paidAmount, currency),
+    balanceAmount: summary.balanceAmount,
+    balanceAmountFormatted: formatCurrency(summary.balanceAmount, currency),
+    allocationsCount: invoice.paymentAllocations.length,
+    paymentsCount: summary.activePaymentsCount,
+    branding,
+    issuedAt: invoice.issuedAt ? invoice.issuedAt.toISOString() : null,
+    verificationQrUrl,
+    integrityHash: invoice.integrityHash ?? null,
     items: invoice.items.map((it) => ({
       ...it,
       quantity: toNumber(it.quantity),
@@ -225,5 +524,5 @@ export async function getInvoiceByIdForTenant(tenantId: string, id: string) {
         p.currency || currency
       ),
     })),
-  };
+  });
 }

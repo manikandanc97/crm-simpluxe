@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { Receipt, FileMinus, FilePlus, Hash, ShieldCheck } from "lucide-react";
+import { ReceiptIndianRupee, FileMinus, FilePlus, Hash, ShieldCheck } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 export interface InvoiceNumberingSectionProps {
@@ -94,7 +94,7 @@ export function InvoiceNumberingSection({
         {/* Document Type Selector Tabs */}
         <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-xl border border-border/60 max-w-sm">
           {([
-            ["INV", Receipt, "Tax Invoice"],
+            ["INV", ReceiptIndianRupee, "Tax Invoice"],
             ["CN", FileMinus, "Credit Note"],
             ["DN", FilePlus, "Debit Note"],
           ] as const).map(([type, Icon, label]) => (

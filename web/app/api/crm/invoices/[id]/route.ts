@@ -6,7 +6,6 @@ import {
   INVOICE_ACTIONS,
   INVOICE_MODULE,
 } from "@/lib/server/auth/permissions";
-import { toNumber } from "@/lib/server/crm/formatters";
 import {
   assertProjectNotClosedForFinancialMutation,
   resolveAndValidateProjectLink,
@@ -14,6 +13,8 @@ import {
 import { calculateInvoiceTotals } from "@/lib/server/finance/invoice-calculation";
 import {
   assertRelatedRecordsBelongToTenant,
+  computeInvoicePaymentSummary,
+  decryptInvoiceRelations,
   getInvoiceByIdForTenant,
 } from "@/lib/server/finance/invoice-helpers";
 import { ApiError, handleApiError } from "@/lib/server/http";
@@ -109,7 +110,15 @@ export async function PATCH(
       const updated = await prisma.$transaction(async (tx) => {
         const existing = await tx.invoice.findFirst({
           where: { id, tenantId: ctx.tenantId },
-          select: { id: true, projectId: true },
+          select: {
+            id: true,
+            projectId: true,
+            customerId: true,
+            companyId: true,
+            dealId: true,
+            invoiceNumber: true,
+            status: true,
+          },
         });
         if (!existing) {
           throw new ApiError(404, "Invoice not found.");
@@ -122,16 +131,40 @@ export async function PATCH(
           "change invoice status"
         );
 
-        return tx.invoice.update({
+        const next = await tx.invoice.update({
           where: { id, tenantId: ctx.tenantId },
           data: {
             status: upper,
             ...(upper === "SENT" ? { sentAt: new Date() } : {}),
             ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
             ...(upper === "PAID" ? { paidAt: new Date() } : {}),
-            ...(upper === "CANCELLED" ? { cancelledAt: new Date() } : {}),
+            ...(upper === "CANCELLED" || upper === "VOID"
+              ? { cancelledAt: new Date(), balanceAmount: 0 }
+              : {}),
           },
         });
+
+        if (upper === "CANCELLED" || upper === "VOID") {
+          await tx.timelineEvent.create({
+            data: {
+              tenantId: ctx.tenantId,
+              userId: ctx.user.id,
+              action: upper === "VOID" ? "INVOICE_VOIDED" : "INVOICE_CANCELLED",
+              description: `Invoice ${existing.invoiceNumber || id.slice(0, 8)} marked as ${upper}.`,
+              invoiceId: existing.id,
+              customerId: existing.customerId,
+              companyId: existing.companyId,
+              dealId: existing.dealId,
+              projectId: existing.projectId,
+              metadata: {
+                previousStatus: existing.status,
+                newStatus: upper,
+              },
+            },
+          });
+        }
+
+        return next;
       });
 
       return NextResponse.json({
@@ -143,15 +176,28 @@ export async function PATCH(
     const updated = await prisma.$transaction(async (tx) => {
       const existing = await tx.invoice.findFirst({
         where: { id, tenantId: ctx.tenantId },
-        include: { items: true, payments: true },
+        include: {
+          items: true,
+          payments: { select: { id: true, amount: true, status: true, reversedAt: true } },
+          paymentAllocations: {
+            where: { tenantId: ctx.tenantId },
+            select: {
+              id: true,
+              paymentId: true,
+              amount: true,
+              payment: { select: { invoiceId: true, status: true, reversedAt: true } },
+            },
+          },
+        },
       });
       if (!existing) {
         throw new ApiError(404, "Invoice not found.");
       }
-      if (existing.status === "PAID") {
+      const existingStatus = String(existing.status || "").toUpperCase();
+      if (existingStatus !== "DRAFT") {
         throw new ApiError(
           400,
-          "Cannot modify an invoice that is already fully PAID."
+          `Issued invoices (${existingStatus}) are locked and cannot be directly modified. Cancel and reissue instead to preserve financial integrity.`
         );
       }
 
@@ -229,7 +275,15 @@ export async function PATCH(
               custState.trim().toLowerCase()
         );
 
-        const currentPaid = toNumber(existing.paidAmount);
+        const paymentSummary = computeInvoicePaymentSummary({
+          status: existing.status,
+          totalAmount: existing.totalAmount,
+          amount: existing.amount,
+          dueDate: existing.dueDate,
+          payments: existing.payments,
+          paymentAllocations: existing.paymentAllocations,
+        });
+        const currentPaid = paymentSummary.paidAmount;
         const calc = calculateInvoiceTotals({
           items: body.items,
           invoiceDiscountType:
@@ -332,7 +386,7 @@ export async function PATCH(
 
     return NextResponse.json({
       success: true,
-      data: updated,
+      data: decryptInvoiceRelations(updated),
     });
   } catch (error) {
     return handleApiError(error);
@@ -351,7 +405,10 @@ export async function DELETE(
     await prisma.$transaction(async (tx) => {
       const invoice = await tx.invoice.findFirst({
         where: { id, tenantId: ctx.tenantId },
-        include: { payments: true },
+        include: {
+          payments: { select: { id: true } },
+          paymentAllocations: { where: { tenantId: ctx.tenantId }, select: { id: true } },
+        },
       });
       if (!invoice) {
         throw new ApiError(404, "Invoice not found.");
@@ -364,10 +421,17 @@ export async function DELETE(
         "delete an invoice"
       );
 
-      if (invoice.payments.length > 0) {
+      if (String(invoice.status || "").toUpperCase() !== "DRAFT") {
         throw new ApiError(
           400,
-          "Cannot delete an invoice with recorded payments. Please void or cancel the invoice instead to maintain financial audit integrity."
+          "Only draft invoices can be permanently deleted. Please cancel or void issued invoices instead to maintain financial audit integrity."
+        );
+      }
+
+      if (invoice.payments.length > 0 || invoice.paymentAllocations.length > 0) {
+        throw new ApiError(
+          400,
+          "Cannot delete an invoice with recorded or allocated payments. Please cancel or void the invoice instead to maintain financial audit integrity."
         );
       }
 

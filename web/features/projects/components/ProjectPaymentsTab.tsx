@@ -1,9 +1,25 @@
 "use client";
 
 import { EmptyState } from "@/shared/components/EmptyState";
+import { FormModal } from "@/shared/components/crm/FormModal";
 import type React from "react";
 import { useState } from "react";
-import { Check, CircleDollarSign, Loader2, RotateCcw, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, CircleDollarSign, FileText, Loader2, Pencil, RotateCcw, X } from "lucide-react";
+import { toast } from "sonner";
+import client from "@/shared/lib/api/client";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { useInvoices } from "@/shared/hooks/use-invoices";
+
+const InvoiceDetailModal = dynamic(
+  () =>
+    import("@/features/invoices/components/InvoiceDetailModal").then((m) => ({
+      default: m.InvoiceDetailModal,
+    })),
+  { ssr: false }
+);
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,8 +40,9 @@ import {
   useCreateProjectPayment,
   useProjectPayments,
   useReverseProjectReceipt,
+  useUpdateProjectPayment,
 } from "@/shared/hooks/use-projects";
-import type { ProjectRecord } from "@/shared/types/project";
+import type { ProjectReceipt, ProjectRecord } from "@/shared/types/project";
 import { formatShortDate } from "../utils/project-display";
 
 const receiptSchema = z.object({
@@ -34,12 +51,11 @@ const receiptSchema = z.object({
     .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid amount with up to two decimals.")
     .refine((value) => Number(value) > 0, "Amount must be greater than zero."),
   paymentType: z.enum(["ADVANCE", "PARTIAL", "MILESTONE", "FINAL", "OTHER"]),
-  paymentDate: z.string().min(1),
+  paymentDate: z.iso.date({ error: "Enter a valid received date." }),
 });
 type ReceiptValues = z.infer<typeof receiptSchema>;
 
-function todayInput() {
-  const d = new Date();
+function dateInputValue(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -64,42 +80,128 @@ export function ProjectPaymentsTab({
   openRecordPayment?: boolean;
   onRecordPaymentOpenChange?: (open: boolean) => void;
 }) {
+  const { hasPermission } = useAuth();
+  const queryClient = useQueryClient();
   const { formatCurrency } = useCurrency();
   const [reversalPayment, setReversalPayment] = useState("");
   const [reversalReason, setReversalReason] = useState("");
   const [mutationError, setMutationError] = useState("");
+  const [receiptError, setReceiptError] = useState("");
+  const [editingPayment, setEditingPayment] = useState<ProjectReceipt | null>(null);
+  const [previewInvoiceId, setPreviewInvoiceId] = useState<string | null>(null);
+  const [isOpeningInvoice, setIsOpeningInvoice] = useState(false);
+
+  const { data: invoicesData } = useInvoices(
+    { projectId: project.id, limit: 10 },
+    { enabled }
+  );
+  const activeInvoice = (invoicesData?.invoices ?? []).find(
+    (inv) => !["CANCELLED", "VOID", "REFUNDED"].includes(String(inv.status || "").toUpperCase())
+  );
+  const canCreateInvoice = hasPermission(PERMISSIONS.INVOICES_CREATE);
+
+  async function handleOpenInvoice() {
+    if (activeInvoice) {
+      setPreviewInvoiceId(activeInvoice.id);
+      return;
+    }
+    if (!canCreateInvoice) return;
+    try {
+      setIsOpeningInvoice(true);
+      const res = await client.post<{
+        success: boolean;
+        data: { invoiceId: string; invoiceNumber?: string; created: boolean };
+      }>(`/crm/projects/${project.id}/invoice`);
+      const invoiceId = res.data?.data?.invoiceId;
+      if (invoiceId) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["crm-invoices"] }),
+          queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail", invoiceId] }),
+          queryClient.invalidateQueries({ queryKey: ["projects"] }),
+        ]);
+        if (res.data.data.created) {
+          toast.success(`Invoice ${res.data.data.invoiceNumber ?? ""} generated`);
+        }
+        setPreviewInvoiceId(invoiceId);
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Unable to generate invoice."));
+    } finally {
+      setIsOpeningInvoice(false);
+    }
+  }
 
   const {
-    data: payments = [],
-    isLoading: paymentsLoading,
-    isError: paymentsError,
+    data: paymentData,
+    isPending: paymentsLoading,
+    isFetching: paymentsFetching,
+    refetch: refetchPayments,
   } = useProjectPayments(project.id, enabled);
 
+  const payments = paymentData ?? [];
   const isClosed = project.status === "CLOSED";
   const createPayment = useCreateProjectPayment(project.id);
+  const updatePayment = useUpdateProjectPayment(project.id);
   const reverse = useReverseProjectReceipt(project.id);
+  const isSavingReceipt = createPayment.isPending || updatePayment.isPending;
+  const amountLocked = Boolean(editingPayment?.allocations?.length);
 
   const receiptForm = useForm<ReceiptValues>({
     resolver: zodResolver(receiptSchema),
-    defaultValues: { amount: "", paymentType: "ADVANCE", paymentDate: todayInput() },
+    defaultValues: { amount: "", paymentType: "ADVANCE", paymentDate: dateInputValue() },
   });
   const selectedPaymentType = useWatch({ control: receiptForm.control, name: "paymentType" });
 
-  async function submitReceipt(values: ReceiptValues) {
-    setMutationError("");
-    try {
-      await createPayment.mutateAsync({
-        amount: values.amount,
-        paymentType: values.paymentType,
-        paymentMethod: "BANK_TRANSFER",
-        paymentDate: new Date(`${values.paymentDate}T12:00:00`).toISOString(),
-        referenceNumber: null,
-        notes: null,
-      });
-      receiptForm.reset({ ...values, amount: "" });
+  function startEditing(payment: ProjectReceipt) {
+    setReceiptError("");
+    receiptForm.reset({
+      amount: payment.amount,
+      paymentType: payment.paymentType ?? "OTHER",
+      paymentDate: dateInputValue(new Date(payment.paymentDate)),
+    });
+    setEditingPayment(payment);
+  }
+
+  function closeReceipt() {
+    setReceiptError("");
+    if (editingPayment) {
+      setEditingPayment(null);
+      receiptForm.reset({ amount: "", paymentType: "ADVANCE", paymentDate: dateInputValue() });
+    } else {
       onRecordPaymentOpenChange?.(false);
+    }
+  }
+
+  async function submitReceipt(values: ReceiptValues) {
+    setReceiptError("");
+    const paymentDate = new Date(`${values.paymentDate}T12:00:00`).toISOString();
+    try {
+      if (editingPayment) {
+        await updatePayment.mutateAsync({
+          paymentId: editingPayment.id,
+          payload: {
+            amount: values.amount,
+            paymentType: values.paymentType === (editingPayment.paymentType ?? "OTHER") ? undefined : values.paymentType,
+            paymentDate: values.paymentDate === dateInputValue(new Date(editingPayment.paymentDate))
+              ? editingPayment.paymentDate
+              : paymentDate,
+            updatedAt: editingPayment.updatedAt,
+          },
+        });
+      } else {
+        await createPayment.mutateAsync({
+          amount: values.amount,
+          paymentType: values.paymentType,
+          paymentMethod: "BANK_TRANSFER",
+          paymentDate,
+          referenceNumber: null,
+          notes: null,
+        });
+        receiptForm.reset({ ...values, amount: "" });
+      }
+      closeReceipt();
     } catch (error) {
-      setMutationError(getApiErrorMessage(error, "Unable to record payment."));
+      setReceiptError(getApiErrorMessage(error, editingPayment ? "Unable to edit payment." : "Unable to record payment."));
     }
   }
 
@@ -124,30 +226,47 @@ export function ProjectPaymentsTab({
       )}
 
       <Card className="overflow-hidden shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-3.5">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-4">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <CardTitle className="text-base font-semibold">Payment History</CardTitle>
               <Badge variant="secondary" className="rounded-full px-2 py-0 text-[11px] font-medium tabular-nums">
-                {payments.length}
+                {paymentsLoading ? <Skeleton className="h-3 w-4" /> : paymentData?.length ?? "—"}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">Recorded payments for this project.</p>
           </div>
+          {(activeInvoice || canCreateInvoice) && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isOpeningInvoice}
+              onClick={() => void handleOpenInvoice()}
+              className="h-8 gap-1.5 text-xs font-semibold shrink-0"
+            >
+              {isOpeningInvoice ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileText className="size-3.5" aria-hidden="true" />
+              )}
+              {isOpeningInvoice
+                ? "Generating…"
+                : activeInvoice
+                  ? "View Invoice"
+                  : "Invoice"}
+            </Button>
+          )}
         </CardHeader>
 
         <CardContent className="p-0">
-          {paymentsLoading ? (
-            <div className="p-5">
-              <Skeleton className="h-32 w-full rounded-lg" />
+          {!paymentsLoading && !paymentData ? (
+            <div className="space-y-3 p-5">
+              <p role="alert" className="text-sm text-destructive">Payment history could not be loaded.</p>
+              <Button variant="outline" size="sm" disabled={paymentsFetching} onClick={() => void refetchPayments()}>
+                Try again
+              </Button>
             </div>
-          ) : paymentsError ? (
-            <div className="p-5">
-              <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                Payment history could not be loaded.
-              </p>
-            </div>
-          ) : payments.length === 0 ? (
+          ) : !paymentsLoading && payments.length === 0 ? (
             <EmptyState size="sm" icon={CircleDollarSign} title="No payments recorded" />
           ) : (
             <div className="overflow-x-auto">
@@ -155,12 +274,20 @@ export function ProjectPaymentsTab({
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
                     <TableHead className="pl-5 text-xs font-semibold text-muted-foreground">Received</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Type / Receipt</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Payment type</TableHead>
                     <TableHead className="text-right text-xs font-semibold text-muted-foreground">Amount</TableHead>
                     <TableHead className="pr-5 text-right text-xs font-semibold text-muted-foreground">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody aria-busy={paymentsLoading || undefined}>
+                  {paymentsLoading && Array.from({ length: 3 }, (_, index) => (
+                    <TableRow key={index}>
+                      <TableCell className="pl-5"><Skeleton className="h-4 w-20" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                      <TableCell><Skeleton className="ml-auto h-4 w-16" /></TableCell>
+                      <TableCell className="pr-5"><Skeleton className="ml-auto size-8" /></TableCell>
+                    </TableRow>
+                  ))}
                   {payments.map((p) => {
                     const active = p.status === "SUCCESS" && !p.reversedAt;
                     const typeLabel = p.paymentType
@@ -181,7 +308,6 @@ export function ProjectPaymentsTab({
                         </TableCell>
                         <TableCell className="py-3.5">
                           <p className="font-medium text-foreground">{typeLabel}</p>
-                          <p className="font-mono text-xs text-muted-foreground">{p.paymentNumber}</p>
                           {p.reversalReason && (
                             <p className="mt-0.5 max-w-52 text-[11px] text-muted-foreground">
                               {p.reversalReason}
@@ -200,20 +326,35 @@ export function ProjectPaymentsTab({
                           {money(p.amount, p.currency, formatCurrency)}
                         </TableCell>
                         <TableCell className="pr-5 py-3.5 text-right">
-                          {canManage && !isClosed && active && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => {
-                                setReversalPayment(p.id);
-                                setReversalReason("");
-                              }}
-                            >
-                              <RotateCcw className="mr-1.5 size-3.5" />
-                              Reverse
-                            </Button>
-                          )}
+                          <div className="flex items-center justify-end gap-1">
+                            {p.canEdit && !isClosed && (
+                              <Button
+                                type="button"
+                                size="icon-sm"
+                                variant="ghost"
+                                title="Edit payment"
+                                aria-label="Edit payment"
+                                onClick={() => startEditing(p)}
+                              >
+                                <Pencil className="size-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                            {canManage && !isClosed && active && (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                title="Reverse payment"
+                                aria-label="Reverse payment"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => {
+                                  setReversalPayment(p.id);
+                                  setReversalReason("");
+                                }}
+                              >
+                                <RotateCcw className="size-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
@@ -225,53 +366,71 @@ export function ProjectPaymentsTab({
         </CardContent>
       </Card>
 
-      <Dialog open={openRecordPayment} onOpenChange={onRecordPaymentOpenChange}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Record payment</DialogTitle>
-            <DialogDescription>Enter the amount received, payment type, and date.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={receiptForm.handleSubmit(submitReceipt)} className="space-y-4">
-            <Field label="Amount" required error={receiptForm.formState.errors.amount?.message}>
-              <Input inputMode="decimal" placeholder="Enter payment amount" autoFocus {...receiptForm.register("amount")} />
+      <FormModal
+        open={openRecordPayment || Boolean(editingPayment)}
+        onOpenChange={(open) => { if (!open && !isSavingReceipt) closeReceipt(); }}
+        size="sm"
+        title={editingPayment ? "Edit payment" : "Record payment"}
+        description={editingPayment ? `Update payment ${editingPayment.paymentNumber}.` : "Enter the amount received, payment type, and date."}
+      >
+        <form onSubmit={receiptForm.handleSubmit(submitReceipt)} className="space-y-4">
+          {receiptError && (
+            <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              {receiptError}
+            </p>
+          )}
+          <Field label="Amount" required error={receiptForm.formState.errors.amount?.message}>
+            <Input
+              aria-label="Amount"
+              aria-describedby={amountLocked ? "allocated-payment-amount-help" : undefined}
+              inputMode="decimal"
+              placeholder="Enter payment amount"
+              readOnly={amountLocked}
+              autoFocus={!amountLocked}
+              {...receiptForm.register("amount")}
+            />
+            {amountLocked && (
+              <p id="allocated-payment-amount-help" className="text-xs text-muted-foreground">
+                This payment has allocations, so its amount is locked. You can update the payment type and date.
+              </p>
+            )}
+          </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Payment type" required error={receiptForm.formState.errors.paymentType?.message}>
+              <Select
+                value={selectedPaymentType}
+                onValueChange={(v) => receiptForm.setValue("paymentType", v as ReceiptValues["paymentType"], { shouldDirty: true })}
+              >
+                <SelectTrigger aria-label="Payment type" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {receiptSchema.shape.paymentType.options.map((v) => (
+                    <SelectItem key={v} value={v}>
+                      {v[0] + v.slice(1).toLowerCase()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Payment type" required error={receiptForm.formState.errors.paymentType?.message}>
-                <Select
-                  value={selectedPaymentType}
-                  onValueChange={(v) => receiptForm.setValue("paymentType", v as ReceiptValues["paymentType"])}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {["ADVANCE", "PARTIAL", "MILESTONE", "FINAL", "OTHER"].map((v) => (
-                      <SelectItem key={v} value={v}>
-                        {v[0] + v.slice(1).toLowerCase()}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Received date" required error={receiptForm.formState.errors.paymentDate?.message}>
-                <Controller
-                  name="paymentDate"
-                  control={receiptForm.control}
-                  render={({ field }) => <DateInput {...field} aria-label="Received date" required />}
-                />
-              </Field>
-            </div>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => onRecordPaymentOpenChange?.(false)}>
-                <X className="w-4 h-4" />
-                Cancel
-              </Button>
-              <Button type="submit" disabled={createPayment.isPending}>
-                {createPayment.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                {createPayment.isPending ? "Saving…" : "Record payment"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+            <Field label="Received date" required error={receiptForm.formState.errors.paymentDate?.message}>
+              <Controller
+                name="paymentDate"
+                control={receiptForm.control}
+                render={({ field }) => <DateInput {...field} aria-label="Received date" required />}
+              />
+            </Field>
+          </div>
+          <DialogFooter className="pt-2">
+            <Button type="button" variant="outline" disabled={isSavingReceipt} onClick={closeReceipt}>
+              <X className="w-4 h-4" />
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSavingReceipt || (Boolean(editingPayment) && !receiptForm.formState.isDirty)}>
+              {isSavingReceipt ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+              {isSavingReceipt ? "Saving…" : editingPayment ? "Save changes" : "Record payment"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </FormModal>
 
       <Dialog open={Boolean(reversalPayment)} onOpenChange={(open) => { if (!open) setReversalPayment(""); }}>
         <DialogContent className="sm:max-w-md">
@@ -308,6 +467,18 @@ export function ProjectPaymentsTab({
           </form>
         </DialogContent>
       </Dialog>
+
+      {previewInvoiceId && (
+        <InvoiceDetailModal
+          invoiceId={previewInvoiceId}
+          isOpen={Boolean(previewInvoiceId)}
+          onClose={() => {
+            setPreviewInvoiceId(null);
+            queryClient.invalidateQueries({ queryKey: ["crm-invoices"] });
+            queryClient.invalidateQueries({ queryKey: ["projects"] });
+          }}
+        />
+      )}
     </div>
   );
 }

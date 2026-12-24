@@ -96,7 +96,6 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
         data: payload
       }, {
         onSuccess: () => {
-          toast.success("Deal updated successfully");
           onStageChange(item, currentData.stage as string);
         }
       });
@@ -108,7 +107,6 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
       data: payload
     }, {
       onSuccess: () => {
-        toast.success("Deal updated successfully");
         onClose();
       }
     });

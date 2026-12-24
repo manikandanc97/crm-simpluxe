@@ -124,7 +124,7 @@ export function InvoiceTemplateSection({
 
         {/* Content Visibility Toggles */}
         <div className="space-y-1 pt-2">
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-muted-foreground tracking-wide mb-2">
             Content Elements Visibility
           </p>
           <div className="divide-y divide-border/40">

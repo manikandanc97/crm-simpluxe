@@ -78,7 +78,7 @@ export function CalendarHeader({
   })();
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
       {/* Left: icon + title + nav */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="crm-icon-box text-primary shrink-0">

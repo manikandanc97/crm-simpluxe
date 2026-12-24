@@ -312,6 +312,15 @@ model Quotation {
   notes        String?
   tax          Decimal?        @default(0) @db.Decimal(12, 2)
   brandingSnapshot Json?
+  // Document authenticity, integrity, and revision tracking
+  revisionNumber        Int       @default(1)
+  parentQuotationId     String?
+  supersededAt          DateTime?
+  issuedAt              DateTime?
+  verificationToken     String?   // AES-256-GCM encrypted opaque token for internal QR rendering
+  verificationTokenHash String?   @unique // SHA-256 hash for public verification lookup
+  issuedSnapshot        Json?     // Canonical immutable snapshot captured at issuance
+  integrityHash         String?   // SHA-256 hex of canonical issuedSnapshot
   meetings     Meeting[]
   assignedTo   User?           @relation("QuotationAssignedTo", fields: [assignedToId], references: [id])
   customer     Customer?       @relation(fields: [customerId], references: [id])
@@ -405,10 +414,16 @@ model Invoice {
 
   // Audit and lifecycle timestamps
   createdById String?
+  issuedAt    DateTime?
   sentAt      DateTime?
   viewedAt    DateTime?
   paidAt      DateTime?
   cancelledAt DateTime?
+  // Document authenticity and integrity tracking
+  verificationToken     String?   // AES-256-GCM encrypted opaque token for internal QR rendering
+  verificationTokenHash String?   @unique // SHA-256 hash for public verification lookup
+  issuedSnapshot        Json?     // Canonical immutable snapshot captured at issuance
+  integrityHash         String?   // SHA-256 hex of canonical issuedSnapshot
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 

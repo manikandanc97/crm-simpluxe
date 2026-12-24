@@ -1,24 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
-import {
-  FileText,
-  Activity,
-  Printer,
-  Mail,
-  Clock,
-  CreditCard,
-  CheckCircle2,
-  AlertCircle,
-  Send,
-  Receipt,
-  X,
-} from "lucide-react";
-import { AppIcon } from "@/shared/components/icons/icon-registry";
+import { Loader2, Pencil, Printer, Trash2, X, Ban } from "lucide-react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Button } from "@/shared/ui/button";
-import { Badge } from "@/shared/ui/badge";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import {
   Dialog,
   DialogContent,
@@ -28,121 +16,79 @@ import {
   DialogFooter,
 } from "@/shared/ui/dialog";
 import { CRMDeleteDialog } from "@/shared/components/crm/CRMDeleteDialog";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import {
   useInvoiceDetails,
   useDeleteInvoice,
-  useDeletePayment,
-  useSendInvoiceEmail,
+  useUpdateInvoice,
 } from "@/shared/hooks/use-invoices";
-import { InvoiceType } from "@/shared/types/invoice";
-import { InvoiceDocumentTab } from "./invoice-detail/InvoiceDocumentTab";
-import { InvoicePaymentsTab } from "./invoice-detail/InvoicePaymentsTab";
-import { InvoiceTimelineTab } from "./invoice-detail/InvoiceTimelineTab";
-import { toast } from "sonner";
-
-const RecordPaymentModal = dynamic(
-  () => import("./RecordPaymentModal").then((m) => ({ default: m.RecordPaymentModal })),
-  { ssr: false }
-);
+import type { InvoiceType } from "@/shared/types/invoice";
+import { InvoiceDocument } from "./InvoiceDocument";
+import { InvoiceDocumentSkeleton } from "./InvoiceDocumentSkeleton";
+import { getInvoiceStatusVariant } from "./InvoicesDataTable";
 
 interface InvoiceDetailModalProps {
   invoiceId: string | null;
   isOpen: boolean;
   onClose: () => void;
+  onEdit?: (invoice: InvoiceType) => void;
 }
 
 export function InvoiceDetailModal({
   invoiceId,
   isOpen,
   onClose,
+  onEdit,
 }: InvoiceDetailModalProps) {
-  const { data: invoiceData, isLoading, refetch } = useInvoiceDetails(invoiceId);
+  const { hasPermission } = useAuth();
+  const { data: invoiceData, isPending, isFetching, refetch } = useInvoiceDetails(invoiceId);
   const invoice: InvoiceType | undefined = invoiceData?.data;
 
   const { mutateAsync: deleteInvoiceMutate, isPending: isDeletingInvoice } = useDeleteInvoice();
-  const { mutateAsync: deletePaymentMutate, isPending: isDeletingPayment } = useDeletePayment();
-  const { mutateAsync: sendEmailMutate, isPending: isSendingEmail } = useSendInvoiceEmail();
+  const { mutateAsync: updateInvoiceMutate, isPending: isUpdatingInvoice } = useUpdateInvoice();
 
-  const [activeTab, setActiveTab] = useState<"document" | "payments" | "timeline">("document");
-  const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
-  const [hasOpenedRecordPayment, setHasOpenedRecordPayment] = useState(false);
-  const [isDeleteInvoiceOpen, setIsDeleteInvoiceOpen] = useState(false);
-  const [paymentToDelete, setPaymentToDelete] = useState<{ id: string; paymentNumber?: string } | null>(null);
-
-  if (isRecordPaymentOpen && !hasOpenedRecordPayment) {
-    setHasOpenedRecordPayment(true);
-  }
+  const [isDeleteDraftOpen, setIsDeleteDraftOpen] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
 
   if (!isOpen || !invoiceId) return null;
 
-  const curr = invoice?.currency || "INR";
-  const status = invoice?.status || "DRAFT";
+  const lifecycleStatus = (invoice?.lifecycleStatus || invoice?.status || "DRAFT").toUpperCase();
+  const displayStatus = (invoice?.status || "DRAFT").toUpperCase();
+  const isDraft = lifecycleStatus === "DRAFT";
+  const isCancelledOrVoid = lifecycleStatus === "CANCELLED" || lifecycleStatus === "VOID" || lifecycleStatus === "REFUNDED";
+  const isPaid = lifecycleStatus === "PAID" || invoice?.paymentStatus === "PAID";
+  const hasPaymentsOrAllocations =
+    Number(invoice?.paidAmount ?? 0) > 0 ||
+    Number(invoice?.paymentsCount ?? 0) > 0 ||
+    Number(invoice?.allocationsCount ?? 0) > 0 ||
+    (invoice?.payments?.length ?? 0) > 0;
 
-  const getStatusBadge = (st: string) => {
-    switch (st?.toUpperCase()) {
-      case "PAID":
-        return <Badge variant="success" className="gap-1 font-bold"><CheckCircle2 className="size-3" /> PAID</Badge>;
-      case "PARTIALLY_PAID":
-        return <Badge variant="warning" className="gap-1 font-bold"><Clock className="size-3" /> PARTIALLY PAID</Badge>;
-      case "OVERDUE":
-        return <Badge variant="destructive" className="gap-1 font-bold"><AlertCircle className="size-3" /> OVERDUE</Badge>;
-      case "SENT":
-        return <Badge variant="info" className="gap-1 font-bold"><Send className="size-3" /> SENT</Badge>;
-      case "CANCELLED":
-      case "VOID":
-        return <Badge variant="neutral" className="gap-1 font-bold">VOID / CANCELLED</Badge>;
-      default:
-        return <Badge variant="neutral" className="gap-1 font-bold">DRAFT</Badge>;
-    }
-  };
+  const canUpdate = hasPermission(PERMISSIONS.INVOICES_UPDATE);
+  const canDelete = hasPermission(PERMISSIONS.INVOICES_DELETE);
+  const canDeleteDraft = Boolean(invoice && canDelete && isDraft && !hasPaymentsOrAllocations);
+  const canCancelInvoice = Boolean(invoice && canUpdate && !isDraft && !isCancelledOrVoid && !isPaid);
+  const canEdit = Boolean(invoice && onEdit && canUpdate && !isCancelledOrVoid && !isPaid);
 
   const handlePrint = () => {
     if (!invoice?.id) return;
-    window.open(`/api/crm/invoices/${invoice.id}/pdf`, "_blank");
+    window.open(`/invoices/${invoice.id}/pdf`, "_blank");
   };
 
-  const handleSendEmail = async () => {
-    if (!invoice?.id) return;
-    if (!invoice.customer?.email) {
-      toast.error("Customer has no email address configured.");
-      return;
-    }
-    try {
-      await sendEmailMutate({ id: invoice.id });
-    } catch {
-      // Error handled by hook toast
-    }
-  };
-
-  const onRequestDeleteInvoice = () => {
-    if (invoice?.payments && invoice.payments.length > 0) {
-      toast.error("Cannot delete an invoice with recorded payments. Please void or cancel the invoice instead.");
-      return;
-    }
-    setIsDeleteInvoiceOpen(true);
-  };
-
-  const handleConfirmDeleteInvoice = async () => {
+  const handleConfirmDeleteDraft = async () => {
     if (!invoice?.id) return;
     try {
       await deleteInvoiceMutate(invoice.id);
-      setIsDeleteInvoiceOpen(false);
+      setIsDeleteDraftOpen(false);
       onClose();
     } catch {
       // Error handled by hook toast
     }
   };
 
-  const onRequestDeletePayment = (payment: { id: string; paymentNumber?: string }) => {
-    setPaymentToDelete(payment);
-  };
-
-  const handleConfirmDeletePayment = async () => {
-    if (!paymentToDelete?.id) return;
+  const handleConfirmCancel = async () => {
+    if (!invoice?.id) return;
     try {
-      await deletePaymentMutate(paymentToDelete.id);
-      setPaymentToDelete(null);
+      await updateInvoiceMutate({ id: invoice.id, payload: { status: "CANCELLED" } });
+      setIsCancelOpen(false);
       refetch();
     } catch {
       // Error handled by hook toast
@@ -154,199 +100,151 @@ export function InvoiceDetailModal({
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
         <DialogContent
           showCloseButton={true}
-          className="flex flex-col gap-0 overflow-hidden bg-card p-0 sm:max-w-4xl max-h-[92vh] border-border/80 shadow-2xl rounded-2xl"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-2xl bg-card p-0 sm:max-w-3xl"
         >
-          {/* Header */}
-          <DialogHeader className="shrink-0 px-6 py-4 border-b border-border/80 bg-muted/30">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <Receipt className="size-5" />
+          {/* Minimal header without decorative icon */}
+          <DialogHeader className="shrink-0 border-b border-border bg-muted/20 px-6 py-4">
+            <div className="flex flex-col gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <DialogTitle className="font-mono text-base font-bold text-foreground">
+                    {invoice?.invoiceNumber || "Invoice"}
+                  </DialogTitle>
+                  {invoice && (
+                    <StatusBadge
+                      status={displayStatus}
+                      variant={getInvoiceStatusVariant(
+                        invoice.status,
+                        invoice.paymentStatus ?? undefined
+                      )}
+                    />
+                  )}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <DialogTitle className="text-lg font-bold text-foreground font-mono">
-                      {invoice?.invoiceNumber || "Invoice"}
-                    </DialogTitle>
-                    {invoice && getStatusBadge(status)}
-                  </div>
-                  <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                    {invoice?.customer?.name || invoice?.company?.name || "Customer Invoice"}
-                  </DialogDescription>
-                </div>
+                <DialogDescription className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {invoice?.project?.name ||
+                    invoice?.company?.name ||
+                    invoice?.customer?.company ||
+                    invoice?.customer?.name ||
+                    "Invoice document"}
+                </DialogDescription>
               </div>
 
-              {/* Header Action Buttons */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handlePrint}
-                  className="gap-1.5 text-xs font-semibold h-8 border-border hover:bg-muted"
-                >
-                  <Printer className="size-3.5" /> Print / PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSendEmail}
-                  disabled={isSendingEmail}
-                  className="gap-1.5 text-xs font-semibold h-8 border-border hover:bg-muted"
-                >
-                  <Mail className="size-3.5 text-primary" /> Send Email
-                </Button>
-                {invoice && invoice.balanceAmount > 0 && status !== "CANCELLED" && status !== "VOID" && (
+              <div className="flex flex-wrap items-center gap-2">
+                {canEdit && (
                   <Button
+                    variant="outline"
                     size="sm"
-                    onClick={() => setIsRecordPaymentOpen(true)}
-                    className="gap-1.5 text-xs font-semibold h-8 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                    onClick={() => invoice && onEdit?.(invoice)}
+                    className="h-8 gap-1.5 text-xs font-semibold"
                   >
-                    <CreditCard className="size-3.5" /> Record Payment
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Edit
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  onClick={handlePrint}
+                  disabled={!invoice}
+                  className="h-8 gap-1.5 text-xs font-semibold"
+                >
+                  <Printer className="size-3.5" aria-hidden="true" />
+                  Print / PDF
+                </Button>
               </div>
             </div>
           </DialogHeader>
 
-          {/* Tab Navigation & Body */}
-          <Tabs
-            value={activeTab}
-            onValueChange={(v) => setActiveTab(v as "document" | "payments" | "timeline")}
-            className="flex flex-col flex-1 min-h-0"
-          >
-            <div className="px-6 border-b border-border/80 bg-background/50">
-              <TabsList className="w-full overflow-x-auto bg-transparent border-0 p-0 h-auto gap-3 sm:gap-6 justify-start">
-                <TabsTrigger
-                  value="document"
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
-                >
-                  <FileText className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
-                  Invoice Document
-                </TabsTrigger>
-                <TabsTrigger
-                  value="payments"
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
-                >
-                  <CreditCard className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
-                  Payments & History {invoice?.payments?.length ? `(${invoice.payments.length})` : ""}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="timeline"
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
-                >
-                  <Activity className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
-                  Activity Timeline {invoice?.timelineEvents?.length ? `(${invoice.timelineEvents.length})` : ""}
-                </TabsTrigger>
-              </TabsList>
-            </div>
+          {/* Invoice document rendered directly without tabs */}
+          <div className="flex-1 overflow-y-auto px-6 py-6">
+            {isPending ? (
+              <InvoiceDocumentSkeleton embedded />
+            ) : !invoice ? (
+              <PageErrorState
+                title="Unable to load invoice details"
+                onRetry={() => void refetch()}
+                isRetrying={isFetching}
+                className="min-h-0"
+              />
+            ) : (
+              <InvoiceDocument invoice={invoice} embedded />
+            )}
+          </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-6">
-              {isLoading || !invoice ? (
-                <div className="space-y-6">
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-2">
-                      <Skeleton className="h-4 w-20" />
-                      <Skeleton className="h-5 w-48" />
-                      <Skeleton className="h-3 w-32" />
-                    </div>
-                    <div className="space-y-2 text-right">
-                      <Skeleton className="h-4 w-32 ml-auto" />
-                      <Skeleton className="h-4 w-28 ml-auto" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-40 w-full rounded-xl" />
-                  <div className="flex justify-end">
-                    <Skeleton className="h-32 w-64 rounded-xl" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <TabsContent value="document" className="mt-0 space-y-6">
-                    <InvoiceDocumentTab invoice={invoice} curr={curr} />
-                  </TabsContent>
-
-                  <TabsContent value="payments" className="mt-0 space-y-4">
-                    <InvoicePaymentsTab
-                      invoice={invoice}
-                      curr={curr}
-                      onRecordPayment={() => setIsRecordPaymentOpen(true)}
-                      onDeletePayment={onRequestDeletePayment}
-                    />
-                  </TabsContent>
-
-                  <TabsContent value="timeline" className="mt-0 space-y-4">
-                    <InvoiceTimelineTab invoice={invoice} />
-                  </TabsContent>
-                </>
+          {/* Minimal footer — override DialogFooter negative margins so buttons are never clipped */}
+          <DialogFooter className="mx-0 mb-0 shrink-0 flex-row items-center justify-between rounded-b-2xl border-t border-border bg-muted/20 px-6 py-3.5 sm:justify-between">
+            <div className="flex items-center gap-2">
+              {canDeleteDraft && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsDeleteDraftOpen(true)}
+                  disabled={isDeletingInvoice}
+                  className="h-8 gap-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  {isDeletingInvoice ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  )}
+                  Delete Draft
+                </Button>
+              )}
+              {canCancelInvoice && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsCancelOpen(true)}
+                  disabled={isUpdatingInvoice}
+                  className="h-8 gap-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  {isUpdatingInvoice ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Ban className="size-3.5" aria-hidden="true" />
+                  )}
+                  Cancel Invoice
+                </Button>
               )}
             </div>
-          </Tabs>
-
-          {/* Footer */}
-          <DialogFooter className="shrink-0 -mx-0 -mb-0 px-6 py-3.5 border-t border-border/80 bg-muted/30 flex items-center justify-between sm:justify-between flex-row">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={onRequestDeleteInvoice}
-              disabled={isDeletingInvoice || (invoice?.payments && invoice.payments.length > 0)}
-              className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold h-8"
+              onClick={onClose}
+              className="h-8 gap-1.5 text-xs font-semibold"
             >
-              <AppIcon name="trash" size={14} className="text-destructive" /> Delete Invoice
-            </Button>
-            <Button variant="outline" size="sm" onClick={onClose} className="text-xs font-semibold h-8">
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" aria-hidden="true" />
               Close
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Invoice Dialog */}
+      {/* Delete Draft Dialog */}
       <CRMDeleteDialog
         mode="single"
-        isOpen={isDeleteInvoiceOpen}
-        onOpenChange={setIsDeleteInvoiceOpen}
-        title="Delete Invoice"
-        itemName="Invoice"
-        description={`Are you sure you want to delete invoice ${invoice?.invoiceNumber}? This action cannot be undone.`}
-        confirmLabel="Delete Invoice"
-        onConfirm={handleConfirmDeleteInvoice}
+        isOpen={isDeleteDraftOpen}
+        onOpenChange={setIsDeleteDraftOpen}
+        title="Delete Draft Invoice"
+        itemName="Draft Invoice"
+        description={`Are you sure you want to delete draft invoice ${invoice?.invoiceNumber}? This action cannot be undone.`}
+        confirmLabel="Delete Draft"
+        onConfirm={handleConfirmDeleteDraft}
         isDeleting={isDeletingInvoice}
       />
 
-      {/* Delete Payment Dialog */}
+      {/* Cancel Issued Invoice Dialog */}
       <CRMDeleteDialog
         mode="single"
-        isOpen={Boolean(paymentToDelete)}
-        onOpenChange={(open) => { if (!open) setPaymentToDelete(null); }}
-        title="Delete Payment"
-        itemName="Payment"
-        description={`Are you sure you want to delete this payment record${paymentToDelete?.paymentNumber ? ` (${paymentToDelete.paymentNumber})` : ""}? Outstanding balance will be restored.`}
-        confirmLabel="Delete Payment"
-        onConfirm={handleConfirmDeletePayment}
-        isDeleting={isDeletingPayment}
+        isOpen={isCancelOpen}
+        onOpenChange={setIsCancelOpen}
+        title="Cancel Invoice"
+        itemName="Invoice"
+        description={`Cancel issued invoice ${invoice?.invoiceNumber}? The record will be preserved for audit history and removed from collectible balances.`}
+        confirmLabel="Cancel Invoice"
+        onConfirm={handleConfirmCancel}
+        isDeleting={isUpdatingInvoice}
       />
-
-      {/* Record Payment Sub-Modal */}
-      {invoice && hasOpenedRecordPayment && (
-        <RecordPaymentModal
-          isOpen={isRecordPaymentOpen}
-          onClose={() => {
-            setIsRecordPaymentOpen(false);
-            refetch();
-          }}
-          invoice={{
-            id: invoice.id,
-            invoiceNumber: invoice.invoiceNumber,
-            totalAmount: invoice.totalAmount,
-            paidAmount: invoice.paidAmount,
-            balanceAmount: invoice.balanceAmount,
-            currency: curr,
-            customer: invoice.customer,
-          }}
-        />
-      )}
     </>
   );
 }

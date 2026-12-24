@@ -273,7 +273,6 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
       },
       onError: () => {
         setPipelineItems(previousItems);
-        toast.error("Unable to update deal. No changes were saved.");
         setConfirmMoveModal(prev => ({ ...prev, isOpen: false }));
       }
     });
@@ -323,7 +322,6 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
         if (wonLostModal.originalStage && wonLostModal.deal) {
           movePipelineItem(wonLostModal.deal.id as string, wonLostModal.originalStage);
         }
-        toast.error("Unable to update deal. No changes were saved.");
         setWonLostModal(prev => ({ ...prev, isOpen: false }));
       }
     });

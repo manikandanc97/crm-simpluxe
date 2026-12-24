@@ -340,66 +340,64 @@ export function FormSkeleton() {
   );
 }
 
-export function QuoteFormSkeleton() {
+export function QuoteFormSkeleton({ editing = false }: { editing?: boolean } = {}) {
   return (
-    <div className="space-y-6">
-      {/* Steps pill indicator */}
-      <div className="flex items-center justify-center gap-6 pb-4 border-b border-border/50">
-        <Skeleton className="h-8 w-32 rounded-full" />
-        <Skeleton className="h-8 w-32 rounded-full" />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-10 w-full rounded-xl" />
+    <div className="flex flex-1 flex-col" aria-busy="true">
+      <span role="status" className="sr-only">Loading quotation editor</span>
+      <div className="grid flex-1 min-w-0 items-start gap-5 pb-5 xl:grid-cols-12">
+        <div className="min-w-0 space-y-5 xl:col-span-8">
+          <QuotationFormSectionSkeleton>
+            <div className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-7 w-52 max-w-full" />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[0, 1].map((index) => (
+                <div key={index} className="space-y-2">
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
+              ))}
+            </div>
+          </QuotationFormSectionSkeleton>
+          {editing && <QuotationFormSectionSkeleton><Skeleton className="h-32 w-full" /></QuotationFormSectionSkeleton>}
         </div>
-        <div className="space-y-2">
-          <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-        </div>
+        <aside className="xl:col-span-4">
+          <QuotationFormSectionSkeleton>
+            <Skeleton className="h-7 w-36" />
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </QuotationFormSectionSkeleton>
+        </aside>
       </div>
-
-      {/* Items Repeater Box */}
-      <div className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-4">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-8 w-24 rounded-lg" />
-        </div>
-        {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="grid grid-cols-12 gap-3 items-center">
-            <Skeleton className="col-span-5 h-10 rounded-xl" />
-            <Skeleton className="col-span-2 h-10 rounded-xl" />
-            <Skeleton className="col-span-2 h-10 rounded-xl" />
-            <Skeleton className="col-span-2 h-10 rounded-xl" />
-            <Skeleton className="col-span-1 h-10 rounded-xl" />
-          </div>
-        ))}
-      </div>
-
-      {/* Totals Summary */}
-      <div className="flex justify-end pt-2">
-        <div className="w-64 space-y-2.5">
-          <div className="flex justify-between">
-            <Skeleton className="h-3.5 w-16" />
-            <Skeleton className="h-3.5 w-20" />
-          </div>
-          <div className="flex justify-between">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-5 w-24" />
-          </div>
-        </div>
-      </div>
-
-      <div className="pt-4 flex justify-between">
-        <Skeleton className="h-10 w-24 rounded-xl" />
-        <Skeleton className="h-10 w-32 rounded-xl" />
+      <div className="mt-auto flex justify-end gap-2 rounded-xl border border-border bg-card px-4 py-3 sm:px-5">
+        {editing && <Skeleton className="h-9 w-28" />}
+        <Skeleton className="h-9 w-24" />
       </div>
     </div>
   );
 }
 
-
+function QuotationFormSectionSkeleton({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
+        <Skeleton className="size-8 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Skeleton className="h-4 w-40 max-w-full" />
+          <Skeleton className="h-3 w-56 max-w-full" />
+        </div>
+      </div>
+      <div className="space-y-4 p-4 sm:p-6">{children}</div>
+    </div>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                KANBAN BOARD                                */
@@ -407,11 +405,12 @@ export function QuoteFormSkeleton() {
 
 export function KanbanSkeleton() {
   return (
-    <div className="flex-1 min-h-0 flex gap-5 h-full overflow-hidden pb-2">
+    <div className="flex flex-1 min-h-0 gap-3.5 overflow-hidden pb-2 lg:grid lg:grid-cols-4" aria-busy="true">
+      <span role="status" className="sr-only">Loading deals</span>
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="w-80 flex-shrink-0 flex flex-col gap-4 bg-muted/20 p-4 rounded-2xl border border-border/60 h-full"
+          className="min-w-[260px] shrink-0 flex flex-col gap-3 bg-muted/40 p-3 rounded-xl border border-border h-full lg:min-w-0"
         >
           <div className="flex justify-between items-center pb-2 border-b border-border/40 shrink-0">
             <div className="flex items-center gap-2">
@@ -423,7 +422,7 @@ export function KanbanSkeleton() {
 
           <div className="flex-1 min-h-0 space-y-3 overflow-hidden">
             {Array.from({ length: 3 }).map((_, j) => (
-              <CRMCard key={j} className="p-4 space-y-3 shadow-sm border-border/60">
+              <CRMCard key={j} className="p-3 space-y-3 border-border/60">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
                 <div className="flex justify-between items-center pt-2 border-t border-border/40">

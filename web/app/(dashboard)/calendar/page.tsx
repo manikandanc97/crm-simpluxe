@@ -3,11 +3,10 @@
 import { PageEmptyState } from "@/shared/components/EmptyState";
 import { CalendarDays } from "lucide-react";
 import { CRMPageHeader } from "@/shared/components/crm/CRMPageHeader";
-import { Skeleton } from "@/shared/ui/skeleton";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, addDays, subDays } from "date-fns";
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, differenceInCalendarWeeks, addMonths, addDays, subDays } from "date-fns";
 import { CalendarHeader } from "@/features/calendar/components/CalendarHeader";
 import { CalendarSidebar } from "@/features/calendar/components/CalendarSidebar";
 import { CalendarGrid } from "@/features/calendar/components/CalendarGrid";
@@ -19,7 +18,7 @@ const EventModal = dynamic(
   { ssr: false }
 );
 import { toast } from "sonner";
-import { CalendarSkeleton } from "@/features/calendar/components/CalendarSkeleton";
+import { CalendarGridSkeleton } from "@/features/calendar/components/CalendarSkeleton";
 import {
   useCalendarEvents,
   useDeleteCalendarEvent,
@@ -122,9 +121,8 @@ export default function CalendarPage() {
     }
   };
 
-  if (isPending || (needsAvailability && availability.isPending)) {
-    return <CalendarSkeleton />;
-  }
+  const isLoadingEvents = isPending || (needsAvailability && availability.isPending);
+  const isLoadingView = isLoadingEvents || (isPlaceholderData && filteredEvents.length === 0);
 
   if (isEmpty) {
     return (
@@ -158,6 +156,8 @@ export default function CalendarPage() {
           currentDate={currentDate}
           onDateSelect={setCurrentDate}
           summary={summary}
+          isLoading={isLoadingEvents || isPlaceholderData}
+          hasError={isError && !events.length}
           selectedDayEvents={selectedDayEvents}
           onEventClick={setSelectedEvent}
         />
@@ -166,15 +166,15 @@ export default function CalendarPage() {
           <CalendarFilterBar
             filters={filters}
             onFilterChange={(key, val) => setFilters(prev => ({ ...prev, [key]: val }))}
-            counts={filterCounts}
+            counts={isLoadingEvents || isPlaceholderData ? undefined : filterCounts}
           />
 
           {isError && !events.length ? (
             <PageErrorState title="Could not load calendar events" onRetry={() => void refetch()} />
           ) : needsAvailability && availability.isLoadingError ? (
             <PageErrorState title="Could not check calendar history" onRetry={() => void availability.refetch()} />
-          ) : isPlaceholderData && filteredEvents.length === 0 ? (
-            <Skeleton className="h-64 w-full" role="status" aria-label="Loading calendar events" />
+          ) : isLoadingView ? (
+            <CalendarGridSkeleton view={view} weeks={differenceInCalendarWeeks(endOfMonth(currentDate), startOfMonth(currentDate)) + 1} />
           ) : (
             <CalendarGrid
               events={filteredEvents}

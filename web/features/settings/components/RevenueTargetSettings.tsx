@@ -7,7 +7,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchRevenueTargets } from "@/shared/lib/api/crm";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { DateInput } from "@/shared/ui/date-picker";
@@ -28,7 +28,11 @@ import { ScrollArea } from "@/shared/ui/scroll-area";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-export default function RevenueTargetSettings() {
+interface RevenueTargetSettingsProps {
+  embedded?: boolean;
+}
+
+export default function RevenueTargetSettings({ embedded = false }: RevenueTargetSettingsProps) {
   const { user } = useAuth();
   const canCreateTarget = user?.role === CRM_ROLES.ADMIN || user?.isOrgOwner || user?.isSuperAdmin;
   const queryClient = useQueryClient();
@@ -70,9 +74,11 @@ export default function RevenueTargetSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["revenue-targets"] });
+      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       toast.success("Revenue target created successfully");
       closeForm();
-      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
     },
     onError: () => toast.error("Failed to create revenue target"),
   });
@@ -85,9 +91,11 @@ export default function RevenueTargetSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["revenue-targets"] });
+      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       toast.success("Revenue target updated successfully");
       closeForm();
-      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
     },
     onError: () => toast.error("Failed to update revenue target"),
   });
@@ -99,9 +107,11 @@ export default function RevenueTargetSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["revenue-targets"] });
+      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
       toast.success("Revenue target deleted successfully");
       setDeleteId(null);
-      queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
     },
     onError: () => toast.error("Failed to delete revenue target"),
   });
@@ -172,23 +182,48 @@ export default function RevenueTargetSettings() {
     setIsFormOpen(true);
   };
 
+  const Container = embedded ? "div" : Card;
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-2xl">Revenue Targets</CardTitle>
-            <CardDescription className="text-sm mt-1">Configure organizational and team revenue goals.</CardDescription>
+    <Container className={embedded ? "flex flex-col" : undefined}>
+      {embedded ? (
+        <div className="flex items-start sm:items-center justify-between gap-4 px-6 py-5 pr-12 border-b border-border bg-card/50">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-foreground tracking-tight">
+              Revenue Target Settings
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Configure organizational and team revenue goals.
+            </p>
           </div>
           {canCreateTarget && Boolean(targets?.length) && (
-            <Button className="rounded-full px-6" onClick={openCreate}>
-              <Plus className="w-4 h-4 mr-2" />
-              New Target
+            <Button
+              size="sm"
+              className="rounded-lg h-9 px-3.5 text-xs font-semibold gap-1.5 shadow-xs shrink-0 cursor-pointer"
+              onClick={openCreate}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Target</span>
             </Button>
           )}
         </div>
-      </CardHeader>
-      <CardContent>
+      ) : (
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl">Revenue Targets</CardTitle>
+              <CardDescription className="text-sm mt-1">Configure organizational and team revenue goals.</CardDescription>
+            </div>
+            {canCreateTarget && Boolean(targets?.length) && (
+              <Button className="rounded-lg h-9 px-4 text-xs font-semibold gap-1.5 shadow-xs cursor-pointer" onClick={openCreate}>
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Target</span>
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+      )}
+      <div className={embedded ? "p-6" : "p-6 pt-0"}>
         {isLoading ? (
           <div className="space-y-6">
             <div className="p-6 border shadow-sm rounded-2xl bg-card space-y-5">
@@ -253,7 +288,7 @@ export default function RevenueTargetSettings() {
             primaryAction={canCreateTarget ? { label: "Create target", onClick: openCreate, icon: Plus } : undefined}
           />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* Active Target */}
             {(() => {
               const activeTarget = targets?.find((t: ReturnType<typeof JSON.parse>) => t.isActive);
@@ -262,82 +297,99 @@ export default function RevenueTargetSettings() {
               const currentRev = activeTarget.currentRevenue || 0;
               const targetVal = activeTarget.value || 0;
               const progress = targetVal > 0 ? Math.min(100, Math.round((currentRev / targetVal) * 100)) : 0;
+              const remainingVal = Math.max(0, targetVal - currentRev);
               
               return (
-                <div key={activeTarget.id} className="group flex flex-col p-6 border shadow-sm rounded-2xl transition-all duration-300 bg-gradient-to-b from-card to-emerald-500/5 hover:border-emerald-500/40 hover:shadow-lg">
-                  <div className="flex items-center justify-between w-full mb-5">
-                    <div className="flex items-center gap-5">
-                      <div className="p-3.5 rounded-2xl ring-1 bg-emerald-500/10 text-emerald-600 ring-emerald-500/20">
-                        <Target className="w-6 h-6" />
+                <div
+                  key={activeTarget.id}
+                  className="group flex flex-col gap-5 p-5 border border-border rounded-xl bg-card transition-colors hover:border-primary/30 shadow-xs"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                        <Target className="w-5 h-5" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-lg text-foreground tracking-tight">
-                            {activeTarget.name || `${activeTarget.periodType} TARGET`}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-semibold text-sm sm:text-base text-foreground tracking-tight truncate">
+                            {activeTarget.name || `${activeTarget.periodType} Target`}
                           </h4>
                           {getStatusBadge(activeTarget)}
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1.5 font-medium">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5"/> 
-                            {activeTarget.periodType === "MONTHLY" 
-                              ? "Auto-renews every month" 
+                        <div className="flex items-center gap-2.5 text-xs text-muted-foreground mt-1 flex-wrap">
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 shrink-0" />
+                            {activeTarget.periodType === "MONTHLY"
+                              ? "Auto-renews every month"
                               : `${new Date(activeTarget.startDate).toLocaleDateString()} - ${new Date(activeTarget.endDate).toLocaleDateString()}`}
                           </span>
-                          <span className="text-muted-foreground/30">•</span>
-                          <span className="flex items-center gap-1 text-emerald-600">
-                            <Target className="w-3.5 h-3.5"/> {activeTarget.goalType || "Revenue"}
+                          <span className="text-border">•</span>
+                          <span className="inline-flex items-center gap-1 text-primary font-medium">
+                            {activeTarget.goalType || "Revenue"}
                           </span>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center gap-8 ml-auto mr-8">
-                      <div className="space-y-1 text-right">
-                        <p className="crm-type-overline text-muted-foreground">Current Revenue</p>
-                        <p className="text-xl font-black tracking-tight">{formatCurrency(currentRev)}</p>
-                      </div>
-                      <div className="h-10 w-px bg-border/60" />
-                      <div className="space-y-1 text-left">
-                        <p className="crm-type-overline text-muted-foreground">Target</p>
-                        <p className="text-xl font-black tracking-tight text-muted-foreground/60">{formatCurrency(targetVal)}</p>
-                      </div>
-                    </div>
 
-                    <CRMActionMenu
-                      items={[
-                        {
-                          label: "Set as Inactive",
-                          icon: Check,
-                          onClick: () => updateTarget.mutate({ id: activeTarget.id, isActive: false }),
-                        },
-                        {
-                          label: "Edit Target",
-                          icon: Pencil,
-                          onClick: () => handleEdit(activeTarget),
-                        },
-                        {
-                          label: "Duplicate Target",
-                          icon: Copy,
-                          onClick: () => {
-                            handleEdit(activeTarget);
-                            setEditingId(null);
+                    <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0">
+                      <div className="flex items-center gap-5">
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] font-medium text-muted-foreground">Current</p>
+                          <p className="text-base sm:text-lg font-bold tracking-tight text-foreground tabular-nums">
+                            {formatCurrency(currentRev)}
+                          </p>
+                        </div>
+                        <div className="h-8 w-px bg-border" />
+                        <div className="text-left">
+                          <p className="text-[11px] font-medium text-muted-foreground">Target</p>
+                          <p className="text-base sm:text-lg font-bold tracking-tight text-muted-foreground tabular-nums">
+                            {formatCurrency(targetVal)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <CRMActionMenu
+                        items={[
+                          {
+                            label: "Set as Inactive",
+                            icon: Check,
+                            onClick: () => updateTarget.mutate({ id: activeTarget.id, isActive: false }),
                           },
-                        },
-                        {
-                          label: "Delete",
-                          icon: Trash2,
-                          variant: "destructive" as const,
-                          separatorBefore: true,
-                          onClick: () => setDeleteId(activeTarget.id),
-                        },
-                      ]}
-                    />
+                          {
+                            label: "Edit Target",
+                            icon: Pencil,
+                            onClick: () => handleEdit(activeTarget),
+                          },
+                          {
+                            label: "Duplicate Target",
+                            icon: Copy,
+                            onClick: () => {
+                              handleEdit(activeTarget);
+                              setEditingId(null);
+                            },
+                          },
+                          {
+                            label: "Delete",
+                            icon: Trash2,
+                            variant: "destructive" as const,
+                            separatorBefore: true,
+                            onClick: () => setDeleteId(activeTarget.id),
+                          },
+                        ]}
+                      />
+                    </div>
                   </div>
-                  
-                  <div className="flex items-center gap-4 bg-background/50 border border-muted/50 py-3 px-5 rounded-xl shadow-inner mt-2">
-                    <Progress value={progress} className="h-2.5 flex-1 bg-muted" indicatorClassName="bg-emerald-500" />
-                    <span className="text-sm font-black w-12 text-right tracking-tighter">{progress}%</span>
+
+                  <div className="space-y-2 pt-3 border-t border-border/60">
+                    <Progress value={progress} className="h-2 bg-muted" indicatorClassName="bg-primary" />
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-foreground tabular-nums">
+                        {progress}% achieved
+                      </span>
+                      <span className="text-muted-foreground tabular-nums">
+                        Remaining: {formatCurrency(remainingVal)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               );
@@ -349,33 +401,38 @@ export default function RevenueTargetSettings() {
               if (inactiveTargets.length === 0) return null;
 
               return (
-                <div>
-                  <h3 className="text-xs font-bold text-muted-foreground mb-4 uppercase tracking-widest pl-1">Previous Targets</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Previous Targets
+                  </h3>
+                  <div className={embedded ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"}>
                     {inactiveTargets.map((target: ReturnType<typeof JSON.parse>) => (
-                      <div key={target.id} className="group flex flex-col p-5 border shadow-sm rounded-2xl bg-card/40 opacity-80 hover:opacity-100 hover:bg-card/80 transition-all duration-300">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2.5 rounded-xl bg-muted text-muted-foreground ring-1 ring-border">
+                      <div
+                        key={target.id}
+                        className="group flex flex-col p-4 border border-border rounded-xl bg-card transition-colors hover:border-primary/30"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-muted text-muted-foreground border border-border/60 flex items-center justify-center shrink-0">
                               <Target className="w-4 h-4" />
                             </div>
-                            <div>
-                              <h4 className="font-semibold text-sm text-foreground tracking-tight line-clamp-1">
-                                {target.name || `${target.periodType} TARGET`}
+                            <div className="min-w-0">
+                              <h4 className="font-semibold text-sm text-foreground tracking-tight truncate">
+                                {target.name || `${target.periodType} Target`}
                               </h4>
-                              <div className="crm-type-caption text-muted-foreground mt-0.5 flex items-center gap-1 font-medium">
-                                <Calendar className="w-3 h-3"/> 
+                              <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                                <Calendar className="w-3 h-3 shrink-0" />
                                 {new Date(target.startDate).toLocaleDateString()}
                               </div>
                             </div>
                           </div>
-                          
+
                           <CRMActionMenu
                             items={[
                               {
                                 label: "Set as Active",
                                 icon: Check,
-                                className:"text-emerald-600 font-medium",
+                                className: "text-primary font-medium",
                                 onClick: () => updateTarget.mutate({ id: target.id, isActive: true }),
                               },
                               {
@@ -401,10 +458,12 @@ export default function RevenueTargetSettings() {
                             ]}
                           />
                         </div>
-                        
-                        <div className="mt-5 pt-4 border-t border-border/50 flex items-center justify-between">
-                          <span className="crm-type-overline text-muted-foreground">Target</span>
-                          <span className="text-sm font-black tracking-tight">{formatCurrency(target.value || 0)}</span>
+
+                        <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">Target</span>
+                          <span className="text-sm font-semibold text-foreground tabular-nums">
+                            {formatCurrency(target.value || 0)}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -414,7 +473,7 @@ export default function RevenueTargetSettings() {
             })()}
           </div>
         )}
-      </CardContent>
+      </div>
 
       <Dialog open={isFormOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="w-full sm:max-w-2xl p-0 flex flex-col bg-background max-h-[90vh] overflow-hidden gap-0">
@@ -560,6 +619,6 @@ export default function RevenueTargetSettings() {
         }}
       />
 
-    </Card>
+    </Container>
   );
 }

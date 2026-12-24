@@ -87,7 +87,7 @@ export function InvoicePaymentSection({
             <div className="pt-2">
               <SettingsToggleRow
                 label="Auto-Mark Overdue"
-                description="Flags invoice status as OVERDUE immediately when unpaid past due date."
+                description="Flags invoice status as Overdue immediately when unpaid past due date."
                 checked={autoMarkOverdue}
                 onCheckedChange={(c) => { setAutoMarkOverdue(c); onChangeNotify(); }}
               />

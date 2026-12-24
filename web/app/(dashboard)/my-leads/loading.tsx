@@ -1,5 +1,3 @@
-import { RoleModuleSkeleton } from "@/shared/components/role/RoleModuleSkeleton";
+"use client";
 
-export default function Loading() {
-  return <RoleModuleSkeleton />;
-}
+export { ContactsSkeleton as default } from "@/features/contacts/components/ContactsSkeleton";

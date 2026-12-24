@@ -1,13 +1,13 @@
 import React from "react";
-import { Receipt, Plus } from "lucide-react";
+import { ReceiptIndianRupee, Plus } from "lucide-react";
 import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 
 export function InvoicesSkeleton() {
   return (
     <PageLoadingState
       title="Invoices"
-      description="Manage billing, tax breakdowns, track payments, and download PDF receipts."
-      icon={Receipt}
+      description="Official client billing documents linked to projects."
+      icon={ReceiptIndianRupee}
       primaryAction={{
         label: "Create Invoice",
         icon: Plus,
@@ -15,10 +15,8 @@ export function InvoicesSkeleton() {
         disabled: true,
       }}
       rows={8}
-      cols={6}
+      cols={10}
       hasAvatar={false}
     />
   );
 }
-
-

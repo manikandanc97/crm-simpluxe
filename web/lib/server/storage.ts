@@ -60,9 +60,13 @@ export function validateImageBuffer(buffer: Buffer): { mimeType: string; ext: st
     return { mimeType: "image/webp", ext: "webp" };
   }
 
-  // SVG
+  // SVG (reject active scripting / event handlers / foreignObject payloads)
   const head = buffer.subarray(0, Math.min(buffer.length, 512)).toString("utf8").trim();
   if (head.includes("<svg") || (head.includes("<?xml") && head.includes("<svg"))) {
+    const fullSvg = buffer.toString("utf8");
+    if (/<\s*script\b|<\s*foreignObject\b|<\s*iframe\b|\bon[a-z]+\s*=|javascript\s*:/i.test(fullSvg)) {
+      throw new ApiError(400, "SVG files containing active scripts or event handlers are not allowed.");
+    }
     return { mimeType: "image/svg+xml", ext: "svg" };
   }
 
@@ -166,8 +170,12 @@ const ATTACHMENTS_PATH = `/storage/v1/object/public/${ATTACHMENTS_BUCKET_NAME}/`
 const MAX_ATTACHMENT_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 export function attachmentLink(fileUrl: string, leadId: string, attachmentId: string): string {
-  if (!URL.canParse(fileUrl) || !new URL(fileUrl).pathname.startsWith(ATTACHMENTS_PATH)) return fileUrl;
-  return `/api/crm/leads/${encodeURIComponent(leadId)}/attachments/${encodeURIComponent(attachmentId)}/download`;
+  if (!URL.canParse(fileUrl)) return "";
+  const parsed = new URL(fileUrl);
+  if (parsed.pathname.startsWith(ATTACHMENTS_PATH)) {
+    return `/api/crm/leads/${encodeURIComponent(leadId)}/attachments/${encodeURIComponent(attachmentId)}/download`;
+  }
+  return parsed.protocol === "https:" || parsed.protocol === "http:" ? fileUrl : "";
 }
 
 export async function resolveAttachmentDownload(fileUrl: string, tenantId: string, leadId: string): Promise<string> {
@@ -214,8 +222,12 @@ export async function uploadAttachmentFile(
     throw new ApiError(400, "File size exceeds the 10MB maximum limit.");
   }
 
+  const safeSegments = folderPath.split("/").filter(Boolean);
+  if (safeSegments.length === 0 || safeSegments.some((seg) => seg === ".." || seg === "." || !/^[a-zA-Z0-9_-]+$/.test(seg))) {
+    throw new ApiError(400, "Invalid attachment storage path.");
+  }
   const safeName = sanitizeFilename(originalFilename);
-  const storagePath = `${tenantId}/${folderPath}/${Date.now()}-${safeName}`;
+  const storagePath = `${tenantId}/${safeSegments.join("/")}/${Date.now()}-${safeName}`;
   const mode = await detectRequestDbMode();
   const supabase = getSupabaseAdminClient(mode);
 

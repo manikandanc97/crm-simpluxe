@@ -7,6 +7,9 @@ import SettingsHeader from "@/features/settings/components/SettingsHeader";
 import {
   WorkspaceSettingsSkeleton,
   SecuritySettingsSkeleton,
+  DemoSettingsSkeleton,
+  NotificationSettingsSkeleton,
+  CRMSettingsSkeleton,
 } from "@/features/settings/components/SettingsSkeletons";
 
 const ProfileSettings = dynamic(
@@ -15,7 +18,7 @@ const ProfileSettings = dynamic(
 );
 const NotificationsSettings = dynamic(
   () => import("@/features/settings/components/NotificationsSettings"),
-  { loading: () => <WorkspaceSettingsSkeleton /> }
+  { loading: () => <NotificationSettingsSkeleton /> }
 );
 const WorkspaceSettings = dynamic(
   () => import("@/features/settings/components/WorkspaceSettings"),
@@ -23,7 +26,7 @@ const WorkspaceSettings = dynamic(
 );
 const CRMSettings = dynamic(
   () => import("@/features/settings/components/CRMSettings"),
-  { loading: () => <WorkspaceSettingsSkeleton /> }
+  { loading: () => <CRMSettingsSkeleton /> }
 );
 const SecuritySettings = dynamic(
   () => import("@/features/settings/components/SecuritySettings"),
@@ -31,7 +34,7 @@ const SecuritySettings = dynamic(
 );
 const DemoManagementSettings = dynamic(
   () => import("@/features/settings/components/DemoManagementSettings"),
-  { loading: () => <SecuritySettingsSkeleton /> }
+  { loading: () => <DemoSettingsSkeleton /> }
 );
 
 import { m, AnimatePresence } from "framer-motion";

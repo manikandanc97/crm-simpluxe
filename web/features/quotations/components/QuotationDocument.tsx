@@ -11,6 +11,10 @@ import {
   quotationProjectTotals,
   scaled,
 } from "@/shared/validations/quotation";
+import {
+  DocumentVerificationFooter,
+  DocumentWatermark,
+} from "@/shared/components/documents/DocumentSecurityElements";
 import styles from "./quotation-document.module.css";
 
 function dateLabel(value: string) {
@@ -75,6 +79,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
       aria-label="Quotation document"
       style={themeStyle}
     >
+      <DocumentWatermark logoUrl={branding?.logo} />
       {/* Brand header */}
       <header className={styles.header}>
         <div className={styles.brandBlock}>
@@ -94,7 +99,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
           )}
         </div>
         <div className={styles.metaBlock}>
-          <p className={styles.label}>QUOTATION</p>
+          <p className={styles.label}>Quotation</p>
           {showQuoteNumber && quotation.quoteId && (
             <p className={styles.metaNumber}>
               <strong>{quotation.quoteId}</strong>
@@ -108,7 +113,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
 
       {/* Section 01: Project Scope */}
       <section className={styles.heroSection}>
-        <p className={styles.kicker}>01 / PROJECT SCOPE</p>
+        <p className={styles.kicker}>01 / Project Scope</p>
         <h1 className={styles.title}>{primaryHeading}</h1>
         {quotation.client && (
           <p className={styles.preparedFor}>
@@ -221,7 +226,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
       {hasAdditionalScope && (
         <section className={styles.scopeSection} aria-label={isMultiProject ? "Common Scope" : "Additional Scope"}>
           <p className={styles.kicker}>
-            {isMultiProject ? "02 / COMMON SCOPE" : "02 / ADDITIONAL SCOPE"}
+            {isMultiProject ? "02 / Common Scope" : "02 / Additional Scope"}
           </p>
           {isMultiProject && (
             <p className={styles.scopeSubtitle}>Applies to all included projects.</p>
@@ -271,6 +276,12 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
           )}
         </footer>
       )}
+
+      <DocumentVerificationFooter
+        qrDataUrl={quotation.verificationQrUrl}
+        documentNumber={quotation.quoteId}
+        revisionNumber={quotation.revisionNumber}
+      />
     </article>
   );
 }

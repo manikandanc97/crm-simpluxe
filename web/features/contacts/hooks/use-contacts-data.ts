@@ -241,7 +241,8 @@ export function useContactsData({
     (shouldFetchLeads && (leadsLoading || leadsPending) && !leadsData) ||
     (shouldFetchCustomers && (customersLoading || customersPending) && !customersData);
 
-  const isError = (shouldFetchLeads && isLeadsError) || (shouldFetchCustomers && isCustomersError);
+  const isError = (shouldFetchLeads && isLeadsError && !leadsData) ||
+    (shouldFetchCustomers && isCustomersError && !customersData);
   const error = leadsError || customersError;
 
   const handleRetry = () => {

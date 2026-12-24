@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
-import { ReportsSkeleton } from "@/features/reports/components/ReportsSkeleton";
+import { ReportsContentSkeleton } from "@/features/reports/components/ReportsSkeleton";
 import { useReports } from "@/shared/hooks/use-crm";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { CRMMetricCard } from "@/shared/components/crm/CRMMetricCard";
@@ -210,22 +210,10 @@ const ReportsPage = () => {
 
   const isInitialLoading = !data && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
-  if (isInitialLoading || (isPeriodEmpty && availability.isPending)) {
-    return <ReportsSkeleton />;
-  }
-
-  if (error && !data) {
-    return (
-      <PageErrorState
-        title="Reports unavailable"
-        message={(error as Error).message || "An error occurred"}
-        onRetry={() => { refetch(); }}
-      />
-    );
-  }
+  const isLoadingContent = isInitialLoading || (isPeriodEmpty && availability.isPending);
 
   return (
-    <CRMPageContainer fillContent={isPeriodEmpty}>
+    <CRMPageContainer fillContent={isPeriodEmpty && !isLoadingContent}>
       {/* 1. Standard Page Header */}
       <CRMPageHeader
         title="Reports & Analytics"
@@ -258,6 +246,7 @@ const ReportsPage = () => {
             {/* Export Button */}
             <Button
               onClick={handleDownload}
+              disabled={isLoadingContent || !data}
               className="group bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-3.5 rounded-lg shadow-xs gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
@@ -267,7 +256,11 @@ const ReportsPage = () => {
         )}
       />
 
-      {isWorkspaceEmpty ? (
+      {isLoadingContent ? (
+        <ReportsContentSkeleton />
+      ) : error && !data ? (
+        <PageErrorState title="Reports unavailable" message={error.message} onRetry={() => void refetch()} />
+      ) : isWorkspaceEmpty ? (
         <PageEmptyState
           icon={BarChart3}
           title="No reporting data yet"

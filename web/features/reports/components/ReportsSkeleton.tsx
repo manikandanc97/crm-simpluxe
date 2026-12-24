@@ -11,7 +11,15 @@ export function ReportsSkeleton() {
   return (
     <CRMPageContainer>
       <PageHeaderSkeleton />
-      
+      <ReportsContentSkeleton />
+    </CRMPageContainer>
+  );
+}
+
+export function ReportsContentSkeleton() {
+  return (
+    <>
+      <span role="status" className="sr-only">Loading reports</span>
       {/* 4 Metric Cards */}
       <CRMMetricsGrid cols={4} className="gap-4">
         <MetricCardSkeleton />
@@ -84,7 +92,7 @@ export function ReportsSkeleton() {
       <div className="w-full">
         <TableSkeleton rows={5} cols={5} />
       </div>
-    </CRMPageContainer>
+    </>
   );
 }
 

@@ -21,7 +21,7 @@ export default function EditQuotationPage() {
           { label: data?.quoteId ?? "Edit quotation" },
         ]}
       />
-      {isPending ? <QuoteFormSkeleton /> : data ? <QuoteForm key={data.id} initialData={data} /> : (
+      {isPending ? <QuoteFormSkeleton editing /> : data ? <QuoteForm key={data.id} initialData={data} /> : (
         <PageErrorState title="Unable to load quotation" description="Check your access or try again." onRetry={() => { refetch(); }} />
       )}
     </CRMPageContainer>

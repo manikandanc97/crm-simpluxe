@@ -13,7 +13,7 @@ import {
 } from "@/shared/components/skeletons";
 
 import { CRMPageContainer } from "./CRMPageContainer";
-import { type CRMPageHeaderAction } from "./CRMPageHeader";
+import { CRMPageHeader, type CRMPageHeaderAction } from "./CRMPageHeader";
 import { CRMTableCard } from "./CRMTableCard";
 
 /**
@@ -76,6 +76,11 @@ export function PageLoadingState({
   hasAvatar = true,
   showPagination = true,
   twoStageScroll = true,
+  title,
+  description,
+  icon,
+  primaryAction,
+  secondaryActions,
 }: LoadingStateProps) {
   const displayMessage = message ?? label;
 
@@ -97,9 +102,17 @@ export function PageLoadingState({
 
   return (
     <CRMPageContainer twoStageScroll={twoStageScroll} className={className}>
-      <span className="sr-only">{displayMessage || "Loading page content..."}</span>
+      <span role="status" className="sr-only">{displayMessage || "Loading page content..."}</span>
 
-      <PageHeaderSkeleton />
+      {title ? (
+        <CRMPageHeader
+          title={title}
+          description={description}
+          icon={icon}
+          primaryAction={primaryAction}
+          secondaryActions={secondaryActions}
+        />
+      ) : <PageHeaderSkeleton />}
 
       {/* Metrics Grid Skeleton — Rendered only when showMetrics is explicitly true */}
       {showMetrics && (

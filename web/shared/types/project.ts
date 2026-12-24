@@ -86,6 +86,8 @@ export type ProjectPaymentStatus = "SUCCESS" | "PENDING" | "FAILED" | "REFUNDED"
 export type ProjectPaymentType = "ADVANCE" | "PARTIAL" | "MILESTONE" | "FINAL" | "OTHER";
 export interface ProjectReceipt {
   id: string;
+  updatedAt: string;
+  canEdit?: boolean;
   paymentNumber: string;
   projectId: string | null;
   invoiceId: string | null;

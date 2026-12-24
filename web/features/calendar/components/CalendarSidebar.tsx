@@ -2,6 +2,7 @@
 
 import { format, isToday as isDateToday, isValid, parseISO } from "date-fns";
 import { CheckSquare, Clock, Phone, Users } from "lucide-react";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Calendar } from "@/shared/ui/calendar";
 import { cn } from "@/shared/lib/utils";
 import type { CalendarEventRecord } from "@/features/calendar/hooks/use-calendar-events";
@@ -17,6 +18,8 @@ interface CalendarSidebarProps {
   currentDate: Date;
   onDateSelect: (date: Date) => void;
   summary: Summary;
+  isLoading?: boolean;
+  hasError?: boolean;
   selectedDayEvents?: CalendarEventRecord[];
   onEventClick?: (event: CalendarEventRecord) => void;
 }
@@ -25,6 +28,8 @@ export function CalendarSidebar({
   currentDate,
   onDateSelect,
   summary,
+  isLoading = false,
+  hasError = false,
   selectedDayEvents = [],
   onEventClick,
 }: CalendarSidebarProps) {
@@ -65,7 +70,7 @@ export function CalendarSidebar({
             <div key={label} className={cn("flex items-center gap-2 rounded-lg px-2.5 py-1.5", rowBg)}>
               <Icon className={cn("w-3.5 h-3.5 shrink-0", text)} />
               <span className="crm-type-caption font-medium text-foreground flex-1">{label}</span>
-              <span className={cn("text-sm font-semibold tabular-nums leading-none", text)}>{value}</span>
+              {isLoading ? <Skeleton className="h-3.5 w-5" /> : <span className={cn("text-sm font-semibold tabular-nums leading-none", text)}>{hasError ? "—" : value}</span>}
             </div>
           ))}
         </div>
@@ -78,11 +83,16 @@ export function CalendarSidebar({
             {isToday ? "Today's Agenda" : format(currentDate, "MMM d")}
           </p>
           <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-            {selectedDayEvents.length}
+            {isLoading ? <Skeleton className="h-3 w-5" /> : hasError ? "—" : selectedDayEvents.length}
           </span>
         </div>
 
-        {selectedDayEvents.length === 0 ? (
+        {isLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+        ) : hasError ? null : selectedDayEvents.length === 0 ? (
           <p className="crm-type-caption text-muted-foreground/80 py-1">
             No events scheduled for this day.
           </p>

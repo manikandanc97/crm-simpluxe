@@ -202,7 +202,7 @@ export function useCompaniesData({
     totalItems,
     totalPages,
     isLoading: isInitialLoading,
-    isError,
+    isError: isError && !data,
     error,
     refetch,
     exportCSV,

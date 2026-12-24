@@ -12,11 +12,13 @@ export const PUBLIC_AUTH_PATHS = [
 export const PUBLIC_PATHS = [
   ...PUBLIC_AUTH_PATHS,
   '/account-deleted',
+  '/verify',
 ] as const
 
 export const PUBLIC_API_PATHS = [
   '/api/auth/callback',
   '/api/auth/login',
+  '/api/verify',
 ] as const
 
 function hasSupabaseAuthCookie(request: NextRequest): boolean {

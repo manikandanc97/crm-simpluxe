@@ -9,17 +9,18 @@ import {
 
 export function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 sm:gap-5 w-full animate-in fade-in duration-300">
+    <div className="flex flex-col gap-4 sm:gap-5 w-full" aria-busy="true">
+      <span role="status" className="sr-only">Loading dashboard</span>
       {/* Hero Banner Skeleton */}
-      <div className="rounded-2xl bg-[#0b1329] p-5 sm:p-6 lg:p-7 min-h-[140px] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="rounded-2xl bg-card p-5 sm:p-6 lg:p-7 min-h-[140px] border border-border flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-3 flex-1">
-          <Skeleton className="h-5 w-28 rounded-full bg-white/10" />
-          <Skeleton className="h-8 w-64 md:w-80 rounded-md bg-white/10" />
-          <Skeleton className="h-4 w-72 md:w-96 rounded-md bg-white/10" />
+          <Skeleton className="h-5 w-28 rounded-full" />
+          <Skeleton className="h-8 w-64 max-w-full md:w-80 rounded-md" />
+          <Skeleton className="h-4 w-72 max-w-full md:w-96 rounded-md" />
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <Skeleton className="h-10 w-32 rounded-xl bg-white/10" />
-          <Skeleton className="h-10 w-32 rounded-xl bg-white/10" />
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Skeleton className="h-10 w-32 rounded-xl" />
+          <Skeleton className="h-10 w-32 rounded-xl" />
         </div>
       </div>
 

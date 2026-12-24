@@ -3,7 +3,7 @@
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BellDot, Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays, Settings } from "lucide-react";
+import { BellDot, Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, ReceiptIndianRupee, CalendarDays, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -128,7 +128,7 @@ export default function NotificationPanel() {
     if (t.includes("lead")) return <AppIcon icon={UserPlus} name="userPlus" size={16} className="text-success" />;
     if (t.includes("deal")) return <AppIcon icon={Handshake} name="deals" size={16} className="text-blue-500" />;
     if (t.includes("task")) return <AppIcon icon={CheckCheck} name="tasks" size={16} className="text-amber-500" />;
-    if (t.includes("invoice") || t.includes("quote")) return <AppIcon icon={Receipt} name="invoices" size={16} className="text-violet-500" />;
+    if (t.includes("invoice") || t.includes("quote")) return <AppIcon icon={ReceiptIndianRupee} name="invoices" size={16} className="text-violet-500" />;
     if (t.includes("ai")) return <AppIcon name="ai" icon={Sparkles} size={16} className="text-purple-500" />;
     if (t.includes("security")) return <AppIcon name="security" icon={ShieldAlert} size={16} className="text-rose-500" />;
     if (t.includes("meeting") || t.includes("calendar")) return <AppIcon icon={CalendarDays} name="calendar" size={16} className="text-teal-500" />;
@@ -141,19 +141,19 @@ export default function NotificationPanel() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative flex items-center justify-center w-10 h-10 rounded-xl border border-transparent hover:border-border/60 hover:bg-muted/60 transition-all duration-150 text-sidebar-foreground/70 hover:text-sidebar-foreground group outline-none cursor-pointer"
-          aria-label="Notifications"
+          className="relative flex items-center justify-center size-9 rounded-xl border border-amber-500/25 bg-amber-500/10 hover:bg-amber-500/18 hover:border-amber-500/40 data-[state=open]:bg-amber-500/20 data-[state=open]:border-amber-500/45 text-amber-600 hover:text-amber-700 shadow-xs transition-all duration-150 group outline-none focus-visible:ring-2 focus-visible:ring-amber-500/30 cursor-pointer"
+          aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
         >
           <AppIcon 
-            icon={Bell}
+            icon={unreadCount > 0 ? BellDot : Bell}
             name="notifications" 
             size={17} 
             className="transition-transform duration-300 group-hover:rotate-[14deg] group-hover:scale-110" 
           />
           {unreadCount > 0 && (
-            <span className="top-2 right-2 absolute flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive/60 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive border border-background"></span>
+            <span className="-top-1 -right-1 absolute flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none ring-2 ring-background shadow-sm">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-50" />
+              <span className="relative">{unreadCount > 9 ? "9+" : unreadCount}</span>
             </span>
           )}
         </Button>

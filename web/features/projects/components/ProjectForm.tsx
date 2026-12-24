@@ -257,10 +257,42 @@ export function ProjectForm({
   };
 
   if (isEdit) {
-    const existingWork = project?.description?.trim();
+    const existingWork = project?.description;
     return <Form {...form}><form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField control={form.control} name="description" render={({ field }) => <FormItem><FormLabel>Type of work</FormLabel><Select value={field.value || NONE_VALUE} onValueChange={(value) => field.onChange(value === NONE_VALUE ? "" : value)}><FormControl><SelectTrigger><SelectValue placeholder="Select work" /></SelectTrigger></FormControl><SelectContent><SelectItem value={NONE_VALUE}>Not set</SelectItem>{existingWork && !PROJECT_WORK_TYPES.some((work) => work === existingWork) && <SelectItem value={existingWork}>{existingWork}</SelectItem>}{PROJECT_WORK_TYPES.map((work) => <SelectItem key={work} value={work}>{work}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>} />
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem className="min-w-0 grid-cols-1 sm:col-span-2">
+              <FormLabel>Type of work</FormLabel>
+              <Select
+                value={field.value || NONE_VALUE}
+                onValueChange={(value) => field.onChange(value === NONE_VALUE ? "" : value)}
+              >
+                <FormControl>
+                  <SelectTrigger className="w-full min-w-0 *:data-[slot=select-value]:min-w-0">
+                    <SelectValue>
+                      <span className="truncate">{field.value || "Not set"}</span>
+                    </SelectValue>
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent position="popper" className="w-(--radix-select-trigger-width)">
+                  <SelectItem value={NONE_VALUE}>Not set</SelectItem>
+                  {existingWork && !PROJECT_WORK_TYPES.some((work) => work === existingWork) && (
+                    <SelectItem value={existingWork} className="whitespace-pre-wrap wrap-anywhere">
+                      {existingWork}
+                    </SelectItem>
+                  )}
+                  {PROJECT_WORK_TYPES.map((work) => (
+                    <SelectItem key={work} value={work}>{work}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField control={form.control} name="status" render={({ field }) => <FormItem><FormLabel>Status</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={!canTransition || isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value={project!.status}>{PROJECT_STATUS_META[project!.status].label}</SelectItem>{ALLOWED_PROJECT_TRANSITIONS[project!.status].filter((status) => status !== "CLOSED").map((status) => <SelectItem key={status} value={status}>{PROJECT_STATUS_META[status].label}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>} />
         {canEditFinancials && <FormField control={form.control} name="taxBasis" render={({ field }) => <FormItem><FormLabel>GST Basis</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem><SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem></SelectContent></Select><FormMessage /></FormItem>} />}
       </div>

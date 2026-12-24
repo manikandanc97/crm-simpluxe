@@ -121,8 +121,8 @@ export default function TasksPage() {
       setSelectedTaskIds((prev) => prev.filter((id) => id !== taskToDelete.id));
       setTaskToDelete(null);
       refetch();
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to delete task.");
+    } catch {
+      // Error toast is handled by useDeleteTask
     } finally {
       setDeleting(false);
     }
@@ -137,8 +137,8 @@ export default function TasksPage() {
       setSelectedTaskIds([]);
       setBulkDeleteModalOpen(false);
       refetch();
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to delete selected tasks.");
+    } catch {
+      // Error toast is handled by useBulkDeleteTasks
     } finally {
       setBulkDeleting(false);
     }
@@ -191,7 +191,7 @@ export default function TasksPage() {
     });
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <CRMPageContainer twoStageScroll>
         <PageErrorState

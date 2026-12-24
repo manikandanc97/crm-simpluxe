@@ -6,6 +6,7 @@ import {
   closeProject,
   createPaymentSchedule,
   createProjectPayment,
+  updateProjectPayment,
   createMilestone,
   createProject,
   deleteMilestone,
@@ -71,31 +72,97 @@ export function useProjectPaymentSchedules(id: string, enabled = true) {
 }
 export function useCreateProjectPayment(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (payload: Parameters<typeof createProjectPayment>[1]) => createProjectPayment(projectId, payload), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to record payment")) });
+  return useMutation({
+    mutationFn: (payload: Parameters<typeof createProjectPayment>[1]) => createProjectPayment(projectId, payload),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Payment recorded successfully");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to record payment")),
+  });
+}
+export function useUpdateProjectPayment(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ paymentId, payload }: { paymentId: string; payload: Parameters<typeof updateProjectPayment>[2] }) =>
+      updateProjectPayment(projectId, paymentId, payload),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Payment updated successfully");
+    },
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.payments(projectId) });
+      toast.error(getApiErrorMessage(error, "Unable to update payment"));
+    },
+  });
 }
 export function useCreatePaymentSchedule(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (payload: Parameters<typeof createPaymentSchedule>[1]) => createPaymentSchedule(projectId, payload), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to add payment schedule")) });
+  return useMutation({
+    mutationFn: (payload: Parameters<typeof createPaymentSchedule>[1]) => createPaymentSchedule(projectId, payload),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Payment schedule added successfully");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to add payment schedule")),
+  });
 }
 export function useUpdatePaymentSchedule(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: ({ scheduleId, payload }: { scheduleId: string; payload: Parameters<typeof updatePaymentSchedule>[2] }) => updatePaymentSchedule(projectId, scheduleId, payload), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to update payment schedule")) });
+  return useMutation({
+    mutationFn: ({ scheduleId, payload }: { scheduleId: string; payload: Parameters<typeof updatePaymentSchedule>[2] }) =>
+      updatePaymentSchedule(projectId, scheduleId, payload),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Payment schedule updated successfully");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to update payment schedule")),
+  });
 }
 export function useCancelPaymentSchedule(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: ({ scheduleId, reason }: { scheduleId: string; reason?: string }) => cancelPaymentSchedule(projectId, scheduleId, reason), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to cancel payment schedule")) });
+  return useMutation({
+    mutationFn: ({ scheduleId, reason }: { scheduleId: string; reason?: string }) =>
+      cancelPaymentSchedule(projectId, scheduleId, reason),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Payment schedule cancelled");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to cancel payment schedule")),
+  });
 }
 export function useAllocateProjectReceipt(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (payload: Parameters<typeof allocateProjectReceipt>[1]) => allocateProjectReceipt(projectId, payload), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to allocate receipt")) });
+  return useMutation({
+    mutationFn: (payload: Parameters<typeof allocateProjectReceipt>[1]) => allocateProjectReceipt(projectId, payload),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Receipt allocated successfully");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to allocate receipt")),
+  });
 }
 export function useRemoveProjectAllocation(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (allocationId: string) => removeProjectAllocation(projectId, allocationId), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to remove allocation")) });
+  return useMutation({
+    mutationFn: (allocationId: string) => removeProjectAllocation(projectId, allocationId),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Allocation removed");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to remove allocation")),
+  });
 }
 export function useReverseProjectReceipt(projectId: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: ({ paymentId, reason }: { paymentId: string; reason: string }) => reverseProjectReceipt(paymentId, reason), onSuccess: () => invalidateFinancialViews(queryClient, projectId), onError: (error) => toast.error(getApiErrorMessage(error, "Unable to reverse receipt")) });
+  return useMutation({
+    mutationFn: ({ paymentId, reason }: { paymentId: string; reason: string }) => reverseProjectReceipt(paymentId, reason),
+    onSuccess: () => {
+      invalidateFinancialViews(queryClient, projectId);
+      toast.success("Receipt reversed successfully");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to reverse receipt")),
+  });
 }
 
 export function useProjects(params?: ListProjectsParams) {

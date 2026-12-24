@@ -65,8 +65,8 @@ export default function FinancialOverviewWidget() {
           size="sm"
           className="text-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/10 rounded-xl px-3 h-8 shrink-0"
         >
-          <Link href="/invoices">
-            <span>View Invoices</span>
+          <Link href="/projects">
+            <span>View Projects</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </Button>

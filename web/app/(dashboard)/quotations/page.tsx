@@ -41,7 +41,6 @@ import { buildQuotationDuplicatePayload } from "@/features/quotations/utils/quot
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useQuotationsData } from "@/features/quotations/hooks/use-quotations-data";
 import { useQuotationsUrlState } from "@/features/quotations/hooks/use-quotations-url-state";
-import { toast } from "sonner";
 import { QuotationsDataTable } from "@/features/quotations/components/QuotationsDataTable";
 
 const QuotationPreview = dynamic(
@@ -140,7 +139,7 @@ export default function QuotationsPage() {
       setBulkDeleteModalOpen(false);
       refetch();
     } catch {
-      toast.error("An error occurred during bulk deletion");
+      // Error toast is handled by useDeleteQuotation
     } finally {
       setBulkDeleting(false);
     }
@@ -149,7 +148,7 @@ export default function QuotationsPage() {
   const isInitialLoading =
     safeQuotations.length === 0 && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
-  if (isError) {
+  if (isError && !hasLoadedQuotations) {
     return (
       <CRMPageContainer twoStageScroll>
         <PageErrorState

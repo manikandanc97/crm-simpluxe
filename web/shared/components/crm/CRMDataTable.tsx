@@ -168,7 +168,7 @@ export function CRMDataTable<T = unknown>({
           </TableRow>
         </TableHeader>
 
-        <TableBody>
+        <TableBody aria-busy={isLoading || undefined}>
           {isLoading ? (
             Array.from({ length: loadingRows }).map((_, rIdx) => (
               <TableRow key={`skeleton-row-${rIdx}`} className="h-14 hover:bg-transparent">

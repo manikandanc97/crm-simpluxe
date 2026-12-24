@@ -126,15 +126,18 @@ export function useInvoicesData(): UseInvoicesDataReturn {
       .filter((inv: InvoiceType) => {
         const clientName =
           inv.company?.name || inv.customer?.company || inv.customer?.name || "";
+        const projectName = inv.project?.name || "";
         const matchSearch =
           search.trim() === "" ||
           (inv.invoiceNumber && inv.invoiceNumber.toLowerCase().includes(search.toLowerCase())) ||
-          clientName.toLowerCase().includes(search.toLowerCase());
+          clientName.toLowerCase().includes(search.toLowerCase()) ||
+          projectName.toLowerCase().includes(search.toLowerCase());
 
         const matchStatus =
           statusFilter === "ALL" ||
           inv.status?.toUpperCase() === statusFilter.toUpperCase() ||
-          (inv as { paymentStatus?: string }).paymentStatus?.toUpperCase() === statusFilter.toUpperCase();
+          inv.paymentStatus?.toUpperCase() === statusFilter.toUpperCase() ||
+          inv.lifecycleStatus?.toUpperCase() === statusFilter.toUpperCase();
 
         return matchSearch && matchStatus;
       })
@@ -149,6 +152,9 @@ export function useInvoicesData(): UseInvoicesDataReturn {
           const nameA = a.company?.name || a.customer?.company || a.customer?.name || "";
           const nameB = b.company?.name || b.customer?.company || b.customer?.name || "";
           return nameA.localeCompare(nameB) * dir;
+        }
+        if (sortConfig.key === "project") {
+          return (a.project?.name || "").localeCompare(b.project?.name || "") * dir;
         }
         if (sortConfig.key === "invoiceDate") {
           const dateA = a.invoiceDate ? new Date(a.invoiceDate).getTime() : 0;
@@ -243,22 +249,23 @@ export function useInvoicesData(): UseInvoicesDataReturn {
     }
     const headers = [
       "Invoice Number",
-      "Customer/Company",
+      "Customer",
+      "Project",
       "Invoice Date",
-      "Due Date",
       "Total Amount",
-      "Paid Amount",
-      "Balance",
+      "Received Amount",
+      "Balance Due",
       "Status",
     ];
     const rows = rawInvoices.map((inv: InvoiceType) => {
       const clientName =
-        inv.company?.name || inv.customer?.company || inv.customer?.name || "Unassigned";
+        inv.company?.name || inv.customer?.company || inv.customer?.name || "";
+      const projectName = inv.project?.name || "";
       return [
         inv.invoiceNumber || "",
         `"${clientName.replace(/"/g, '""')}"`,
+        `"${projectName.replace(/"/g, '""')}"`,
         inv.invoiceDate ? new Date(inv.invoiceDate).toISOString().slice(0, 10) : "",
-        inv.dueDate ? new Date(inv.dueDate).toISOString().slice(0, 10) : "",
         inv.totalAmount || inv.amount || 0,
         inv.paidAmount || 0,
         inv.balanceAmount || 0,

@@ -2,9 +2,9 @@
 
 import { FolderKanban } from "lucide-react";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { ProjectFormSkeleton } from "@/features/projects/components/ProjectSkeletons";
 
-export default function EditProjectLoading() {
+export default function Loading() {
   return (
     <CRMPageContainer>
       <CRMPageHeader
@@ -18,21 +18,7 @@ export default function EditProjectLoading() {
           { label: "Edit" },
         ]}
       />
-
-      <div className="bg-card border border-border/80 rounded-xl p-4 sm:p-6 md:p-8 max-w-4xl shadow-xs space-y-6">
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-10 w-full" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <ProjectFormSkeleton editing />
     </CRMPageContainer>
   );
 }

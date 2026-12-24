@@ -59,12 +59,33 @@ export interface InvoiceTimelineEventType {
   metadata?: Record<string, unknown>;
 }
 
+export type InvoicePaymentStatus =
+  | "UNPAID"
+  | "PARTIALLY_PAID"
+  | "PAID"
+  | "OVERDUE";
+
+export interface InvoiceBranding {
+  name: string;
+  logo?: string | null;
+  address?: string | null;
+  gstin?: string | null;
+  pan?: string | null;
+  accent?: string | null;
+  template?: "modern" | "classic" | "compact";
+  showCompanyLogo?: boolean;
+  showCompanyAddress?: boolean;
+  showGSTIN?: boolean;
+  filenamePrefix?: string;
+}
+
 export interface InvoiceType {
   id: string;
   tenantId?: string;
   customerId?: string | null;
   companyId?: string | null;
   dealId?: string | null;
+  projectId?: string | null;
   quotationId?: string | null;
   invoiceNumber?: string | null;
   invoiceDate: string;
@@ -72,6 +93,8 @@ export interface InvoiceType {
   currency: string;
   paymentTerms?: string | null;
   status: InvoiceStatus | string;
+  lifecycleStatus?: string;
+  paymentStatus?: InvoicePaymentStatus | null;
 
   // Financial values
   amount?: number;
@@ -88,6 +111,9 @@ export interface InvoiceType {
   totalAmount: number;
   paidAmount: number;
   balanceAmount: number;
+  totalAmountFormatted?: string;
+  paidAmountFormatted?: string;
+  balanceAmountFormatted?: string;
 
   // Metadata & addresses
   notes?: string | null;
@@ -115,14 +141,30 @@ export interface InvoiceType {
   company?: {
     id: string;
     name: string;
+    phone?: string | null;
   } | null;
   deal?: {
     id: string;
-    title: string;
+    name?: string;
+    title?: string;
+  } | null;
+  project?: {
+    id: string;
+    name: string;
+  } | null;
+  quotation?: {
+    id: string;
+    quoteNumber?: string | null;
   } | null;
   items?: InvoiceItemType[];
   payments?: InvoicePaymentType[];
+  paymentsCount?: number;
+  allocationsCount?: number;
   timelineEvents?: InvoiceTimelineEventType[];
+  branding?: InvoiceBranding | null;
+  issuedAt?: string | null;
+  verificationQrUrl?: string | null;
+  integrityHash?: string | null;
 }
 
 export interface InvoicesSummaryStats {

@@ -19,13 +19,12 @@ import { calculateInvoiceTotals } from "@/lib/server/finance/invoice-calculation
 import {
   allocateInvoiceNumber,
   assertRelatedRecordsBelongToTenant,
-  checkIsInvoiceOverdue,
+  computeInvoicePaymentSummary,
+  decryptInvoiceRelations,
   INVOICE_LIST_SELECT,
 } from "@/lib/server/finance/invoice-helpers";
-import {
-  resolveInvoiceBalance,
-  startOfUtcDay,
-} from "@/lib/server/insights/metrics";
+import { decryptField } from "@/lib/server/encryption";
+import { startOfUtcDay } from "@/lib/server/insights/metrics";
 import { handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -167,25 +166,17 @@ export async function GET(request: NextRequest) {
     };
 
     const mappedInvoices = invoices.map((inv) => {
-      const tot = toNumber(inv.totalAmount) || toNumber(inv.amount);
-      const pd = toNumber(inv.paidAmount);
-      const bal = resolveInvoiceBalance({
+      const summary = computeInvoicePaymentSummary({
         status: inv.status,
-        totalAmount: toNumber(inv.totalAmount),
-        amount: toNumber(inv.amount),
-        paidAmount: toNumber(inv.paidAmount),
-        balanceAmount:
-          inv.balanceAmount !== null && inv.balanceAmount !== undefined
-            ? toNumber(inv.balanceAmount)
-            : null,
+        totalAmount: inv.totalAmount,
+        amount: inv.amount,
+        dueDate: inv.dueDate,
+        payments: inv.payments,
+        paymentAllocations: inv.paymentAllocations,
       });
-      const isOverdue = checkIsInvoiceOverdue(inv.dueDate, bal, inv.status);
-      const displayStatus =
-        isOverdue && inv.status !== "CANCELLED" && inv.status !== "VOID" && inv.status !== "DRAFT"
-          ? "OVERDUE"
-          : inv.status;
       const curr = inv.currency || currency;
 
+      const dec = decryptInvoiceRelations(inv);
       return {
         id: inv.id,
         tenantId: inv.tenantId,
@@ -199,7 +190,9 @@ export async function GET(request: NextRequest) {
         dueDate: inv.dueDate ? inv.dueDate.toISOString() : null,
         currency: curr,
         paymentTerms: inv.paymentTerms,
-        status: displayStatus,
+        status: summary.displayStatus,
+        lifecycleStatus: summary.lifecycleStatus,
+        paymentStatus: summary.paymentStatus,
         subtotal: toNumber(inv.subtotal),
         discountAmount: toNumber(inv.discountAmount),
         taxableAmount: toNumber(inv.taxableAmount),
@@ -207,17 +200,19 @@ export async function GET(request: NextRequest) {
         sgstAmount: toNumber(inv.sgstAmount),
         igstAmount: toNumber(inv.igstAmount),
         roundOff: toNumber(inv.roundOff),
-        totalAmount: tot,
-        totalAmountFormatted: formatCurrency(tot, curr),
-        paidAmount: pd,
-        paidAmountFormatted: formatCurrency(pd, curr),
-        balanceAmount: bal,
-        balanceAmountFormatted: formatCurrency(bal, curr),
-        customer: inv.customer,
-        company: inv.company,
+        totalAmount: summary.totalAmount,
+        totalAmountFormatted: formatCurrency(summary.totalAmount, curr),
+        paidAmount: summary.paidAmount,
+        paidAmountFormatted: formatCurrency(summary.paidAmount, curr),
+        balanceAmount: summary.balanceAmount,
+        balanceAmountFormatted: formatCurrency(summary.balanceAmount, curr),
+        customer: dec.customer,
+        company: dec.company,
         deal: inv.deal,
-        quotation: inv.quotation,
-        paymentsCount: inv._count.payments,
+        project: inv.project,
+        quotation: dec.quotation,
+        paymentsCount: summary.activePaymentsCount,
+        allocationsCount: inv._count.paymentAllocations,
         notes: inv.notes,
         createdAt: inv.createdAt.toISOString(),
         updatedAt: inv.updatedAt.toISOString(),
@@ -278,8 +273,40 @@ export async function POST(request: NextRequest) {
     };
 
     const invoice = await prisma.$transaction(async (tx) => {
-      const customerId = body.customerId || null;
+      let customerId = body.customerId || null;
       let companyId = body.companyId || null;
+      let dealId = body.dealId || null;
+      let quotationId = body.quotationId || null;
+
+      // Auto-populate customer/company/deal from the linked project when omitted
+      const linkedProject = body.projectId
+        ? await tx.project.findFirst({
+            where: { id: body.projectId, tenantId: ctx.tenantId, deletedAt: null },
+            select: {
+              id: true,
+              name: true,
+              customerId: true,
+              companyId: true,
+              dealId: true,
+              contractValue: true,
+              currency: true,
+            },
+          })
+        : null;
+
+      if (linkedProject) {
+        if (!customerId && linkedProject.customerId) customerId = linkedProject.customerId;
+        if (!companyId && linkedProject.companyId) companyId = linkedProject.companyId;
+        if (!dealId && linkedProject.dealId) dealId = linkedProject.dealId;
+        if (!quotationId && dealId) {
+          const latestQuote = await tx.quotation.findFirst({
+            where: { tenantId: ctx.tenantId, dealId, deletedAt: null },
+            orderBy: { updatedAt: "desc" },
+            select: { id: true },
+          });
+          if (latestQuote) quotationId = latestQuote.id;
+        }
+      }
 
       const [settings, tenant, customer] = await Promise.all([
         tx.tenantInvoiceSettings.findUnique({
@@ -307,15 +334,15 @@ export async function POST(request: NextRequest) {
       await assertRelatedRecordsBelongToTenant(tx, ctx.tenantId, {
         customerId,
         companyId,
-        dealId: body.dealId,
+        dealId,
         projectId: body.projectId,
-        quotationId: body.quotationId,
+        quotationId,
         productIds: body.items?.map((item) => item.productId),
       });
 
       const projectLink = await resolveAndValidateProjectLink(tx, ctx.tenantId, {
         projectId: body.projectId === undefined ? undefined : body.projectId || null,
-        dealId: body.dealId || null,
+        dealId,
         customerId,
         companyId,
         autoLinkFromDeal: true,
@@ -362,9 +389,9 @@ export async function POST(request: NextRequest) {
         body.customerBillingAddress ||
         (customer
           ? {
-              name: customer.name,
-              email: customer.email,
-              company: customer.company,
+              name: decryptField(customer.name),
+              email: decryptField(customer.email),
+              company: decryptField(customer.company),
             }
           : null);
       const orgBillingSnapshot =
@@ -397,7 +424,7 @@ export async function POST(request: NextRequest) {
           companyId,
           dealId: projectLink.dealId,
           projectId: projectLink.projectId,
-          quotationId: body.quotationId || null,
+          quotationId: quotationId || null,
           invoiceNumber,
           invoiceDate: body.invoiceDate
             ? new Date(body.invoiceDate)
@@ -480,7 +507,7 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      return created;
+      return decryptInvoiceRelations(created);
     });
 
     return NextResponse.json({

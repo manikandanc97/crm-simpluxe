@@ -139,10 +139,13 @@ export async function GET(request: NextRequest) {
       },
     };
 
-    return NextResponse.json({
-      success: true,
-      data: exportData,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: exportData,
+      },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     return handleApiError(error);
   }

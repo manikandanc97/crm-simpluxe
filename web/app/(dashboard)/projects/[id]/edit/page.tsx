@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, FolderKanban } from "lucide-react";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { ProjectFormSkeleton } from "@/features/projects/components/ProjectSkeletons";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useProjectDetail } from "@/shared/hooks/use-projects";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
@@ -17,9 +17,9 @@ export default function EditProjectPage() {
   const projectId = params.id as string;
 
   const { hasPermission } = useAuth();
-  const { data: project, isLoading, isError, error } = useProjectDetail(projectId);
+  const { data: project, isPending, error, refetch, isFetching } = useProjectDetail(projectId);
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <CRMPageContainer>
         <CRMPageHeader
@@ -33,25 +33,12 @@ export default function EditProjectPage() {
             { label: "Edit" },
           ]}
         />
-        <div className="bg-card border border-border/80 rounded-xl p-4 sm:p-6 md:p-8 max-w-4xl shadow-xs space-y-6">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-10 w-full" />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-          <Skeleton className="h-24 w-full" />
-        </div>
+        <ProjectFormSkeleton editing />
       </CRMPageContainer>
     );
   }
 
-  if (isError || !project) {
+  if (!project) {
     return (
       <CRMPageContainer>
         <div className="p-6 sm:p-8 text-center bg-card rounded-xl border border-border/80 shadow-xs max-w-4xl space-y-4">
@@ -61,10 +48,13 @@ export default function EditProjectPage() {
               ? error.message
               : "This project could not be found or you do not have permission to view it."}
           </p>
-          <Button onClick={() => router.push("/projects")}>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+            <Button onClick={() => router.push("/projects")}>
             <ArrowLeft className="w-4 h-4" />
-            Back to Projects
-          </Button>
+              Back to Projects
+            </Button>
+          </div>
         </div>
       </CRMPageContainer>
     );

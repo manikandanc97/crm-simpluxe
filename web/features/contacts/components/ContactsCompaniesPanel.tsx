@@ -156,10 +156,8 @@ export function ContactsCompaniesPanel({
       toast.success(`Company "${companyToDelete.name}" deleted successfully.`);
       setSelectedCompanyIds((prev) => prev.filter((id) => id !== companyToDelete.id));
       setCompanyToDelete(null);
-    } catch (err: unknown) {
-      const errorMsg =
-        err instanceof Error ? err.message : "Failed to delete company.";
-      toast.error(errorMsg);
+    } catch {
+      // Error toast is handled by useDeleteCompany
     } finally {
       setIsDeletingCompany(false);
     }
@@ -175,12 +173,8 @@ export function ContactsCompaniesPanel({
       );
       setSelectedCompanyIds([]);
       setBulkDeleteModalOpen(false);
-    } catch (err: unknown) {
-      const errorMsg =
-        err instanceof Error
-          ? err.message
-          : "Failed to delete selected companies.";
-      toast.error(errorMsg);
+    } catch {
+      // Error toast is handled by useBulkDeleteCompanies
     } finally {
       setIsBulkDeleting(false);
     }

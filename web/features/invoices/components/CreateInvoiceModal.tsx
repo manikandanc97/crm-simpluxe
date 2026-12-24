@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Info, CheckCircle2, FileText, X } from "lucide-react";
+import { Info, CheckCircle2, FileText, Loader2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { useCreateInvoice, useInvoiceSettings } from "@/shared/hooks/use-invoices";
@@ -281,12 +281,13 @@ export function CreateInvoiceModal({
               <X className="w-3.5 h-3.5" />
               Cancel
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={() => handleSubmit("DRAFT")} disabled={isSubmitting} className="text-xs font-semibold">
-              <FileText className="w-3.5 h-3.5" />
+            <Button type="button" variant="secondary" size="sm" onClick={() => handleSubmit("DRAFT")} disabled={isSubmitting} className="text-xs font-semibold gap-1.5">
+              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
               Save Draft
             </Button>
             <Button type="button" size="sm" onClick={() => handleSubmit("SENT")} disabled={isSubmitting} className="text-xs font-semibold gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Save & Issue
+              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              Save &amp; Issue
             </Button>
           </div>
         </div>

@@ -269,10 +269,12 @@ export function ProjectsDataTable({
             const pct = getPaymentProgressPercent(fin);
             return (
               <div className="flex flex-col gap-1.5 min-w-[116px]">
-                <StatusBadge
-                  status={PAYMENT_STATUS_META[fin.paymentStatus].label}
-                  variant={getPaymentStatusVariant(fin.paymentStatus)}
-                />
+                {fin.paymentStatus !== "UNBILLED" && (
+                  <StatusBadge
+                    status={PAYMENT_STATUS_META[fin.paymentStatus].label}
+                    variant={getPaymentStatusVariant(fin.paymentStatus)}
+                  />
+                )}
                 {pct !== null && (
                   <div className="flex items-center gap-1.5">
                     <Progress value={pct} className="h-1.5 flex-1 bg-muted" />

@@ -1,12 +1,6 @@
-import { PageHeaderSkeleton, TableSkeleton } from "@/shared/components/skeletons";
+import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
+import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 
 export default function Loading() {
-  return (
-    <div className="space-y-6">
-      <PageHeaderSkeleton />
-      <div className="p-6 bg-card rounded-xl border border-border/50">
-        <TableSkeleton rows={8} cols={6} />
-      </div>
-    </div>
-  );
+  return <CRMPageContainer><DashboardSkeleton /></CRMPageContainer>;
 }

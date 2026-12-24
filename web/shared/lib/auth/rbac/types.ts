@@ -13,6 +13,12 @@ export type NavItem = {
   title: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
+  iconColorClass?: string;
+  iconBgClass?: string;
+  activeBgClass?: string;
+  activePillClass?: string;
+  activeTextClass?: string;
+  hoverClass?: string;
   exact?: boolean;
   match?: "exact" | "prefix";
   badge?: string | number;

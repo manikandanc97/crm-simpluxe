@@ -24,6 +24,11 @@ import { decryptField } from "@/lib/server/encryption";
 import { parseQuotationTheme } from "@/shared/lib/quotation-theme";
 import type { QuotationStructuredPayload } from "@/shared/types/quotation";
 import { isStructuredQuotationPayload } from "@/shared/validations/quotation";
+import {
+  decryptVerificationToken,
+  getPublicVerifyUrl,
+} from "@/lib/server/security/document-security";
+import { generateVerificationQrDataUrl } from "@/lib/server/security/qr-code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -77,13 +82,23 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
           filenamePrefix: isSimpluxe ? "Simpluxe-" : "",
         };
 
+    const plainToken = decryptVerificationToken(quotation.verificationToken);
+    const verificationQrUrl =
+      plainToken && quotation.status !== "DRAFT"
+        ? await generateVerificationQrDataUrl(getPublicVerifyUrl(plainToken))
+        : null;
+
     return NextResponse.json({
       success: true,
       data: {
         ...serializeQuotation(quotation, tenant.currency, stageMap),
         branding,
+        revisionNumber: quotation.revisionNumber ?? 1,
+        issuedAt: quotation.issuedAt ? quotation.issuedAt.toISOString() : null,
+        verificationQrUrl,
+        integrityHash: quotation.integrityHash ?? null,
       },
-    }, { headers: { "Cache-Control": "private, no-store" } });
+    }, { headers: { "Cache-Control": "private, no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" } });
   } catch (error) {
     return handleApiError(error);
   }
@@ -114,6 +129,13 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         include: { deal: { select: { id: true, stage: true, value: true, tenantId: true } } },
       });
       if (!existing) throw new ApiError(404, "Quotation not found.");
+
+      if (existing.status === "APPROVED" && hasCommercialEdit && !body.createRevision) {
+        throw new ApiError(
+          400,
+          "Accepted quotations are locked and cannot be directly modified. Create a new revision instead."
+        );
+      }
 
       const existingStructured = isStructuredQuotationPayload(existing.items)
         ? existing.items

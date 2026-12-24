@@ -121,11 +121,11 @@ export function InvoicePreviewModal({
             </div>
 
             <div className="text-right space-y-1">
-              <span className="text-xl font-black uppercase tracking-tight text-slate-900 block">
-                TAX INVOICE
+              <span className="text-xl font-black tracking-tight text-slate-900 block">
+                Tax Invoice
               </span>
-              <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">
-                ISSUED
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Issued
               </span>
               <div className="pt-2 text-[11px] text-slate-600 space-y-0.5">
                 <p>Invoice #: <strong className="font-mono text-slate-900">{invoiceIdentifier}</strong></p>
@@ -138,7 +138,7 @@ export function InvoicePreviewModal({
           {/* Bill To */}
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+              <span className="text-[10px] font-bold text-slate-500 tracking-wide block mb-1">
                 Billed To
               </span>
               <p className="font-bold text-slate-900 text-xs">Acme Enterprises Pvt Ltd</p>
@@ -186,7 +186,7 @@ export function InvoicePreviewModal({
             {/* Bank Details */}
             {showBankDetailsOnPDF && primaryBank && (
               <div className="flex-1 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-slate-500 tracking-wide block">
                   Bank & Remittance Details
                 </span>
                 <p><strong>Bank:</strong> {primaryBank.bankName || "HDFC Bank"}</p>
@@ -240,13 +240,13 @@ export function InvoicePreviewModal({
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-2">
               {defaultNotes && (
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Notes:</span>
+                  <span className="text-[10px] font-bold text-slate-500 tracking-wide block">Notes:</span>
                   <p className="text-slate-700 text-[11px] mt-0.5">{defaultNotes}</p>
                 </div>
               )}
               {defaultTerms && (
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Terms & Conditions:</span>
+                  <span className="text-[10px] font-bold text-slate-500 tracking-wide block">Terms & Conditions:</span>
                   <p className="text-slate-600 text-[10.5px] mt-0.5 whitespace-pre-line">{defaultTerms}</p>
                 </div>
               )}
@@ -257,7 +257,7 @@ export function InvoicePreviewModal({
           {showSignatureBlock && (
             <div className="flex justify-end pt-4">
               <div className="text-center w-48 border-t border-slate-400 pt-1">
-                <p className="text-[10px] text-slate-500 font-bold uppercase">Authorized Signatory</p>
+                <p className="text-[10px] text-slate-500 font-bold">Authorized Signatory</p>
                 <p className="text-[11px] text-slate-800 font-semibold">{legalName || workspace?.name}</p>
               </div>
             </div>

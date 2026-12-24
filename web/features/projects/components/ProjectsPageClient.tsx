@@ -86,7 +86,7 @@ export function ProjectsPageClient() {
     [page, rowsPerPage, debouncedSearch, status, paymentStatus, taxBasis, sortBy, sortOrder]
   );
 
-  const { data, isLoading, isSuccess, isError, refetch } = useProjects(queryParams);
+  const { data, isPending, isSuccess, isError, refetch } = useProjects(queryParams);
   const deleteMutation = useDeleteProject();
 
   const canViewFinancials =
@@ -132,7 +132,7 @@ export function ProjectsPageClient() {
     }
   };
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <CRMPageContainer twoStageScroll>
         <PageErrorState
@@ -333,7 +333,7 @@ export function ProjectsPageClient() {
 
         <ProjectsDataTable
           projects={data?.projects ?? []}
-          loading={isLoading}
+          loading={isPending}
           canViewFinancials={canViewFinancials}
           canEdit={canEdit}
           canDelete={canDelete}
@@ -355,7 +355,7 @@ export function ProjectsPageClient() {
         <ProjectsSummaryFooter
           summary={data?.summary}
           canViewFinancials={canViewFinancials}
-          loading={isLoading}
+          loading={isPending}
         />
 
         <CRMPagination

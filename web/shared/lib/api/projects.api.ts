@@ -92,6 +92,14 @@ export async function createProjectPayment(projectId: string, payload: {
   const res = await client.post<{ success: boolean; payment: ProjectReceipt }>(`/crm/projects/${projectId}/payments`, payload);
   return res.data.payment;
 }
+export async function updateProjectPayment(projectId: string, paymentId: string, payload: {
+  amount: string;
+  paymentType?: NonNullable<ProjectReceipt["paymentType"]>;
+  paymentDate: string;
+  updatedAt: string;
+}): Promise<void> {
+  await client.patch(`/crm/projects/${projectId}/payments/${paymentId}`, payload);
+}
 export async function fetchPaymentSchedules(projectId: string): Promise<ProjectPaymentSchedule[]> {
   const res = await client.get<{ success: boolean; schedules: ProjectPaymentSchedule[] }>(`/crm/projects/${projectId}/payment-schedules`);
   return res.data.schedules;

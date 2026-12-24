@@ -37,7 +37,7 @@ import {
   useClearAllReadNotifications,
 } from "@/shared/hooks/use-dashboard";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { NotificationRowsSkeleton } from "./NotificationRowsSkeleton";
 import { EmptyState, PageEmptyState } from "@/shared/components/EmptyState";
 import { playEnterpriseNotificationChime } from "@/shared/lib/notifications/sound-chime";
 import { toast } from "sonner";
@@ -312,17 +312,7 @@ export default function NotificationsPage() {
       <CRMCard className="flex-1 min-h-0 overflow-hidden flex flex-col p-0">
         <div className="flex-1 overflow-y-auto divide-y divide-border/40 custom-scrollbar">
           {(!data && (isLoading || isPending || !isHydrated || !isAuthenticated || isInitializing)) ? (
-            <div className="p-4 space-y-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex gap-4 items-center">
-                  <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-1/3" />
-                    <Skeleton className="h-3 w-3/4" />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <NotificationRowsSkeleton />
           ) : isError && !data ? (
             <PageErrorState title="Could not load notifications" onRetry={() => void refetch()} />
           ) : filteredNotifications.length > 0 ? (

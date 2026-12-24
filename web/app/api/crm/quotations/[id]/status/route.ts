@@ -1,7 +1,15 @@
-import { QuotationStatus } from "@prisma/client";
+import { QuotationStatus, Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
+import { toNumber } from "@/lib/server/crm/formatters";
+import { decryptField } from "@/lib/server/encryption";
+import {
+  computeSnapshotIntegrityHash,
+  generateVerificationCredentials,
+  type IssuedDocumentSnapshot,
+} from "@/lib/server/security/document-security";
+import { isStructuredQuotationPayload } from "@/shared/validations/quotation";
 import {
   isDealLockedForQuotationSync,
   resolveDealStageForQuotationAction,
@@ -43,8 +51,60 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       if (!existing) throw new ApiError(404, "Quotation not found.");
 
       const nextQuotationStatus = parsed.data.status ?? existing.status;
+      const isIssuingNow =
+        (nextQuotationStatus === "SENT" || nextQuotationStatus === "APPROVED") &&
+        !existing.verificationTokenHash;
+
+      let securityUpdate: Prisma.QuotationUncheckedUpdateInput = {};
+      if (isIssuingNow) {
+        const issuedAt = new Date();
+        const creds = generateVerificationCredentials();
+        const currency = ctx.tenantUser.tenant.currency || "INR";
+        const totalAmt = toNumber(existing.amount);
+        const discountAmt = toNumber(existing.discount);
+        const taxAmt = toNumber(existing.tax);
+        const subtotalAmt = Math.max(0, totalAmt + discountAmt - taxAmt);
+        const services: IssuedDocumentSnapshot["services"] = [];
+        if (isStructuredQuotationPayload(existing.items)) {
+          for (const proj of existing.items.projects) {
+            for (const svc of proj.services) {
+              services.push({
+                name: svc.name,
+                description: svc.description || null,
+              });
+            }
+          }
+        }
+        const issuedSnapshot: IssuedDocumentSnapshot = {
+          version: 1,
+          documentType: "QUOTATION",
+          documentNumber: existing.quoteNumber,
+          revisionNumber: existing.revisionNumber ?? 1,
+          issuedAt: issuedAt.toISOString(),
+          currency,
+          customerName: decryptField(existing.client) || null,
+          projectName: decryptField(existing.projectTitle) || null,
+          services,
+          subtotal: subtotalAmt,
+          discount: discountAmt,
+          tax: taxAmt,
+          totalAmount: totalAmt,
+        };
+        securityUpdate = {
+          issuedAt,
+          verificationToken: creds.encryptedToken,
+          verificationTokenHash: creds.tokenHash,
+          issuedSnapshot: issuedSnapshot as unknown as Prisma.InputJsonValue,
+          integrityHash: computeSnapshotIntegrityHash(issuedSnapshot),
+        };
+      }
+
       const updated = parsed.data.status
-        ? await tx.quotation.update({ where, data: { status: nextQuotationStatus }, include: quotationInclude })
+        ? await tx.quotation.update({
+            where,
+            data: { status: nextQuotationStatus, ...securityUpdate },
+            include: quotationInclude,
+          })
         : await tx.quotation.findFirstOrThrow({ where, include: quotationInclude });
 
       const linkedDeal = existing.deal?.tenantId === ctx.tenantId ? existing.deal : null;

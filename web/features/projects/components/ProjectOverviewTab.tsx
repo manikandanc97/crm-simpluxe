@@ -45,7 +45,7 @@ export function ProjectOverviewTab({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* GST UNSPECIFIED Warning */}
       {canViewFinancials && fin?.taxBasisAmbiguous && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-foreground">
@@ -84,7 +84,7 @@ export function ProjectOverviewTab({
       )}
 
       <Card className="overflow-hidden shadow-xs">
-        <CardHeader className="border-b border-border/60 bg-muted/20 px-5 py-3.5">
+        <CardHeader className="border-b border-border/60 bg-muted/20 px-5 py-4">
           <CardTitle className="text-base font-semibold">Project Context</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2 lg:grid-cols-1">
