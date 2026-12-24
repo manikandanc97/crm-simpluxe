@@ -69,7 +69,7 @@ function ContactsDataTableInner({
             <Checkbox
               checked={isAllSelected}
               onCheckedChange={(checked) => onToggleSelectAll(Boolean(checked))}
-              aria-label="Select all contacts on this page"
+              aria-label="Select all leads on this page"
             />
           </div>
         ),
@@ -83,7 +83,7 @@ function ContactsDataTableInner({
               <Checkbox
                 checked={isSelected}
                 onCheckedChange={(checked) => onToggleSelect(contact.id, Boolean(checked))}
-                aria-label={`Select contact ${contact.name || "unnamed"}`}
+                aria-label={`Select lead ${contact.name || "unnamed"}`}
               />
             </div>
           );
@@ -276,8 +276,8 @@ function ContactsDataTableInner({
           return (
             <CRMActionMenu
               items={actionItems}
-              aria-label={`Actions for ${contact.name || "contact"}`}
-              triggerTooltip="Contact actions"
+              aria-label={`Actions for ${contact.name || "lead"}`}
+              triggerTooltip="Lead actions"
             />
           );
         },

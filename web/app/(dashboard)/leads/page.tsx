@@ -259,12 +259,12 @@ export default function LeadsPage() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `crm_simpluxe_contacts_${new Date().toISOString().slice(0, 10)}.csv`
+      `crm_simpluxe_leads_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success("Contacts exported successfully.");
+    toast.success("Leads exported successfully.");
   }, [combinedContacts]);
 
   const handleEditContact = useCallback((contact: ContactItem) => {
@@ -284,9 +284,9 @@ export default function LeadsPage() {
   }
 
   const isEmpty = !isError && !isLoading && typeFilter !== "inactive" && combinedContacts.length === 0;
-  const recordLabel = typeFilter === "lead" ? "leads" : typeFilter === "customer" ? "customers" : "contacts";
+  const recordLabel = typeFilter === "lead" ? "leads" : typeFilter === "customer" ? "customers" : "leads";
   const createAction = canCreateContact
-    ? { label: typeFilter === "ALL" ? "Add Contact" : newContactType === "lead" ? "Add Lead" : "Add Customer", icon: UserPlus, onClick: handleOpenAddContact }
+    ? { label: typeFilter === "ALL" ? "Add Lead" : newContactType === "lead" ? "Add Lead" : "Add Customer", icon: UserPlus, onClick: handleOpenAddContact }
     : undefined;
   const importAction = canCreateLead
     ? { label: "Import Data", icon: Upload, onClick: () => setIsBulkImportModalOpen(true) }
@@ -306,7 +306,7 @@ export default function LeadsPage() {
             className="text-xs font-semibold px-3.5 gap-1.5 shadow-xs cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5 shrink-0" />
-            <span>Add Contact</span>
+            <span>Add Lead</span>
           </Button>
         )}
       </CRMPageHeader>
@@ -324,7 +324,7 @@ export default function LeadsPage() {
         <CRMToolbar
           searchQuery={search}
           setSearchQuery={handleSearchChange}
-          placeholder="Search contacts..."
+          placeholder="Search leads..."
           selectedCount={selectedContactIds.length}
           bulkActions={
             <Button
@@ -386,11 +386,11 @@ export default function LeadsPage() {
         {/* 4. Table / Error State */}
         {isError ? (
           <PageErrorState
-            title="Failed to load contacts"
+            title="Failed to load leads"
             message={
               error instanceof Error
                 ? error.message
-                : "Unable to retrieve contacts. Please check your connection and retry."
+                : "Unable to retrieve leads. Please check your connection and retry."
             }
             onRetry={handleRetry}
             className="flex-1"
@@ -442,13 +442,13 @@ export default function LeadsPage() {
         onOpenChange={(open) => {
           if (!open && !isDeletingContact) setContactToDelete(null);
         }}
-        title={`Delete ${contactToDelete?.type || "Contact"}?`}
-        itemName={contactToDelete?.type || "Contact"}
+        title={`Delete ${contactToDelete?.type || "Lead"}?`}
+        itemName={contactToDelete?.type || "Lead"}
         description={
           <>
             Are you sure you want to delete{" "}
             <strong className="text-foreground">
-              {contactToDelete?.name || "this contact"}
+              {contactToDelete?.name || "this lead"}
             </strong>
             ?
           </>
@@ -465,13 +465,13 @@ export default function LeadsPage() {
         onOpenChange={(open) => {
           if (!open && !isBulkDeleting) setBulkDeleteModalOpen(false);
         }}
-        title="Delete Selected Contacts?"
-        itemName="Contact"
+        title="Delete Selected Leads?"
+        itemName="Lead"
         selectedCount={selectedContactIds.length}
         description={
           <>
             You are about to delete{" "}
-            <strong className="text-foreground">{selectedContactIds.length}</strong> selected contact records.
+            <strong className="text-foreground">{selectedContactIds.length}</strong> selected lead records.
           </>
         }
         warningText="This action cannot be undone. All selected leads and customers will be removed."
@@ -487,7 +487,7 @@ export default function LeadsPage() {
             ? selectedContact.type === "Lead"
               ? "Edit Lead"
               : "Edit Customer"
-            : "Add Contact"
+            : "Add Lead"
         }
         description={
           selectedContact
