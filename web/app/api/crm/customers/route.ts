@@ -41,11 +41,17 @@ const customerSelect = {
     where: activeDealWhere,
     select: { value: true, stage: true },
   },
+  companyRecord: {
+    select: { phone: true, industry: true, deletedAt: true },
+  },
   quotations: {
-    where: { deletedAt: null, customerPhone: { not: null } },
+    where: {
+      deletedAt: null,
+      OR: [{ customerPhone: { not: null } }, { industry: { not: null } }],
+    },
     orderBy: { createdAt: "desc" as const },
-    take: 1,
-    select: { customerPhone: true },
+    take: 10,
+    select: { customerPhone: true, industry: true },
   },
   leads: {
     where: { deletedAt: null, phone: { not: null } },
@@ -71,17 +77,30 @@ function mapCustomerRow(c: {
   companyId: string | null;
   _count?: { deals: number };
   deals?: Array<{ value: Prisma.Decimal; stage: string }>;
-  quotations?: Array<{ customerPhone: string | null }>;
+  companyRecord?: { phone: string | null; industry: string | null; deletedAt: Date | null } | null;
+  quotations?: Array<{ customerPhone: string | null; industry: string | null }>;
   leads?: Array<{ phone: string | null }>;
 }) {
   const wonDealValue = (c.deals || [])
     .filter((d) => d.stage === "WON")
     .reduce((sum, d) => sum + Number(d.value || 0), 0);
   const collectedRevenue = Number(c.revenue || 0);
-  const phone =
-    decryptField(c.quotations?.[0]?.customerPhone) ||
-    decryptField(c.leads?.[0]?.phone) ||
-    null;
+  const quotationPhone = c.quotations
+    ?.map((q) => decryptField(q.customerPhone)?.trim() || "")
+    .find(Boolean);
+  const leadPhone = decryptField(c.leads?.[0]?.phone)?.trim() || "";
+  const companyPhone =
+    !c.companyRecord?.deletedAt
+      ? decryptField(c.companyRecord?.phone)?.trim() || ""
+      : "";
+  const phone = quotationPhone || leadPhone || companyPhone || null;
+
+  const quotationIndustry = c.quotations
+    ?.map((q) => q.industry?.trim() || "")
+    .find(Boolean);
+  const companyIndustry =
+    !c.companyRecord?.deletedAt ? c.companyRecord?.industry?.trim() || "" : "";
+  const industry = quotationIndustry || companyIndustry || null;
 
   return {
     id: c.id,
@@ -90,6 +109,7 @@ function mapCustomerRow(c: {
     name: decryptField(c.name) || "",
     email: decryptField(c.email),
     phone,
+    industry,
     company: decryptField(c.company) || "",
     status: c.status,
     revenue: c.revenue,

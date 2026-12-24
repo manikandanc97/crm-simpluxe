@@ -9,6 +9,7 @@ export interface CustomerType {
   companyId?: string | null;
   email: string;
   phone?: string | null;
+  industry?: string | null;
   status: "PREMIUM" | "ACTIVE" | "INACTIVE";
   revenue: string;
   revenueValue: number;

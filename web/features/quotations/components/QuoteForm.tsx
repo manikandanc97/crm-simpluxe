@@ -30,6 +30,7 @@ import { useFieldArray, useForm, useFormContext, useWatch, type FieldPath } from
 import type { z } from "zod";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { FormInput, FormTextarea } from "@/shared/components/form-fields";
+import { UnsavedWarning } from "@/shared/components/unsaved-warning";
 import {
   INDUSTRY_OPTIONS,
   OTHER_INDUSTRY_OPTION,
@@ -38,6 +39,7 @@ import {
 import { useCreateQuotation, useCustomers, useQuotationDeals, useUpdateQuotation } from "@/shared/hooks/use-crm";
 import { useQuotationSettings } from "@/shared/hooks/crm/use-quotation-settings";
 import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
+import { useUnsavedChangesGuard } from "@/shared/hooks/use-unsaved-changes-guard";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { cn } from "@/shared/lib/utils";
 import type { QuotationType } from "@/shared/types/quotation";
@@ -143,6 +145,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
     initialData?.customerId ? "existing" : "new"
   );
   const [customerSearch, setCustomerSearch] = useState("");
+  const [customerSelectionVersion, setCustomerSelectionVersion] = useState(0);
   const deferredSearch = useDeferredValue(search);
   const deferredCustomerSearch = useDeferredValue(customerSearch);
   const [action, setAction] = useState<"save" | "preview">("save");
@@ -248,7 +251,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: "start" });
   }, [step]);
-  const { resetDirty } = useDirtyForm(form, defaultValues);
+  const { isDirty, resetDirty } = useDirtyForm(form, defaultValues);
   const {
     fields: projectFields,
     append: appendProject,
@@ -311,7 +314,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
   );
 
   const pending = form.formState.isSubmitting || create.isPending || update.isPending;
-  const isDirty = form.formState.isDirty;
+  const unsavedGuard = useUnsavedChangesGuard({ isDirty: isDirty && !pending });
   const permitted = initialData
     ? hasPermission(PERMISSIONS.QUOTATIONS_UPDATE) || hasPermission(PERMISSIONS.QUOTATIONS_UPDATE_ASSIGNED)
     : hasPermission(PERMISSIONS.QUOTATIONS_CREATE);
@@ -372,6 +375,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
 
       form.reset(data);
       resetDirty(data);
+      unsavedGuard.allowNavigation();
       router.replace(destination === "preview" ? `/quotations/${result.id}/pdf` : "/quotations");
     } catch {
       // Mutation hook displays error toast and form retains all entered values.
@@ -489,7 +493,10 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                             if (matched) {
                               form.setValue("customerCompany", matched.company || matched.name, { shouldValidate: true, shouldDirty: true });
                               form.setValue("client", matched.name || matched.company, { shouldDirty: true });
-                              form.setValue("customerEmail", matched.email || "", { shouldDirty: true });
+                              form.setValue("customerEmail", matched.email || "", { shouldValidate: true, shouldDirty: true });
+                              form.setValue("customerPhone", matched.phone || "", { shouldValidate: true, shouldDirty: true });
+                              form.setValue("industry", matched.industry || "", { shouldValidate: true, shouldDirty: true });
+                              setCustomerSelectionVersion((v) => v + 1);
                             }
                           }}
                         >
@@ -556,7 +563,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                       placeholder="Enter phone number"
                       hideIcon
                     />
-                    <IndustryField />
+                    <IndustryField key={customerSelectionVersion} />
                     <p className="text-[11px] text-muted-foreground sm:col-span-2">
                       Phone number and industry are saved for internal CRM use only and will not appear on the quotation.
                     </p>
@@ -998,6 +1005,14 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
           </div>
         </div>
       </form>
+      <UnsavedWarning
+        open={unsavedGuard.isOpen}
+        onOpenChange={(open) => {
+          if (!open) unsavedGuard.cancelLeave();
+        }}
+        onConfirm={unsavedGuard.confirmLeave}
+        onCancel={unsavedGuard.cancelLeave}
+      />
     </Form>
   );
 }
@@ -1306,17 +1321,18 @@ function ScopeSectionBlock({
 }
 
 function IndustryField() {
-  const { control, getValues, setValue } = useFormContext<QuoteValues>();
+  const { control, setValue } = useFormContext<QuoteValues>();
   const industryValue = useWatch({ control, name: "industry" }) ?? "";
-  const [isCustom, setIsCustom] = useState(() => {
-    const initial = (getValues("industry") || "").trim();
-    return Boolean(initial) && !isPresetIndustry(initial);
-  });
+  const [manualOther, setManualOther] = useState(false);
+
+  const trimmedIndustry = industryValue.trim();
+  const isCustomValue = Boolean(trimmedIndustry) && !isPresetIndustry(trimmedIndustry);
+  const isCustom = manualOther || isCustomValue;
 
   const selectValue = isCustom
     ? OTHER_INDUSTRY_OPTION
-    : isPresetIndustry(industryValue)
-      ? industryValue.trim()
+    : isPresetIndustry(trimmedIndustry)
+      ? trimmedIndustry
       : "";
 
   return (
@@ -1330,12 +1346,12 @@ function IndustryField() {
             value={selectValue}
             onValueChange={(next) => {
               if (next === OTHER_INDUSTRY_OPTION) {
-                setIsCustom(true);
+                setManualOther(true);
                 if (isPresetIndustry(field.value)) {
                   setValue("industry", "", { shouldDirty: true, shouldValidate: true });
                 }
               } else {
-                setIsCustom(false);
+                setManualOther(false);
                 field.onChange(next);
               }
             }}
