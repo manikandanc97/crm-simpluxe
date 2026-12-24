@@ -115,6 +115,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
   const showGstin = branding?.showGSTIN ?? true;
   const showSignatory = branding?.showAuthorizedSignatory ?? false;
   const showGeneratedDate = branding?.showGeneratedDate ?? false;
+  const showQrCode = branding?.showQrCode ?? true;
   const themeStyle = quotationTokensToCssVars(
     deriveQuotationThemeTokens(branding?.accent)
   ) as CSSProperties;
@@ -306,11 +307,13 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
         </footer>
       )}
 
-      <DocumentVerificationFooter
-        qrDataUrl={quotation.verificationQrUrl}
-        documentNumber={quotation.quoteId}
-        revisionNumber={quotation.revisionNumber}
-      />
+      {showQrCode && (
+        <DocumentVerificationFooter
+          qrDataUrl={quotation.verificationQrUrl}
+          documentNumber={quotation.quoteId}
+          revisionNumber={quotation.revisionNumber}
+        />
+      )}
     </article>
   );
 }

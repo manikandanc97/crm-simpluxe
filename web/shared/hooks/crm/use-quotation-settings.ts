@@ -50,6 +50,7 @@ export function useSaveQuotationSettings() {
                 showAuthorizedSignatory: result.theme.showAuthorizedSignatory,
                 showPageNumber: result.theme.showPageNumber,
                 showGeneratedDate: result.theme.showGeneratedDate,
+                showQrCode: result.theme.showQrCode,
               }
             : prevBranding,
         };

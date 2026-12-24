@@ -15,6 +15,7 @@ export interface QuotationThemeConfig {
   showAuthorizedSignatory: boolean;
   showPageNumber: boolean;
   showGeneratedDate: boolean;
+  showQrCode: boolean;
   updatedAt?: string;
 }
 
@@ -32,6 +33,7 @@ export const DEFAULT_QUOTATION_THEME: QuotationThemeConfig = {
   showAuthorizedSignatory: true,
   showPageNumber: true,
   showGeneratedDate: true,
+  showQrCode: true,
 };
 
 export const HEX_COLOR_REGEX = /^#[0-9a-f]{6}$/i;
@@ -75,6 +77,7 @@ export const quotationThemeSchema = z.object({
   showAuthorizedSignatory: z.boolean().default(true),
   showPageNumber: z.boolean().default(true),
   showGeneratedDate: z.boolean().default(true),
+  showQrCode: z.boolean().default(true),
   updatedAt: z.string().optional(),
 });
 

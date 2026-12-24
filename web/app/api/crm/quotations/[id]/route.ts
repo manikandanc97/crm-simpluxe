@@ -69,6 +69,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
           showAuthorizedSignatory: snapshot.showAuthorizedSignatory,
           showPageNumber: snapshot.showPageNumber,
           showGeneratedDate: snapshot.showGeneratedDate,
+          showQrCode: snapshot.showQrCode,
         }
       : {
           name: tenant.name,

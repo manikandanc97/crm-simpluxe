@@ -92,6 +92,7 @@ export interface QuotationType {
     showAuthorizedSignatory?: boolean;
     showPageNumber?: boolean;
     showGeneratedDate?: boolean;
+    showQrCode?: boolean;
   };
   amount: string;
   amountValue: number;

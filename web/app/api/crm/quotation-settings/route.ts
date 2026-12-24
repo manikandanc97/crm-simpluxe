@@ -70,6 +70,7 @@ export async function GET(request: NextRequest) {
       showAuthorizedSignatory: theme.showAuthorizedSignatory,
       showPageNumber: theme.showPageNumber,
       showGeneratedDate: theme.showGeneratedDate,
+      showQrCode: theme.showQrCode,
     };
 
     return NextResponse.json(

@@ -1,19 +1,44 @@
 "use client";
 
-import React, { useState, useRef, useMemo } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  ContextualSettingsDrawer,
-  ContextualSettingSection,
-} from "@/shared/components/crm/ContextualSettingsDrawer";
+  AlertTriangle,
+  Check,
+  Eye,
+  FileText,
+  ImagePlus,
+  Loader2,
+  Palette,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Trash2,
+  Undo2,
+  X,
+  Pencil,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
-  FileText,
-  LayoutTemplate,
-  Hash,
-  Percent,
-  FileCheck2,
-  SlidersHorizontal,
-} from "lucide-react";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Switch } from "@/shared/ui/switch";
+import { AppIcon } from "@/shared/components/icons/app-icon";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import {
   useQuotationSettings,
@@ -23,21 +48,19 @@ import {
 } from "@/shared/hooks/crm/use-quotation-settings";
 import {
   DEFAULT_QUOTATION_ACCENT,
+  extractPaletteFromLogo,
+  getReadableTextColor,
+  isValidHexColor,
   type QuotationTemplateId,
 } from "@/shared/lib/quotation-theme";
-
+import { cn } from "@/shared/lib/utils";
 import {
   TemplateOption,
   TEMPLATES,
   CURRENCIES,
   PAYMENT_PRESETS,
 } from "../constants/quotation-settings.constants";
-
-import { QuotationTemplatesSection } from "./quotation-sections/QuotationTemplatesSection";
-import { QuotationNumberingSection } from "./quotation-sections/QuotationNumberingSection";
-import { QuotationTaxesSection } from "./quotation-sections/QuotationTaxesSection";
-import { QuotationTermsSection } from "./quotation-sections/QuotationTermsSection";
-import { QuotationApprovalSection } from "./quotation-sections/QuotationApprovalSection";
+import { QuotationLivePreview } from "./QuotationLivePreview";
 
 export interface QuotationContextualSettingsProps {
   open: boolean;
@@ -48,23 +71,37 @@ export interface QuotationContextualSettingsProps {
 export type { TemplateOption };
 export { TEMPLATES, CURRENCIES, PAYMENT_PRESETS };
 
+const ACCEPTED_LOGO_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+]);
+
+interface VisibilityItem {
+  key: string;
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
 export function QuotationContextualSettings({
   open,
   onOpenChange,
-  defaultSection = "templates",
 }: QuotationContextualSettingsProps) {
   const { user } = useAuth();
-  const workspaceCurrency = "INR";
   const tenantId =
     user?.tenantId ||
     (user as { activeTenantId?: string })?.activeTenantId ||
     "default";
-  const storageKey = `simpluxe_quotation_settings_${tenantId}`;
-  const legacyStorageKey = `Simpluxe CRM_quotation_settings_${tenantId}`;
 
-  // 1. Templates, Logo & Theme (DB-backed)
-  const [selectedTemplate, setSelectedTemplate] = useState<QuotationTemplateId>("modern");
-  const [accentColor, setAccentColor] = useState<string>(DEFAULT_QUOTATION_ACCENT);
+  // DB-backed Quotation Theme Settings
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<QuotationTemplateId>("modern");
+  const [accentColor, setAccentColor] = useState<string>(
+    DEFAULT_QUOTATION_ACCENT
+  );
   const [quotationLogo, setQuotationLogo] = useState<string | null>(null);
   const [extractedPalette, setExtractedPalette] = useState<string[]>([]);
   const [showQuoteNumber, setShowQuoteNumber] = useState(true);
@@ -74,194 +111,34 @@ export function QuotationContextualSettings({
   const [showAuthorizedSignatory, setShowAuthorizedSignatory] = useState(true);
   const [showPageNumber, setShowPageNumber] = useState(true);
   const [showGeneratedDate, setShowGeneratedDate] = useState(true);
+  const [showQrCode, setShowQrCode] = useState(true);
+
+  const [hexInput, setHexInput] = useState<string | null>(null);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const hydratedThemeKeyRef = useRef<string | null>(null);
 
   const quotationSettingsQuery = useQuotationSettings(open);
   const saveQuotationThemeMutation = useSaveQuotationSettings();
   const uploadLogoMutation = useUploadQuotationLogo();
   const removeLogoMutation = useRemoveQuotationLogo();
-  const hydratedThemeKeyRef = useRef<string | null>(null);
 
-  // 2. Numbering & Sequence
-  const [quotePrefix, setQuotePrefix] = useState("QT-");
-  const [nextSequenceNumber, setNextSequenceNumber] = useState("1001");
-  const [digitPadding, setDigitPadding] = useState("5");
-  const [includeYearInPrefix, setIncludeYearInPrefix] = useState(false);
-  const [autoIncrementSequence, setAutoIncrementSequence] = useState(true);
-  const [resetSequenceOnYearEnd, setResetSequenceOnYearEnd] = useState(false);
+  const serverData = quotationSettingsQuery.data;
+  const canEdit = serverData?.canEdit ?? true;
+  const workspaceName = serverData?.workspaceName || "Your Company";
+  const effectiveLogo = quotationLogo || serverData?.workspaceLogo || null;
+  const branding = serverData?.branding;
 
-  // 3. Taxes & Calculations
-  const [defaultTaxType, setDefaultTaxType] = useState<"GST" | "VAT" | "NO_TAX">("GST");
-  const [taxCalculationMode, setTaxCalculationMode] = useState<"PER_ITEM" | "ON_SUBTOTAL">("PER_ITEM");
-  const [defaultDiscountType, setDefaultDiscountType] = useState<"PERCENTAGE" | "FIXED">("PERCENTAGE");
-  const [taxInclusivePricing, setTaxInclusivePricing] = useState(false);
-  const [requireHSNSAC, setRequireHSNSAC] = useState(true);
-  const [allowLineItemDiscounts, setAllowLineItemDiscounts] = useState(true);
-
-  // 4. Terms & Conditions
-  const [standardPaymentTerms, setStandardPaymentTerms] = useState(
-    "50% advance upon quote confirmation, remaining 50% upon delivery and milestone sign-off."
-  );
-  const [defaultDeliveryTerms, setDefaultDeliveryTerms] = useState(
-    "Standard delivery within 7-10 business days following confirmed purchase order and receipt of advance payment."
-  );
-  const [defaultWarrantyTerms, setDefaultWarrantyTerms] = useState(
-    "12 months comprehensive warranty on supplied hardware; 90 days complimentary implementation support."
-  );
-  const [legalDisclaimer, setLegalDisclaimer] = useState(
-    "This quotation is subject to standard terms of service. Prices quoted remain valid for the specified duration and are subject to statutory tax revisions if applicable."
-  );
-
-  // 5. Approval & Defaults
-  const [defaultCurrency, setDefaultCurrency] = useState(workspaceCurrency || "INR");
-  const [defaultTaxRate, setDefaultTaxRate] = useState("18");
-  const [defaultPaymentTermsPreset, setDefaultPaymentTermsPreset] = useState("ADVANCE_50_50");
-  const [defaultValidityDays, setDefaultValidityDays] = useState("30");
-
-  const [enableApprovalWorkflow, setEnableApprovalWorkflow] = useState(true);
-  const [requireApprovalForExcessiveDiscounts, setRequireApprovalForExcessiveDiscounts] = useState(true);
-  const [maxDiscountWithoutApproval, setMaxDiscountWithoutApproval] = useState("15");
-  const [requireHighValueApproval, setRequireHighValueApproval] = useState(false);
-  const [highValueThreshold, setHighValueThreshold] = useState("500000");
-
-  // State management
-  const [isSaving, setIsSaving] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
-  const isLoadedRef = useRef(false);
-
-  // Load persisted configuration from storage on open / mount
-  const [prevOpen, setPrevOpen] = useState(false);
-  const [prevStorageKey, setPrevStorageKey] = useState(storageKey);
-
-  if (typeof window !== "undefined" && open && (!prevOpen || storageKey !== prevStorageKey)) {
-    setPrevOpen(open);
-    setPrevStorageKey(storageKey);
-    try {
-      const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.selectedTemplate !== undefined) setSelectedTemplate(parsed.selectedTemplate);
-        if (parsed.showCompanyLogo !== undefined) setShowCompanyLogo(parsed.showCompanyLogo);
-        if (parsed.showCompanyAddress !== undefined) setShowCompanyAddress(parsed.showCompanyAddress);
-        if (parsed.showGSTIN !== undefined) setShowGSTIN(parsed.showGSTIN);
-        if (parsed.showAuthorizedSignatory !== undefined) setShowAuthorizedSignatory(parsed.showAuthorizedSignatory);
-        if (parsed.showPageNumber !== undefined) setShowPageNumber(parsed.showPageNumber);
-        if (parsed.showGeneratedDate !== undefined) setShowGeneratedDate(parsed.showGeneratedDate);
-
-        if (parsed.quotePrefix !== undefined) setQuotePrefix(parsed.quotePrefix);
-        if (parsed.nextSequenceNumber !== undefined) setNextSequenceNumber(String(parsed.nextSequenceNumber));
-        if (parsed.digitPadding !== undefined) setDigitPadding(String(parsed.digitPadding));
-        if (parsed.includeYearInPrefix !== undefined) setIncludeYearInPrefix(parsed.includeYearInPrefix);
-        if (parsed.autoIncrementSequence !== undefined) setAutoIncrementSequence(parsed.autoIncrementSequence);
-        if (parsed.resetSequenceOnYearEnd !== undefined) setResetSequenceOnYearEnd(parsed.resetSequenceOnYearEnd);
-
-        if (parsed.defaultTaxType !== undefined) setDefaultTaxType(parsed.defaultTaxType);
-        if (parsed.taxCalculationMode !== undefined) setTaxCalculationMode(parsed.taxCalculationMode);
-        if (parsed.defaultDiscountType !== undefined) setDefaultDiscountType(parsed.defaultDiscountType);
-        if (parsed.taxInclusivePricing !== undefined) setTaxInclusivePricing(parsed.taxInclusivePricing);
-        if (parsed.requireHSNSAC !== undefined) setRequireHSNSAC(parsed.requireHSNSAC);
-        if (parsed.allowLineItemDiscounts !== undefined) setAllowLineItemDiscounts(parsed.allowLineItemDiscounts);
-
-        if (parsed.standardPaymentTerms !== undefined) setStandardPaymentTerms(parsed.standardPaymentTerms);
-        if (parsed.defaultDeliveryTerms !== undefined) setDefaultDeliveryTerms(parsed.defaultDeliveryTerms);
-        if (parsed.defaultWarrantyTerms !== undefined) setDefaultWarrantyTerms(parsed.defaultWarrantyTerms);
-        if (parsed.legalDisclaimer !== undefined) setLegalDisclaimer(parsed.legalDisclaimer);
-
-        if (parsed.defaultCurrency !== undefined) setDefaultCurrency(parsed.defaultCurrency);
-        if (parsed.defaultTaxRate !== undefined) setDefaultTaxRate(String(parsed.defaultTaxRate));
-        if (parsed.defaultPaymentTermsPreset !== undefined) setDefaultPaymentTermsPreset(parsed.defaultPaymentTermsPreset);
-        if (parsed.defaultValidityDays !== undefined) setDefaultValidityDays(String(parsed.defaultValidityDays));
-
-        if (parsed.enableApprovalWorkflow !== undefined) setEnableApprovalWorkflow(parsed.enableApprovalWorkflow);
-        if (parsed.requireApprovalForExcessiveDiscounts !== undefined) setRequireApprovalForExcessiveDiscounts(parsed.requireApprovalForExcessiveDiscounts);
-        if (parsed.maxDiscountWithoutApproval !== undefined) setMaxDiscountWithoutApproval(String(parsed.maxDiscountWithoutApproval));
-        if (parsed.requireHighValueApproval !== undefined) setRequireHighValueApproval(parsed.requireHighValueApproval);
-        if (parsed.highValueThreshold !== undefined) setHighValueThreshold(String(parsed.highValueThreshold));
-      }
-    } catch {
-      // Fallback to initial defaults
-    } finally {
-      isLoadedRef.current = true;
-    }
-  } else if (!open && prevOpen) {
-    setPrevOpen(false);
-  }
-
-  // Validation checks
-  const errors = useMemo(() => {
-    const errs: Record<string, string> = {};
-
-    // Prefix validation
-    if (!quotePrefix.trim()) {
-      errs.prefix = "Quotation prefix is required.";
-    }
-
-    // Sequence validation
-    const seq = parseInt(nextSequenceNumber, 10);
-    if (isNaN(seq) || seq < 1) {
-      errs.nextSequenceNumber = "Sequence number must be a positive integer.";
-    }
-
-    // Tax rate validation
-    const tax = parseFloat(defaultTaxRate);
-    if (isNaN(tax) || tax < 0 || tax > 100) {
-      errs.defaultTaxRate = "Tax rate must be between 0% and 100%.";
-    }
-
-    // Validity days validation
-    const validity = parseInt(defaultValidityDays, 10);
-    if (isNaN(validity) || validity < 1) {
-      errs.defaultValidityDays = "Validity period must be at least 1 day.";
-    }
-
-    // Discount threshold validation
-    if (enableApprovalWorkflow && requireApprovalForExcessiveDiscounts) {
-      const discount = parseFloat(maxDiscountWithoutApproval);
-      if (isNaN(discount) || discount < 0 || discount > 100) {
-        errs.maxDiscountWithoutApproval = "Discount ceiling must be between 0% and 100%.";
-      }
-    }
-
-    // High value threshold validation
-    if (enableApprovalWorkflow && requireHighValueApproval) {
-      const threshold = parseFloat(highValueThreshold);
-      if (isNaN(threshold) || threshold < 1) {
-        errs.highValueThreshold = "Threshold amount must be greater than zero.";
-      }
-    }
-
-    return errs;
-  }, [
-    quotePrefix,
-    nextSequenceNumber,
-    defaultTaxRate,
-    defaultValidityDays,
-    enableApprovalWorkflow,
-    requireApprovalForExcessiveDiscounts,
-    maxDiscountWithoutApproval,
-    requireHighValueApproval,
-    highValueThreshold,
-  ]);
-
-  const hasValidationErrors = Object.keys(errors).length > 0;
-
-  // Format preview calculator
-  const formatPreview = useMemo(() => {
-    const padded = (nextSequenceNumber || "1").padStart(parseInt(digitPadding, 10) || 5, "0");
-    const currentYear = new Date().getFullYear();
-    const prefix = quotePrefix.trim() || "QT-";
-    if (includeYearInPrefix) {
-      return `${prefix}${currentYear}-${padded}`;
-    }
-    return `${prefix}${padded}`;
-  }, [quotePrefix, nextSequenceNumber, digitPadding, includeYearInPrefix]);
-
-  // Hydrate theme settings from DB when drawer opens
-  React.useEffect(() => {
+  // Hydrate theme settings from DB when modal opens
+  useEffect(() => {
     if (!open) {
       hydratedThemeKeyRef.current = null;
       return;
     }
-    const serverData = quotationSettingsQuery.data;
     if (!serverData) return;
     const versionKey = `${tenantId}:${serverData.theme.updatedAt ?? "default"}:${serverData.theme.logo ?? "none"}`;
     if (hydratedThemeKeyRef.current === versionKey) return;
@@ -278,34 +155,112 @@ export function QuotationContextualSettings({
     setShowAuthorizedSignatory(serverData.theme.showAuthorizedSignatory);
     setShowPageNumber(serverData.theme.showPageNumber);
     setShowGeneratedDate(serverData.theme.showGeneratedDate);
-  }, [open, quotationSettingsQuery.data, tenantId]);
+    setShowQrCode(serverData.theme.showQrCode ?? true);
+    setHasChanges(false);
+  }, [open, serverData, tenantId]);
 
-  const handleUploadQuotationLogo = async (file: File, palette: string[]) => {
-    const result = await uploadLogoMutation.mutateAsync(file);
-    setQuotationLogo(result.logo);
-    setShowCompanyLogo(true);
-    if (palette.length > 0) {
-      setExtractedPalette(palette);
-      setAccentColor(palette[0]);
-      setHasChanges(true);
+  const markDirty = () => setHasChanges(true);
+
+  const handleRequestClose = (nextOpen: boolean) => {
+    if (!nextOpen && hasChanges) {
+      setShowExitConfirm(true);
+      return;
     }
+    onOpenChange(nextOpen);
   };
 
-  const handleRemoveQuotationLogo = async () => {
-    await removeLogoMutation.mutateAsync();
-    setQuotationLogo(null);
-  };
-
-  const handleSave = async () => {
-    if (hasValidationErrors) {
-      toast.error("Please resolve the validation errors before saving.");
+  const handleLogoFile = async (file: File) => {
+    if (!ACCEPTED_LOGO_TYPES.has(file.type)) {
+      toast.error("Please upload a PNG, JPG, WebP, or SVG logo.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Logo file size must be 5MB or smaller.");
       return;
     }
 
+    setIsExtracting(true);
+    let palette: string[] = [];
+    try {
+      palette = await extractPaletteFromLogo(file, 5);
+    } catch {
+      palette = [];
+    } finally {
+      setIsExtracting(false);
+    }
+
+    try {
+      const result = await uploadLogoMutation.mutateAsync(file);
+      setQuotationLogo(result.logo);
+      setShowCompanyLogo(true);
+      if (palette.length > 0) {
+        setExtractedPalette(palette);
+        setAccentColor(palette[0]);
+        markDirty();
+      }
+    } catch {
+      // Mutation surfaces error toast.
+    }
+  };
+
+  const handleReExtract = async () => {
+    if (!effectiveLogo) return;
+    setIsExtracting(true);
+    try {
+      const palette = await extractPaletteFromLogo(effectiveLogo, 5);
+      if (palette.length === 0) {
+        toast.info("Could not detect distinct colors. Pick one manually.");
+        return;
+      }
+      setExtractedPalette(palette);
+      setAccentColor(palette[0]);
+      markDirty();
+      toast.success("Accent color matched from logo");
+    } catch {
+      toast.error("Unable to read logo colors. Pick a color manually.");
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    try {
+      await removeLogoMutation.mutateAsync();
+      setQuotationLogo(null);
+    } catch {
+      // Mutation surfaces error toast.
+    }
+  };
+
+  const handleHexChange = (raw: string) => {
+    setHexInput(raw);
+    const normalized = raw.startsWith("#") ? raw : `#${raw}`;
+    if (isValidHexColor(normalized)) {
+      setAccentColor(normalized.toLowerCase());
+      setHexInput(null);
+      markDirty();
+    }
+  };
+
+  const handleReset = () => {
+    setSelectedTemplate("modern");
+    setAccentColor(DEFAULT_QUOTATION_ACCENT);
+    setExtractedPalette([]);
+    setShowQuoteNumber(true);
+    setShowCompanyLogo(true);
+    setShowCompanyAddress(true);
+    setShowGSTIN(true);
+    setShowAuthorizedSignatory(true);
+    setShowPageNumber(true);
+    setShowGeneratedDate(true);
+    setShowQrCode(true);
+    markDirty();
+  };
+
+  const handleSave = async () => {
     setIsSaving(true);
     try {
-      const canEditTheme = quotationSettingsQuery.data?.canEdit ?? true;
-      if (canEditTheme) {
+      if (canEdit) {
         await saveQuotationThemeMutation.mutateAsync({
           template: selectedTemplate,
           accentColor,
@@ -318,58 +273,11 @@ export function QuotationContextualSettings({
           showAuthorizedSignatory,
           showPageNumber,
           showGeneratedDate,
+          showQrCode,
         });
       }
-
-      const settingsPayload = {
-        selectedTemplate,
-        accentColor,
-        showQuoteNumber,
-        showCompanyLogo,
-        showCompanyAddress,
-        showGSTIN,
-        showAuthorizedSignatory,
-        showPageNumber,
-        showGeneratedDate,
-
-        quotePrefix: quotePrefix.trim(),
-        nextSequenceNumber: parseInt(nextSequenceNumber, 10) || 1001,
-        digitPadding: parseInt(digitPadding, 10) || 5,
-        includeYearInPrefix,
-        autoIncrementSequence,
-        resetSequenceOnYearEnd,
-
-        defaultTaxType,
-        taxCalculationMode,
-        defaultDiscountType,
-        taxInclusivePricing,
-        requireHSNSAC,
-        allowLineItemDiscounts,
-
-        standardPaymentTerms,
-        defaultDeliveryTerms,
-        defaultWarrantyTerms,
-        legalDisclaimer,
-
-        defaultCurrency,
-        defaultTaxRate: parseFloat(defaultTaxRate) || 18,
-        defaultPaymentTermsPreset,
-        defaultValidityDays: parseInt(defaultValidityDays, 10) || 30,
-
-        enableApprovalWorkflow,
-        requireApprovalForExcessiveDiscounts,
-        maxDiscountWithoutApproval: parseFloat(maxDiscountWithoutApproval) || 15,
-        requireHighValueApproval,
-        highValueThreshold: parseFloat(highValueThreshold) || 500000,
-        updatedAt: new Date().toISOString(),
-      };
-
-      localStorage.setItem(storageKey, JSON.stringify(settingsPayload));
-      // Artificial delay for UI feedback consistency
-      await new Promise((resolve) => setTimeout(resolve, 400));
-
       setHasChanges(false);
-      toast.success("Quotation settings saved successfully");
+      toast.success("Quotation settings saved");
       onOpenChange(false);
     } catch {
       toast.error("Failed to save quotation settings");
@@ -378,209 +286,510 @@ export function QuotationContextualSettings({
     }
   };
 
-  const handleResetDefaults = () => {
-    setSelectedTemplate("modern");
-    setAccentColor(DEFAULT_QUOTATION_ACCENT);
-    setExtractedPalette([]);
-    setShowQuoteNumber(true);
-    setShowCompanyLogo(true);
-    setShowCompanyAddress(true);
-    setShowGSTIN(true);
-    setShowAuthorizedSignatory(true);
-    setShowPageNumber(true);
-    setShowGeneratedDate(true);
-
-    setQuotePrefix("QT-");
-    setNextSequenceNumber("1001");
-    setDigitPadding("5");
-    setIncludeYearInPrefix(false);
-    setAutoIncrementSequence(true);
-    setResetSequenceOnYearEnd(false);
-
-    setDefaultTaxType("GST");
-    setTaxCalculationMode("PER_ITEM");
-    setDefaultDiscountType("PERCENTAGE");
-    setTaxInclusivePricing(false);
-    setRequireHSNSAC(true);
-    setAllowLineItemDiscounts(true);
-
-    setStandardPaymentTerms("50% advance upon quote confirmation, remaining 50% upon delivery and milestone sign-off.");
-    setDefaultDeliveryTerms("Standard delivery within 7-10 business days following confirmed purchase order and receipt of advance payment.");
-    setDefaultWarrantyTerms("12 months comprehensive warranty on supplied hardware; 90 days complimentary implementation support.");
-    setLegalDisclaimer("This quotation is subject to standard terms of service. Prices quoted remain valid for the specified duration and are subject to statutory tax revisions if applicable.");
-
-    setDefaultCurrency("INR");
-    setDefaultTaxRate("18");
-    setDefaultPaymentTermsPreset("ADVANCE_50_50");
-    setDefaultValidityDays("30");
-
-    setEnableApprovalWorkflow(true);
-    setRequireApprovalForExcessiveDiscounts(true);
-    setMaxDiscountWithoutApproval("15");
-    setRequireHighValueApproval(false);
-    setHighValueThreshold("500000");
-
-    setHasChanges(true);
-    toast.info("Reset quotation configuration to system defaults");
-  };
-
-  const sections: ContextualSettingSection[] = [
-    // 1. TEMPLATES & LAYOUT
+  const visibilityItems: VisibilityItem[] = [
     {
-      id: "templates",
-      label: "Templates & Layout",
-      icon: LayoutTemplate,
-      component: (
-        <QuotationTemplatesSection
-          selectedTemplate={selectedTemplate}
-          setSelectedTemplate={setSelectedTemplate}
-          accentColor={accentColor}
-          setAccentColor={setAccentColor}
-          quotationLogo={quotationLogo}
-          extractedPalette={extractedPalette}
-          setExtractedPalette={setExtractedPalette}
-          workspaceName={quotationSettingsQuery.data?.workspaceName}
-          workspaceLogo={quotationSettingsQuery.data?.workspaceLogo}
-          canEdit={quotationSettingsQuery.data?.canEdit ?? true}
-          isUploadingLogo={uploadLogoMutation.isPending}
-          isRemovingLogo={removeLogoMutation.isPending}
-          onUploadLogo={handleUploadQuotationLogo}
-          onRemoveLogo={handleRemoveQuotationLogo}
-          showQuoteNumber={showQuoteNumber}
-          showCompanyLogo={showCompanyLogo}
-          setShowCompanyLogo={setShowCompanyLogo}
-          showCompanyAddress={showCompanyAddress}
-          setShowCompanyAddress={setShowCompanyAddress}
-          showGSTIN={showGSTIN}
-          setShowGSTIN={setShowGSTIN}
-          showAuthorizedSignatory={showAuthorizedSignatory}
-          setShowAuthorizedSignatory={setShowAuthorizedSignatory}
-          showPageNumber={showPageNumber}
-          setShowPageNumber={setShowPageNumber}
-          showGeneratedDate={showGeneratedDate}
-          setShowGeneratedDate={setShowGeneratedDate}
-          setHasChanges={setHasChanges}
-        />
-      ),
+      key: "logo",
+      label: "Company Logo",
+      description: "Show logo in header (falls back to name).",
+      checked: showCompanyLogo,
+      onChange: (c) => {
+        setShowCompanyLogo(c);
+        markDirty();
+      },
     },
-
-    // 2. NUMBERING & SEQUENCE
     {
-      id: "numbering",
-      label: "Numbering & Sequence",
-      icon: Hash,
-      component: (
-        <QuotationNumberingSection
-          quotePrefix={quotePrefix}
-          setQuotePrefix={setQuotePrefix}
-          nextSequenceNumber={nextSequenceNumber}
-          setNextSequenceNumber={setNextSequenceNumber}
-          digitPadding={digitPadding}
-          setDigitPadding={setDigitPadding}
-          showQuoteNumber={showQuoteNumber}
-          setShowQuoteNumber={setShowQuoteNumber}
-          includeYearInPrefix={includeYearInPrefix}
-          setIncludeYearInPrefix={setIncludeYearInPrefix}
-          autoIncrementSequence={autoIncrementSequence}
-          setAutoIncrementSequence={setAutoIncrementSequence}
-          resetSequenceOnYearEnd={resetSequenceOnYearEnd}
-          setResetSequenceOnYearEnd={setResetSequenceOnYearEnd}
-          errors={errors}
-          formatPreview={formatPreview}
-          setHasChanges={setHasChanges}
-        />
-      ),
+      key: "address",
+      label: "Company Address",
+      description: "Show office address under brand.",
+      checked: showCompanyAddress,
+      onChange: (c) => {
+        setShowCompanyAddress(c);
+        markDirty();
+      },
     },
-
-    // 3. TAXES & CALCULATIONS
     {
-      id: "taxes",
-      label: "Taxes & Calculations",
-      icon: Percent,
-      component: (
-        <QuotationTaxesSection
-          defaultTaxType={defaultTaxType}
-          setDefaultTaxType={setDefaultTaxType}
-          taxCalculationMode={taxCalculationMode}
-          setTaxCalculationMode={setTaxCalculationMode}
-          defaultDiscountType={defaultDiscountType}
-          setDefaultDiscountType={setDefaultDiscountType}
-          taxInclusivePricing={taxInclusivePricing}
-          setTaxInclusivePricing={setTaxInclusivePricing}
-          requireHSNSAC={requireHSNSAC}
-          setRequireHSNSAC={setRequireHSNSAC}
-          allowLineItemDiscounts={allowLineItemDiscounts}
-          setAllowLineItemDiscounts={setAllowLineItemDiscounts}
-          setHasChanges={setHasChanges}
-        />
-      ),
+      key: "gstin",
+      label: "GSTIN / Tax ID",
+      description: "Show tax registration number.",
+      checked: showGSTIN,
+      onChange: (c) => {
+        setShowGSTIN(c);
+        markDirty();
+      },
     },
-
-    // 4. TERMS & CONDITIONS
     {
-      id: "terms",
-      label: "Terms & Conditions",
-      icon: FileCheck2,
-      component: (
-        <QuotationTermsSection
-          standardPaymentTerms={standardPaymentTerms}
-          setStandardPaymentTerms={setStandardPaymentTerms}
-          defaultDeliveryTerms={defaultDeliveryTerms}
-          setDefaultDeliveryTerms={setDefaultDeliveryTerms}
-          defaultWarrantyTerms={defaultWarrantyTerms}
-          setDefaultWarrantyTerms={setDefaultWarrantyTerms}
-          legalDisclaimer={legalDisclaimer}
-          setLegalDisclaimer={setLegalDisclaimer}
-          setHasChanges={setHasChanges}
-        />
-      ),
+      key: "quoteNumber",
+      label: "Quote Number",
+      description: "Show reference ID (e.g. QT-1042).",
+      checked: showQuoteNumber,
+      onChange: (c) => {
+        setShowQuoteNumber(c);
+        markDirty();
+      },
     },
-
-    // 5. APPROVAL & DEFAULTS
     {
-      id: "defaults",
-      label: "Approval & Defaults",
-      icon: SlidersHorizontal,
-      component: (
-        <QuotationApprovalSection
-          defaultCurrency={defaultCurrency}
-          setDefaultCurrency={setDefaultCurrency}
-          defaultTaxRate={defaultTaxRate}
-          setDefaultTaxRate={setDefaultTaxRate}
-          defaultPaymentTermsPreset={defaultPaymentTermsPreset}
-          setDefaultPaymentTermsPreset={setDefaultPaymentTermsPreset}
-          defaultValidityDays={defaultValidityDays}
-          setDefaultValidityDays={setDefaultValidityDays}
-          enableApprovalWorkflow={enableApprovalWorkflow}
-          setEnableApprovalWorkflow={setEnableApprovalWorkflow}
-          requireApprovalForExcessiveDiscounts={requireApprovalForExcessiveDiscounts}
-          setRequireApprovalForExcessiveDiscounts={setRequireApprovalForExcessiveDiscounts}
-          maxDiscountWithoutApproval={maxDiscountWithoutApproval}
-          setMaxDiscountWithoutApproval={setMaxDiscountWithoutApproval}
-          requireHighValueApproval={requireHighValueApproval}
-          setRequireHighValueApproval={setRequireHighValueApproval}
-          highValueThreshold={highValueThreshold}
-          setHighValueThreshold={setHighValueThreshold}
-          errors={errors}
-          setHasChanges={setHasChanges}
-        />
-      ),
+      key: "signatory",
+      label: "Authorized Signatory",
+      description: "Show signature & acceptance block.",
+      checked: showAuthorizedSignatory,
+      onChange: (c) => {
+        setShowAuthorizedSignatory(c);
+        markDirty();
+      },
+    },
+    {
+      key: "generatedDate",
+      label: "Generated Date",
+      description: "Show print/export date in footer.",
+      checked: showGeneratedDate,
+      onChange: (c) => {
+        setShowGeneratedDate(c);
+        markDirty();
+      },
+    },
+    {
+      key: "pageNumber",
+      label: "Page Numbers",
+      description: "Show pagination in footer.",
+      checked: showPageNumber,
+      onChange: (c) => {
+        setShowPageNumber(c);
+        markDirty();
+      },
+    },
+    {
+      key: "qrCode",
+      label: "Verification QR Code",
+      description: "Show scannable authenticity QR code.",
+      checked: showQrCode,
+      onChange: (c) => {
+        setShowQrCode(c);
+        markDirty();
+      },
     },
   ];
 
+  const hexDraft = hexInput ?? accentColor;
+
   return (
-    <ContextualSettingsDrawer
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Quotation Settings"
-      subtitle="Customize quotation PDF templates, automated numbering sequences, tax configurations, and terms."
-      icon={FileText}
-      sections={sections}
-      defaultSection={defaultSection}
-      isSaving={isSaving}
-      hasUnsavedChanges={hasChanges}
-      onSave={handleSave}
-      onReset={handleResetDefaults}
-    />
+    <>
+      <Dialog open={open} onOpenChange={handleRequestClose}>
+        <DialogContent
+          className="w-full sm:max-w-5xl lg:max-w-5xl h-[86vh] max-h-[760px] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none"
+          showCloseButton={false}
+        >
+          {/* Header */}
+          <DialogHeader className="shrink-0 px-5 sm:px-6 py-3.5 border-b border-border/60 bg-muted/20 flex-row items-center justify-between gap-4 space-y-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <AppIcon
+                name="Quotation Settings"
+                icon={FileText}
+                size={18}
+                className="size-5 shrink-0 text-primary"
+              />
+              <div className="min-w-0">
+                <DialogTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
+                  Quotation Settings
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground truncate mt-0.5">
+                  Customize template, logo, color, and what appears on your quotations.
+                </DialogDescription>
+              </div>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => handleRequestClose(false)}
+              className="group text-muted-foreground hover:text-foreground h-8 w-8 rounded-lg shrink-0 cursor-pointer hover:bg-muted/60"
+            >
+              <AppIcon
+                name="close"
+                icon={X}
+                size={16}
+                className="size-4 text-muted-foreground group-hover:text-foreground"
+              />
+              <span className="sr-only">Close</span>
+            </Button>
+          </DialogHeader>
+
+          {/* Split Body: Controls (Left) + Live Preview (Right) */}
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] overflow-hidden">
+            {/* Left: Simple Controls */}
+            <div className="overflow-y-auto p-4 sm:p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-border/60 custom-scrollbar bg-background/50">
+              {/* 1. Template */}
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Template
+                  </h3>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canEdit}
+                    onClick={handleReset}
+                    className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <RotateCcw className="size-3" />
+                    Reset
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {TEMPLATES.map((tmpl) => {
+                    const isSelected = selectedTemplate === tmpl.id;
+                    const shortName =
+                      tmpl.id === "modern"
+                        ? "Modern"
+                        : tmpl.id === "classic"
+                          ? "Classic"
+                          : "Compact";
+                    return (
+                      <button
+                        key={tmpl.id}
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => {
+                          setSelectedTemplate(tmpl.id as QuotationTemplateId);
+                          markDirty();
+                        }}
+                        className={cn(
+                          "relative rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          isSelected
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-card text-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-semibold">{shortName}</span>
+                          {isSelected && <Check className="size-3.5 shrink-0" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* 2. Logo & Accent Color */}
+              <section className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Palette className="size-3.5" />
+                  Logo &amp; Color
+                </h3>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleLogoFile(file);
+                    e.target.value = "";
+                  }}
+                />
+
+                <div className="rounded-xl border border-border bg-card p-3 space-y-3">
+                  {/* Logo Row */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="h-10 w-16 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0 px-1.5">
+                        {uploadLogoMutation.isPending ? (
+                          <Loader2 className="size-4 animate-spin text-primary" />
+                        ) : quotationLogo ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={quotationLogo}
+                            alt="Quotation logo"
+                            className="max-h-7 max-w-full object-contain"
+                          />
+                        ) : (
+                          <ImagePlus className="size-4 text-muted-foreground" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {quotationLogo ? "Custom logo" : "Quotation logo"}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          PNG, JPG, WebP, SVG
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-[11px]"
+                        disabled={!canEdit || uploadLogoMutation.isPending}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {quotationLogo ? "Change" : "Upload"}
+                      </Button>
+                      {quotationLogo && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Remove quotation logo"
+                          className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          disabled={!canEdit || removeLogoMutation.isPending}
+                          onClick={() => void handleRemoveLogo()}
+                        >
+                          {removeLogoMutation.isPending ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="size-3.5" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Color Row */}
+                  <div className="pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <label className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-border">
+                        <input
+                          type="color"
+                          aria-label="Pick accent color"
+                          disabled={!canEdit}
+                          value={
+                            isValidHexColor(accentColor)
+                              ? accentColor
+                              : DEFAULT_QUOTATION_ACCENT
+                          }
+                          onChange={(e) => {
+                            setAccentColor(e.target.value.toLowerCase());
+                            markDirty();
+                          }}
+                          className="absolute -inset-2 size-12 cursor-pointer border-0 p-0"
+                        />
+                      </label>
+                      <Input
+                        aria-label="Accent hex color"
+                        disabled={!canEdit}
+                        value={hexDraft}
+                        onChange={(e) => handleHexChange(e.target.value)}
+                        onBlur={() => setHexInput(null)}
+                        placeholder="#059669"
+                        className="h-7 w-22 font-mono text-[11px] uppercase px-2"
+                        maxLength={7}
+                      />
+                    </div>
+
+                    {effectiveLogo && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                        disabled={!canEdit || isExtracting}
+                        onClick={() => void handleReExtract()}
+                      >
+                        {isExtracting ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : (
+                          <Sparkles className="size-3" />
+                        )}
+                        Match logo
+                      </Button>
+                    )}
+                  </div>
+
+                  {extractedPalette.length > 0 && (
+                    <div className="flex items-center gap-1.5">
+                      {extractedPalette.map((hex) => {
+                        const isActive =
+                          accentColor.toLowerCase() === hex.toLowerCase();
+                        return (
+                          <button
+                            key={hex}
+                            type="button"
+                            disabled={!canEdit}
+                            title={hex.toUpperCase()}
+                            aria-label={`Use color ${hex}`}
+                            aria-pressed={isActive}
+                            onClick={() => {
+                              setAccentColor(hex.toLowerCase());
+                              markDirty();
+                            }}
+                            className={cn(
+                              "size-6 rounded-full border flex items-center justify-center cursor-pointer transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              isActive
+                                ? "scale-110 border-foreground"
+                                : "border-border hover:scale-105"
+                            )}
+                            style={{ backgroundColor: hex }}
+                          >
+                            {isActive && (
+                              <Check
+                                className="size-3 stroke-[3]"
+                                style={{ color: getReadableTextColor(hex) }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* 3. Show / Hide Elements */}
+              <section className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Eye className="size-3.5" />
+                  Show / Hide on Quotation
+                </h3>
+
+                <div className="rounded-xl border border-border bg-card divide-y divide-border/50">
+                  {visibilityItems.map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 px-3.5 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground leading-tight">
+                          {item.label}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                          {item.description}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={item.checked}
+                        disabled={!canEdit}
+                        onCheckedChange={item.onChange}
+                        aria-label={`Show ${item.label}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            {/* Right: Live Preview */}
+            <div className="overflow-y-auto bg-muted/40 p-5 sm:p-6 custom-scrollbar flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Live Preview
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Updates instantly
+                </span>
+              </div>
+
+              <div className="my-auto mx-auto w-full max-w-lg">
+                <QuotationLivePreview
+                  template={selectedTemplate}
+                  accentColor={accentColor}
+                  logo={effectiveLogo}
+                  companyName={workspaceName}
+                  companyAddress={branding?.address}
+                  companyGstin={branding?.gstin}
+                  companyWebsite={branding?.website}
+                  companyEmail={branding?.email}
+                  companyPhone={branding?.phone}
+                  showQuoteNumber={showQuoteNumber}
+                  showCompanyLogo={showCompanyLogo}
+                  showCompanyAddress={showCompanyAddress}
+                  showGSTIN={showGSTIN}
+                  showAuthorizedSignatory={showAuthorizedSignatory}
+                  showPageNumber={showPageNumber}
+                  showGeneratedDate={showGeneratedDate}
+                  showQrCode={showQrCode}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Sticky Footer */}
+          <div className="shrink-0 px-5 sm:px-6 py-3 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs">
+              {hasChanges ? (
+                <span className="flex items-center gap-1.5 text-warning font-semibold">
+                  <AlertTriangle className="size-3.5 text-amber-500" />
+                  Unsaved changes
+                </span>
+              ) : (
+                <span className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
+                  <Check className="size-3.5 text-primary" />
+                  All settings up to date
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleRequestClose(false)}
+                className="h-8.5 px-3.5 text-xs font-semibold rounded-lg"
+                disabled={isSaving}
+              >
+                <X className="size-3.5" />
+                Close
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleSave}
+                disabled={isSaving || !hasChanges || !canEdit}
+                className="h-8.5 px-4 text-xs font-semibold gap-1.5 rounded-lg"
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="size-3.5" />
+                    Save Changes
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Unsaved Changes Confirmation */}
+      <AlertDialog open={showExitConfirm} onOpenChange={setShowExitConfirm}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-bold flex items-center gap-2">
+              <AlertTriangle className="size-4 text-amber-500" />
+              Discard Unsaved Changes?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-muted-foreground">
+              You have unsaved changes. If you close now, your edits will be discarded.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="text-xs font-semibold h-8.5">
+              <Pencil aria-hidden="true" />
+              Keep Editing
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowExitConfirm(false);
+                setHasChanges(false);
+                onOpenChange(false);
+              }}
+              className="text-xs font-semibold h-8.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+            >
+              <Undo2 aria-hidden="true" />
+              Discard &amp; Close
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
