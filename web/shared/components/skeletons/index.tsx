@@ -233,25 +233,62 @@ export function TableRowSkeleton({
   );
 }
 
+export function PaginationSkeleton({ className }: { className?: string } = {}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "px-4 py-2.5 min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-border bg-card shrink-0",
+        className
+      )}
+    >
+      <Skeleton className="h-3.5 w-40" />
+      <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end w-full sm:w-auto">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-8 w-[72px] rounded-md" />
+        </div>
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <Skeleton className="h-3.5 w-20" />
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-8 w-8 rounded-md" />
+            <Skeleton className="h-8 w-8 rounded-md" />
+            <Skeleton className="h-8 w-8 rounded-md" />
+            <Skeleton className="h-8 w-8 rounded-md" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TableSkeleton({
   rows = 8,
   cols = 6,
   showPagination = true,
   hasAvatar = true,
+  bordered = false,
 }: {
   rows?: number;
   cols?: number;
   showPagination?: boolean;
   hasAvatar?: boolean;
+  bordered?: boolean;
 }) {
   return (
-    <div className="space-y-4 w-full">
-      <div className="w-full overflow-hidden rounded-xl border border-border bg-card">
-        <table className="w-full border-collapse">
+    <div
+      aria-busy="true"
+      className={cn(
+        "flex flex-1 min-h-0 flex-col w-full",
+        bordered && "overflow-hidden rounded-xl border border-border bg-card"
+      )}
+    >
+      <div className="w-full flex-1 min-h-0 overflow-x-auto overflow-y-auto">
+        <table className="w-full min-w-full border-collapse">
           <thead>
             <tr className="h-10 border-b border-border bg-muted">
               {Array.from({ length: cols }).map((_, i) => (
-                <th key={i} className="px-4 py-2 text-left">
+                <th key={i} className="px-4 py-2 text-left whitespace-nowrap">
                   <Skeleton className="h-3 w-20" />
                 </th>
               ))}
@@ -265,17 +302,7 @@ export function TableSkeleton({
         </table>
       </div>
 
-      {showPagination && (
-        <div className="flex items-center justify-between px-3 py-2">
-          <Skeleton className="h-3.5 w-44" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-8 w-8 rounded-lg" />
-            <Skeleton className="h-8 w-8 rounded-lg" />
-            <Skeleton className="h-8 w-8 rounded-lg" />
-            <Skeleton className="h-8 w-8 rounded-lg" />
-          </div>
-        </div>
-      )}
+      {showPagination && <PaginationSkeleton />}
     </div>
   );
 }

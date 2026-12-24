@@ -170,8 +170,15 @@ export function CRMDataTable<T = unknown>({
 
         <TableBody aria-busy={isLoading || undefined}>
           {isLoading ? (
-            Array.from({ length: loadingRows }).map((_, rIdx) => (
-              <TableRow key={`skeleton-row-${rIdx}`} className="h-14 hover:bg-transparent">
+            Array.from({ length: loadingRows }).map((_, rIdx) => {
+              const skeletonRowHeight =
+                density === "compact"
+                  ? "h-11"
+                  : density === "comfortable"
+                  ? "h-16 sm:h-18"
+                  : "h-13 sm:h-14";
+              return (
+              <TableRow key={`skeleton-row-${rIdx}`} className={cn(skeletonRowHeight, "hover:bg-transparent")}>
                 {columns.map((column, cIdx) => (
                   <TableCell key={`skeleton-col-${cIdx}`} className={column.className}>
                     {cIdx === 0 ? (
@@ -192,7 +199,8 @@ export function CRMDataTable<T = unknown>({
                   </TableCell>
                 ))}
               </TableRow>
-            ))
+              );
+            })
           ) : isError && data.length === 0 ? (
             <TableRow className="hover:bg-transparent border-0">
               <TableCell colSpan={columns.length} className="p-8 text-center border-0">

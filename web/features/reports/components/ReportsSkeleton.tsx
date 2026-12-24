@@ -90,7 +90,7 @@ export function ReportsContentSkeleton() {
 
       {/* Row 5: Team Performance */}
       <div className="w-full">
-        <TableSkeleton rows={5} cols={5} />
+        <TableSkeleton rows={5} cols={5} showPagination={false} bordered />
       </div>
     </>
   );

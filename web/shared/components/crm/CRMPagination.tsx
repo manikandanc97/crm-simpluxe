@@ -41,14 +41,17 @@ export function CRMPagination({
   itemName = "items",
   pageSizeOptions = [10, 20, 50, 100],
   className,
-  alwaysShow = false,
+  alwaysShow = true,
 }: CRMPaginationProps) {
-  if (totalItems === 0) return null;
   if (!alwaysShow && totalItems <= rowsPerPage) return null;
 
-  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
-  const endItem = totalItems === 0 ? 0 : Math.min(currentPage * rowsPerPage, totalItems);
+  const safeTotalItems = Math.max(0, totalItems);
   const safeTotalPages = Math.max(1, totalPages);
+  const safeCurrentPage =
+    safeTotalItems === 0 ? 1 : Math.min(Math.max(1, currentPage), safeTotalPages);
+  const startItem = safeTotalItems === 0 ? 0 : (safeCurrentPage - 1) * rowsPerPage + 1;
+  const endItem =
+    safeTotalItems === 0 ? 0 : Math.min(safeCurrentPage * rowsPerPage, safeTotalItems);
 
   return (
     <nav
@@ -69,7 +72,7 @@ export function CRMPagination({
         <span className="font-semibold text-foreground">
           {endItem}
         </span>{" "}
-        of <span className="font-semibold text-foreground">{totalItems}</span> {itemName}
+        of <span className="font-semibold text-foreground">{safeTotalItems}</span> {itemName}
       </div>
 
       {/* Controls */}
@@ -103,7 +106,7 @@ export function CRMPagination({
         {/* Page indicator & navigation buttons */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           <span className="whitespace-nowrap">
-            Page <strong className="text-foreground">{totalItems === 0 ? 1 : currentPage}</strong> of{" "}
+            Page <strong className="text-foreground">{safeCurrentPage}</strong> of{" "}
             <strong className="text-foreground">{safeTotalPages}</strong>
           </span>
 
@@ -112,7 +115,7 @@ export function CRMPagination({
             <Button
               variant="outline"
               size="icon"
-              disabled={currentPage <= 1 || totalItems === 0}
+              disabled={safeCurrentPage <= 1 || safeTotalItems === 0}
               onClick={() => onPageChange(1)}
               className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="First page"
@@ -125,8 +128,8 @@ export function CRMPagination({
             <Button
               variant="outline"
               size="icon"
-              disabled={currentPage <= 1 || totalItems === 0}
-              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+              disabled={safeCurrentPage <= 1 || safeTotalItems === 0}
+              onClick={() => onPageChange(Math.max(1, safeCurrentPage - 1))}
               className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Previous page"
               aria-label="Previous page"
@@ -138,8 +141,8 @@ export function CRMPagination({
             <Button
               variant="outline"
               size="icon"
-              disabled={currentPage >= safeTotalPages || totalItems === 0}
-              onClick={() => onPageChange(Math.min(safeTotalPages, currentPage + 1))}
+              disabled={safeCurrentPage >= safeTotalPages || safeTotalItems === 0}
+              onClick={() => onPageChange(Math.min(safeTotalPages, safeCurrentPage + 1))}
               className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Next page"
               aria-label="Next page"
@@ -151,7 +154,7 @@ export function CRMPagination({
             <Button
               variant="outline"
               size="icon"
-              disabled={currentPage >= safeTotalPages || totalItems === 0}
+              disabled={safeCurrentPage >= safeTotalPages || safeTotalItems === 0}
               onClick={() => onPageChange(safeTotalPages)}
               className="group h-8 w-8 border-border/60 cursor-pointer disabled:opacity-40"
               title="Last page"
