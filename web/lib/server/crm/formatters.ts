@@ -130,9 +130,9 @@ export function parsePagination(
 ) {
   const rawPage = Number(searchParams.get("page") || 1);
   const rawLimit = Number(searchParams.get("limit") || defaultLimit);
-  const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const limit =
-    Number.isFinite(rawLimit) && rawLimit > 0
+    Number.isFinite(rawLimit) && rawLimit >= 1
       ? Math.min(Math.floor(rawLimit), maxLimit)
       : defaultLimit;
   const search = (searchParams.get("search") || "").trim();

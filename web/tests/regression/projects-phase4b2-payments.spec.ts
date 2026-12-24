@@ -1,8 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ProjectTaxBasis } from "@prisma/client";
+import { Prisma, ProjectTaxBasis } from "@prisma/client";
 import { expect, test } from "@playwright/test";
+import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { computeProjectFinancials } from "@/lib/server/crm/project-financials";
+
+import { computeInvoicePaymentSummary } from "@/lib/server/finance/invoice-helpers";
+import { refreshInvoiceLedger } from "@/lib/server/finance/invoice-ledger";
 
 const root = process.cwd();
 
@@ -152,4 +156,105 @@ test("server summary loads schedule allocation targets and active receipt status
   expect(service).toContain('status: "SUCCESS", reversedAt: null');
   expect(service).toContain("invoiceAllocatedAmount");
   expect(service).toContain("scheduleAllocatedAmount");
+});
+
+test("split allocations credit the full invoice without counting a receipt twice", () => {
+  const payment = { amount: "200", status: "SUCCESS" };
+  const allocations = [
+    { id: "allocation-1", paymentId: "receipt", amount: "40", payment },
+    { id: "allocation-2", paymentId: "receipt", amount: "60", payment },
+  ];
+  const invoice = {
+    id: "invoice", status: "SENT", totalAmount: "500", amount: "500",
+    taxableAmount: "500", cgstAmount: "0", sgstAmount: "0", igstAmount: "0",
+    otherTaxAmount: "0", payments: [], paymentAllocations: allocations,
+  };
+  expect(computeInvoicePaymentSummary(invoice)).toMatchObject({
+    paidAmount: 100, balanceAmount: 400, activePaymentsCount: 1,
+  });
+  expect(computeProjectFinancials({
+    contractValue: "500", taxBasis: ProjectTaxBasis.INCLUSIVE_OF_TAX,
+    currency: "INR", invoices: [invoice],
+  })).toMatchObject({ receivedAmount: "200.00", outstandingAmount: "400.00" });
+});
+
+test("invoice ledger refresh restores the outstanding amount after an allocated advance is reversed", async () => {
+  const invoice = {
+    status: "PAID", totalAmount: new Prisma.Decimal(500), amount: new Prisma.Decimal(500),
+    sentAt: new Date(), issuedAt: new Date(), paidAt: new Date(),
+  };
+  const updates: unknown[] = [];
+  const tx = {
+    invoice: {
+      findFirst: async () => invoice,
+      update: async (args: unknown) => { updates.push(args); },
+    },
+    payment: { aggregate: async () => ({ _sum: { amount: null } }) },
+    projectPaymentAllocation: { aggregate: async () => ({ _sum: { amount: null } }) },
+  } as unknown as Prisma.TransactionClient;
+
+  await refreshInvoiceLedger(tx, "tenant", "invoice");
+
+  expect(updates).toEqual([expect.objectContaining({
+    where: { id: "invoice", tenantId: "tenant" },
+    data: {
+      status: "SENT", paidAt: null,
+      paidAmount: new Prisma.Decimal(0), balanceAmount: new Prisma.Decimal(500),
+    },
+  })]);
+  const route = fs.readFileSync(path.join(root, "app/api/crm/payments/[paymentId]/route.ts"), "utf8");
+  expect(route).toContain('targets.set(`I:${allocation.invoiceId}`, "I")');
+  expect(route).toContain("await refreshInvoiceLedger(tx, ctx.tenantId, affectedInvoiceId)");
+});
+
+test("project closure reads allocated receipts using the same ledger as project financials", () => {
+  const projects = fs.readFileSync(path.join(root, "lib/server/crm/projects.ts"), "utf8");
+  const close = projects.slice(
+    projects.indexOf("export async function closeProjectForTenant"),
+    projects.indexOf("export async function reopenProjectForTenant"),
+  );
+  expect(close).toContain("await getProjectFinancialSummaryForTenant(tx, ctx.tenantId, projectId)");
+  expect(close.indexOf("await lockProjectRow")).toBeLessThan(close.indexOf("await getProjectFinancialSummaryForTenant"));
+  expect(close).toContain('"CONTRACT_NOT_SETTLED"');
+});
+
+test("customer revenue acquires the row lock before summing the active receipt ledger", async () => {
+  const calls: string[] = [];
+  const amount = new Prisma.Decimal("150.01");
+  const tx = {
+    $queryRaw: async (parts: TemplateStringsArray, ...params: unknown[]) => {
+      calls.push("lock");
+      expect(parts.join("?")).toContain("FOR NO KEY UPDATE");
+      expect(params).toEqual(["customer", "tenant"]);
+      return [{ id: "customer" }];
+    },
+    payment: {
+      aggregate: async (args: unknown) => {
+        calls.push("aggregate");
+        expect(args).toEqual({
+          where: {
+            tenantId: "tenant", status: "SUCCESS", reversedAt: null,
+            OR: [
+              { invoice: { customerId: "customer", tenantId: "tenant" } },
+              { project: { customerId: "customer", tenantId: "tenant" } },
+            ],
+          },
+          _sum: { amount: true },
+        });
+        return { _sum: { amount } };
+      },
+    },
+    customer: {
+      update: async (args: unknown) => {
+        calls.push("update");
+        expect(args).toEqual({
+          where: { id: "customer", tenantId: "tenant" },
+          data: { revenue: amount },
+        });
+      },
+    },
+  } as unknown as Prisma.TransactionClient;
+
+  await expect(syncCustomerRevenue(tx, "tenant", "customer")).resolves.toEqual(amount);
+  expect(calls).toEqual(["lock", "aggregate", "update"]);
 });

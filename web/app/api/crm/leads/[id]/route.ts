@@ -85,13 +85,20 @@ export async function PATCH(
     };
 
     const updatedLead = await prisma.$transaction(async (tx) => {
+      // Serialize conversion before checking whether this lead already has a customer.
+      await tx.$queryRaw`
+        SELECT "id" FROM "Lead"
+        WHERE "id" = ${id} AND "tenantId" = ${ctx.tenantId} AND "deletedAt" IS NULL
+        FOR UPDATE
+      `;
       const existingLead = await tx.lead.findFirst({
-        where: { id, tenantId: ctx.tenantId },
+        where: { id, tenantId: ctx.tenantId, deletedAt: null },
         select: {
           id: true,
           stage: true,
           name: true,
           company: true,
+          companyId: true,
           email: true,
           emailHash: true,
           phone: true,
@@ -181,7 +188,7 @@ export async function PATCH(
             email: encryptField(plainEmail),
             emailHash: hashField(plainEmail),
             company: encryptField(plainCompany)!,
-            companyId: finalCompanyId ?? null,
+            companyId: finalCompanyId === undefined ? existingLead.companyId : finalCompanyId,
             status: "ACTIVE",
           },
         });
@@ -275,12 +282,19 @@ export async function PATCH(
               },
             });
             for (const syncedDeal of syncedDeals) {
+              const dealCustomerId = syncedDeal.customerId ?? customerId;
+              if (!syncedDeal.customerId && dealCustomerId) {
+                await tx.deal.update({
+                  where: { id: syncedDeal.id, tenantId: ctx.tenantId },
+                  data: { customerId: dealCustomerId },
+                });
+              }
               await ensureProjectForWonDeal(tx, {
                 tenantId: ctx.tenantId,
                 dealId: syncedDeal.id,
                 userId: ctx.user.id,
                 companyId: syncedDeal.companyId,
-                customerId: syncedDeal.customerId,
+                customerId: dealCustomerId,
                 ownerId: syncedDeal.ownerId,
                 name: syncedDeal.name,
                 description: syncedDeal.description,

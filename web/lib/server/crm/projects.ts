@@ -906,28 +906,7 @@ export async function closeProjectForTenant(
 
     const project = await tx.project.findFirst({
       where: { id: projectId, tenantId: ctx.tenantId, deletedAt: null },
-      include: {
-        milestones: true,
-        invoices: {
-          select: {
-            id: true,
-            status: true,
-            totalAmount: true,
-            amount: true,
-            taxableAmount: true,
-            cgstAmount: true,
-            sgstAmount: true,
-            igstAmount: true,
-            otherTaxAmount: true,
-            payments: {
-              select: {
-                amount: true,
-                status: true,
-              },
-            },
-          },
-        },
-      },
+      include: { milestones: true },
     });
 
     if (!project) {
@@ -957,12 +936,7 @@ export async function closeProjectForTenant(
       );
     }
 
-    const financials = computeProjectFinancials({
-      contractValue: project.contractValue,
-      taxBasis: project.taxBasis,
-      currency: project.currency,
-      invoices: project.invoices,
-    });
+    const financials = await getProjectFinancialSummaryForTenant(tx, ctx.tenantId, projectId);
 
     if (financials.taxBasisAmbiguous) {
       throw new ApiError(

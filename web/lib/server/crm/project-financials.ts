@@ -113,12 +113,15 @@ export function computeProjectFinancials(
         invoiceReceipts.set(payment.id ?? `${inv.id}:${index}`, asMoney(payment.amount));
       }
     });
+    let successfulPaymentSum = Array.from(invoiceReceipts.values()).reduce((sum, value) => sum.plus(value), ZERO);
+    const seenAllocationIds = new Set<string>();
     for (const allocation of inv.paymentAllocations ?? []) {
-      if (String(allocation.payment.status || "").toUpperCase() === "SUCCESS" && !allocation.payment.reversedAt && !invoiceReceipts.has(allocation.paymentId)) {
-        invoiceReceipts.set(allocation.paymentId, asMoney(allocation.amount));
-      }
+      if (String(allocation.payment.status || "").toUpperCase() !== "SUCCESS" || allocation.payment.reversedAt) continue;
+      if (allocation.payment.invoiceId || invoiceReceipts.has(allocation.paymentId)) continue;
+      if (allocation.id && seenAllocationIds.has(allocation.id)) continue;
+      if (allocation.id) seenAllocationIds.add(allocation.id);
+      successfulPaymentSum = successfulPaymentSum.plus(asMoney(allocation.amount));
     }
-    const successfulPaymentSum = Array.from(invoiceReceipts.values()).reduce((acc, value) => acc.plus(value), ZERO);
 
     const rawTotal = asMoney(inv.totalAmount);
     const invoiceTotal = rawTotal.gt(ZERO) ? rawTotal : Decimal.max(ZERO, asMoney(inv.amount));

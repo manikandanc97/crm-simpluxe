@@ -96,18 +96,21 @@ test.describe('Phase 4.19 UX & Contextual Settings Hardening Regression', () => 
     expect(storedValue).toBe('table');
   });
 
-  test('REG-002 Invoices Contextual Settings drawer opens via gear icon and allows section switching', async ({ page }) => {
-    await page.goto('/invoices');
+  test('REG-002 Invoices Contextual Settings drawer opens from CRM Settings and allows section switching', async ({ page }) => {
+    await page.route('**/api/crm/settings/**', async (route) => {
+      await route.fulfill({ json: { success: true, data: {} } });
+    });
+    await page.goto('/settings?section=crm&module=invoices');
     await page.waitForLoadState('domcontentloaded');
 
-    // Click customize button in page toolbar
-    const customizeBtn = page.locator('main').getByRole('button', { name: /customize/i }).first();
-    await expect(customizeBtn).toBeVisible({ timeout: 15000 });
-    await customizeBtn.click();
+    // Drawer should open with Invoice Settings sections
+    const drawer = page.locator('[data-slot="sheet-content"], [role="dialog"]:not([data-nextjs-dialog])').first();
+    await expect(drawer).toBeVisible({ timeout: 15000 });
 
-    // Drawer should open
-    const drawer = page.locator('[data-slot="sheet-content"], aside, [role="dialog"]:not([data-nextjs-dialog])').first();
-    await expect(drawer).toBeVisible({ timeout: 10000 });
+    // Switch sections inside the drawer
+    const taxSectionBtn = drawer.getByRole('button', { name: /tax/i }).first();
+    await expect(taxSectionBtn).toBeVisible({ timeout: 10000 });
+    await taxSectionBtn.click();
 
     // Close drawer via Escape
     await page.keyboard.press('Escape');

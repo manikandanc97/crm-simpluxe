@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
@@ -10,20 +9,12 @@ import {
 import { toNumber } from "@/lib/server/crm/formatters";
 import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
+import { refreshInvoiceLedger } from "@/lib/server/finance/invoice-ledger";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function asMoney(
-  value: Prisma.Decimal | string | number | null | undefined
-): Prisma.Decimal {
-  return new Prisma.Decimal(value ?? 0).toDecimalPlaces(
-    2,
-    Prisma.Decimal.ROUND_HALF_UP
-  );
-}
 
 export async function DELETE(
   request: NextRequest,
@@ -103,37 +94,14 @@ export async function DELETE(
 
       let newBalanceNumber: number | null = null;
       let newStatus: string | null = null;
-
-      if (invoice && invoiceId) {
-        const paymentAgg = await tx.payment.aggregate({
-          where: { invoiceId, tenantId: ctx.tenantId, status: "SUCCESS", reversedAt: null },
-          _sum: { amount: true },
-        });
-        const allocationAgg = await tx.projectPaymentAllocation.aggregate({
-          where: { invoiceId, tenantId: ctx.tenantId, payment: { invoiceId: null, status: "SUCCESS", reversedAt: null } },
-          _sum: { amount: true },
-        });
-        const invoiceTotal = asMoney(invoice.totalAmount || invoice.amount);
-        const totalPaid = asMoney(paymentAgg._sum.amount).plus(asMoney(allocationAgg._sum.amount)).toDecimalPlaces(2);
-        const newBalance = Prisma.Decimal.max(0, invoiceTotal.minus(totalPaid));
-        newStatus = totalPaid.gte(invoiceTotal) && invoiceTotal.gt(0)
-          ? "PAID"
-          : totalPaid.gt(0)
-            ? "PARTIALLY_PAID"
-            : invoice.sentAt
-              ? "SENT"
-              : "DRAFT";
-
-        await tx.invoice.update({
-          where: { id: invoiceId, tenantId: ctx.tenantId },
-          data: {
-            paidAmount: totalPaid,
-            balanceAmount: newBalance,
-            status: newStatus,
-            paidAt: newStatus === "PAID" ? invoice.paidAt || new Date() : null,
-          },
-        });
-        newBalanceNumber = toNumber(newBalance);
+      for (const [key, kind] of targets) {
+        if (kind !== "I") continue;
+        const affectedInvoiceId = key.slice(2);
+        const updatedInvoice = await refreshInvoiceLedger(tx, ctx.tenantId, affectedInvoiceId);
+        if (affectedInvoiceId === invoiceId && updatedInvoice) {
+          newBalanceNumber = toNumber(updatedInvoice.balanceAmount);
+          newStatus = updatedInvoice.status;
+        }
       }
 
       const affectedCustomerIds = new Set<string>();
@@ -142,7 +110,7 @@ export async function DELETE(
         const proj = await tx.project.findFirst({ where: { id: projectId, tenantId: ctx.tenantId }, select: { customerId: true } });
         if (proj?.customerId) affectedCustomerIds.add(proj.customerId);
       }
-      for (const customerId of affectedCustomerIds) {
+      for (const customerId of [...affectedCustomerIds].sort()) {
         await syncCustomerRevenue(tx, ctx.tenantId, customerId);
       }
 

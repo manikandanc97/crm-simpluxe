@@ -56,7 +56,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       await assertProjectNotClosedForFinancialMutation(tx, ctx.tenantId, id, "record a payment");
       const trimmedRef = input.referenceNumber?.trim() || null;
       if (trimmedRef) {
-        const dup = await tx.payment.findFirst({ where: { tenantId: ctx.tenantId, projectId: id, referenceNumber: trimmedRef, status: "SUCCESS", reversedAt: null }, select: { id: true } });
+        const dup = await tx.payment.findFirst({ where: { tenantId: ctx.tenantId, OR: [{ projectId: id }, { invoice: { projectId: id, tenantId: ctx.tenantId } }], referenceNumber: trimmedRef, status: "SUCCESS", reversedAt: null }, select: { id: true } });
         if (dup) throw new ApiError(409, `A successful payment with reference "${trimmedRef}" is already recorded for this project.`);
       }
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`payment_number_${ctx.tenantId}`}))`;

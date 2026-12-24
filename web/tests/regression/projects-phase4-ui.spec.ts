@@ -171,28 +171,30 @@ test.describe("Projects Phase 4 — UI, RBAC & Integration Contract", () => {
     expect(paymentDeleteRoute).toContain("assertProjectNotClosedForFinancialMutation");
   });
 
-  test("project details use the popup tabs and compact authoritative financial overview", () => {
+  test("project details use the single-screen layout and compact authoritative financial overview", () => {
     const root = process.cwd();
     const detail = fs.readFileSync(path.join(root, "features/projects/components/ProjectDetailClient.tsx"), "utf8");
     const page = fs.readFileSync(path.join(root, "app/(dashboard)/projects/[id]/page.tsx"), "utf8");
-    expect(detail).toContain('TabsTrigger value="payments"');
-    expect(detail).toContain('TabsTrigger value="invoices"');
+    expect(detail).toContain("<ProjectPaymentsTab");
+    expect(detail).toContain("<ProjectOverviewTab");
+    expect(detail).toContain('label="Contract Value"');
+    expect(detail).toContain('label="Total Received"');
     expect(detail).toContain('label="Remaining Balance"');
     expect(detail).toContain("getPaymentProgressPercent(fin)");
     expect(detail).toContain("hasPermission(PERMISSIONS.INVOICES_PAYMENT)");
-    expect(page).toContain('redirect(`/projects?project=${encodeURIComponent(id)}`)');
+    expect(page).toContain("<ProjectDetailClient projectId={id} initialTab={initialTab} />");
   });
 
-  test("payment and schedule dialogs use project APIs and keep planned values separate from receipts", () => {
+  test("payment history uses project APIs and backend retains schedule and allocation endpoints", () => {
     const root = process.cwd();
     const tab = fs.readFileSync(path.join(root, "features/projects/components/ProjectPaymentsTab.tsx"), "utf8");
     const api = fs.readFileSync(path.join(root, "shared/lib/api/projects.api.ts"), "utf8");
     const paymentsRoute = fs.readFileSync(path.join(root, "app/api/crm/projects/[id]/payments/route.ts"), "utf8");
     expect(tab).toContain("useCreateProjectPayment");
-    expect(tab).toContain("useAllocateProjectReceipt");
+    expect(tab).toContain("useUpdateProjectPayment");
     expect(tab).toContain("useReverseProjectReceipt");
-    expect(tab).toContain("useProjectPaymentSchedules");
-    expect(tab).toContain("Planned amounts are separate from received cash.");
+    expect(tab).toContain("InvoiceDetailModal");
+    expect(tab).toContain("amountLocked");
     expect(api).toContain("/crm/projects/${projectId}/payment-schedules");
     expect(api).toContain("/crm/projects/${projectId}/allocations");
     expect(paymentsRoute).toContain("invoice: { projectId: id }");

@@ -7,6 +7,7 @@ import {
   encryptField,
   encryptWithHash,
 } from "@/lib/server/encryption";
+import { searchPage } from "@/lib/server/crm/search-page";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -27,34 +28,42 @@ export async function GET(request: NextRequest) {
       deletedAt: null,
     };
 
-    const [companies, total] = await Promise.all([
-      prisma.company.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
-        select: {
-          id: true,
-          name: true,
-          industry: true,
-          website: true,
-          email: true,
-          phone: true,
-          address: true,
-          notes: true,
-          status: true,
-          createdAt: true,
-          updatedAt: true,
-          _count: {
-            select: {
-              customers: { where: { deletedAt: null } },
-              deals: true,
-            },
+    const fetchRows = (take: number, offset: number, after?: string) => prisma.company.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      cursor: after ? { id: after } : undefined,
+      skip: offset,
+      take,
+      select: {
+        id: true,
+        name: true,
+        industry: true,
+        website: true,
+        email: true,
+        phone: true,
+        address: true,
+        notes: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: {
+          select: {
+            customers: { where: { deletedAt: null } },
+            deals: { where: { deletedAt: null } },
           },
         },
-      }),
-      prisma.company.count({ where }),
-    ]);
+      },
+    });
+    const query = search.toLowerCase();
+    const [companies, total] = query
+      ? await searchPage(
+          (take, after) => fetchRows(take, after ? 1 : 0, after),
+          (row) => (decryptField(row.name) || "").toLowerCase().includes(query) ||
+            (row.industry || "").toLowerCase().includes(query),
+          skip,
+          limit
+        ).then((result) => [result.rows, result.total] as const)
+      : await Promise.all([fetchRows(limit, skip), prisma.company.count({ where })]);
 
     const decrypted = companies.map((c) => ({
       ...c,
@@ -65,20 +74,10 @@ export async function GET(request: NextRequest) {
       notes: decryptField(c.notes),
     }));
 
-    const filtered = search
-      ? decrypted.filter((c) => {
-          const q = search.toLowerCase();
-          return (
-            c.name.toLowerCase().includes(q) ||
-            (c.industry || "").toLowerCase().includes(q)
-          );
-        })
-      : decrypted;
-
     return NextResponse.json({
       success: true,
       data: {
-        companies: filtered,
+        companies: decrypted,
         pagination: {
           page,
           limit,

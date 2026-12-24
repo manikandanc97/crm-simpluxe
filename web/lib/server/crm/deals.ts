@@ -41,6 +41,32 @@ const STAGE_DEFAULT_PROBABILITY: Partial<Record<DealStage, number>> = {
   [DealStage.LOST]: 0,
 };
 
+export async function assertDealRelationsBelongToTenant(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+  input: Pick<UpdateDealPayload, "companyId" | "customerId" | "leadId">
+) {
+  const active = { tenantId, deletedAt: null };
+  const [company, customer, lead] = await Promise.all([
+    input.companyId && tx.company.findFirst({ where: { ...active, id: input.companyId }, select: { id: true } }),
+    input.customerId && tx.customer.findFirst({ where: { ...active, id: input.customerId }, select: { id: true } }),
+    input.leadId && tx.lead.findFirst({ where: { ...active, id: input.leadId }, select: { id: true } }),
+  ]);
+  if (input.companyId && !company) throw new ApiError(400, "Select an active company in this workspace.");
+  if (input.customerId && !customer) throw new ApiError(400, "Select an active customer in this workspace.");
+  if (input.leadId && !lead) throw new ApiError(400, "Select an active lead in this workspace.");
+}
+
+export function parseDealAmount(value: number | string, label: string): Prisma.Decimal {
+  try {
+    const amount = new Prisma.Decimal(String(value));
+    if (amount.isFinite() && amount.gte(0) && amount.lte("9999999999.99")) return amount;
+  } catch {
+    // Report malformed numbers and out-of-range values with the same validation error.
+  }
+  throw new ApiError(400, `${label} must be a non-negative amount up to 9999999999.99.`);
+}
+
 export async function updateDealForTenant(
   tenantId: string,
   id: string,
@@ -55,8 +81,13 @@ export async function updateDealForTenant(
   }
 
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`
+      SELECT "id" FROM "Deal"
+      WHERE "id" = ${id} AND "tenantId" = ${tenantId} AND "deletedAt" IS NULL
+      FOR UPDATE
+    `;
     const oldDeal = await tx.deal.findFirst({
-      where: { id, tenantId },
+      where: { id, tenantId, deletedAt: null },
     });
     if (!oldDeal) {
       throw new ApiError(404, "Deal not found");
@@ -105,23 +136,7 @@ export async function updateDealForTenant(
     if (wonDate && (!/^\d{4}-\d{2}-\d{2}$/.test(wonDate) || Number.isNaN(new Date(`${wonDate}T12:00:00Z`).getTime()))) {
       throw new ApiError(400, "Select a valid won date.");
     }
-    if (cleanData.stage === DealStage.WON && actualRevenue !== undefined && actualRevenue !== null) {
-      try {
-        const amount = new Prisma.Decimal(String(actualRevenue));
-        if (!amount.isFinite() || amount.lt(0)) throw new Error("Invalid amount");
-      } catch {
-        throw new ApiError(400, "Actual revenue must be a non-negative amount.");
-      }
-    }
-
-    if (cleanData.value !== undefined) {
-      try {
-        const amount = new Prisma.Decimal(String(cleanData.value));
-        if (!amount.isFinite() || amount.lt(0)) throw new Error("Invalid amount");
-      } catch {
-        throw new ApiError(400, "Deal value must be a non-negative amount.");
-      }
-    }
+    await assertDealRelationsBelongToTenant(tx, tenantId, cleanData);
 
     if (
       cleanData.ownerId &&
@@ -141,8 +156,8 @@ export async function updateDealForTenant(
     if (cleanData.companyId !== undefined) updateData.companyId = cleanData.companyId;
     if (cleanData.customerId !== undefined) updateData.customerId = cleanData.customerId;
     if (cleanData.leadId !== undefined) updateData.leadId = cleanData.leadId;
-    if (cleanData.value !== undefined) updateData.value = cleanData.value;
-    if (cleanData.stage === DealStage.WON && actualRevenue !== undefined && actualRevenue !== null) updateData.value = actualRevenue;
+    if (cleanData.value !== undefined) updateData.value = parseDealAmount(cleanData.value, "Deal value");
+    if (cleanData.stage === DealStage.WON && actualRevenue !== undefined && actualRevenue !== null) updateData.value = parseDealAmount(actualRevenue, "Actual revenue");
     if (cleanData.stage !== undefined) updateData.stage = cleanData.stage;
     if (cleanData.probability !== undefined) {
       updateData.probability = cleanData.probability;

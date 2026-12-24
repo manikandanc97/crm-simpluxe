@@ -36,7 +36,7 @@ test("financial overview and collections use tenant schedules with active alloca
   expect(dashboard).toContain('AS overdue_collections');
   expect(financialWidget).toMatch(/key: "upcoming",\s+label: "Upcoming collections",\s+value: summary\?\.upcomingCollectionTotal/);
   expect(financialWidget).toMatch(/key: "overdue",\s+label: "Overdue collections",\s+value: summary\?\.overdueCollectionTotal/);
-  expect(collectionsWidget).toContain("&tab=payments");
+  expect(collectionsWidget).toContain("/projects/${encodeURIComponent(row.project_id)}?tab=payments");
 });
 
 test("dashboard adds project activity while preserving the Projects popup payment tab link", () => {

@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import {
   assertPermission,
@@ -59,19 +60,17 @@ export async function POST(
       "You do not have permission to record invoice payments."
     );
     const { invoiceId } = await context.params;
-    const body = (await request.json().catch(() => ({}))) as {
-      amount?: number | string;
-      currency?: string;
-      paymentMethod?: string;
-      paymentDate?: string;
-      referenceNumber?: string;
-      notes?: string;
-      status?: string;
-    };
-
-    if (body.amount === undefined || body.amount === null) {
-      throw new ApiError(400, "Payment amount is required.");
-    }
+    const parsed = z.object({
+      amount: z.union([z.number().finite(), z.string().regex(/^\d+(\.\d{1,2})?$/)]),
+      currency: z.string().trim().optional(),
+      paymentMethod: z.string().trim().optional(),
+      paymentDate: z.union([z.iso.date(), z.iso.datetime({ offset: true })]).optional(),
+      referenceNumber: z.string().trim().max(120).nullable().optional(),
+      notes: z.string().max(2000).nullable().optional(),
+      status: z.enum(["SUCCESS", "PENDING", "FAILED"]).default("SUCCESS"),
+    }).safeParse(await request.json().catch(() => null));
+    if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? "Invalid payment details.");
+    const body = parsed.data;
 
     const result = await prisma.$transaction(async (tx) => {
       const invoiceSnapshot = await tx.invoice.findFirst({
@@ -91,11 +90,16 @@ export async function POST(
       const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, tenantId: ctx.tenantId }, include: { customer: true, company: true } });
       if (!invoice) throw new ApiError(404, "Invoice not found.");
 
-      if (invoice.status === "CANCELLED" || invoice.status === "VOID") {
+      if (["CANCELLED", "VOID", "REFUNDED", "DRAFT"].includes(invoice.status)) {
         throw new ApiError(
           400,
           `Cannot record payment on a ${invoice.status} invoice.`
         );
+      }
+
+      const currency = invoice.currency || "INR";
+      if (body.currency && body.currency.toUpperCase() !== currency.toUpperCase()) {
+        throw new ApiError(400, "Payment currency must match the invoice currency.");
       }
 
       const paymentAmount = asMoney(String(body.amount));
@@ -130,7 +134,7 @@ export async function POST(
         const dup = await tx.payment.findFirst({
           where: {
             tenantId: ctx.tenantId,
-            invoiceId,
+            OR: invoice.projectId ? [{ invoiceId }, { projectId: invoice.projectId }] : [{ invoiceId }],
             referenceNumber: trimmedRef,
             status: "SUCCESS",
             reversedAt: null,
@@ -140,7 +144,7 @@ export async function POST(
         if (dup) {
           throw new ApiError(
             409,
-            `A successful payment with reference "${trimmedRef}" is already recorded for this invoice.`
+            `A successful payment with reference "${trimmedRef}" is already recorded for this invoice or its project.`
           );
         }
       }
@@ -154,14 +158,14 @@ export async function POST(
           projectId: invoice.projectId || null,
           paymentNumber,
           amount: paymentAmount,
-          currency: body.currency || invoice.currency || "INR",
+          currency,
           paymentMethod: body.paymentMethod || "BANK_TRANSFER",
           paymentDate: body.paymentDate
             ? new Date(body.paymentDate)
             : new Date(),
           referenceNumber: trimmedRef,
           notes: body.notes || null,
-          status: body.status || "SUCCESS",
+          status: body.status,
           createdById: ctx.user.id,
         },
       });
@@ -187,15 +191,17 @@ export async function POST(
       }
 
       if (payment.status === "SUCCESS") {
-        await syncCustomerRevenue(tx, ctx.tenantId, invoice.customerId);
+        const customerIds = new Set<string>();
+        if (invoice.customerId) customerIds.add(invoice.customerId);
         if (invoice.projectId) {
-          const proj = await tx.project.findFirst({
+          const project = await tx.project.findFirst({
             where: { id: invoice.projectId, tenantId: ctx.tenantId },
             select: { customerId: true },
           });
-          if (proj?.customerId && proj.customerId !== invoice.customerId) {
-            await syncCustomerRevenue(tx, ctx.tenantId, proj.customerId);
-          }
+          if (project?.customerId) customerIds.add(project.customerId);
+        }
+        for (const customerId of [...customerIds].sort()) {
+          await syncCustomerRevenue(tx, ctx.tenantId, customerId);
         }
       }
 

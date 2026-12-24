@@ -90,16 +90,18 @@ export function computeInvoicePaymentSummary(input: {
         }
       }
     }
+    const seenAllocationIds = new Set<string>();
+    const allocatedReceiptIds = new Set<string>();
     for (const alloc of input.paymentAllocations ?? []) {
       const pStatus = String(alloc.payment?.status || "").toUpperCase();
       if (pStatus !== "SUCCESS" || alloc.payment?.reversedAt) continue;
-      // Avoid double counting if the payment itself is already directly linked to this invoice
-      if (alloc.payment?.invoiceId) continue;
-      if (seenPaymentIds.has(alloc.paymentId)) continue;
-      seenPaymentIds.add(alloc.paymentId);
+      if (alloc.payment?.invoiceId || seenPaymentIds.has(alloc.paymentId)) continue;
+      if (alloc.id && seenAllocationIds.has(alloc.id)) continue;
+      if (alloc.id) seenAllocationIds.add(alloc.id);
       paidDec = paidDec.plus(asMoneyDec(alloc.amount));
-      activePaymentsCount += 1;
+      allocatedReceiptIds.add(alloc.paymentId);
     }
+    activePaymentsCount += allocatedReceiptIds.size;
   } else {
     paidDec = Prisma.Decimal.max(ZERO_DEC, asMoneyDec(input.fallbackPaidAmount));
   }

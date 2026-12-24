@@ -3,21 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { assertCanAccessProjectRecord, assertPermission, PAYMENT_ACTIONS, PAYMENT_MODULE } from "@/lib/server/auth/permissions";
+import { refreshInvoiceLedger } from "@/lib/server/finance/invoice-ledger";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
 const schema = z.object({ paymentId: z.string().min(1), invoiceId: z.string().min(1).nullable().optional(), scheduleId: z.string().min(1).nullable().optional(), amount: z.union([z.string().regex(/^\d+(\.\d{1,2})?$/), z.number().finite().positive()]) }).strict().refine((x) => Boolean(x.invoiceId || x.scheduleId), "Choose an invoice or schedule.");
-
-async function recalcInvoice(tx: Prisma.TransactionClient, tenantId: string, invoiceId: string) {
-  const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, tenantId } }); if (!invoice) return;
-  const direct = await tx.payment.aggregate({ where: { tenantId, invoiceId, status: "SUCCESS", reversedAt: null }, _sum: { amount: true } });
-  const allocated = await tx.projectPaymentAllocation.findMany({ where: { tenantId, invoiceId, payment: { invoiceId: null, status: "SUCCESS", reversedAt: null } }, select: { amount: true } });
-  const paid = new Prisma.Decimal(direct._sum.amount ?? 0).plus(allocated.reduce((s, a) => s.plus(a.amount), new Prisma.Decimal(0))).toDecimalPlaces(2);
-  const total = new Prisma.Decimal(invoice.totalAmount ?? invoice.amount);
-  const balance = Prisma.Decimal.max(0, total.minus(paid));
-  const status = balance.eq(0) && total.gt(0) ? "PAID" : paid.gt(0) ? "PARTIALLY_PAID" : invoice.sentAt ? "SENT" : "DRAFT";
-  await tx.invoice.update({ where: { id: invoiceId, tenantId }, data: { paidAmount: paid, balanceAmount: balance, status, paidAt: status === "PAID" ? invoice.paidAt ?? new Date() : null } });
-}
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -32,7 +22,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       if (input.scheduleId && !await tx.projectPaymentSchedule.findFirst({ where: { id: input.scheduleId, tenantId: ctx.tenantId, projectId, status: "SCHEDULED" } })) throw new ApiError(400, "Payment schedule is unavailable.");
       const amount = new Prisma.Decimal(String(input.amount)).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP); if (amount.lte(0)) throw new ApiError(400, "Allocation must be greater than zero.");
       const created = await tx.projectPaymentAllocation.create({ data: { tenantId: ctx.tenantId, paymentId: payment.id, invoiceId: input.invoiceId ?? null, scheduleId: input.scheduleId ?? null, amount } });
-      if (input.invoiceId) await recalcInvoice(tx, ctx.tenantId, input.invoiceId);
+      if (input.invoiceId) await refreshInvoiceLedger(tx, ctx.tenantId, input.invoiceId);
       await tx.timelineEvent.create({ data: { tenantId: ctx.tenantId, userId: ctx.user.id, projectId, invoiceId: input.invoiceId ?? null, action: "PAYMENT_ALLOCATED", description: `Payment ${payment.paymentNumber} allocated ${amount.toFixed(2)}.`, metadata: { allocationId: created.id, paymentId: payment.id, invoiceId: input.invoiceId ?? null, scheduleId: input.scheduleId ?? null, amount: amount.toFixed(2) } } });
       return created;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });

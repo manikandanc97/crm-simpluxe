@@ -8,11 +8,17 @@ import {
   encryptWithHash,
   hashField,
 } from "@/lib/server/encryption";
+import { searchPage } from "@/lib/server/crm/search-page";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const activeDealWhere = {
+  deletedAt: null,
+  stage: { not: "LOST" as const },
+} satisfies Prisma.DealWhereInput;
 
 const customerSelect = {
   id: true,
@@ -29,10 +35,10 @@ const customerSelect = {
   leadId: true,
   companyId: true,
   _count: {
-    select: { deals: { where: { status: { not: "LOST" } } } },
+    select: { deals: { where: activeDealWhere } },
   },
   deals: {
-    where: { stage: { not: "LOST" as const } },
+    where: activeDealWhere,
     select: { value: true, stage: true },
   },
 };
@@ -53,7 +59,7 @@ function mapCustomerRow(c: {
   companyId: string | null;
   _count?: { deals: number };
   deals?: Array<{ value: Prisma.Decimal; stage: string }>;
-}, alreadyDecrypted = false) {
+}) {
   const wonDealValue = (c.deals || [])
     .filter((d) => d.stage === "WON")
     .reduce((sum, d) => sum + Number(d.value || 0), 0);
@@ -63,9 +69,9 @@ function mapCustomerRow(c: {
     id: c.id,
     tenantId: c.tenantId,
     assignedToId: c.assignedToId,
-    name: alreadyDecrypted ? c.name : decryptField(c.name) || "",
-    email: alreadyDecrypted ? c.email : decryptField(c.email),
-    company: alreadyDecrypted ? c.company : decryptField(c.company) || "",
+    name: decryptField(c.name) || "",
+    email: decryptField(c.email),
+    company: decryptField(c.company) || "",
     status: c.status,
     revenue: c.revenue,
     lastContactAt: c.lastContactAt,
@@ -133,35 +139,26 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      const candidates = await prisma.customer.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        take: 250,
-        select: customerSelect,
-      });
-
       const q = search.toLowerCase();
-      const matched = candidates
-        .map((c) => ({
-          ...c,
-          name: decryptField(c.name) || "",
-          company: decryptField(c.company) || "",
-          email: decryptField(c.email),
-        }))
-        .filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.company.toLowerCase().includes(q) ||
-            (c.email || "").toLowerCase().includes(q)
-        );
-
-      const total = matched.length;
-      const sliced = matched.slice(skip, skip + limit);
+      const { rows, total } = await searchPage(
+        (take, after) => prisma.customer.findMany({
+          where,
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+          take,
+          select: customerSelect,
+        }),
+        (customer) => [customer.name, customer.company, customer.email].some(
+          (field) => (decryptField(field) || "").toLowerCase().includes(q)
+        ),
+        skip,
+        limit
+      );
 
       return NextResponse.json({
         success: true,
         data: {
-          customers: sliced.map((c) => mapCustomerRow(c, true)),
+          customers: rows.map((c) => mapCustomerRow(c)),
           pagination: {
             page,
             limit,

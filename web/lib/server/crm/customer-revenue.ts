@@ -5,7 +5,7 @@ const ZERO = new Prisma.Decimal(0);
 /**
  * Recomputes a customer's authoritative collected revenue from all successful,
  * non-reversed Payment rows linked via either an Invoice or a Project.
- * Deduplicates by Payment.id so allocated invoice+project payments are never double-counted.
+ * The aggregate reads Payment rows directly, so a receipt matching both paths contributes once.
  */
 export async function syncCustomerRevenue(
   tx: Prisma.TransactionClient,
@@ -14,13 +14,15 @@ export async function syncCustomerRevenue(
 ): Promise<Prisma.Decimal> {
   if (!customerId) return ZERO;
 
-  const customer = await tx.customer.findFirst({
-    where: { id: customerId, tenantId },
-    select: { id: true },
-  });
+  // Serialize recomputations even when the receipts belong to different projects.
+  const [customer] = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "Customer"
+    WHERE "id" = ${customerId} AND "tenantId" = ${tenantId}
+    FOR NO KEY UPDATE
+  `;
   if (!customer) return ZERO;
 
-  const payments = await tx.payment.findMany({
+  const payments = await tx.payment.aggregate({
     where: {
       tenantId,
       status: "SUCCESS",
@@ -30,18 +32,9 @@ export async function syncCustomerRevenue(
         { project: { customerId, tenantId } },
       ],
     },
-    select: { id: true, amount: true },
+    _sum: { amount: true },
   });
-
-  const seen = new Set<string>();
-  let total = ZERO;
-  for (const p of payments) {
-    if (seen.has(p.id)) continue;
-    seen.add(p.id);
-    total = total.plus(p.amount);
-  }
-
-  const rounded = total.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const rounded = payments._sum.amount ?? ZERO;
   await tx.customer.update({
     where: { id: customerId, tenantId },
     data: { revenue: rounded },

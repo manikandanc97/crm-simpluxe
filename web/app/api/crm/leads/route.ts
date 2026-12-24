@@ -15,6 +15,8 @@ import {
   encryptWithHash,
   hashField,
 } from "@/lib/server/encryption";
+import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
+import { searchPage } from "@/lib/server/crm/search-page";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -44,42 +46,49 @@ export async function GET(request: NextRequest) {
       where.stage = stageQuery as LeadStage;
     }
 
-    const [leads, total] = await Promise.all([
-      prisma.lead.findMany({
-        where,
-        orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
-        skip,
-        take: limit,
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          email: true,
-          phone: true,
-          source: true,
-          stage: true,
-          priority: true,
-          assignedToId: true,
-          value: true,
-          expectedCloseDate: true,
-          tags: true,
-          isConverted: true,
-          convertedAt: true,
-          customerId: true,
-          lastActivityAt: true,
-          createdAt: true,
-          updatedAt: true,
-          _count: { select: { notes: true, meetings: true } },
-          meetings: {
-            where: { startTime: { gte: new Date() } },
-            orderBy: { startTime: "asc" },
-            take: 1,
-            select: { startTime: true, title: true },
-          },
+    const fetchRows = (take: number, offset: number, after?: string) => prisma.lead.findMany({
+      where,
+      orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+      cursor: after ? { id: after } : undefined,
+      skip: offset,
+      take,
+      select: {
+        id: true,
+        name: true,
+        company: true,
+        email: true,
+        phone: true,
+        source: true,
+        stage: true,
+        priority: true,
+        assignedToId: true,
+        value: true,
+        expectedCloseDate: true,
+        tags: true,
+        isConverted: true,
+        convertedAt: true,
+        customerId: true,
+        lastActivityAt: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: { select: { notes: true, meetings: true } },
+        meetings: {
+          where: { startTime: { gte: new Date() } },
+          orderBy: { startTime: "asc" },
+          take: 1,
+          select: { startTime: true, title: true },
         },
-      }),
-      prisma.lead.count({ where }),
-    ]);
+      },
+    });
+    const query = search.toLowerCase();
+    const [leads, total] = query
+      ? await searchPage(
+          (take, after) => fetchRows(take, after ? 1 : 0, after),
+          (row) => (decryptField(row.name) || "").toLowerCase().includes(query),
+          skip,
+          limit
+        ).then((result) => [result.rows, result.total] as const)
+      : await Promise.all([fetchRows(limit, skip), prisma.lead.count({ where })]);
 
     const decryptedLeads = leads.map((lead) => ({
       ...lead,
@@ -89,17 +98,11 @@ export async function GET(request: NextRequest) {
       phone: decryptField(lead.phone),
     }));
 
-    const filteredLeads = search
-      ? decryptedLeads.filter((lead) =>
-          lead.name.toLowerCase().includes(search.toLowerCase())
-        )
-      : decryptedLeads;
-
     return NextResponse.json({
       success: true,
       data: {
         summary: { total },
-        leads: filteredLeads.map((lead) => {
+        leads: decryptedLeads.map((lead) => {
           const customerId = lead.customerId;
           return {
             id: lead.id,
@@ -217,6 +220,21 @@ export async function POST(request: NextRequest) {
         body.email || ""
       );
 
+      const customer = isWon
+        ? await tx.customer.create({
+            data: {
+              tenantId: ctx.tenantId,
+              name: encryptField(body.name!.trim())!,
+              email: encEmail,
+              emailHash,
+              company: encryptField(companyName || "Unknown Company")!,
+              companyId,
+              status: "ACTIVE",
+            },
+            select: { id: true },
+          })
+        : null;
+
       const lead = await tx.lead.create({
         data: {
           tenantId: ctx.tenantId,
@@ -236,6 +254,7 @@ export async function POST(request: NextRequest) {
           tags: Array.isArray(body.tags) ? body.tags : [],
           assignedToId: body.assignedToId || ctx.user.id,
           createdById: ctx.user.id,
+          customerId: customer?.id ?? null,
           isConverted: isWon,
           convertedAt: isWon ? new Date() : null,
         },
@@ -261,18 +280,34 @@ export async function POST(request: NextRequest) {
       const dealStage = dealStageMap[stage] || DealStage.PROPOSAL;
       const dealDisplayName = (companyName || body.name || "Deal").trim();
 
-      await tx.deal.create({
+      const deal = await tx.deal.create({
         data: {
           tenantId: ctx.tenantId,
           name: dealDisplayName,
           companyId: companyId || null,
-          customerId: null,
+          customerId: customer?.id ?? null,
           leadId: lead.id,
           value: body.valueAmount ?? body.value ?? 0,
           stage: dealStage,
+          ...(isWon ? { status: "WON", probability: 100 } : {}),
           ownerId: body.assignedToId || ctx.user.id,
         },
       });
+
+      if (isWon) {
+        await ensureProjectForWonDeal(tx, {
+          tenantId: ctx.tenantId,
+          dealId: deal.id,
+          userId: ctx.user.id,
+          companyId: deal.companyId,
+          customerId: deal.customerId,
+          ownerId: deal.ownerId,
+          name: deal.name,
+          description: deal.description,
+          contractValue: deal.value,
+          sourcePath: "LEAD_CREATE_WON",
+        });
+      }
 
       return decryptFields(
         lead as unknown as Record<string, unknown>,
