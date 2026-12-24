@@ -47,6 +47,12 @@ export default function QuotationPreview({ quotation, isOpen, onClose }: {
             <div><dt className="text-muted-foreground">Total amount</dt><dd className="font-semibold tabular-nums">{quote.amount}</dd></div>
             <div><dt className="text-muted-foreground">Quotation date</dt><dd>{quote.quotationDate}</dd></div>
             <div><dt className="text-muted-foreground">Status</dt><dd><StatusBadge status={getQuotationStatusLabel(quote.status)} variant={getQuotationStatusVariant(quote.status)} /></dd></div>
+            {quote.customerPhone && (
+              <div><dt className="text-muted-foreground">Phone number (internal)</dt><dd className="tabular-nums">{quote.customerPhone}</dd></div>
+            )}
+            {quote.industry && (
+              <div><dt className="text-muted-foreground">Industry (internal)</dt><dd>{quote.industry}</dd></div>
+            )}
           </dl>
           {canEdit && (
             <Select value={status} disabled={changeStatus.isPending} onValueChange={(next) => changeStatus.mutate({ id: quote.id, status: next })}>

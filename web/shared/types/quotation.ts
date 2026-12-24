@@ -69,6 +69,8 @@ export interface QuotationType {
   dealName?: string;
   dealStage?: "PROPOSAL" | "NEGOTIATION" | "WON" | "LOST" | string;
   customerEmail?: string;
+  customerPhone?: string | null;
+  industry?: string | null;
   customerCompany?: string;
   quotationDate?: string;
   currency?: string;

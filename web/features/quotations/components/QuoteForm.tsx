@@ -28,6 +28,11 @@ import { useFieldArray, useForm, useFormContext, useWatch, type FieldPath } from
 import type { z } from "zod";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { FormInput, FormTextarea } from "@/shared/components/form-fields";
+import {
+  INDUSTRY_OPTIONS,
+  OTHER_INDUSTRY_OPTION,
+  isPresetIndustry,
+} from "@/shared/constants/industries";
 import { useCreateQuotation, useCustomers, useQuotationDeals, useUpdateQuotation } from "@/shared/hooks/use-crm";
 import { useQuotationSettings } from "@/shared/hooks/crm/use-quotation-settings";
 import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
@@ -55,7 +60,7 @@ const currency = "INR";
 const quotationSteps = [
   {
     headingId: "quotation-info",
-    fields: ["customerId", "customerCompany", "client", "customerEmail", "quotationDate", "validTill", "dealId"],
+    fields: ["customerId", "customerCompany", "client", "customerEmail", "customerPhone", "industry", "quotationDate", "validTill", "dealId"],
   },
   { headingId: "projects-heading", fields: ["projectTitle", "projectDescription", "projects"] },
   { headingId: "common-scope-heading", fields: ["commonScope"] },
@@ -171,6 +176,8 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
         dealId: initialData.dealId ?? dealId ?? undefined,
         customerId: initialData.customerId ?? undefined,
         customerEmail: initialData.customerEmail ?? "",
+        customerPhone: initialData.customerPhone ?? "",
+        industry: initialData.industry ?? "",
         customerCompany: initialData.customerCompany || initialData.client || "",
         client: initialData.client ?? "",
         projectTitle: initialData.projectTitle || (projects.length === 1 ? projects[0].name : ""),
@@ -203,6 +210,8 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
       dealId: dealId ?? undefined,
       customerId: undefined,
       customerEmail: "",
+      customerPhone: "",
+      industry: "",
       customerCompany: "",
       client: "",
       projectTitle: "",
@@ -344,6 +353,8 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
         client: data.client?.trim() || data.customerCompany.trim(),
         customerCompany: data.customerCompany.trim(),
         customerEmail: data.customerEmail?.trim() || undefined,
+        customerPhone: data.customerPhone?.trim() || null,
+        industry: data.industry?.trim() || null,
         customerId: data.customerId || undefined,
         validTill: data.validTill || null,
         commonScope: data.commonScope.enabled
@@ -541,6 +552,17 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                       className="sm:col-span-2"
                       hideIcon
                     />
+                    <FormInput
+                      name="customerPhone"
+                      label="Phone number (optional)"
+                      type="tel"
+                      placeholder="Enter phone number"
+                      hideIcon
+                    />
+                    <IndustryField />
+                    <p className="text-[11px] text-muted-foreground sm:col-span-2">
+                      Phone number and industry are saved for internal CRM use only and will not appear on the quotation.
+                    </p>
                   </div>
                 </div>
 
@@ -1283,6 +1305,79 @@ function ScopeSectionBlock({
         Add item
       </Button>
     </div>
+  );
+}
+
+function IndustryField() {
+  const { control, getValues, setValue } = useFormContext<QuoteValues>();
+  const industryValue = useWatch({ control, name: "industry" }) ?? "";
+  const [isCustom, setIsCustom] = useState(() => {
+    const initial = (getValues("industry") || "").trim();
+    return Boolean(initial) && !isPresetIndustry(initial);
+  });
+
+  const selectValue = isCustom
+    ? OTHER_INDUSTRY_OPTION
+    : isPresetIndustry(industryValue)
+      ? industryValue.trim()
+      : "";
+
+  return (
+    <FormField
+      control={control}
+      name="industry"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Industry (optional)</FormLabel>
+          <Select
+            value={selectValue}
+            onValueChange={(next) => {
+              if (next === OTHER_INDUSTRY_OPTION) {
+                setIsCustom(true);
+                if (isPresetIndustry(field.value)) {
+                  setValue("industry", "", { shouldDirty: true, shouldValidate: true });
+                }
+              } else {
+                setIsCustom(false);
+                field.onChange(next);
+              }
+            }}
+          >
+            <FormControl>
+              <SelectTrigger
+                className="w-full bg-background"
+                ref={field.ref}
+                onBlur={field.onBlur}
+              >
+                <SelectValue placeholder="Select industry" />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent className="max-h-72">
+              {INDUSTRY_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isCustom && (
+            <div className="mt-2">
+              <Input
+                value={field.value ?? ""}
+                onChange={(event) => field.onChange(event.target.value)}
+                onBlur={field.onBlur}
+                placeholder="Type custom industry"
+                aria-label="Custom industry"
+                className="bg-background"
+                maxLength={150}
+                autoFocus
+              />
+            </div>
+          )}
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   );
 }
 

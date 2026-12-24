@@ -39,6 +39,16 @@ export const writeSchema = quotationFields.partial().extend({
   amount: z.union([z.string(), z.number()]).optional(),
   status: z.enum(QuotationStatus).optional(),
   validTill: z.union([z.iso.date(), z.iso.datetime({ offset: true }), z.literal("")]).nullish(),
+  customerPhone: z
+    .string()
+    .trim()
+    .max(30, "Enter a valid phone number.")
+    .refine(
+      (value) => value === "" || /^[+\d\s\-()]{7,30}$/.test(value),
+      "Enter a valid phone number."
+    )
+    .nullish(),
+  industry: z.string().trim().max(150, "Industry must be 150 characters or fewer.").nullish(),
   items: z.array(quotationFields.shape.items.element).max(100).optional(),
   projects: z.array(quotationProjectSchema).min(1, "Add at least one project.").max(25).optional(),
   commonScope: quotationCommonScopeSchema.optional(),
@@ -141,6 +151,8 @@ export function serializeQuotation(
     dealStage,
     projectTitle,
     projectDescription,
+    customerPhone: decryptField(q.customerPhone) || "",
+    industry: q.industry || "",
     quotationDate: (q.quotationDate || q.createdAt).toISOString().slice(0, 10),
     leadName: lead?.name ? decryptField(lead.name) || "" : client,
     leadDetails: lead ? {
@@ -285,6 +297,12 @@ export async function quotationWriteData(
     ...(normalizedClient !== undefined ? { client: encryptField(normalizedClient)! } : {}),
     ...(effectiveProjectTitle !== undefined ? { projectTitle: encryptField(effectiveProjectTitle) } : {}),
     ...(body.projectDescription !== undefined ? { projectDescription: encryptField(body.projectDescription) } : {}),
+    ...(body.customerPhone !== undefined
+      ? { customerPhone: body.customerPhone?.trim() ? encryptField(body.customerPhone.trim()) : null }
+      : {}),
+    ...(body.industry !== undefined
+      ? { industry: body.industry?.trim() || null }
+      : {}),
     ...(body.quotationDate ? { quotationDate } : {}),
     ...(body.validTill !== undefined ? { validTill } : {}),
     ...(body.notes !== undefined ? { notes: encryptField(body.notes) } : {}),

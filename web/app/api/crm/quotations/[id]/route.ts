@@ -249,6 +249,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
               client: data.client ?? existing.client,
               projectTitle: data.projectTitle ?? existing.projectTitle,
               projectDescription: data.projectDescription ?? existing.projectDescription,
+              customerPhone:
+                "customerPhone" in data ? data.customerPhone : existing.customerPhone,
+              industry:
+                "industry" in data ? data.industry : existing.industry,
               quotationDate: data.quotationDate ?? existing.quotationDate,
               validTill: data.validTill !== undefined ? data.validTill : existing.validTill,
               items: reconciledPayload as unknown as Prisma.InputJsonValue,
@@ -393,6 +397,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
             client: data.client ?? existing.client,
             projectTitle: data.projectTitle ?? existing.projectTitle,
             projectDescription: data.projectDescription ?? existing.projectDescription,
+            customerPhone:
+              "customerPhone" in data ? data.customerPhone : existing.customerPhone,
+            industry:
+              "industry" in data ? data.industry : existing.industry,
             quotationDate: data.quotationDate ?? existing.quotationDate,
             validTill: data.validTill !== undefined ? data.validTill : existing.validTill,
             items: ("items" in data ? data.items : existing.items) ?? undefined,

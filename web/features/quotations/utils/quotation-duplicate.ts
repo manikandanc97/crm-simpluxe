@@ -27,6 +27,8 @@ export function buildQuotationDuplicatePayload(
     client: quotation.client,
     leadId: quotation.leadId,
     customerId: quotation.customerId,
+    customerPhone: quotation.customerPhone || null,
+    industry: quotation.industry || null,
     projectTitle: quotation.projectTitle || undefined,
     projectDescription: quotation.projectDescription,
     amount: String(quotation.amountValue ?? 0),

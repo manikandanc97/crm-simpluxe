@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 import { ProjectTaxBasis } from "@prisma/client";
+import { buildQuotationDuplicatePayload } from "../../features/quotations/utils/quotation-duplicate";
 import {
   formatProjectDescriptionFromStructuredQuotation,
   hasProjectCommercialChanged,
@@ -226,5 +229,78 @@ test.describe("Dynamic Single & Multi-Project Quotation System", () => {
         ],
       })
     ).toEqual([]);
+  });
+
+  test("validates internal customerPhone and industry fields", () => {
+    const base = {
+      customerCompany: "Acme Corp",
+      projectTitle: "",
+      projectDescription: "",
+      quotationDate: "2026-12-24",
+      validTill: "",
+      projects: [singleProject],
+      commonScope: { enabled: false, sections: [] },
+      discount: 0,
+      tax: 0,
+    };
+
+    expect(
+      quotationFormSchema.safeParse({
+        ...base,
+        customerPhone: "+91 98765 43210",
+        industry: "Real Estate",
+      }).success
+    ).toBe(true);
+
+    expect(
+      quotationFormSchema.safeParse({
+        ...base,
+        customerPhone: "",
+        industry: "",
+      }).success
+    ).toBe(true);
+
+    expect(
+      quotationFormSchema.safeParse({
+        ...base,
+        customerPhone: "abc-invalid",
+      }).success
+    ).toBe(false);
+
+    expect(
+      quotationFormSchema.safeParse({
+        ...base,
+        industry: "x".repeat(151),
+      }).success
+    ).toBe(false);
+  });
+
+  test("preserves customerPhone and industry when duplicating a quotation", () => {
+    const payload = buildQuotationDuplicatePayload({
+      id: "q-1",
+      client: "Acme Corp",
+      customerPhone: "+91 98765 43210",
+      industry: "Manufacturing",
+      amount: "₹25,000.00",
+      amountValue: 25000,
+      status: "SENT",
+      validTill: "",
+      validTillValue: null,
+      projects: [singleProject],
+      commonScope: { enabled: false, sections: [] },
+    });
+
+    expect(payload.customerPhone).toBe("+91 98765 43210");
+    expect(payload.industry).toBe("Manufacturing");
+  });
+
+  test("never renders customerPhone or industry in the client-facing QuotationDocument", () => {
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "../../features/quotations/components/QuotationDocument.tsx"),
+      "utf8"
+    );
+    expect(source).not.toContain("customerPhone");
+    expect(source).not.toContain("quotation.industry");
+    expect(source).not.toMatch(/\.industry\b/);
   });
 });

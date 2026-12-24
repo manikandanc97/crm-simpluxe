@@ -297,6 +297,8 @@ model Quotation {
   client       String
   projectTitle String?
   projectDescription String?
+  customerPhone String?
+  industry      String?
   quotationDate DateTime? @db.Date
   amount       Decimal         @default(0) @db.Decimal(12, 2)
   status       QuotationStatus @default(DRAFT)

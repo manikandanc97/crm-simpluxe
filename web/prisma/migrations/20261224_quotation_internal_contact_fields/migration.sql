@@ -1,0 +1,3 @@
+ALTER TABLE "Quotation"
+  ADD COLUMN IF NOT EXISTS "customerPhone" TEXT,
+  ADD COLUMN IF NOT EXISTS "industry" TEXT;

@@ -18,6 +18,22 @@ const decimal = (max: number) =>
 
 const money = decimal(9_999_999_999.99);
 
+export const quotationPhoneSchema = z
+  .string()
+  .trim()
+  .max(30, "Enter a valid phone number.")
+  .refine(
+    (value) => value === "" || /^[+\d\s\-()]{7,30}$/.test(value),
+    "Enter a valid phone number."
+  )
+  .optional();
+
+export const quotationIndustrySchema = z
+  .string()
+  .trim()
+  .max(150, "Industry must be 150 characters or fewer.")
+  .optional();
+
 export const quotationItemSchema = z.object({
   name: z.string().trim().min(1, "Enter a service name.").max(200),
   description: z.string().trim().max(12000).optional(),
@@ -66,6 +82,8 @@ export const quotationStructuredFields = z.object({
   dealId: z.string().min(1).optional(),
   customerId: z.string().min(1).optional(),
   customerEmail: z.union([z.email("Enter a valid email address."), z.literal("")]).optional(),
+  customerPhone: quotationPhoneSchema,
+  industry: quotationIndustrySchema,
   customerCompany: z.string().trim().min(1, "Enter the company or customer name.").max(250),
   client: z.string().trim().max(250).optional(),
   projectTitle: z.string().trim().max(500).optional(),
@@ -82,6 +100,8 @@ export const quotationFields = z.object({
   dealId: z.string().min(1).optional(),
   customerId: z.string().min(1).optional(),
   customerEmail: z.union([z.email("Enter a valid email address."), z.literal("")]).optional(),
+  customerPhone: quotationPhoneSchema,
+  industry: quotationIndustrySchema,
   customerCompany: z.string().trim().min(1, "Enter the company name.").max(250),
   client: z.string().trim().max(250).optional(),
   projectTitle: z.string().trim().min(1, "Select or enter at least one project title.").max(500),
