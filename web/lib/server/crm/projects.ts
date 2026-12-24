@@ -87,6 +87,7 @@ const Decimal = Prisma.Decimal;
 export const ALLOWED_PROJECT_TRANSITIONS: Record<ProjectStatus, ReadonlySet<ProjectStatus>> = {
   [ProjectStatus.NOT_STARTED]: new Set([
     ProjectStatus.IN_PROGRESS,
+    ProjectStatus.CLIENT_REVIEW,
     ProjectStatus.ON_HOLD,
     ProjectStatus.COMPLETED,
     ProjectStatus.CANCELLED,

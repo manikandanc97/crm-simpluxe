@@ -60,37 +60,37 @@ const STATUS_ACTION_CONFIG: Record<
     label: "Complete Project",
     icon: CheckCircle2,
     className:
-      "text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 hover:[&_svg]:text-emerald-700 focus:bg-emerald-500/10 focus:text-emerald-700 focus:[&_svg]:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:[&_svg]:text-emerald-300 dark:focus:text-emerald-300 dark:focus:[&_svg]:text-emerald-300",
+      "text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 focus:bg-emerald-500/10 focus:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 dark:focus:text-emerald-300",
   },
   IN_PROGRESS: {
     label: "In Progress",
     icon: PlayCircle,
     className:
-      "text-blue-600 hover:bg-blue-500/10 hover:text-blue-700 hover:[&_svg]:text-blue-700 hover:**:text-blue-700 focus:bg-blue-500/10 focus:text-blue-700 focus:[&_svg]:text-blue-700 focus:**:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:**:text-blue-300 dark:focus:text-blue-300 dark:focus:**:text-blue-300",
+      "text-blue-600 hover:bg-blue-500/10 hover:text-blue-700 focus:bg-blue-500/10 focus:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 dark:focus:text-blue-300",
   },
   CLIENT_REVIEW: {
     label: "Client Review",
     icon: Eye,
     className:
-      "text-violet-600 hover:bg-violet-500/10 hover:text-violet-700 hover:[&_svg]:text-violet-700 hover:**:text-violet-700 focus:bg-violet-500/10 focus:text-violet-700 focus:[&_svg]:text-violet-700 focus:**:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 dark:hover:**:text-violet-300 dark:focus:text-violet-300 dark:focus:**:text-violet-300",
+      "text-violet-600 hover:bg-violet-500/10 hover:text-violet-700 focus:bg-violet-500/10 focus:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 dark:focus:text-violet-300",
   },
   ON_HOLD: {
     label: "On Hold",
     icon: PauseCircle,
     className:
-      "text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 hover:[&_svg]:text-amber-700 hover:**:text-amber-700 focus:bg-amber-500/10 focus:text-amber-700 focus:[&_svg]:text-amber-700 focus:**:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 dark:hover:**:text-amber-300 dark:focus:text-amber-300 dark:focus:**:text-amber-300",
+      "text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 focus:bg-amber-500/10 focus:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 dark:focus:text-amber-300",
   },
   NOT_STARTED: {
     label: "Not Started",
     icon: CircleDashed,
     className:
-      "text-slate-600 hover:bg-slate-500/10 hover:text-slate-700 hover:[&_svg]:text-slate-700 hover:**:text-slate-700 focus:bg-slate-500/10 focus:text-slate-700 focus:[&_svg]:text-slate-700 focus:**:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 dark:hover:**:text-slate-300 dark:focus:text-slate-300 dark:focus:**:text-slate-300",
+      "text-slate-600 hover:bg-slate-500/10 hover:text-slate-700 focus:bg-slate-500/10 focus:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 dark:focus:text-slate-300",
   },
   CANCELLED: {
     label: "Cancel Project",
     icon: XCircle,
     className:
-      "text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 hover:[&_svg]:text-rose-700 focus:bg-rose-500/10 focus:text-rose-700 focus:[&_svg]:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 dark:hover:[&_svg]:text-rose-300 dark:focus:text-rose-300 dark:focus:[&_svg]:text-rose-300",
+      "text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 focus:bg-rose-500/10 focus:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 dark:focus:text-rose-300",
   },
 };
 
@@ -223,6 +223,7 @@ export function ProjectDetailClient({
                   const Icon = cfg.icon;
                   return (
                     <DropdownMenuItem
+                      variant="custom"
                       disabled={statusMutation.isPending}
                       onSelect={() => statusMutation.mutate({ status: "COMPLETED" })}
                       className={`font-medium ${cfg.className}`}
@@ -238,6 +239,7 @@ export function ProjectDetailClient({
                   return (
                     <DropdownMenuItem
                       key={s}
+                      variant="custom"
                       disabled={statusMutation.isPending}
                       onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}
                       className={cfg.className}
