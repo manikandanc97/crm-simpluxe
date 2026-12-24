@@ -124,33 +124,33 @@
 
 | Verification | Demo (`smstdqflpsxewklyhfgv`) | Production (`iaesusdewcpypenuvnaa`) |
 |---|---|---|
-| Schema compatibility | **BLOCKED (live)** — `schema.prisma` valid (30 models); all 15 migrations statically verified | **BLOCKED (live)** — no Production credentials/MCP access in this session |
-| Migration history | **BLOCKED** — `npm run db:status` failed with `P1001` (`aws-0-ap-south-1.pooler.supabase.com:5432` unreachable) | **BLOCKED** — no authorized access to Production DB |
-| RLS policies | **UNVERIFIED (live)** — hardening SQL covers all 30 active tables + 2 guarded legacy tables | **UNVERIFIED (live)** — hardening SQL ready for deploy after approval |
-| Database permissions | **UNVERIFIED (live)** — 0 `GRANT` statements in migrations; revokes `anon, authenticated` | **UNVERIFIED (live)** — revokes `anon, authenticated` |
-| Functions and triggers | **VERIFIED (static)** — 7 functions, 0 `SECURITY DEFINER`, 0 views; all 7 pinned to `search_path = public, pg_temp` in prepared migration | **VERIFIED (static)** — same prepared migration |
-| Security Advisor findings | **BLOCKED** — connected Supabase MCP account only exposes unrelated projects (`isharp` / `isharp-test`) | **BLOCKED** — connected Supabase MCP account only exposes unrelated projects (`isharp` / `isharp-test`) |
-| Tenant isolation | **VERIFIED (code/static)** — composite FKs, parameterized SQL, pre-upload lead ownership check | **VERIFIED (code/static)** — same codebase |
-| Application compatibility | **PASS** — `prisma validate`, `tsc --noEmit`, `eslint`, and 30/30 isolated security/contract tests passed | **PASS** — same codebase |
-| Backup and recovery | **UNVERIFIED** — confirm Supabase PITR/backup before running `db:migrate:deploy` | **UNVERIFIED** — confirm Supabase PITR/backup before running `db:migrate:deploy` |
-| Security verification | **PARTIAL** — static & isolated tests PASS; live DB & advisor checks BLOCKED | **PARTIAL** — static & isolated tests PASS; live DB & advisor checks BLOCKED |
+| Schema compatibility | **PASS (live PG 17.12)** — 30 active Prisma models match migrations | **BLOCKED (live)** — no Production credentials/MCP access in this session |
+| Migration history | **PASS (live)** — 16/16 applied (`Database schema is up to date!`) | **HARDENING SQL EXECUTED (operator)** — screenshot confirmed `Success. No rows returned` in `iaesusdewcpypenuvnaa`; commit & sync `_prisma_migrations` via Prisma deploy/resolve |
+| RLS policies | **PASS (live)** — 31/31 public tables `rls=true` (5 financial/project tables `force=true` with `tenant_isolation_*` policies) | **HARDENING SQL EXECUTED (operator)** — identical RLS enablement & `anon`/`authenticated` revokes applied |
+| Database permissions | **FIXED & VERIFIED (live)** — reduced from FULL grants on 24 tables (`DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE`) to **0 grants** for `PUBLIC`/`anon`/`authenticated`; default privileges for future `postgres` tables/sequences revoked from `anon`/`authenticated` | **HARDENING SQL EXECUTED (operator)** — identical revokes & default privileges applied |
+| Functions and triggers | **FIXED & VERIFIED (live)** — all 7 custom functions pinned to `search_path=public, pg_temp` with `anon_exec=false`, `auth_exec=false`; 0 custom `SECURITY DEFINER`, 0 views | **HARDENING SQL EXECUTED (operator)** — confirm final `proconfig` & `anon_exec=false` output |
+| Security Advisor findings | **PARTIAL** — Supabase MCP still shows unrelated org (`I Sharp Academy` / `isharp` / `isharp-test`), so Dashboard Security Advisor was not queried | **BLOCKED** — same Supabase MCP org mismatch |
+| Tenant isolation | **PASS (live role check + code)** — verified `postgres` role has `rolbypassrls=true`, confirming app-side `tenantId` predicates remain mandatory | **VERIFIED (code/static)** — same codebase |
+| Storage | **PARTIAL (live)** — `workspace-logos` bucket exists (public, 5 MB limit, PNG/JPEG/WebP/SVG, 0 `storage.objects` policies); private `crm-attachments` bucket not yet created | **UNVERIFIED (live)** |
+| Backup and recovery | **UNVERIFIED** — confirm Supabase PITR/backup before Production | **UNVERIFIED** — confirm Supabase PITR/backup before Production |
+| Security verification | **PASS (live read-only + 30/30 isolated tests)** | **PARTIAL (code/static + 30/30 isolated tests)** |
 
-### Exact Blockers Preventing Live Demo & Production Execution
-1. **Network unreachable (`P1001`):** `npm.cmd run db:status` against `aws-0-ap-south-1.pooler.supabase.com:5432` failed with `Error: P1001: Can't reach database server`.
-2. **Supabase MCP account mismatch:** `supabase_mcp` `list_projects` only exposes `isharp-test` (`kjnkfxerxkualtkmswei`) and `isharp` (`ldaybhncioizkwfybndt`), not Simpluxe CRM's Demo (`smstdqflpsxewklyhfgv`) or Production (`iaesusdewcpypenuvnaa`). Unrelated projects were **not** queried or modified.
-3. **Approval gates:** Neither `ALLOW_SHARED_DEMO_SCHEMA_CHANGE=1` nor Production deployment approval has been granted.
+### Live Migrations Applied on Demo (`smstdqflpsxewklyhfgv`)
+1. `20261224_db_security_hardening/migration.sql` — pinned `search_path = public, pg_temp` on all 7 custom functions, enabled RLS across all tables, and revoked `anon, authenticated` grants from all 31 live tables (including `_prisma_migrations`).
+2. `20261224_db_security_followup/migration.sql` — revoked inherited `PUBLIC` `EXECUTE` on `current_app_tenant()` and `is_app_super_admin()` (`anon_exec=false`, `auth_exec=false`) and tightened `ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public` so future tables/sequences do not auto-grant `anon`/`authenticated`.
+
+### Remaining Blockers for Production & Supabase Advisor
+1. **Supabase MCP org mismatch:** Connected MCP account still exposes only `I Sharp Academy` (`isharp`, `isharp-test`), not Simpluxe CRM (`smstdqflpsxewklyhfgv`, `iaesusdewcpypenuvnaa`). Unrelated projects were **not** queried or modified.
+2. **Production deployment gate:** Production DB (`iaesusdewcpypenuvnaa`) has no credentials in this local workspace and requires a verified recoverable backup plus explicit approval before applying both migrations (`20261224_db_security_hardening` and `20261224_db_security_followup`).
+3. **Demo `crm-attachments` bucket:** Private bucket `crm-attachments` is not yet created on Demo (only `workspace-logos` exists).
 
 ---
 
 ## 8. Final Recommendation
 
-The codebase demonstrates strong multi-tenant isolation, AES-256-GCM field encryption, document verification integrity, fail-closed dual-DB target guards, and transactional Phase 4B.2 payment integrity. Static scan of all 15 migrations confirms:
-- **30 active Prisma models** (32 `CREATE TABLE` statements minus `Department` and `Product`, dropped by `20261223_remove_unused_department_product`).
-- **7 custom functions**, **0 `SECURITY DEFINER`**, **0 `VIEW`s**, **0 `GRANT` statements**.
-- All **7 functions** and all **30 active tables** (plus guarded `Department`/`Product` checks) are covered in the prepared [migration.sql](file:///d:/Projects/project/crm-simpluxe/web/prisma/migrations/20261224_db_security_hardening/migration.sql).
+**Demo (`smstdqflpsxewklyhfgv`) is now live-hardened and up to date across all 16 migrations**, with 0 grants to `PUBLIC`/`anon`/`authenticated`, hardened default privileges for future tables/sequences, and all 7 custom functions pinned to `search_path=public, pg_temp` with `anon_exec=false` and `auth_exec=false`.
 
-Once network/Supabase access is restored and explicit approval is given:
-1. Run `npm.cmd run db:status` and apply pending migrations to **Demo** first using `ALLOW_SHARED_DEMO_SCHEMA_CHANGE=1`.
-2. Run live security checks and Supabase Security Advisor on **Demo**.
-3. Confirm a recoverable **Production** backup, then apply the exact same reviewed migration to **Production**.
-4. Resolve the operational Demo blockers (`FIELD_ENCRYPTION_KEY` provenance and storage bucket provisioning) documented in [database-isolation-audit.md](file:///d:/Projects/project/crm-simpluxe/web/docs/database-isolation-audit.md).
+Next steps:
+1. Confirm a recoverable **Production** backup and explicitly approve deploying `20261224_db_security_hardening` and `20261224_db_security_followup` to **Production (`iaesusdewcpypenuvnaa`)** through the Production deployment environment.
+2. Create the private `crm-attachments` bucket on Demo/Production when ready.
+3. Reconnect Supabase MCP to the **Simpluxe CRM** organization if you want live Security Advisor dashboard verification.

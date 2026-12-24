@@ -79,7 +79,8 @@ BEGIN
     'MfaRecoveryCode',
     'UserSession',
     'DemoAccountConfig',
-    'DemoManagementAuditLog'
+    'DemoManagementAuditLog',
+    '_prisma_migrations'
   ] LOOP
     IF to_regclass(format('public.%I', tbl)) IS NOT NULL THEN
       EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
