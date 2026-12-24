@@ -30,7 +30,7 @@ export type ContactItem =
       name?: string;
       company?: string;
       email?: string;
-      phone?: string;
+      phone?: string | null;
       status?: string;
       stage?: string;
       valueAmount?: number;

@@ -133,7 +133,7 @@ export const ContactForm = ({
       name: initialLead?.name || initialCustomer?.name || "",
       company: initialLead?.company || initialCustomer?.company || "",
       email: initialLead?.email || initialCustomer?.email || "",
-      phone: initialLead?.phone || "",
+      phone: initialLead?.phone || initialCustomer?.phone || "",
       leadStatus: resolvedLeadStatus,
       priority: initialLead?.priority
         ? (initialLead.priority.toUpperCase() as "LOW" | "MEDIUM" | "HIGH")
@@ -152,16 +152,12 @@ export const ContactForm = ({
 
   const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
     try {
-      if (data.contactType === "lead") {
-        let formattedPhone = data.phone;
-        if (
-          formattedPhone &&
-          formattedPhone.trim() !== "" &&
-          !formattedPhone.trim().startsWith("+")
-        ) {
-          formattedPhone = `+91 ${formattedPhone.trim()}`;
-        }
+      let formattedPhone = data.phone?.trim() || "";
+      if (formattedPhone && !formattedPhone.startsWith("+")) {
+        formattedPhone = `+91 ${formattedPhone}`;
+      }
 
+      if (data.contactType === "lead") {
         const payload = {
           name: data.name,
           company: data.company,
@@ -183,6 +179,7 @@ export const ContactForm = ({
           name: data.name,
           company: data.company,
           email: (data.email || "").trim(),
+          phone: formattedPhone || null,
           status: data.customerStatus,
           revenueValue: parseFloat(data.revenue || "0") || 0,
         };

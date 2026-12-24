@@ -23,6 +23,7 @@ export async function PATCH(
       name?: string;
       company?: string;
       email?: string | null;
+      phone?: string | null;
       revenue?: number | string;
       status?: CustomerStatus;
       companyId?: string | null;
@@ -67,6 +68,72 @@ export async function PATCH(
       data: updateData,
     });
 
+    let resolvedPhone: string | null = null;
+    if (body.phone !== undefined) {
+      const encryptedPhone = encryptField(body.phone);
+      const [latestQuotation, latestLead] = await Promise.all([
+        prisma.quotation.findFirst({
+          where: { customerId: id, tenantId: ctx.tenantId, deletedAt: null },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, customerPhone: true },
+        }),
+        prisma.lead.findFirst({
+          where: { customerId: id, tenantId: ctx.tenantId, deletedAt: null },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, phone: true },
+        }),
+      ]);
+
+      const writes: Promise<unknown>[] = [];
+      if (latestQuotation) {
+        writes.push(
+          prisma.quotation.update({
+            where: { id: latestQuotation.id, tenantId: ctx.tenantId },
+            data: { customerPhone: encryptedPhone },
+          })
+        );
+      }
+      if (latestLead) {
+        writes.push(
+          prisma.lead.update({
+            where: { id: latestLead.id, tenantId: ctx.tenantId },
+            data: { phone: encryptedPhone },
+          })
+        );
+      }
+      if (writes.length > 0) {
+        await Promise.all(writes);
+        resolvedPhone = decryptField(encryptedPhone);
+      }
+    } else {
+      const [latestQuotation, latestLead] = await Promise.all([
+        prisma.quotation.findFirst({
+          where: {
+            customerId: id,
+            tenantId: ctx.tenantId,
+            deletedAt: null,
+            customerPhone: { not: null },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { customerPhone: true },
+        }),
+        prisma.lead.findFirst({
+          where: {
+            customerId: id,
+            tenantId: ctx.tenantId,
+            deletedAt: null,
+            phone: { not: null },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { phone: true },
+        }),
+      ]);
+      resolvedPhone =
+        decryptField(latestQuotation?.customerPhone) ||
+        decryptField(latestLead?.phone) ||
+        null;
+    }
+
     return NextResponse.json({
       success: true,
       data: {
@@ -74,6 +141,7 @@ export async function PATCH(
         name: decryptField(updated.name) || "",
         company: decryptField(updated.company) || "",
         email: decryptField(updated.email),
+        phone: resolvedPhone,
       },
     });
   } catch (error) {
