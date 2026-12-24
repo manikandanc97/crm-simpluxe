@@ -7,7 +7,7 @@ import { FormSkeleton } from "@/shared/components/skeletons";
 
 const ContactForm = dynamic(
   () =>
-    import("@/features/contacts/components/ContactForm").then((mod) => ({
+    import("@/features/leads/components/LeadForm").then((mod) => ({
       default: mod.ContactForm,
     })),
   {

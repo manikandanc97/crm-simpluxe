@@ -27,8 +27,8 @@ export const navLibrary: Record<string, NavItem> = {
     exact: true,
   },
   contacts: {
-    title: "Contacts",
-    href: "/contacts",
+    title: "Leads",
+    href: "/leads",
     icon: Users,
     iconColorClass: "text-sky-600",
     iconBgClass: "bg-sky-500/12",

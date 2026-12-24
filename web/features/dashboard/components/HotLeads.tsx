@@ -53,7 +53,7 @@ export default function HotLeads() {
               icon={Flame}
               title="No hot leads"
               description="Keep prospecting to find hot opportunities."
-              primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", icon: UserPlus, href: "/contacts?type=lead&new=true" } : undefined}
+              primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", icon: UserPlus, href: "/leads?type=lead&new=true" } : undefined}
             />
           ) : (
             <div className="space-y-3">

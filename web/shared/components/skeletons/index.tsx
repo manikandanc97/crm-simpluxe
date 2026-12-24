@@ -204,7 +204,7 @@ export function TableRowSkeleton({
           return (
             <td key={i} className="px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <Skeleton className="size-8 rounded-full shrink-0" />
+                <Skeleton className="h-10 w-10 rounded-lg shrink-0" />
                 <div className="space-y-1.5">
                   <Skeleton className="h-3.5 w-28" />
                   <Skeleton className="h-2.5 w-20" />

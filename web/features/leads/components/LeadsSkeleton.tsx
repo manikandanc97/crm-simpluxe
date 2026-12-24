@@ -2,10 +2,10 @@ import React from "react";
 import { Users, UserPlus, Upload } from "lucide-react";
 import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 
-export function ContactsSkeleton() {
+export function LeadsSkeleton() {
   return (
     <PageLoadingState
-      title="Contacts"
+      title="Leads"
       description="Manage leads, customers, and companies in one unified view."
       icon={Users}
       secondaryActions={[
@@ -18,7 +18,7 @@ export function ContactsSkeleton() {
         },
       ]}
       primaryAction={{
-        label: "Add Contact",
+        label: "Add Lead",
         icon: UserPlus,
         onClick: () => {},
         disabled: true,

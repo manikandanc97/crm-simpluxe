@@ -23,7 +23,7 @@ const LeadSettings = dynamic(
   { ssr: false }
 );
 const ContactSettings = dynamic(
-  () => import("@/features/contacts/components/ContactContextualSettings").then((mod) => mod.ContactContextualSettings),
+  () => import("@/features/leads/components/LeadPreferencesSettings").then((mod) => mod.ContactContextualSettings),
   { ssr: false }
 );
 const CompanySettings = dynamic(

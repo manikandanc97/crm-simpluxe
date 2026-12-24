@@ -183,7 +183,7 @@ export function CRMDataTable<T = unknown>({
                   <TableCell key={`skeleton-col-${cIdx}`} className={column.className}>
                     {cIdx === 0 ? (
                       <div className="flex items-center gap-3">
-                        <Skeleton className="size-8 rounded-full shrink-0" />
+                        <Skeleton className="h-10 w-10 rounded-lg shrink-0" />
                         <div className="space-y-1.5 flex-1">
                           <Skeleton className="h-3.5 w-28 max-w-[80%]" />
                           <Skeleton className="h-2.5 w-20 max-w-[60%]" />

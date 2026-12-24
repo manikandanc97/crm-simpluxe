@@ -34,7 +34,7 @@ import {
   DEFAULT_CONTACT_SETTINGS,
   getStoredContactSettings,
   saveStoredContactSettings,
-} from "../hooks/use-contact-settings";
+} from "../hooks/use-lead-settings";
 
 export interface ContactContextualSettingsProps {
   open: boolean;
@@ -327,5 +327,5 @@ export function ContactContextualSettings({
     />
   );
 }
-export { DEFAULT_CONTACT_SETTINGS } from "../hooks/use-contact-settings";
-export type { ContactSettingsConfig } from "../hooks/use-contact-settings";
+export { DEFAULT_CONTACT_SETTINGS } from "../hooks/use-lead-settings";
+export type { ContactSettingsConfig } from "../hooks/use-lead-settings";

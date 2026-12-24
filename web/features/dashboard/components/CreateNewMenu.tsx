@@ -23,7 +23,7 @@ export default function CreateNewMenu() {
 
   const actions = [
     { label: "New Lead", icon: UserPlus, iconName: "userPlus", iconColor: "text-success", path: "/leads?new=true", permission: PERMISSIONS.LEADS_CREATE },
-    { label: "New Customer", icon: Users, iconName: "contacts", iconColor: "text-primary", path: "/contacts?type=customer&new=true", permission: PERMISSIONS.CUSTOMERS_CREATE },
+    { label: "New Customer", icon: Users, iconName: "contacts", iconColor: "text-primary", path: "/leads?type=customer&new=true", permission: PERMISSIONS.CUSTOMERS_CREATE },
     { label: "New Quote", icon: FileText, iconName: "quotations", iconColor: "text-violet-500", path: "/quotations?new=true", permission: PERMISSIONS.QUOTATIONS_CREATE },
     { label: "New Task", icon: CheckCheck, iconName: "tasks", iconColor: "text-emerald-600", path: "/tasks?new=true", permission: PERMISSIONS.TASKS_CREATE },
     { label: "New Deal", icon: Handshake, iconName: "deals", iconColor: "text-rose-500", path: "/deals?new=true", permission: PERMISSIONS.PIPELINE_CREATE },

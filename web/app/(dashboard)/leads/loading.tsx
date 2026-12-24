@@ -1,3 +1,7 @@
 "use client";
 
-export { ContactsSkeleton as default } from "@/features/contacts/components/ContactsSkeleton";
+import { LeadsSkeleton } from "@/features/leads/components/LeadsSkeleton";
+
+export default function Loading() {
+  return <LeadsSkeleton />;
+}

@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import {
-  ListTodo,
   Calendar,
   CheckCircle2,
   CheckSquare,
@@ -134,12 +133,7 @@ export function TasksDataTable({
       ? "py-3.5"
       : "py-2.5";
 
-  const avatarDimensions =
-    density === "compact"
-      ? "h-8 w-8 text-xs rounded-md"
-      : density === "comfortable"
-      ? "h-10 w-10 text-sm rounded-lg"
-      : "h-9 w-9 text-xs rounded-lg";
+  const avatarDimensions = "h-10 w-10 text-sm rounded-lg";
 
   const columns = useMemo<CRMDataTableColumn<TaskType>[]>(() => {
     return [
@@ -224,7 +218,6 @@ export function TasksDataTable({
                     task.status === "COMPLETED" && "line-through text-muted-foreground"
                   )}
                 >
-                  <ListTodo className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
                   {task.title || "Untitled Task"}
                 </button>
                 <p className="text-xs text-muted-foreground truncate">

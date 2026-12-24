@@ -11,5 +11,5 @@ export default async function CompaniesRedirectPage({
   if (params.new === "true") {
     query.set("new", "true");
   }
-  redirect(`/contacts?${query.toString()}`);
+  redirect(`/leads?${query.toString()}`);
 }

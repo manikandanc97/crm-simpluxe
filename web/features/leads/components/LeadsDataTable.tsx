@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Building2, UserRound, Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
+import { Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -9,9 +9,9 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { formatCurrency, formatDate } from "@/shared/utils/formatters";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { cn } from "@/shared/lib/utils";
-import type { ContactItem } from "../hooks/use-contacts-data";
+import type { ContactItem } from "../hooks/use-leads-data";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
-import type { ContactSettingsConfig } from "../hooks/use-contact-settings";
+import type { ContactSettingsConfig } from "../hooks/use-lead-settings";
 
 interface ContactsDataTableProps {
   contacts: ContactItem[];
@@ -126,11 +126,6 @@ function ContactsDataTableInner({
                   className="font-bold text-sm text-foreground hover:text-primary transition-colors cursor-pointer truncate block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
                   title={primaryLabel}
                 >
-                  {companyName ? (
-                    <Building2 className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden="true" />
-                  ) : (
-                    <UserRound className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden="true" />
-                  )}
                   {primaryLabel}
                 </button>
                 <p className="text-xs text-muted-foreground truncate" title={secondaryLabel}>

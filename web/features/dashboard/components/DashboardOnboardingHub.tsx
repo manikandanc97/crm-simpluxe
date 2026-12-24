@@ -20,7 +20,7 @@ const BulkImportModal = dynamic(
 
 const ContactForm = dynamic(
   () =>
-    import("@/features/contacts/components/ContactForm").then((mod) => ({
+    import("@/features/leads/components/LeadForm").then((mod) => ({
       default: mod.ContactForm,
     })),
   { loading: () => <FormSkeleton /> }

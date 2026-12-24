@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function MyLeadsRedirect() {
-  redirect("/contacts?type=lead");
+  redirect("/leads?type=lead");
 }

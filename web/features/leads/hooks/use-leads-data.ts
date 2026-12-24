@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLeads, useCustomers } from "@/shared/hooks/use-crm";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import type { ContactTypeFilter } from "./use-contacts-url-state";
+import type { ContactTypeFilter } from "./use-leads-url-state";
 import type { LeadType } from "@/shared/types/lead";
 import type { CustomerType } from "@/shared/types/customer";
 

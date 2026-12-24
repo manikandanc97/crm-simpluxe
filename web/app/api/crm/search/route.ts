@@ -130,7 +130,7 @@ export async function GET(request: NextRequest) {
         title: c.name,
         subtitle: c.company || c.email || "Customer",
         type: "Customer",
-        url: "/contacts?type=customer",
+        url: "/leads?type=customer",
       })),
       ...decryptedCompanies.map((c) => ({
         id: c.id,
