@@ -88,6 +88,7 @@ export const ALLOWED_PROJECT_TRANSITIONS: Record<ProjectStatus, ReadonlySet<Proj
   [ProjectStatus.NOT_STARTED]: new Set([
     ProjectStatus.IN_PROGRESS,
     ProjectStatus.ON_HOLD,
+    ProjectStatus.COMPLETED,
     ProjectStatus.CANCELLED,
   ]),
   [ProjectStatus.IN_PROGRESS]: new Set([
@@ -106,6 +107,7 @@ export const ALLOWED_PROJECT_TRANSITIONS: Record<ProjectStatus, ReadonlySet<Proj
     ProjectStatus.NOT_STARTED,
     ProjectStatus.IN_PROGRESS,
     ProjectStatus.CLIENT_REVIEW,
+    ProjectStatus.COMPLETED,
     ProjectStatus.CANCELLED,
   ]),
   [ProjectStatus.COMPLETED]: new Set([

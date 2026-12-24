@@ -34,6 +34,13 @@ const ALLOWED_DEAL_STAGES: DealStage[] = [
   DealStage.LOST,
 ];
 
+const STAGE_DEFAULT_PROBABILITY: Partial<Record<DealStage, number>> = {
+  [DealStage.PROPOSAL]: 25,
+  [DealStage.NEGOTIATION]: 75,
+  [DealStage.WON]: 100,
+  [DealStage.LOST]: 0,
+};
+
 export async function updateDealForTenant(
   tenantId: string,
   id: string,
@@ -107,6 +114,15 @@ export async function updateDealForTenant(
       }
     }
 
+    if (cleanData.value !== undefined) {
+      try {
+        const amount = new Prisma.Decimal(String(cleanData.value));
+        if (!amount.isFinite() || amount.lt(0)) throw new Error("Invalid amount");
+      } catch {
+        throw new ApiError(400, "Deal value must be a non-negative amount.");
+      }
+    }
+
     if (
       cleanData.ownerId &&
       cleanData.ownerId !== oldDeal.ownerId &&
@@ -130,6 +146,9 @@ export async function updateDealForTenant(
     if (cleanData.stage !== undefined) updateData.stage = cleanData.stage;
     if (cleanData.probability !== undefined) {
       updateData.probability = cleanData.probability;
+    } else if (cleanData.stage !== undefined && cleanData.stage !== oldDeal.stage) {
+      const defaultProb = STAGE_DEFAULT_PROBABILITY[cleanData.stage];
+      if (defaultProb !== undefined) updateData.probability = defaultProb;
     }
     if (cleanData.expectedCloseDate !== undefined) {
       updateData.expectedCloseDate = cleanData.expectedCloseDate
@@ -150,13 +169,32 @@ export async function updateDealForTenant(
     });
 
     if (cleanData.stage && oldDeal.stage !== cleanData.stage) {
+      const previousValue = Number(oldDeal.value);
+      const nextValue = Number(updated.value);
+      const valueChanged = Number.isFinite(nextValue) && nextValue !== previousValue;
+      const isEnteringNegotiation =
+        oldDeal.stage === DealStage.PROPOSAL && cleanData.stage === DealStage.NEGOTIATION;
+
+      const description = isEnteringNegotiation && valueChanged
+        ? `Stage changed from ${oldDeal.stage} to ${cleanData.stage}. Confirmed negotiated price: ${nextValue.toFixed(2)} (was ${previousValue.toFixed(2)}).${notes ? ` Note: ${notes}` : ""}`
+        : isEnteringNegotiation
+          ? `Stage changed from ${oldDeal.stage} to ${cleanData.stage}. Confirmed negotiated price: ${nextValue.toFixed(2)}.${notes ? ` Note: ${notes}` : ""}`
+          : `Stage changed from ${oldDeal.stage} to ${cleanData.stage}`;
+
       await tx.timelineEvent.create({
         data: {
           tenantId,
           action: "STAGE_CHANGED",
-          description: `Stage changed from ${oldDeal.stage} to ${cleanData.stage}`,
+          description,
           userId,
           dealId: updated.id,
+          metadata: {
+            previousStage: oldDeal.stage,
+            nextStage: cleanData.stage,
+            previousValue,
+            newValue: nextValue,
+            reason: notes ?? null,
+          },
         },
       });
 

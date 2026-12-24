@@ -3,15 +3,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ListChecks,
+  CheckCircle2,
+  CircleDashed,
+  Eye,
   ArrowLeft,
   ChevronRight,
   CircleDollarSign,
-  Lock,
   MoreHorizontal,
+  PauseCircle,
   Pencil,
+  PlayCircle,
   RefreshCw,
   RotateCcw,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -23,24 +27,72 @@ import {
 } from "@/shared/hooks/use-projects";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Progress } from "@/shared/ui/progress";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
 import type { ProjectStatus } from "@/shared/types/project";
 import {
   ProjectPaymentBadge,
   ProjectStatusBadge,
 } from "./ProjectBadges";
 import { ProjectFormDialog } from "./ProjectFormDialog";
-import {
-  CloseProjectDialog,
-  ReopenProjectDialog,
-} from "./ProjectCloseReopenDialogs";
+import { ReopenProjectDialog } from "./ProjectCloseReopenDialogs";
 import { ProjectOverviewTab } from "./ProjectOverviewTab";
 import { ProjectPaymentsTab } from "./ProjectPaymentsTab";
 import {
   ALLOWED_PROJECT_TRANSITIONS,
   getPaymentProgressPercent,
-  PROJECT_STATUS_META,
 } from "../utils/project-display";
+
+const STATUS_ACTION_CONFIG: Record<
+  Exclude<ProjectStatus, "CLOSED">,
+  {
+    label: string;
+    icon: typeof CheckCircle2;
+    className: string;
+  }
+> = {
+  COMPLETED: {
+    label: "Complete Project",
+    icon: CheckCircle2,
+    className:
+      "text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 hover:[&_svg]:text-emerald-700 focus:bg-emerald-500/10 focus:text-emerald-700 focus:[&_svg]:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:[&_svg]:text-emerald-300 dark:focus:text-emerald-300 dark:focus:[&_svg]:text-emerald-300",
+  },
+  IN_PROGRESS: {
+    label: "In Progress",
+    icon: PlayCircle,
+    className:
+      "text-blue-600 hover:bg-blue-500/10 hover:text-blue-700 hover:[&_svg]:text-blue-700 hover:**:text-blue-700 focus:bg-blue-500/10 focus:text-blue-700 focus:[&_svg]:text-blue-700 focus:**:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:**:text-blue-300 dark:focus:text-blue-300 dark:focus:**:text-blue-300",
+  },
+  CLIENT_REVIEW: {
+    label: "Client Review",
+    icon: Eye,
+    className:
+      "text-violet-600 hover:bg-violet-500/10 hover:text-violet-700 hover:[&_svg]:text-violet-700 hover:**:text-violet-700 focus:bg-violet-500/10 focus:text-violet-700 focus:[&_svg]:text-violet-700 focus:**:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 dark:hover:**:text-violet-300 dark:focus:text-violet-300 dark:focus:**:text-violet-300",
+  },
+  ON_HOLD: {
+    label: "On Hold",
+    icon: PauseCircle,
+    className:
+      "text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 hover:[&_svg]:text-amber-700 hover:**:text-amber-700 focus:bg-amber-500/10 focus:text-amber-700 focus:[&_svg]:text-amber-700 focus:**:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 dark:hover:**:text-amber-300 dark:focus:text-amber-300 dark:focus:**:text-amber-300",
+  },
+  NOT_STARTED: {
+    label: "Not Started",
+    icon: CircleDashed,
+    className:
+      "text-slate-600 hover:bg-slate-500/10 hover:text-slate-700 hover:[&_svg]:text-slate-700 hover:**:text-slate-700 focus:bg-slate-500/10 focus:text-slate-700 focus:[&_svg]:text-slate-700 focus:**:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 dark:hover:**:text-slate-300 dark:focus:text-slate-300 dark:focus:**:text-slate-300",
+  },
+  CANCELLED: {
+    label: "Cancel Project",
+    icon: XCircle,
+    className:
+      "text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 hover:[&_svg]:text-rose-700 focus:bg-rose-500/10 focus:text-rose-700 focus:[&_svg]:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 dark:hover:[&_svg]:text-rose-300 dark:focus:text-rose-300 dark:focus:[&_svg]:text-rose-300",
+  },
+};
 
 export function ProjectDetailClient({
   projectId,
@@ -55,7 +107,6 @@ export function ProjectDetailClient({
   const { formatCurrency } = useCurrency();
 
   const [editOpen, setEditOpen] = useState(false);
-  const [closeOpen, setCloseOpen] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [openPaymentForm, setOpenPaymentForm] = useState(false);
 
@@ -106,10 +157,12 @@ export function ProjectDetailClient({
   const canEdit = hasPermission(PERMISSIONS.PROJECTS_UPDATE);
   const canTransition = hasPermission(PERMISSIONS.PROJECTS_TRANSITION);
   const canManagePayments = hasPermission(PERMISSIONS.INVOICES_PAYMENT);
-  const canCloseOrReopen = isClosed
-    ? hasPermission(PERMISSIONS.PROJECTS_REOPEN)
-    : hasPermission(PERMISSIONS.PROJECTS_CLOSE);
+  const canReopen = isClosed && hasPermission(PERMISSIONS.PROJECTS_REOPEN);
   const nextStatuses = ALLOWED_PROJECT_TRANSITIONS[project.status] ?? [];
+  const regularStatuses = nextStatuses.filter((s) => s !== "COMPLETED" && s !== "CANCELLED" && s !== "CLOSED");
+  const canComplete = canTransition && !isClosed && nextStatuses.includes("COMPLETED");
+  const canCancel = canTransition && !isClosed && nextStatuses.includes("CANCELLED");
+  const hasMenuActions = (canTransition && !isClosed && nextStatuses.length > 0) || canReopen;
 
   return (
     <div className={`flex h-full min-h-0 flex-col gap-3 ${inModal ? "overflow-hidden p-4 sm:p-5" : ""}`}>
@@ -164,11 +217,70 @@ export function ProjectDetailClient({
               Edit Project
             </Button>
           )}
-          {(canTransition && !isClosed && nextStatuses.length > 0 || canCloseOrReopen) && <DropdownMenu><DropdownMenuTrigger asChild><Button size="icon-sm" variant="outline" aria-label="More project actions"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
-            {canTransition && !isClosed && nextStatuses.map((s) => <DropdownMenuItem key={s} disabled={statusMutation.isPending} onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}><ListChecks className="size-3.5 shrink-0" aria-hidden="true" />Change status · {PROJECT_STATUS_META[s].label}</DropdownMenuItem>)}
-            {canCloseOrReopen && !isClosed && <DropdownMenuItem onSelect={() => setCloseOpen(true)}><Lock className="size-4" />Close Project</DropdownMenuItem>}
-            {canCloseOrReopen && isClosed && <DropdownMenuItem onSelect={() => setReopenOpen(true)}><RotateCcw className="size-4" />Reopen Project</DropdownMenuItem>}
-          </DropdownMenuContent></DropdownMenu>}
+          {hasMenuActions && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon-sm" variant="outline" aria-label="More project actions">
+                  <MoreHorizontal className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-44">
+                {canComplete && (() => {
+                  const cfg = STATUS_ACTION_CONFIG.COMPLETED;
+                  const Icon = cfg.icon;
+                  return (
+                    <DropdownMenuItem
+                      disabled={statusMutation.isPending}
+                      onSelect={() => statusMutation.mutate({ status: "COMPLETED" })}
+                      className={`font-medium ${cfg.className}`}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      {cfg.label}
+                    </DropdownMenuItem>
+                  );
+                })()}
+                {canTransition && !isClosed && regularStatuses.map((s) => {
+                  const cfg = STATUS_ACTION_CONFIG[s as Exclude<ProjectStatus, "CLOSED">];
+                  const Icon = cfg.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={s}
+                      disabled={statusMutation.isPending}
+                      onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}
+                      className={cfg.className}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      {cfg.label}
+                    </DropdownMenuItem>
+                  );
+                })}
+                {canCancel && (canComplete || regularStatuses.length > 0) && (
+                  <DropdownMenuSeparator />
+                )}
+                {canCancel && (() => {
+                  const cfg = STATUS_ACTION_CONFIG.CANCELLED;
+                  const Icon = cfg.icon;
+                  return (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={statusMutation.isPending}
+                      onSelect={() => statusMutation.mutate({ status: "CANCELLED" })}
+                      className={cfg.className}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      {cfg.label}
+                    </DropdownMenuItem>
+                  );
+                })()}
+                {canReopen && (
+                  <DropdownMenuItem onSelect={() => setReopenOpen(true)}>
+                    <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+                    Reopen Project
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
 
@@ -205,12 +317,6 @@ export function ProjectDetailClient({
         onOpenChange={setEditOpen}
         project={project}
         canEditFinancials={canViewFinancials}
-      />
-
-      <CloseProjectDialog
-        open={closeOpen}
-        onOpenChange={setCloseOpen}
-        project={project}
       />
 
       <ReopenProjectDialog

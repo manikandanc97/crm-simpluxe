@@ -38,16 +38,19 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
   const [wonDate, setWonDate] = useState("");
   const [notes, setNotes] = useState("");
   const [projectWorkType, setProjectWorkType] = useState("");
-  const [prevDealId, setPrevDealId] = useState<string | undefined>(deal?.id);
+  const [prevKey, setPrevKey] = useState<string>("");
 
-  if (deal?.id !== prevDealId) {
-    setPrevDealId(deal?.id);
-    setReason("");
-    setCompetitor("");
-    setNotes("");
-    setProjectWorkType("");
-    setActualRevenue(deal?.valueAmount?.toString() || "");
-    setWonDate(new Date().toISOString().split("T")[0]);
+  const modalKey = `${isOpen ? "open" : "closed"}:${deal?.id ?? ""}:${deal?.valueAmount ?? ""}:${type ?? ""}`;
+  if (modalKey !== prevKey) {
+    setPrevKey(modalKey);
+    if (isOpen) {
+      setReason("");
+      setCompetitor("");
+      setNotes("");
+      setProjectWorkType("");
+      setActualRevenue(deal?.valueAmount?.toString() || "");
+      setWonDate(new Date().toISOString().split("T")[0]);
+    }
     setInternalLoading(false);
   }
 

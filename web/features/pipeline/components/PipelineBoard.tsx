@@ -27,7 +27,8 @@ import { toast } from "sonner";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { WonLostModal, WonLostSubmitData } from "./WonLostModal";
-import { ConfirmMoveModal } from "./ConfirmMoveModal";
+import { ConfirmMoveModal, type ConfirmMoveSubmitData } from "./ConfirmMoveModal";
+import { useCurrency } from "@/shared/hooks/use-currency";
 
 const DealDrawer = dynamic(
   () => import("./DealDrawer").then((m) => ({ default: m.DealDrawer })),
@@ -74,6 +75,7 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
   
   const { movePipelineItem, setPipelineItems } = useCRMStore();
   const { mutate: updatePipelineItem, isPending: isUpdating } = useUpdatePipelineItem();
+  const { formatCurrency } = useCurrency();
 
   const filteredItems = useMemo(() => {
     let result = [...items];
@@ -217,34 +219,60 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
     });
   };
 
-  const handleConfirmMoveSubmit = () => {
+  const handleConfirmMoveSubmit = (extra?: ConfirmMoveSubmitData) => {
     if (!confirmMoveModal.deal || !confirmMoveModal.targetStage || !confirmMoveModal.originalStage) return;
     
     const deal = confirmMoveModal.deal;
     const targetStage = confirmMoveModal.targetStage;
     const originalStage = confirmMoveModal.originalStage;
+    const previousItems = useCRMStore.getState().pipelineItems;
 
     const stage = targetStage;
+    const hasNegotiatedAmount = extra?.negotiatedAmount !== undefined;
+    const nextProbability =
+      stage === DealStage.NEGOTIATION ? 75 : stage === DealStage.PROPOSAL ? 25 : deal.probability;
 
-    // Update local state to reflect the move visually before API if not already done
-    movePipelineItem(deal.id as string, targetStage as PipelineLeadType["stage"]);
+    // Optimistically update stage, probability, and confirmed negotiated value
+    setPipelineItems(
+      previousItems.map((item) =>
+        item.id === deal.id
+          ? {
+              ...item,
+              stage: targetStage as PipelineLeadType["stage"],
+              probability: nextProbability,
+              ...(hasNegotiatedAmount
+                ? {
+                    valueAmount: extra.negotiatedAmount,
+                    value: formatCurrency(extra.negotiatedAmount!),
+                  }
+                : {}),
+            }
+          : item
+      )
+    );
     
     updatePipelineItem({ 
       id: deal.id as string, 
-      data: { stage } 
+      data: {
+        stage,
+        ...(hasNegotiatedAmount ? { value: extra.negotiatedAmount } : {}),
+        ...(extra?.notes ? { notes: extra.notes } : {}),
+      }
     }, {
       onSuccess: () => {
         if (originalStage === DealStage.WON) {
           toast.success(`Deal moved from Won to ${targetStage}.`, {
             description: "Customer status updated successfully.",
           });
+        } else if (originalStage === DealStage.PROPOSAL && targetStage === DealStage.NEGOTIATION && hasNegotiatedAmount) {
+          toast.success(`Deal moved to Negotiation · Confirmed price: ${formatCurrency(extra.negotiatedAmount!)}`);
         } else {
           toast.success(`Deal moved from ${originalStage} to ${targetStage}.`);
         }
         setConfirmMoveModal(prev => ({ ...prev, isOpen: false }));
       },
       onError: () => {
-        movePipelineItem(deal.id as string, originalStage as PipelineLeadType["stage"]);
+        setPipelineItems(previousItems);
         toast.error("Unable to update deal. No changes were saved.");
         setConfirmMoveModal(prev => ({ ...prev, isOpen: false }));
       }
