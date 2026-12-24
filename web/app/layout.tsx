@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
+import { VercelTelemetry } from "./vercel-telemetry";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -31,6 +33,11 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        {process.env.VERCEL === "1" && (
+          <Suspense fallback={null}>
+            <VercelTelemetry />
+          </Suspense>
+        )}
       </body>
     </html>
   );
