@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { UserRound, Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
+import { Building2, UserRound, Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -93,14 +93,20 @@ function ContactsDataTableInner({
         align: "center",
       },
 
-      // 2. Contact Name & Company
+      // 2. Company & Contact Person Name
       {
-        header: "Contact",
+        header: "Leads",
         sortable: true,
         sortDirection: sortConfig?.key === "name" ? sortConfig.direction : null,
         onSort: (dir) => onSort("name", dir),
         cell: (contact) => {
-          const color = getOrgAvatarColor(contact.name || "Contact");
+          const companyName = contact.company?.trim() || "";
+          const personName = contact.name?.trim() || "";
+          const primaryLabel = companyName || personName || "Unnamed Lead";
+          const secondaryLabel = companyName
+            ? personName || "No Contact Person"
+            : "No Company";
+          const color = getOrgAvatarColor(primaryLabel);
           return (
             <div className="flex items-center gap-3 min-w-0">
               <div
@@ -111,20 +117,24 @@ function ContactsDataTableInner({
                   color.border
                 )}
               >
-                {contact.name ? contact.name.charAt(0).toUpperCase() : "C"}
+                {primaryLabel.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => onEditContact(contact)}
                   className="font-bold text-sm text-foreground hover:text-primary transition-colors cursor-pointer truncate block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
-                  title={contact.name || "Unnamed Contact"}
+                  title={primaryLabel}
                 >
-                  <UserRound className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
-                  {contact.name || "Unnamed Contact"}
+                  {companyName ? (
+                    <Building2 className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden="true" />
+                  ) : (
+                    <UserRound className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden="true" />
+                  )}
+                  {primaryLabel}
                 </button>
-                <p className="text-xs text-muted-foreground truncate" title={contact.company || ""}>
-                  {contact.company || "No Company"}
+                <p className="text-xs text-muted-foreground truncate" title={secondaryLabel}>
+                  {secondaryLabel}
                 </p>
               </div>
             </div>

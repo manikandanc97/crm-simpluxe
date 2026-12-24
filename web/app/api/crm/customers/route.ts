@@ -41,6 +41,18 @@ const customerSelect = {
     where: activeDealWhere,
     select: { value: true, stage: true },
   },
+  quotations: {
+    where: { deletedAt: null, customerPhone: { not: null } },
+    orderBy: { createdAt: "desc" as const },
+    take: 1,
+    select: { customerPhone: true },
+  },
+  leads: {
+    where: { deletedAt: null, phone: { not: null } },
+    orderBy: { createdAt: "desc" as const },
+    take: 1,
+    select: { phone: true },
+  },
 };
 
 function mapCustomerRow(c: {
@@ -59,11 +71,17 @@ function mapCustomerRow(c: {
   companyId: string | null;
   _count?: { deals: number };
   deals?: Array<{ value: Prisma.Decimal; stage: string }>;
+  quotations?: Array<{ customerPhone: string | null }>;
+  leads?: Array<{ phone: string | null }>;
 }) {
   const wonDealValue = (c.deals || [])
     .filter((d) => d.stage === "WON")
     .reduce((sum, d) => sum + Number(d.value || 0), 0);
   const collectedRevenue = Number(c.revenue || 0);
+  const phone =
+    decryptField(c.quotations?.[0]?.customerPhone) ||
+    decryptField(c.leads?.[0]?.phone) ||
+    null;
 
   return {
     id: c.id,
@@ -71,6 +89,7 @@ function mapCustomerRow(c: {
     assignedToId: c.assignedToId,
     name: decryptField(c.name) || "",
     email: decryptField(c.email),
+    phone,
     company: decryptField(c.company) || "",
     status: c.status,
     revenue: c.revenue,
