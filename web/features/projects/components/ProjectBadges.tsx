@@ -83,8 +83,8 @@ export function TaxBasisBadge({
       className={cn(
         "inline-flex items-center gap-1 font-medium whitespace-nowrap text-[11px] px-2 py-0.5 rounded-full border",
         isUnspecified
-          ? "bg-amber-50 text-amber-800 border-amber-300"
-          : "bg-muted/60 text-muted-foreground border-border",
+          ? "bg-warning/15 text-warning-foreground border-warning/30"
+          : "bg-muted text-muted-foreground border-border/50",
         className
       )}
     >
@@ -129,7 +129,7 @@ export function ProjectPaymentProgress({
 
   if (financials.taxBasisAmbiguous) {
     return (
-      <div className="flex items-center gap-1.5 text-amber-700">
+      <div className="flex items-center gap-1.5 text-warning-foreground">
         <AlertTriangle className="size-3.5 shrink-0" />
         <span className="text-xs font-medium whitespace-nowrap">
           GST basis required

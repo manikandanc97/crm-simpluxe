@@ -37,7 +37,7 @@ const variantStyles: Record<StatusVariant, { bg: string; text: string; dot: stri
   info: { bg: "bg-info/15", text: "text-info", dot: "bg-info", border: "border-info/25" },
   blue: { bg: "bg-info/15", text: "text-info", dot: "bg-info", border: "border-info/25" },
   indigo: { bg: "bg-info/15", text: "text-info", dot: "bg-info", border: "border-info/25" },
-  purple: { bg: "bg-info/15", text: "text-info", dot: "bg-info", border: "border-info/25" },
+  purple: { bg: "bg-violet-500/15", text: "text-violet-700", dot: "bg-violet-500", border: "border-violet-500/25" },
   neutral: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground", border: "border-border/50" },
   slate: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground", border: "border-border/50" },
   primary: { bg: "bg-primary/15", text: "text-primary", dot: "bg-primary", border: "border-primary/25" },

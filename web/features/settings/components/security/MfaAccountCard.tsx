@@ -47,12 +47,8 @@ export function MfaAccountCard({
             </div>
           </div>
           <Badge
-            variant={isMfaActive ? "default" : "secondary"}
-            className={`crm-type-overline px-2 py-0.5 ${
-              isMfaActive
-                ?"bg-emerald-500/15 text-emerald-600 border-emerald-500/20"
-                : ""
-            }`}
+            variant={isMfaActive ? "success" : "neutral"}
+            className="crm-type-overline px-2 py-0.5"
           >
             {isMfaActive ? "Enabled" : "Disabled"}
           </Badge>

@@ -25,13 +25,12 @@ interface Props {
 export function getPriorityVariant(priority?: string): StatusVariant {
   switch (priority?.toUpperCase()) {
     case "URGENT":
-      return "purple";
     case "HIGH":
-      return "rose";
+      return "destructive";
     case "MEDIUM":
-      return "amber";
+      return "warning";
     case "LOW":
-      return "blue";
+      return "info";
     default:
       return "neutral";
   }

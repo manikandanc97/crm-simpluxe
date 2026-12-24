@@ -41,37 +41,37 @@ const STATUS_META = {
   VERIFIED: {
     label: "Verified Document",
     icon: CheckCircle2,
-    className: "text-emerald-700 bg-emerald-50 border-emerald-200",
+    className: "text-success bg-success/15 border-success/25",
     description: "This document matches the original issued record.",
   },
   SUPERSEDED: {
     label: "Superseded Document",
     icon: AlertTriangle,
-    className: "text-amber-700 bg-amber-50 border-amber-200",
+    className: "text-warning-foreground bg-warning/15 border-warning/30",
     description: "A newer revision of this document has been issued.",
   },
   CANCELLED: {
     label: "Cancelled Document",
     icon: XCircle,
-    className: "text-rose-700 bg-rose-50 border-rose-200",
+    className: "text-destructive bg-destructive/15 border-destructive/25",
     description: "This document has been cancelled and is no longer valid.",
   },
   EXPIRED: {
     label: "Expired Quotation",
     icon: Clock,
-    className: "text-amber-700 bg-amber-50 border-amber-200",
+    className: "text-warning-foreground bg-warning/15 border-warning/30",
     description: "The validity period for this quotation has ended.",
   },
   INVALID: {
     label: "Invalid Document",
     icon: XCircle,
-    className: "text-rose-700 bg-rose-50 border-rose-200",
+    className: "text-destructive bg-destructive/15 border-destructive/25",
     description: "No valid issued document matches this verification code.",
   },
   RATE_LIMITED: {
     label: "Too Many Requests",
     icon: Clock,
-    className: "text-slate-700 bg-slate-50 border-slate-200",
+    className: "text-muted-foreground bg-muted border-border/50",
     description: "Please wait a moment before verifying again.",
   },
 } as const;

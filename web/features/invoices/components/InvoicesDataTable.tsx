@@ -23,11 +23,11 @@ export function getInvoiceStatusVariant(
   if (normStatus === "CANCELLED" || normStatus === "VOID" || normStatus === "REFUNDED") {
     return "neutral";
   }
-  if (normStatus === "DRAFT") return "slate";
-  if (normStatus === "PAID" || normPayment === "PAID") return "emerald";
-  if (normPayment === "PARTIALLY_PAID" || normStatus === "PARTIALLY_PAID") return "amber";
-  if (normStatus === "OVERDUE" || normPayment === "OVERDUE" || isOverdue) return "rose";
-  if (normStatus === "SENT" || normStatus === "VIEWED") return "blue";
+  if (normStatus === "DRAFT") return "neutral";
+  if (normStatus === "PAID" || normPayment === "PAID") return "success";
+  if (normPayment === "PARTIALLY_PAID" || normStatus === "PARTIALLY_PAID") return "warning";
+  if (normStatus === "OVERDUE" || normPayment === "OVERDUE" || isOverdue) return "destructive";
+  if (normStatus === "SENT" || normStatus === "VIEWED") return "info";
   return "neutral";
 }
 

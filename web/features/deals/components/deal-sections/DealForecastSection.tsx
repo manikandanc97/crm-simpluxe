@@ -80,15 +80,15 @@ export function DealForecastSection({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           {[
-            { label:"Pipeline", range:"10% - 40%", color:"bg-blue-500/10 text-blue-600", desc:"Early stage exploration, discovery calls, and qualified opportunities with active engagement." },
-            { label:"Best Case", range:"50% - 75%", color:"bg-amber-500/10 text-amber-600", desc:"Proposals submitted and active budget evaluation with high likelihood of closing within cycle." },
-            { label:"Commit", range:"80% - 99%", color:"bg-purple-500/10 text-purple-600", desc:"Final terms agreed and contract in legal or signatory sign-off; guaranteed for quarterly quota." },
-            { label:"Closed", range:"100% / 0%", color:"bg-emerald-500/10 text-emerald-600", desc:"Terminal state deals formally booked as Won Revenue or marked as Closed Lost." },
+            { label:"Pipeline", range:"10% - 40%", variant: "info" as const, desc:"Early stage exploration, discovery calls, and qualified opportunities with active engagement." },
+            { label:"Best Case", range:"50% - 75%", variant: "warning" as const, desc:"Proposals submitted and active budget evaluation with high likelihood of closing within cycle." },
+            { label:"Commit", range:"80% - 99%", variant: "secondary" as const, desc:"Final terms agreed and contract in legal or signatory sign-off; guaranteed for quarterly quota." },
+            { label:"Closed", range:"100% / 0%", variant: "success" as const, desc:"Terminal state deals formally booked as Won Revenue or marked as Closed Lost." },
           ].map((cat) => (
             <div key={cat.label} className="p-3 rounded-lg border border-border/70 bg-card space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-xs text-foreground">{cat.label}</span>
-                <Badge variant="secondary" className={`text-[10px] ${cat.color}`}>{cat.range}</Badge>
+                <Badge variant={cat.variant} className="text-[10px]">{cat.range}</Badge>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">{cat.desc}</p>
             </div>

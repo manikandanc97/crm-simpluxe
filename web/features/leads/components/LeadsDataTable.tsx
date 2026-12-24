@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
-import { StatusBadge } from "@/shared/components/StatusBadge";
+import { StatusBadge, type StatusVariant } from "@/shared/components/StatusBadge";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { formatCurrency, formatDate } from "@/shared/utils/formatters";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
@@ -142,16 +142,16 @@ function ContactsDataTableInner({
       {
         header: "Status",
         cell: (contact) => {
-          let statusVariant: "slate" | "emerald" | "indigo" | "neutral" | "rose" | "amber" | "blue" = "slate";
+          let statusVariant: StatusVariant = "neutral";
           let resolvedStatus = "";
 
           if (contact.type === "Customer") {
             const customerStatus = (contact.status || "ACTIVE").toUpperCase();
             if (customerStatus === "ACTIVE") {
-              statusVariant = "emerald";
+              statusVariant = "success";
               resolvedStatus = "Active";
             } else if (customerStatus === "PREMIUM") {
-              statusVariant = "indigo";
+              statusVariant = "info";
               resolvedStatus = "Premium";
             } else if (customerStatus === "INACTIVE") {
               statusVariant = "neutral";
@@ -166,16 +166,16 @@ function ContactsDataTableInner({
               .replace(/\s+/g, "_");
 
             if (rawStage === "WON") {
-              statusVariant = "emerald";
+              statusVariant = "success";
               resolvedStatus = "Won";
             } else if (rawStage === "LOST") {
-              statusVariant = "rose";
+              statusVariant = "destructive";
               resolvedStatus = "Lost";
             } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
-              statusVariant = "amber";
+              statusVariant = "warning";
               resolvedStatus = "Negotiation";
             } else {
-              statusVariant = "indigo";
+              statusVariant = "info";
               resolvedStatus = "Proposal";
             }
           }

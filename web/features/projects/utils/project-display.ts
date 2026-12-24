@@ -12,38 +12,38 @@ export const PROJECT_STATUS_META: Record<
 > = {
   NOT_STARTED: {
     label: "Not Started",
-    className: "bg-slate-100 text-slate-700 border-slate-200",
-    dotClass: "bg-slate-400",
+    className: "bg-muted text-muted-foreground border-border/50",
+    dotClass: "bg-muted-foreground",
   },
   IN_PROGRESS: {
     label: "In Progress",
-    className: "bg-blue-50 text-blue-700 border-blue-200",
-    dotClass: "bg-blue-500",
+    className: "bg-info/15 text-info border-info/25",
+    dotClass: "bg-info",
   },
   CLIENT_REVIEW: {
     label: "Client Review",
-    className: "bg-violet-50 text-violet-700 border-violet-200",
+    className: "bg-violet-500/15 text-violet-700 border-violet-500/25",
     dotClass: "bg-violet-500",
   },
   ON_HOLD: {
     label: "On Hold",
-    className: "bg-amber-50 text-amber-800 border-amber-200",
-    dotClass: "bg-amber-500",
+    className: "bg-warning/15 text-warning-foreground border-warning/30",
+    dotClass: "bg-warning",
   },
   COMPLETED: {
     label: "Completed",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    dotClass: "bg-emerald-500",
+    className: "bg-success/15 text-success border-success/25",
+    dotClass: "bg-success",
   },
   CLOSED: {
     label: "Closed",
-    className: "bg-emerald-100 text-emerald-900 border-emerald-300",
-    dotClass: "bg-emerald-700",
+    className: "bg-success/15 text-success border-success/25",
+    dotClass: "bg-success",
   },
   CANCELLED: {
     label: "Cancelled",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
-    dotClass: "bg-rose-500",
+    className: "bg-destructive/15 text-destructive border-destructive/25",
+    dotClass: "bg-destructive",
   },
 };
 
@@ -53,23 +53,23 @@ export const PAYMENT_STATUS_META: Record<
 > = {
   UNSPECIFIED_TAX_BASIS: {
     label: "GST Basis Needed",
-    className: "bg-amber-50 text-amber-800 border-amber-300",
+    className: "bg-warning/15 text-warning-foreground border-warning/30",
   },
   UNBILLED: {
     label: "Unbilled",
-    className: "bg-slate-100 text-slate-700 border-slate-200",
+    className: "bg-muted text-muted-foreground border-border/50",
   },
   PENDING: {
     label: "Pending",
-    className: "bg-orange-50 text-orange-700 border-orange-200",
+    className: "bg-warning/15 text-warning-foreground border-warning/30",
   },
   PARTIALLY_PAID: {
     label: "Partially Paid",
-    className: "bg-sky-50 text-sky-700 border-sky-200",
+    className: "bg-info/15 text-info border-info/25",
   },
   PAID: {
     label: "Paid in Full",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    className: "bg-success/15 text-success border-success/25",
   },
 };
 
@@ -101,19 +101,19 @@ export const MILESTONE_STATUS_META: Record<
 > = {
   PENDING: {
     label: "Pending",
-    className: "bg-slate-100 text-slate-700 border-slate-200",
+    className: "bg-muted text-muted-foreground border-border/50",
   },
   IN_PROGRESS: {
     label: "In Progress",
-    className: "bg-blue-50 text-blue-700 border-blue-200",
+    className: "bg-info/15 text-info border-info/25",
   },
   BLOCKED: {
     label: "Blocked",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
+    className: "bg-destructive/15 text-destructive border-destructive/25",
   },
   COMPLETED: {
     label: "Completed",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    className: "bg-success/15 text-success border-success/25",
   },
 };
 

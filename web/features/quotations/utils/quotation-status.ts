@@ -5,12 +5,12 @@ import type { StatusVariant } from "@/shared/components/StatusBadge";
  * Single source of truth used by both QuotationsDataTable and QuotationPreview.
  */
 export const QUOTATION_STATUS_VARIANT = {
-  ACCEPTED: "emerald",
-  APPROVED: "emerald",
-  SENT:     "blue",
-  DRAFT:    "slate",
-  REJECTED: "rose",
-  EXPIRED:  "amber",
+  ACCEPTED: "success",
+  APPROVED: "success",
+  SENT:     "info",
+  DRAFT:    "neutral",
+  REJECTED: "destructive",
+  EXPIRED:  "warning",
 } as const satisfies Record<string, StatusVariant>;
 
 export const QUOTATION_STATUS_LABEL = {

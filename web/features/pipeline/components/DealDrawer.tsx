@@ -12,8 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { Badge } from "@/shared/ui/badge";
-import { StatusBadge } from "@/shared/components/StatusBadge";
+import { StatusBadge, type StatusVariant } from "@/shared/components/StatusBadge";
 import { getPriorityVariant } from "./PipelineCard";
 import {
   Select,
@@ -40,14 +39,14 @@ const stageToProbability: Record<string, number> = {
   [DealStage.LOST]: 0,
 };
 
-const getStageColor = (stage?: string) => {
-  if (!stage) return "bg-muted text-muted-foreground border-border";
+const getStageVariant = (stage?: string): StatusVariant => {
+  if (!stage) return "neutral";
   switch (stage.toUpperCase()) {
-    case "PROPOSAL": return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25";
-    case "NEGOTIATION": return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25";
-    case "WON": return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25";
-    case "LOST": return "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25";
-    default: return "bg-muted text-muted-foreground border-border";
+    case "PROPOSAL": return "info";
+    case "NEGOTIATION": return "warning";
+    case "WON": return "success";
+    case "LOST": return "destructive";
+    default: return "neutral";
   }
 };
 
@@ -121,9 +120,11 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
             View and manage opportunity details, stages, and activities.
           </DialogDescription>
           <div className="flex items-center gap-2 mt-3">
-            <Badge variant="secondary" className={cn("text-xs font-semibold px-2.5 py-0.5 border", getStageColor(currentStage))}>
-              {stageDisplay}
-            </Badge>
+            <StatusBadge
+              status={stageDisplay}
+              variant={getStageVariant(currentStage)}
+              className="text-xs font-semibold px-2.5 py-0.5"
+            />
             <StatusBadge
               status={`${currentPriority} Priority`}
               variant={getPriorityVariant(currentPriority)}

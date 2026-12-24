@@ -105,11 +105,11 @@ export function DealPipelineSection({
                     <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-foreground truncate">{stage.name}</span>
                       {isTerminalWon ? (
-                        <Badge variant="outline"className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-600 shrink-0">Closed Won</Badge>
+                        <Badge variant="success" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold shrink-0">Closed Won</Badge>
                       ) : isTerminalLost ? (
-                        <Badge variant="outline"className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold border-rose-500/30 bg-rose-500/10 text-rose-600 shrink-0">Closed Lost</Badge>
+                        <Badge variant="destructive" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-semibold shrink-0">Closed Lost</Badge>
                       ) : (
-                        <Badge variant="secondary" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-normal bg-muted text-muted-foreground shrink-0">Open</Badge>
+                        <Badge variant="neutral" className="crm-type-overline normal-case tracking-normal py-0 px-1 font-normal shrink-0">Open</Badge>
                       )}
                     </div>
                   </div>

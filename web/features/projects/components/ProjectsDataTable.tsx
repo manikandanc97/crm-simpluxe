@@ -37,18 +37,18 @@ function getProjectStatusVariant(status: ProjectStatus): StatusVariant {
   switch (status) {
     case "COMPLETED":
     case "CLOSED":
-      return "emerald";
+      return "success";
     case "IN_PROGRESS":
-      return "blue";
+      return "info";
     case "CLIENT_REVIEW":
       return "purple";
     case "ON_HOLD":
-      return "amber";
+      return "warning";
     case "CANCELLED":
-      return "rose";
+      return "destructive";
     case "NOT_STARTED":
     default:
-      return "slate";
+      return "neutral";
   }
 }
 
@@ -57,15 +57,15 @@ function getPaymentStatusVariant(
 ): StatusVariant {
   switch (status) {
     case "PAID":
-      return "emerald";
+      return "success";
     case "PARTIALLY_PAID":
-      return "blue";
+      return "info";
     case "PENDING":
     case "UNSPECIFIED_TAX_BASIS":
-      return "amber";
+      return "warning";
     case "UNBILLED":
     default:
-      return "slate";
+      return "neutral";
   }
 }
 
@@ -159,8 +159,8 @@ export function ProjectsDataTable({
                       className={cn(
                         "inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border shrink-0",
                         isUnspecified
-                          ? "bg-amber-50 text-amber-800 border-amber-200"
-                          : "bg-muted/60 text-muted-foreground border-border"
+                          ? "bg-warning/15 text-warning-foreground border-warning/30"
+                          : "bg-muted text-muted-foreground border-border/50"
                       )}
                     >
                       {isUnspecified && <AlertTriangle className="size-2.5 shrink-0" />}

@@ -26,14 +26,14 @@ import { TaskSortConfig } from "@/features/tasks/hooks/use-tasks-data";
 export function getTaskStatusVariant(status?: string): StatusVariant {
   switch (status?.toUpperCase()) {
     case "COMPLETED":
-      return "emerald";
+      return "success";
     case "IN_PROGRESS":
-      return "blue";
+      return "info";
     case "PENDING":
-      return "amber";
+      return "warning";
     case "BLOCKED":
     case "OVERDUE":
-      return "rose";
+      return "destructive";
     case "CANCELLED":
       return "neutral";
     default:
@@ -44,13 +44,12 @@ export function getTaskStatusVariant(status?: string): StatusVariant {
 export function getPriorityVariant(priority?: string): StatusVariant {
   switch (priority?.toUpperCase()) {
     case "URGENT":
-      return "purple";
     case "HIGH":
-      return "rose";
+      return "destructive";
     case "MEDIUM":
-      return "amber";
+      return "warning";
     case "LOW":
-      return "blue";
+      return "info";
     default:
       return "neutral";
   }

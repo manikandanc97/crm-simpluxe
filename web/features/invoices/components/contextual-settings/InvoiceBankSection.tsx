@@ -127,7 +127,7 @@ export function InvoiceBankSection({
                       {account.bankName || "Unnamed Bank"}
                     </span>
                     {account.isPrimary && (
-                      <Badge className="crm-type-overline px-1.5 py-0 bg-emerald-600 text-white hover:bg-emerald-600">
+                      <Badge variant="success" className="crm-type-overline px-1.5 py-0">
                         Primary Payout
                       </Badge>
                     )}

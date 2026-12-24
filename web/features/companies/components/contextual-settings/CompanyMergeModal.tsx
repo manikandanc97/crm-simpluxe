@@ -80,7 +80,7 @@ export function CompanyMergeModal({
                 <Label className="text-xs font-bold text-emerald-700">
                   Master Record (To Keep)
                 </Label>
-                <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                <Badge variant="success" className="text-[10px]">
                   Primary
                 </Badge>
               </div>
@@ -106,7 +106,7 @@ export function CompanyMergeModal({
                 <Label className="text-xs font-bold text-rose-700">
                   Duplicate Record (To Merge & Archive)
                 </Label>
-                <Badge variant="outline" className="text-[10px] bg-rose-500/10 text-rose-700 border-rose-500/30">
+                <Badge variant="destructive" className="text-[10px]">
                   Duplicate
                 </Badge>
               </div>

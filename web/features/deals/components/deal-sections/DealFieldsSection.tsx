@@ -190,7 +190,7 @@ export function DealFieldsSection({
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="crm-type-overline font-mono">{cf.type}</Badge>
-                  {cf.required && <Badge variant="outline" className="crm-type-overline normal-case tracking-normal font-semibold border-amber-500/30 bg-amber-500/10 text-amber-600">Required</Badge>}
+                  {cf.required && <Badge variant="warning" className="crm-type-overline normal-case tracking-normal font-semibold">Required</Badge>}
                   <Button variant="ghost" size="icon-xs" onClick={() => onDeleteCustomField(cf.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
