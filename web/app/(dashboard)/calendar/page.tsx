@@ -39,6 +39,7 @@ export default function CalendarPage() {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEventRecord | null>(null);
   const [hasOpenedEventModal, setHasOpenedEventModal] = useState(false);
   const [filters, setFilters] = useState<CalendarFilters>(defaultFilters);
+  const [searchQuery, setSearchQuery] = useState("");
 
   if (selectedEvent && !hasOpenedEventModal) {
     setHasOpenedEventModal(true);
@@ -67,14 +68,34 @@ export default function CalendarPage() {
   const { mutateAsync: deleteEvent } = useDeleteCalendarEvent();
 
   const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return events.filter(e => {
       if (e.type === "MEETING" && !filters.meetings) return false;
       if ((e.type === "CALL" || e.type === "FOLLOW_UP") && !filters.calls) return false;
       if (e.type === "TASK" && !filters.tasks) return false;
       if ((e.type === "HOLIDAY" || e.type === "LEAVE" || e.type === "BIRTHDAY") && !filters.leaves) return false;
+      if (q) {
+        const haystack = [
+          e.title,
+          e.description,
+          e.relatedLead?.name,
+          e.relatedLead?.company,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
       return true;
     });
-  }, [events, filters]);
+  }, [events, filters, searchQuery]);
+
+  const selectedDayEvents = useMemo(() => {
+    const selectedKey = currentDate.toDateString();
+    return filteredEvents
+      .filter((e) => new Date(e.startTime).toDateString() === selectedKey)
+      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  }, [filteredEvents, currentDate]);
 
   const filterCounts = useMemo(() => ({
     meetings: events.filter(e => e.type === "MEETING").length,
@@ -119,25 +140,29 @@ export default function CalendarPage() {
   }
 
   return (
-    <CRMPageContainer>
+    <CRMPageContainer fullHeight>
       {/* ── HEADER ── */}
       <CalendarHeader
         currentDate={currentDate}
         view={view}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         onViewChange={setView}
         onDateChange={setCurrentDate}
         onNewEvent={() => toast.info("Event creation coming soon!")}
       />
 
       {/* ── MAIN: Sidebar + Grid ── */}
-      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+      <div className="flex flex-1 min-h-0 flex-col lg:flex-row gap-5 items-stretch">
         <CalendarSidebar
           currentDate={currentDate}
           onDateSelect={setCurrentDate}
           summary={summary}
+          selectedDayEvents={selectedDayEvents}
+          onEventClick={setSelectedEvent}
         />
 
-        <div className="flex-1 min-w-0 w-full space-y-4">
+        <div className="flex flex-1 flex-col min-w-0 min-h-0 w-full gap-3.5">
           <CalendarFilterBar
             filters={filters}
             onFilterChange={(key, val) => setFilters(prev => ({ ...prev, [key]: val }))}
@@ -156,9 +181,13 @@ export default function CalendarPage() {
               currentDate={currentDate}
               view={view}
               onEventClick={setSelectedEvent}
+              onDateSelect={setCurrentDate}
               onViewChange={(v) => setView(v)}
-              onClearFilters={Object.values(filters).some((enabled) => !enabled)
-                ? () => setFilters(defaultFilters)
+              onClearFilters={Object.values(filters).some((enabled) => !enabled) || searchQuery.trim().length > 0
+                ? () => {
+                    setFilters(defaultFilters);
+                    setSearchQuery("");
+                  }
                 : undefined}
             />
           )}
