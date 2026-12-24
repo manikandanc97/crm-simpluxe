@@ -7,7 +7,7 @@ import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { Plus, Save } from "lucide-react";
+import { LayoutDashboard, Activity, ListTodo, StickyNote, Plus, Save } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -138,10 +138,10 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
           <Tabs defaultValue="overview" className="w-full h-full flex flex-col">
             <div className="px-6 pt-4 border-b border-border bg-background sticky top-0 z-10">
               <TabsList className="w-full flex items-center justify-start bg-transparent p-0 rounded-none h-auto gap-2 pb-4 overflow-x-auto border-none">
-                <TabsTrigger value="overview" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer">Overview</TabsTrigger>
-                <TabsTrigger value="activities" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer">Activities</TabsTrigger>
-                <TabsTrigger value="tasks" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer">Tasks</TabsTrigger>
-                <TabsTrigger value="notes" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer">Notes</TabsTrigger>
+                <TabsTrigger value="overview" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer"><LayoutDashboard className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Overview</TabsTrigger>
+                <TabsTrigger value="activities" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer"><Activity className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Activities</TabsTrigger>
+                <TabsTrigger value="tasks" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer"><ListTodo className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Tasks</TabsTrigger>
+                <TabsTrigger value="notes" className="rounded-lg text-xs font-semibold px-3 py-1.5 border border-transparent data-[state=active]:border-border/80 data-[state=active]:text-foreground data-[state=active]:bg-muted/50 text-muted-foreground bg-transparent shadow-none cursor-pointer"><StickyNote className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Notes</TabsTrigger>
               </TabsList>
             </div>
 

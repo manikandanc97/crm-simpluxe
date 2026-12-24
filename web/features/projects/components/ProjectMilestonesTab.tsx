@@ -2,9 +2,10 @@
 
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import {
@@ -265,12 +266,12 @@ export function ProjectMilestonesTab({
           </DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="ms-title">Title *</Label>
+              <Label htmlFor="ms-title" required>Title</Label>
               <Input
                 id="ms-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Design Sign-off"
+                placeholder="Enter milestone name"
                 required
               />
             </div>
@@ -295,11 +296,10 @@ export function ProjectMilestonesTab({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ms-due">Due Date</Label>
-                <Input
+                <DateInput
                   id="ms-due"
-                  type="date"
                   value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
+                  onChange={setDueDate}
                 />
               </div>
             </div>
@@ -338,6 +338,7 @@ export function ProjectMilestonesTab({
                 Cancel
               </Button>
               <FormSubmitButton
+                iconName={editing ? "check" : "plus"}
                 isDirty={title.trim().length > 0}
                 isPending={isPending}
                 loadingText={editing ? "Saving..." : "Adding..."}
@@ -360,7 +361,7 @@ export function ProjectMilestonesTab({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMutation.isPending}><X aria-hidden="true" />Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={async () => {
                 if (!deleting) return;
@@ -370,6 +371,7 @@ export function ProjectMilestonesTab({
               disabled={deleteMutation.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
+              {deleteMutation.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
               {deleteMutation.isPending ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>

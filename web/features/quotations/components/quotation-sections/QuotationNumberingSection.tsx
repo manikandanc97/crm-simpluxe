@@ -24,6 +24,8 @@ interface QuotationNumberingSectionProps {
   setNextSequenceNumber: (val: string) => void;
   digitPadding: string;
   setDigitPadding: (val: string) => void;
+  showQuoteNumber: boolean;
+  setShowQuoteNumber: (val: boolean) => void;
   includeYearInPrefix: boolean;
   setIncludeYearInPrefix: (val: boolean) => void;
   autoIncrementSequence: boolean;
@@ -42,6 +44,8 @@ export function QuotationNumberingSection({
   setNextSequenceNumber,
   digitPadding,
   setDigitPadding,
+  showQuoteNumber,
+  setShowQuoteNumber,
   includeYearInPrefix,
   setIncludeYearInPrefix,
   autoIncrementSequence,
@@ -74,7 +78,7 @@ export function QuotationNumberingSection({
               className={`h-9 text-xs font-mono uppercase ${
                 errors.prefix ? "border-destructive focus-visible:ring-destructive" : ""
               }`}
-              placeholder="QT-"
+              placeholder="Enter quotation prefix"
             />
             {errors.prefix && (
               <p className="text-[11px] text-destructive flex items-center gap-1 mt-1 font-medium">
@@ -120,7 +124,7 @@ export function QuotationNumberingSection({
                 setHasChanges(true);
               }}
             >
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger className="h-9 w-full min-w-0 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -156,6 +160,15 @@ export function QuotationNumberingSection({
 
         {/* Sequence Automation Controls */}
         <div className="divide-y divide-border/40 border border-border/60 rounded-lg px-3 bg-muted/10">
+          <SettingsToggleRow
+            label="Show Quotation Number on Document"
+            description="Display the quotation reference number (e.g., QT-01001) on new quotation previews and PDFs."
+            checked={showQuoteNumber}
+            onCheckedChange={(c) => {
+              setShowQuoteNumber(c);
+              setHasChanges(true);
+            }}
+          />
           <SettingsToggleRow
             label="Include Current Fiscal Year in Prefix"
             description="Adds active year indicator into quote ID format (e.g., QT-2026-01001)."

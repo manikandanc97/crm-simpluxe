@@ -5,7 +5,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Users, ArrowRight, ArrowUpRight } from "lucide-react";
+import { UserPlus, Users, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
@@ -67,7 +67,7 @@ export default function RecentCustomers({ data: initialData }: { data?: Customer
               icon={Users}
               title="No customers yet"
               description="Start converting leads into customers."
-              primaryAction={hasPermission(PERMISSIONS.CUSTOMERS_CREATE) ? { label: "Add customer", href: "/contacts?type=customer&new=true" } : undefined}
+              primaryAction={hasPermission(PERMISSIONS.CUSTOMERS_CREATE) ? { label: "Add customer", icon: UserPlus, href: "/contacts?type=customer&new=true" } : undefined}
             />
           ) : (
             <div className="space-y-3">

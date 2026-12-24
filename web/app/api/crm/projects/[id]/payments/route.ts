@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { assertCanAccessProjectRecord, assertPermission, PAYMENT_ACTIONS, PAYMENT_MODULE, PROJECT_ACTIONS, PROJECT_MODULE } from "@/lib/server/auth/permissions";
+import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -41,17 +42,25 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? "Invalid payment details.");
     const input = parsed.data;
     const result = await prisma.$transaction(async (tx) => {
-      const [lockedProject] = await tx.$queryRaw<Array<{ id: string; ownerId: string | null; currency: string }>>`SELECT "id", "ownerId", "currency" FROM "Project" WHERE "id" = ${id} AND "tenantId" = ${ctx.tenantId} AND "deletedAt" IS NULL FOR UPDATE`;
+      const [lockedProject] = await tx.$queryRaw<Array<{ id: string; ownerId: string | null; customerId: string | null; currency: string }>>`SELECT "id", "ownerId", "customerId", "currency" FROM "Project" WHERE "id" = ${id} AND "tenantId" = ${ctx.tenantId} AND "deletedAt" IS NULL FOR UPDATE`;
       if (!lockedProject) throw new ApiError(404, "Project not found.");
       assertCanAccessProjectRecord(ctx, lockedProject);
       await assertProjectNotClosedForFinancialMutation(tx, ctx.tenantId, id, "record a payment");
+      const trimmedRef = input.referenceNumber?.trim() || null;
+      if (trimmedRef) {
+        const dup = await tx.payment.findFirst({ where: { tenantId: ctx.tenantId, projectId: id, referenceNumber: trimmedRef, status: "SUCCESS", reversedAt: null }, select: { id: true } });
+        if (dup) throw new ApiError(409, `A successful payment with reference "${trimmedRef}" is already recorded for this project.`);
+      }
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`payment_number_${ctx.tenantId}`}))`;
       const seq = await tx.$queryRaw<Array<{ next: number }>>`SELECT COALESCE(MAX(RIGHT("paymentNumber", 6)::int),0)+1 AS next FROM "Payment" WHERE "tenantId" = ${ctx.tenantId} AND "paymentNumber" ~ '^PAY-[0-9]{4}-[0-9]{6}$'`;
       const amount = new Prisma.Decimal(String(input.amount)).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
       if (amount.lte(0)) throw new ApiError(400, "Payment amount must be greater than zero.");
       const paymentNumber = `PAY-${new Date().getFullYear()}-${String(Number(seq[0]?.next ?? 1)).padStart(6, "0")}`;
-      const payment = await tx.payment.create({ data: { tenantId: ctx.tenantId, projectId: id, paymentType: input.paymentType, paymentNumber, amount, currency: lockedProject.currency || "INR", paymentMethod: input.paymentMethod, paymentDate: input.paymentDate ? new Date(input.paymentDate) : new Date(), referenceNumber: input.referenceNumber ?? null, notes: input.notes ?? null, status: input.status, createdById: ctx.user.id } });
-      await tx.timelineEvent.create({ data: { tenantId: ctx.tenantId, userId: ctx.user.id, projectId: id, action: "PAYMENT_RECORDED", description: `Project payment ${paymentNumber} recorded.`, metadata: { paymentId: payment.id, paymentType: input.paymentType, amount: amount.toFixed(2), status: input.status } } });
+      const payment = await tx.payment.create({ data: { tenantId: ctx.tenantId, projectId: id, paymentType: input.paymentType, paymentNumber, amount, currency: lockedProject.currency || "INR", paymentMethod: input.paymentMethod, paymentDate: input.paymentDate ? new Date(input.paymentDate) : new Date(), referenceNumber: trimmedRef, notes: input.notes ?? null, status: input.status, createdById: ctx.user.id } });
+      if (input.status === "SUCCESS") {
+        await syncCustomerRevenue(tx, ctx.tenantId, lockedProject.customerId);
+      }
+      await tx.timelineEvent.create({ data: { tenantId: ctx.tenantId, userId: ctx.user.id, projectId: id, customerId: lockedProject.customerId ?? undefined, action: "PAYMENT_RECORDED", description: `Project payment ${paymentNumber} recorded.`, metadata: { paymentId: payment.id, paymentType: input.paymentType, amount: amount.toFixed(2), status: input.status } } });
       return payment;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return NextResponse.json({ success: true, payment: result }, { status: 201 });

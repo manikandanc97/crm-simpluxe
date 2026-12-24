@@ -1,8 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
+import {
+  ISOLATED_TEST_ENV,
+  applyIsolatedTestEnv,
+  resolvePlaywrightStorageState,
+} from './tests/support/isolated-test-env.mjs';
+
+applyIsolatedTestEnv(process.env);
 
 const isIsolatedRun = process.env.PLAYWRIGHT_ISOLATED === '1';
 const testPort = isIsolatedRun ? 3100 : 3000;
 const testBaseUrl = `http://localhost:${testPort}`;
+const authStorageState = resolvePlaywrightStorageState(process.env);
 
 export default defineConfig({
   testDir: './tests',
@@ -30,7 +38,7 @@ export default defineConfig({
     /* Your local Next.js app */
     baseURL: testBaseUrl,
 
-    /* Capture screenshot only when test fails */
+    /* Capture screenshot only on test failure */
     screenshot: 'only-on-failure',
 
     /* Record video only for failed tests */
@@ -58,9 +66,9 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        ...(isIsolatedRun
-          ? { storageState: { cookies: [], origins: [] } }
-          : { storageState: 'playwright/.auth/user.json' }),
+        storageState: isIsolatedRun
+          ? { cookies: [], origins: [] }
+          : authStorageState,
       },
     },
   ],
@@ -74,14 +82,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120 * 1000,
     env: {
-      NEXT_PUBLIC_API_URL: 'http://127.0.0.1:3999/api',
-      CRM_API_BASE_URL: 'http://127.0.0.1:3999/api',
-      NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
-      SUPABASE_URL: 'http://127.0.0.1:54321',
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'isolated-test-anon-key',
-      SUPABASE_ANON_KEY: 'isolated-test-anon-key',
-      SUPABASE_SERVICE_KEY: 'isolated-test-service-key',
-      SUPABASE_SERVICE_ROLE_KEY: 'isolated-test-service-key',
+      ...ISOLATED_TEST_ENV,
       NEXT_PUBLIC_SITE_URL: testBaseUrl,
       NEXT_PUBLIC_APP_URL: testBaseUrl,
       GOOGLE_API_KEY: '',

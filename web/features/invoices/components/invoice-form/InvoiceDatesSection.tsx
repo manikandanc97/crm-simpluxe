@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Label } from "@/shared/ui/label";
-import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -35,20 +35,20 @@ export function InvoiceDatesSection({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div>
-        <Label className="text-xs font-semibold text-foreground mb-1.5">Invoice Date</Label>
-        <Input
-          type="date"
+        <Label htmlFor="invoice-date" className="text-xs font-semibold text-foreground mb-1.5">Invoice Date</Label>
+        <DateInput
+          id="invoice-date"
           value={invoiceDate}
-          onChange={(e) => setInvoiceDate(e.target.value)}
+          onChange={setInvoiceDate}
           className="h-9 text-xs"
         />
       </div>
       <div>
-        <Label className="text-xs font-semibold text-foreground mb-1.5">Due Date</Label>
-        <Input
-          type="date"
+        <Label htmlFor="invoice-due-date" className="text-xs font-semibold text-foreground mb-1.5">Due Date</Label>
+        <DateInput
+          id="invoice-due-date"
           value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
+          onChange={setDueDate}
           className="h-9 text-xs"
         />
       </div>

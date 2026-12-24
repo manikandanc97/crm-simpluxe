@@ -3,6 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
 import { createClient } from "@supabase/supabase-js";
+import {
+  assertSafeDatabaseCommand,
+  formatDatabaseSafetySummary,
+} from "../lib/shared/database-safety.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -249,6 +253,14 @@ async function ensureSupabaseDemoUser(supabase, demoEmail, demoPassword, demoUse
 
 async function main() {
   const config = readConfig();
+  const safety = assertSafeDatabaseCommand({
+    command: "seed",
+    env: process.env,
+    args: process.argv.slice(2),
+  });
+  if (process.env.NODE_ENV === "development") {
+    console.log(`[seed-demo] Target: ${formatDatabaseSafetySummary(safety)}`);
+  }
 
   const supabase = createClient(config.supabaseUrl, config.serviceRoleKey, {
     auth: {

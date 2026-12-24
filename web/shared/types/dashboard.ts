@@ -27,6 +27,7 @@ export interface DashboardDataType {
   hasWorkspaceData?: boolean;
   stats: StatCardType[];
   recentActivities: ActivityType[];
+  recentQuotationActivities?: ActivityType[];
   salesChartData: SalesChartPointType[];
   revenueOverview?: Array<{ name: string; target: number; revenue: number }>;
   activeUsers?: number;

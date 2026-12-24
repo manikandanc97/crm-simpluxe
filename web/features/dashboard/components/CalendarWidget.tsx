@@ -9,6 +9,7 @@ import { Calendar } from "@/shared/ui/calendar";
 import { format, isSameDay, addMonths, subMonths, parseISO } from "date-fns";
 import { toast } from "sonner";
 import {
+  RefreshCw,
   Calendar as CalendarIcon,
   Clock,
   ChevronLeft,
@@ -217,7 +218,7 @@ export default function CalendarWidget() {
                 {isLoadingError ? (
                   <div role="alert" className="space-y-2 p-3 text-center text-xs text-destructive">
                     <p>Could not load meetings.</p>
-                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>Try again</Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}><RefreshCw aria-hidden="true" />Try again</Button>
                   </div>
                 ) : selectedDayEvents.length > 0 ? (
                   selectedDayEvents.map((event, i) => (

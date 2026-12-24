@@ -1,4 +1,7 @@
 import { defineConfig } from "@playwright/test";
+import { applyIsolatedTestEnv } from "./tests/support/isolated-test-env.mjs";
+
+applyIsolatedTestEnv(process.env);
 
 export default defineConfig({
   testDir: "./tests/regression",

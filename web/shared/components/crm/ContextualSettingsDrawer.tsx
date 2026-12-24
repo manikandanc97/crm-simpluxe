@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
-import { LucideIcon, Save, X, Check, Loader2, AlertTriangle } from "lucide-react";
+import { Pencil, Undo2, LucideIcon, Save, X, Check, Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 
@@ -296,12 +296,14 @@ export function ContextualSettingsDrawer({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="text-xs font-semibold h-8.5">
+              <Pencil aria-hidden="true" />
               Keep Editing
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDiscard}
               className="text-xs font-semibold h-8.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             >
+              <Undo2 aria-hidden="true" />
               Discard & Close
             </AlertDialogAction>
           </AlertDialogFooter>

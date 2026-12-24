@@ -1,17 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import {
   FileText,
-  Building2,
   Calendar,
   Eye,
   Pencil,
   Download,
   Copy,
   Trash2,
-  Check,
-  Send,
 } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -21,7 +20,10 @@ import { cn } from "@/shared/lib/utils";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { QuotationType } from "@/shared/types/quotation";
 import { QuotationSortConfig } from "@/features/quotations/hooks/use-quotations-data";
-import { getQuotationStatusVariant } from "@/features/quotations/utils/quotation-status";
+import {
+  getQuotationStatusLabel,
+  getQuotationStatusVariant,
+} from "@/features/quotations/utils/quotation-status";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 // ─── Props ─────────────────────────────────────────────────────────────────
@@ -62,8 +64,11 @@ export function QuotationsDataTable({
   onEditQuote,
   onDeleteQuote,
   onDuplicateQuote,
-  onUpdateStatus,
 }: QuotationsDataTableProps) {
+  const { hasPermission } = useAuth();
+  const canDelete = hasPermission(PERMISSIONS.QUOTATIONS_DELETE);
+  const canEdit = hasPermission(PERMISSIONS.QUOTATIONS_UPDATE) || hasPermission(PERMISSIONS.QUOTATIONS_UPDATE_ASSIGNED);
+  const canDuplicate = hasPermission(PERMISSIONS.QUOTATIONS_CREATE);
   // Master-checkbox: current page selection state
   const allPageSelected =
     paginatedQuotations.length > 0 &&
@@ -161,9 +166,6 @@ export function QuotationsDataTable({
                 >
                   {quote.quoteId}
                 </button>
-                <p className="text-[11px] text-muted-foreground truncate">
-                  {quote.lastActivity || "Created Recently"}
-                </p>
               </div>
             </div>
           );
@@ -190,26 +192,10 @@ export function QuotationsDataTable({
         className: "px-4 py-3.5",
       },
 
-      // 4. Related Deal
-      {
-        header: "Related Deal",
-        cell: (quote) =>
-          quote.leadName ? (
-            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-border/60 bg-muted/40 text-muted-foreground max-w-[160px] truncate">
-              <Building2 className="h-3 w-3 text-primary shrink-0" />
-              <span className="text-xs font-semibold text-foreground truncate">
-                {quote.leadName}
-              </span>
-            </div>
-          ) : (
-            <span className="text-xs text-muted-foreground/50">—</span>
-          ),
-        className: "px-4 py-3.5",
-      },
 
-      // 5. Quote Value
+      // 4. Quote Value
       {
-        header: "Quote Value",
+        header: "Total amount",
         sortable: true,
         sortDirection: sortDirection("amount"),
         onSort: (dir) => setSort("amount", dir),
@@ -221,22 +207,22 @@ export function QuotationsDataTable({
         className: "px-4 py-3.5",
       },
 
-      // 6. Valid Until
+      // 5. Valid Until
       {
-        header: "Valid Until",
+        header: "Quotation date",
         sortable: true,
-        sortDirection: sortDirection("validTill"),
-        onSort: (dir) => setSort("validTill", dir),
+        sortDirection: sortDirection("quotationDate"),
+        onSort: (dir) => setSort("quotationDate", dir),
         cell: (quote) => (
           <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
             <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
-            <span>{quote.validTill || "—"}</span>
+            <span>{quote.quotationDate || "—"}</span>
           </div>
         ),
         className: "px-4 py-3.5",
       },
 
-      // 7. Status
+      // 6. Status
       {
         header: "Status",
         sortable: true,
@@ -244,14 +230,14 @@ export function QuotationsDataTable({
         onSort: (dir) => setSort("status", dir),
         cell: (quote) => (
           <StatusBadge
-            status={quote.status || "DRAFT"}
+            status={getQuotationStatusLabel(quote.status)}
             variant={getQuotationStatusVariant(quote.status)}
           />
         ),
         className: "px-4 py-3.5",
       },
 
-      // 8. Actions
+      // 7. Actions
       {
         header: <span className="sr-only">Actions</span>,
         align: "right",
@@ -267,43 +253,24 @@ export function QuotationsDataTable({
                 },
                 {
                   label: "Edit Quote",
+                  hidden: !canEdit,
                   icon: Pencil,
                   onClick: () => onEditQuote(quote),
                 },
                 {
-                  label: "Download PDF",
+                  label: "Preview quotation",
                   icon: Download,
-                  onClick: () => window.open(`/quotations/${quote.id}/pdf`, "_blank"),
+                  onClick: () => window.open(`/quotations/${quote.id}/pdf`, "_blank", "noopener,noreferrer"),
                 },
                 {
                   label: "Duplicate Quote",
+                  hidden: !canDuplicate,
                   icon: Copy,
                   onClick: () => onDuplicateQuote(quote),
                 },
-                ...(quote.status !== "ACCEPTED"
-                  ? [
-                      {
-                        label: "Mark Accepted",
-                        icon: Check,
-                        separatorBefore: true,
-                        className:"text-emerald-600 font-medium",
-                        onClick: () => onUpdateStatus(quote.id, "ACCEPTED"),
-                      },
-                    ]
-                  : []),
-                ...(quote.status !== "SENT"
-                  ? [
-                      {
-                        label: "Mark Sent",
-                        icon: Send,
-                        separatorBefore: quote.status === "ACCEPTED",
-                        className:"text-blue-600 font-medium",
-                        onClick: () => onUpdateStatus(quote.id, "SENT"),
-                      },
-                    ]
-                  : []),
                 {
                   label: "Delete Quote",
+                  hidden: !canDelete,
                   icon: Trash2,
                   variant: "destructive" as const,
                   separatorBefore: true,
@@ -321,6 +288,9 @@ export function QuotationsDataTable({
       },
     ];
   }, [
+    canDelete,
+    canDuplicate,
+    canEdit,
     allPageSelected,
     somePageSelected,
     paginatedQuotations,
@@ -332,7 +302,6 @@ export function QuotationsDataTable({
     onViewQuote,
     onEditQuote,
     onDuplicateQuote,
-    onUpdateStatus,
     onDeleteQuote,
   ]);
 

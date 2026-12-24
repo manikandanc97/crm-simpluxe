@@ -77,7 +77,7 @@ export function QuotationApprovalSection({
           <h5 className="text-xs font-semibold text-foreground mb-2 px-1">
             Quotation Financial & Duration Defaults
           </h5>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SettingsField
               label="Default Currency"
               description="Default billing currency."
@@ -89,7 +89,7 @@ export function QuotationApprovalSection({
                   setHasChanges(true);
                 }}
               >
-                <SelectTrigger className="h-9 text-xs font-medium">
+                <SelectTrigger className="h-9 w-full min-w-0 text-xs font-medium">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -145,7 +145,7 @@ export function QuotationApprovalSection({
                   setHasChanges(true);
                 }}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="h-9 w-full min-w-0 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

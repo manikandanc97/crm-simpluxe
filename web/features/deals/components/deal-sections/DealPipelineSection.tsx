@@ -177,7 +177,7 @@ export function DealPipelineSection({
 
         {/* Add New Stage Form */}
         <form onSubmit={onAddStage} className="mt-3 p-3.5 rounded-xl border border-dashed border-border/80 bg-muted/10 flex flex-col sm:flex-row items-center gap-2.5">
-          <Input placeholder="New stage name (e.g. Technical Evaluation)..." value={newStageName} onChange={(e) => setNewStageName(e.target.value)} className="text-xs h-8.5 flex-1" />
+          <Input placeholder="Enter stage name" value={newStageName} onChange={(e) => setNewStageName(e.target.value)} className="text-xs h-8.5 flex-1" />
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative flex items-center">
               <Input type="number" min="0" max="100" placeholder="Win %" value={newStageProb} onChange={(e) => setNewStageProb(e.target.value)} className="w-20 text-xs h-8.5 text-center pr-4" />

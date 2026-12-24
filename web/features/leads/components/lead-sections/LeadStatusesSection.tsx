@@ -100,7 +100,7 @@ export function LeadStatusesSection({
           className="mt-3 p-3 rounded-xl border border-dashed border-border/80 flex items-center gap-2"
         >
           <Input
-            placeholder="New stage name (e.g., Demo Scheduled)..."
+            placeholder="Enter stage name"
             value={newStatusName}
             onChange={(e) => setNewStatusName(e.target.value)}
             className="text-xs h-9 flex-1"

@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Eye, EyeOff, Loader2, RotateCcw } from "lucide-react";
+import { LogIn, AlertCircle, Eye, EyeOff, Loader2, RotateCcw } from "lucide-react";
 
 import { signInWithGoogle } from "@/shared/lib/api/auth";
 import { sanitizeRedirectPath } from "@/shared/lib/auth/redirect";
@@ -203,7 +203,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="name@company.com"
+              placeholder="Enter email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isSubmitting}
@@ -273,7 +273,10 @@ export default function LoginPage() {
                 Signing in...
               </>
             ) : (
-              "Sign in"
+              <>
+                <LogIn aria-hidden="true" />
+                Sign in
+              </>
             )}
           </Button>
         </form>

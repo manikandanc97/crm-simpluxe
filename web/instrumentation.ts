@@ -6,5 +6,12 @@ export async function register() {
     } catch {
       // dns order setting fallback
     }
+
+    const { assertSafeDatabaseEnvironment, formatDatabaseSafetySummary } =
+      await import('./lib/shared/database-safety.mjs');
+    const safety = assertSafeDatabaseEnvironment(process.env);
+    if (process.env.NODE_ENV === 'development') {
+      console.info(`[db-safety] ${formatDatabaseSafetySummary(safety)}`);
+    }
   }
 }

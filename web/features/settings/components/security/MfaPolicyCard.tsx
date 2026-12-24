@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Building2, CheckCircle2, Info, Loader2 } from "lucide-react";
+import { Shield, ShieldCheck, Building2, CheckCircle2, Info, Loader2 } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { Badge } from "@/shared/ui/badge";
 
@@ -100,7 +100,7 @@ export function MfaPolicyCard({
               }`}
             >
               <span className="text-xs font-bold flex items-center justify-between">
-                Optional MFA
+                <span className="flex items-center gap-1.5"><Shield className="size-3.5 shrink-0" aria-hidden="true" />Optional MFA</span>
                 {mfaStatus?.orgMfaPolicy === "OPTIONAL" && (
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                 )}
@@ -121,7 +121,7 @@ export function MfaPolicyCard({
               }`}
             >
               <span className="text-xs font-bold flex items-center justify-between">
-                Required MFA
+                <span className="flex items-center gap-1.5"><ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />Required MFA</span>
                 {mfaStatus?.orgMfaPolicy === "REQUIRED" && (
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                 )}

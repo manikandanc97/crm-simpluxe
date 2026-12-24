@@ -84,8 +84,8 @@ export const CustomerForm = ({ initialData, onSuccess, onCancel }: CustomerFormP
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput name="name" label="Customer Name" placeholder="Enter customer name" />
-          <FormInput name="company" label="Company Name" placeholder="Enter company name" />
+          <FormInput name="name" label="Customer Name" placeholder="Enter customer name" required />
+          <FormInput name="company" label="Company Name" placeholder="Enter company name" required />
         </div>
         
         <FormInput name="email" label="Email Address" placeholder="Enter email address" />
@@ -95,6 +95,7 @@ export const CustomerForm = ({ initialData, onSuccess, onCancel }: CustomerFormP
             name="status" 
             label="Client Status" 
             placeholder="Select client status"
+            required
             options={[
               { label: "Active", value: "ACTIVE" },
               { label: "Premium", value: "PREMIUM" },
@@ -116,6 +117,7 @@ export const CustomerForm = ({ initialData, onSuccess, onCancel }: CustomerFormP
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={initialData ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={initialData ? "Updating..." : "Creating..."}

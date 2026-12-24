@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { Hash, ShieldCheck } from "lucide-react";
+import { Receipt, FileMinus, FilePlus, Hash, ShieldCheck } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 export interface InvoiceNumberingSectionProps {
@@ -93,19 +93,24 @@ export function InvoiceNumberingSection({
       >
         {/* Document Type Selector Tabs */}
         <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-xl border border-border/60 max-w-sm">
-          {(["INV", "CN", "DN"] as const).map((type) => (
+          {([
+            ["INV", Receipt, "Tax Invoice"],
+            ["CN", FileMinus, "Credit Note"],
+            ["DN", FilePlus, "Debit Note"],
+          ] as const).map(([type, Icon, label]) => (
             <button
               key={type}
               type="button"
               onClick={() => setActiveDocType(type)}
               className={cn(
-                "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all",
+                "inline-flex flex-1 items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-lg transition-all",
                 activeDocType === type
                   ? "bg-background text-foreground shadow-xs border border-border/80"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {type === "INV" ? "Tax Invoice" : type === "CN" ? "Credit Note" : "Debit Note"}
+              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              {label}
             </button>
           ))}
         </div>
@@ -131,7 +136,7 @@ export function InvoiceNumberingSection({
                 onChangeNotify();
               }}
               className="h-9 text-xs font-mono font-bold uppercase"
-              placeholder="INV-"
+              placeholder="Enter invoice prefix"
             />
           </SettingsField>
 

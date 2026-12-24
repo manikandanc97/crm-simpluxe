@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import {
+  ListTodo,
+  Settings,
   Phone,
   Mail,
   Calendar,
@@ -199,13 +201,13 @@ export function ActivityTimeline({
   return (
     <div className={cn("space-y-4", className)}>
       {showFilters && (
-        <div className="flex items-center gap-1 border-b border-border/60 pb-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border/60 pb-2 text-xs">
           {(
             [
-              { key: "all", label: "All Activity" },
-              { key: "communication", label: "Communications" },
-              { key: "tasks", label: "Tasks" },
-              { key: "system", label: "System" },
+              { key: "all", label: "All Activity", icon: Activity },
+              { key: "communication", label: "Communications", icon: MessageSquare },
+              { key: "tasks", label: "Tasks", icon: ListTodo },
+              { key: "system", label: "System", icon: Settings },
             ] as const
           ).map((tab) => (
             <button
@@ -213,12 +215,13 @@ export function ActivityTimeline({
               type="button"
               onClick={() => setActiveFilter(tab.key)}
               className={cn(
-                "px-2.5 py-1 rounded-md font-medium transition-colors text-xs",
+                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors text-xs",
                 activeFilter === tab.key
                   ? "bg-muted text-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
+              <tab.icon className="size-3.5 shrink-0" aria-hidden="true" />
               {tab.label}
             </button>
           ))}
@@ -230,7 +233,7 @@ export function ActivityTimeline({
           size="sm"
           variant="filter"
           title="No activity in this category"
-          secondaryAction={{ label: "Show all activities", onClick: () => setActiveFilter("all") }}
+          secondaryAction={{ label: "Show all activities", icon: Activity, onClick: () => setActiveFilter("all") }}
         />
       ) : (
         <div className="relative space-y-6 pt-1">

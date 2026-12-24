@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Users, Phone, CheckSquare, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Users, Phone, CheckSquare, Sparkles } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
@@ -33,7 +33,6 @@ const FILTER_ITEMS = [
     label: "Meetings",
     icon: Users,
     activeClass: "bg-success/10 text-success border-success/25 hover:bg-success/15",
-    dotClass: "bg-success",
     badgeClass: "bg-success/15 text-success",
   },
   {
@@ -41,7 +40,6 @@ const FILTER_ITEMS = [
     label: "Calls & Follow-ups",
     icon: Phone,
     activeClass: "bg-warning/15 text-warning-foreground border-warning/30 hover:bg-warning/20",
-    dotClass: "bg-warning",
     badgeClass: "bg-warning/20 text-warning-foreground",
   },
   {
@@ -49,7 +47,6 @@ const FILTER_ITEMS = [
     label: "Tasks Due",
     icon: CheckSquare,
     activeClass: "bg-info/10 text-info border-info/25 hover:bg-info/15",
-    dotClass: "bg-info",
     badgeClass: "bg-info/15 text-info",
   },
   {
@@ -57,7 +54,6 @@ const FILTER_ITEMS = [
     label: "Holidays & Leave",
     icon: Sparkles,
     activeClass: "bg-destructive/10 text-destructive border-destructive/25 hover:bg-destructive/15",
-    dotClass: "bg-destructive",
     badgeClass: "bg-destructive/15 text-destructive",
   },
 ];
@@ -110,13 +106,7 @@ export function CalendarFilterBar({
                   : "bg-transparent text-muted-foreground border-border/60 hover:bg-muted/50 hover:text-foreground"
               )}
             >
-              <span
-                className={cn(
-                  "w-2 h-2 rounded-full shrink-0",
-                  isActive ? item.dotClass : "bg-muted-foreground/30"
-                )}
-                aria-hidden="true"
-              />
+              <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{item.label}</span>
               {count !== undefined && count > 0 && (
                 <span
@@ -143,6 +133,7 @@ export function CalendarFilterBar({
         onClick={toggleAll}
         className="text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 ml-auto sm:ml-0 select-none"
       >
+        {allSelected ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         {allSelected ? "Hide all" : "Show all"}
       </Button>
     </div>

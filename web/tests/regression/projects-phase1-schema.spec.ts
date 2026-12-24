@@ -39,7 +39,10 @@ test.describe("Projects Phase 1: Schema & Migration Contract", () => {
     expect(projectBody).toMatch(/dealId\s+String\s+@unique/);
     expect(projectBody).toMatch(/@@unique\(\[id,\s*tenantId\]\)/);
     expect(projectBody).toMatch(/contractValue\s+Decimal\s+.*@db\.Decimal\(12,\s*2\)/);
-    expect(projectBody).toMatch(/taxBasis\s+ProjectTaxBasis\s+@default\(UNSPECIFIED\)/);
+    const defaultMigration = fs.readFileSync(path.resolve(process.cwd(),
+      "prisma/migrations/20261222_projects_default_exclusive_gst/migration.sql"), "utf8");
+    expect(defaultMigration).toContain('ALTER COLUMN "taxBasis" SET DEFAULT \'EXCLUSIVE_OF_TAX\'');
+    expect(projectBody).toMatch(/taxBasis\s+ProjectTaxBasis\s+@default\(EXCLUSIVE_OF_TAX\)/);
     expect(projectBody).toMatch(/deliveredAt\s+DateTime\?/);
     expect(projectBody).toMatch(/completedAt\s+DateTime\?/);
     expect(projectBody).toMatch(/closedAt\s+DateTime\?/);

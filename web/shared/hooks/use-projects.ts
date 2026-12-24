@@ -55,8 +55,10 @@ function invalidateFinancialViews(queryClient: ReturnType<typeof useQueryClient>
   queryClient.invalidateQueries({ queryKey: projectQueryKeys.schedules(projectId) });
   queryClient.invalidateQueries({ queryKey: ["crm-invoices"] });
   queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail"] });
+  queryClient.invalidateQueries({ queryKey: ["customers"] });
   queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
   queryClient.invalidateQueries({ queryKey: ["reports"] });
+  queryClient.invalidateQueries({ queryKey: ["analytics"] });
 }
 
 export function useProjectPayments(id: string, enabled = true) {

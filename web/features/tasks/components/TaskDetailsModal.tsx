@@ -14,6 +14,8 @@ import { Badge } from "@/shared/ui/badge";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { getPriorityVariant, getTaskStatusVariant } from "./TasksDataTable";
 import {
+  UserRound,
+  Check,
   Calendar,
   CheckCircle2,
   Clock,
@@ -286,9 +288,7 @@ const TaskDetailsModal = ({
                       )}
                     >
                       <span>{task.assignedTo?.name || "Unassigned"}</span>
-                      {isAssigning && (
-                        <Loader2 className="size-3 animate-spin text-muted-foreground" />
-                      )}
+                      {isAssigning ? <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden="true" /> : <UserRound aria-hidden="true" />}
                     </Button>
                   </DropdownMenuTrigger>
                   {canReassign && (
@@ -303,6 +303,7 @@ const TaskDetailsModal = ({
                         }}
                         className="text-xs text-muted-foreground"
                       >
+                        <UserMinus className="size-3.5 shrink-0" aria-hidden="true" />
                         Unassign
                       </DropdownMenuItem>
                       {employeesData?.employees?.map((emp: EmployeeType) => (
@@ -317,6 +318,7 @@ const TaskDetailsModal = ({
                           }}
                           className="text-xs"
                         >
+                          <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
                           {emp.name}
                         </DropdownMenuItem>
                       ))}
@@ -576,9 +578,7 @@ const TaskDetailsModal = ({
                   }}
                   className="h-8 text-xs font-semibold gap-1.5"
                 >
-                  {isCompleting && (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  )}
+                  {isCompleting ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
                   Confirm Completion
                 </Button>
               </div>

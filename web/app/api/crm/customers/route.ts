@@ -54,10 +54,10 @@ function mapCustomerRow(c: {
   _count?: { deals: number };
   deals?: Array<{ value: Prisma.Decimal; stage: string }>;
 }, alreadyDecrypted = false) {
-  const dealsRevenue = (c.deals || []).reduce(
-    (sum, d) => sum + Number(d.value || 0),
-    0
-  );
+  const wonDealValue = (c.deals || [])
+    .filter((d) => d.stage === "WON")
+    .reduce((sum, d) => sum + Number(d.value || 0), 0);
+  const collectedRevenue = Number(c.revenue || 0);
 
   return {
     id: c.id,
@@ -74,7 +74,9 @@ function mapCustomerRow(c: {
     leadId: c.leadId,
     companyId: c.companyId,
     dealsCount: c._count?.deals || 0,
-    revenueValue: dealsRevenue > 0 ? dealsRevenue : Number(c.revenue || 0),
+    wonDealValue,
+    collectedRevenue,
+    revenueValue: collectedRevenue,
   };
 }
 

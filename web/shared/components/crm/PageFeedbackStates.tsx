@@ -56,6 +56,12 @@ export interface ErrorStateProps {
   message?: string;
   description?: string;
   onRetry?: () => void | Promise<void>;
+  isRetrying?: boolean;
+  secondaryAction?: {
+    label: string;
+    onClick: () => void;
+    icon?: LucideIcon;
+  };
   className?: string;
 }
 
@@ -130,26 +136,73 @@ export function PageErrorState({
   message,
   description,
   onRetry,
+  isRetrying = false,
+  secondaryAction,
   className,
 }: ErrorStateProps) {
-  const displayDesc = description ?? message ?? "An unexpected error occurred while loading this page.";
+  const displayDesc =
+    description ??
+    message ??
+    "An unexpected error occurred while loading this page.";
+  const SecondaryIcon = secondaryAction?.icon;
 
   return (
-    <div className={cn("flex min-h-[320px] items-center justify-center p-6", className)} role="alert">
-      <div className="max-w-md w-full rounded-xl border border-border bg-card p-6 text-center">
-        <AlertCircle className="mx-auto size-6 text-destructive" />
-        <h2 className="mt-3 text-base font-semibold text-foreground">{title}</h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{displayDesc}</p>
-        {onRetry && (
-          <Button
-            onClick={() => void onRetry()}
-            variant="outline"
-            size="sm"
-            className="mt-4 gap-2"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Try Again</span>
-          </Button>
+    <div
+      className={cn(
+        "flex flex-1 min-h-[420px] items-center justify-center px-4 py-12",
+        className
+      )}
+      role="alert"
+    >
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+        {/* Top subtle status accent band */}
+        <div className="relative flex flex-col items-center px-6 pt-8 pb-6 text-center bg-gradient-to-b from-destructive/[0.04] via-destructive/[0.015] to-transparent">
+          <div className="relative flex size-14 items-center justify-center rounded-2xl bg-destructive/[0.08] ring-1 ring-destructive/15 shadow-xs">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-background border border-destructive/20 shadow-xs">
+              <AlertCircle className="size-5 text-destructive" aria-hidden="true" />
+            </div>
+          </div>
+
+          <h2 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
+            {title}
+          </h2>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            {displayDesc}
+          </p>
+        </div>
+
+        {(onRetry || secondaryAction) && (
+          <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-border/60 bg-muted/25 px-6 py-4">
+            {onRetry && (
+              <Button
+                type="button"
+                onClick={() => void onRetry()}
+                disabled={isRetrying}
+                size="sm"
+                className="h-9 min-w-[128px] gap-2 px-4 font-semibold shadow-xs cursor-pointer"
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isRetrying && "animate-spin")}
+                  aria-hidden="true"
+                />
+                <span>{isRetrying ? "Retrying…" : "Try Again"}</span>
+              </Button>
+            )}
+            {secondaryAction && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={secondaryAction.onClick}
+                className="h-9 gap-2 px-4 font-semibold cursor-pointer"
+              >
+                {SecondaryIcon && (
+                  <SecondaryIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                )}
+                <span>{secondaryAction.label}</span>
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </div>

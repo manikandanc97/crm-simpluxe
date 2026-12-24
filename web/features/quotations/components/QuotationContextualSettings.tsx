@@ -15,6 +15,16 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
+import {
+  useQuotationSettings,
+  useRemoveQuotationLogo,
+  useSaveQuotationSettings,
+  useUploadQuotationLogo,
+} from "@/shared/hooks/crm/use-quotation-settings";
+import {
+  DEFAULT_QUOTATION_ACCENT,
+  type QuotationTemplateId,
+} from "@/shared/lib/quotation-theme";
 
 import {
   TemplateOption,
@@ -52,14 +62,24 @@ export function QuotationContextualSettings({
   const storageKey = `simpluxe_quotation_settings_${tenantId}`;
   const legacyStorageKey = `Simpluxe CRM_quotation_settings_${tenantId}`;
 
-  // 1. Templates & Layout
-  const [selectedTemplate, setSelectedTemplate] = useState("modern");
+  // 1. Templates, Logo & Theme (DB-backed)
+  const [selectedTemplate, setSelectedTemplate] = useState<QuotationTemplateId>("modern");
+  const [accentColor, setAccentColor] = useState<string>(DEFAULT_QUOTATION_ACCENT);
+  const [quotationLogo, setQuotationLogo] = useState<string | null>(null);
+  const [extractedPalette, setExtractedPalette] = useState<string[]>([]);
+  const [showQuoteNumber, setShowQuoteNumber] = useState(true);
   const [showCompanyLogo, setShowCompanyLogo] = useState(true);
   const [showCompanyAddress, setShowCompanyAddress] = useState(true);
   const [showGSTIN, setShowGSTIN] = useState(true);
   const [showAuthorizedSignatory, setShowAuthorizedSignatory] = useState(true);
   const [showPageNumber, setShowPageNumber] = useState(true);
   const [showGeneratedDate, setShowGeneratedDate] = useState(true);
+
+  const quotationSettingsQuery = useQuotationSettings(open);
+  const saveQuotationThemeMutation = useSaveQuotationSettings();
+  const uploadLogoMutation = useUploadQuotationLogo();
+  const removeLogoMutation = useRemoveQuotationLogo();
+  const hydratedThemeKeyRef = useRef<string | null>(null);
 
   // 2. Numbering & Sequence
   const [quotePrefix, setQuotePrefix] = useState("QT-");
@@ -235,6 +255,47 @@ export function QuotationContextualSettings({
     return `${prefix}${padded}`;
   }, [quotePrefix, nextSequenceNumber, digitPadding, includeYearInPrefix]);
 
+  // Hydrate theme settings from DB when drawer opens
+  React.useEffect(() => {
+    if (!open) {
+      hydratedThemeKeyRef.current = null;
+      return;
+    }
+    const serverData = quotationSettingsQuery.data;
+    if (!serverData) return;
+    const versionKey = `${tenantId}:${serverData.theme.updatedAt ?? "default"}:${serverData.theme.logo ?? "none"}`;
+    if (hydratedThemeKeyRef.current === versionKey) return;
+    hydratedThemeKeyRef.current = versionKey;
+
+    setSelectedTemplate(serverData.theme.template);
+    setAccentColor(serverData.theme.accentColor);
+    setQuotationLogo(serverData.theme.logo);
+    setExtractedPalette(serverData.theme.extractedPalette);
+    setShowQuoteNumber(serverData.theme.showQuoteNumber);
+    setShowCompanyLogo(serverData.theme.showCompanyLogo);
+    setShowCompanyAddress(serverData.theme.showCompanyAddress);
+    setShowGSTIN(serverData.theme.showGSTIN);
+    setShowAuthorizedSignatory(serverData.theme.showAuthorizedSignatory);
+    setShowPageNumber(serverData.theme.showPageNumber);
+    setShowGeneratedDate(serverData.theme.showGeneratedDate);
+  }, [open, quotationSettingsQuery.data, tenantId]);
+
+  const handleUploadQuotationLogo = async (file: File, palette: string[]) => {
+    const result = await uploadLogoMutation.mutateAsync(file);
+    setQuotationLogo(result.logo);
+    setShowCompanyLogo(true);
+    if (palette.length > 0) {
+      setExtractedPalette(palette);
+      setAccentColor(palette[0]);
+      setHasChanges(true);
+    }
+  };
+
+  const handleRemoveQuotationLogo = async () => {
+    await removeLogoMutation.mutateAsync();
+    setQuotationLogo(null);
+  };
+
   const handleSave = async () => {
     if (hasValidationErrors) {
       toast.error("Please resolve the validation errors before saving.");
@@ -243,8 +304,27 @@ export function QuotationContextualSettings({
 
     setIsSaving(true);
     try {
+      const canEditTheme = quotationSettingsQuery.data?.canEdit ?? true;
+      if (canEditTheme) {
+        await saveQuotationThemeMutation.mutateAsync({
+          template: selectedTemplate,
+          accentColor,
+          logo: quotationLogo,
+          extractedPalette,
+          showQuoteNumber,
+          showCompanyLogo,
+          showCompanyAddress,
+          showGSTIN,
+          showAuthorizedSignatory,
+          showPageNumber,
+          showGeneratedDate,
+        });
+      }
+
       const settingsPayload = {
         selectedTemplate,
+        accentColor,
+        showQuoteNumber,
         showCompanyLogo,
         showCompanyAddress,
         showGSTIN,
@@ -300,6 +380,9 @@ export function QuotationContextualSettings({
 
   const handleResetDefaults = () => {
     setSelectedTemplate("modern");
+    setAccentColor(DEFAULT_QUOTATION_ACCENT);
+    setExtractedPalette([]);
+    setShowQuoteNumber(true);
     setShowCompanyLogo(true);
     setShowCompanyAddress(true);
     setShowGSTIN(true);
@@ -351,6 +434,19 @@ export function QuotationContextualSettings({
         <QuotationTemplatesSection
           selectedTemplate={selectedTemplate}
           setSelectedTemplate={setSelectedTemplate}
+          accentColor={accentColor}
+          setAccentColor={setAccentColor}
+          quotationLogo={quotationLogo}
+          extractedPalette={extractedPalette}
+          setExtractedPalette={setExtractedPalette}
+          workspaceName={quotationSettingsQuery.data?.workspaceName}
+          workspaceLogo={quotationSettingsQuery.data?.workspaceLogo}
+          canEdit={quotationSettingsQuery.data?.canEdit ?? true}
+          isUploadingLogo={uploadLogoMutation.isPending}
+          isRemovingLogo={removeLogoMutation.isPending}
+          onUploadLogo={handleUploadQuotationLogo}
+          onRemoveLogo={handleRemoveQuotationLogo}
+          showQuoteNumber={showQuoteNumber}
           showCompanyLogo={showCompanyLogo}
           setShowCompanyLogo={setShowCompanyLogo}
           showCompanyAddress={showCompanyAddress}
@@ -381,6 +477,8 @@ export function QuotationContextualSettings({
           setNextSequenceNumber={setNextSequenceNumber}
           digitPadding={digitPadding}
           setDigitPadding={setDigitPadding}
+          showQuoteNumber={showQuoteNumber}
+          setShowQuoteNumber={setShowQuoteNumber}
           includeYearInPrefix={includeYearInPrefix}
           setIncludeYearInPrefix={setIncludeYearInPrefix}
           autoIncrementSequence={autoIncrementSequence}

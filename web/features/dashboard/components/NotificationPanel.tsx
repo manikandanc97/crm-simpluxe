@@ -3,7 +3,7 @@
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays, Settings } from "lucide-react";
+import { BellDot, Check, Clock, Bell, Trash2, ArrowRight, Sparkles, ShieldAlert, UserPlus, Handshake, CheckCheck, Receipt, CalendarDays, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -193,6 +193,7 @@ export default function NotificationPanel() {
               filter === "all" ? "bg-background hover:bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground hover:bg-transparent"
             }`}
           >
+            <Bell aria-hidden="true" />
             All ({rawNotifications.length})
           </Button>
           <Button
@@ -203,6 +204,7 @@ export default function NotificationPanel() {
               filter === "unread" ? "bg-background hover:bg-background text-primary shadow-xs font-bold" : "text-muted-foreground hover:text-foreground hover:bg-transparent"
             }`}
           >
+            <BellDot aria-hidden="true" />
             Unread ({unreadCount})
           </Button>
         </div>

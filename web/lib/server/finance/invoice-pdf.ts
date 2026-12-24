@@ -130,9 +130,12 @@ export function generateInvoiceHtml(data: InvoicePdfData): string {
 <head>
   <meta charset="UTF-8">
   <title>Invoice ${escapeHtml(data.invoiceNumber)} - ${escapeHtml(data.companyName)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     @page { margin: 15mm; size: A4 portrait; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; background: #ffffff; margin: 0; padding: 24px; line-height: 1.5; font-size: 13px; }
+    body { font-family: "Geist", sans-serif; color: #0f172a; background: #ffffff; margin: 0; padding: 24px; line-height: 1.5; font-size: 13px; }
     .invoice-container { max-width: 800px; margin: 0 auto; background: #ffffff; }
     .header-table { width: 100%; margin-bottom: 24px; border-collapse: collapse; }
     .bill-to-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 24px; }

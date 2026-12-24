@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  ListChecks,
   ArrowLeft,
   ChevronRight,
   CircleDollarSign,
@@ -164,7 +165,7 @@ export function ProjectDetailClient({
             </Button>
           )}
           {(canTransition && !isClosed && nextStatuses.length > 0 || canCloseOrReopen) && <DropdownMenu><DropdownMenuTrigger asChild><Button size="icon-sm" variant="outline" aria-label="More project actions"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
-            {canTransition && !isClosed && nextStatuses.map((s) => <DropdownMenuItem key={s} disabled={statusMutation.isPending} onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}>Change status · {PROJECT_STATUS_META[s].label}</DropdownMenuItem>)}
+            {canTransition && !isClosed && nextStatuses.map((s) => <DropdownMenuItem key={s} disabled={statusMutation.isPending} onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}><ListChecks className="size-3.5 shrink-0" aria-hidden="true" />Change status · {PROJECT_STATUS_META[s].label}</DropdownMenuItem>)}
             {canCloseOrReopen && !isClosed && <DropdownMenuItem onSelect={() => setCloseOpen(true)}><Lock className="size-4" />Close Project</DropdownMenuItem>}
             {canCloseOrReopen && isClosed && <DropdownMenuItem onSelect={() => setReopenOpen(true)}><RotateCcw className="size-4" />Reopen Project</DropdownMenuItem>}
           </DropdownMenuContent></DropdownMenu>}

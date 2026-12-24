@@ -2,7 +2,8 @@
 
 import { PipelineLeadType } from "@/shared/types/pipeline";
 import { 
-  Clock, 
+  Clock,
+  FileText,
   MessageSquare 
 } from "lucide-react";
 import { StatusBadge, StatusVariant } from "@/shared/components/StatusBadge";
@@ -12,6 +13,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@/shared/lib/utils";
 import { useCurrency } from "@/shared/hooks/use-currency";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 
 interface Props {
   item: PipelineLeadType;
@@ -45,6 +48,7 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
   } = useSortable({ id: item.id, data: { type: 'Card', item } });
   
   const { formatCurrency } = useCurrency();
+  const { hasPermission } = useAuth();
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -109,6 +113,12 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
               label: "Edit / Quick Note",
               icon: MessageSquare,
               onClick: () => onSelect?.(),
+            },
+            {
+              label: "Create quotation",
+              icon: FileText,
+              href: `/quotations/new?dealId=${encodeURIComponent(item.id)}`,
+              hidden: !hasPermission(PERMISSIONS.QUOTATIONS_CREATE),
             },
           ]}
         />

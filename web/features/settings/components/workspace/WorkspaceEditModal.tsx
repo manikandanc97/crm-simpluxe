@@ -77,7 +77,7 @@ export function WorkspaceEditModal({
               id="workspace-address"
               value={formData.address}
               onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
-              placeholder="Street Address, City, State, PIN Code"
+              placeholder="Enter business address"
             />
           </div>
 

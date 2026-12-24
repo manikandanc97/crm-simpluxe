@@ -10,6 +10,7 @@ import { fetchRevenueTargets } from "@/shared/lib/api/crm";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { toast } from "sonner";
 import { Target, Plus, Copy, Check, Trash2, Pencil, Calendar, Info, Loader2 } from "lucide-react";
@@ -490,21 +491,21 @@ export default function RevenueTargetSettings() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Start Date</Label>
-                    <Input 
-                      type="date" 
-                      required 
-                      value={formData.startDate} 
-                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} 
+                    <Label htmlFor="target-start-date">Start Date</Label>
+                    <DateInput
+                      id="target-start-date"
+                      required
+                      value={formData.startDate}
+                      onChange={(date) => setFormData({ ...formData, startDate: date })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>End Date</Label>
-                    <Input 
-                      type="date" 
-                      required 
-                      value={formData.endDate} 
-                      onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} 
+                    <Label htmlFor="target-end-date">End Date</Label>
+                    <DateInput
+                      id="target-end-date"
+                      required
+                      value={formData.endDate}
+                      onChange={(date) => setFormData({ ...formData, endDate: date })}
                     />
                   </div>
                 </div>

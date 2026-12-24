@@ -221,6 +221,7 @@ export function CloseProjectDialog({
               Cancel
             </Button>
             <FormSubmitButton
+              iconName={"lock"}
               isDirty={!hasBlockers}
               isPending={closeMutation.isPending}
               loadingText="Closing..."
@@ -314,7 +315,7 @@ export function ReopenProjectDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reopen-reason">Reason *</Label>
+            <Label htmlFor="reopen-reason" required>Reason</Label>
             <Textarea
               id="reopen-reason"
               rows={3}
@@ -342,6 +343,7 @@ export function ReopenProjectDialog({
               Cancel
             </Button>
             <FormSubmitButton
+              iconName={"refresh"}
               isDirty={reason.trim().length > 0}
               isPending={reopenMutation.isPending}
               loadingText="Reopening..."

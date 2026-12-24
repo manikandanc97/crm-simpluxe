@@ -10,11 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);
     const timeframe = request.nextUrl.searchParams.get("timeframe") || "month";
-    const data = await getDashboardData(
-      ctx.tenantId,
-      timeframe,
-      ctx.tenantUser.tenant.currency || "INR"
-    );
+    const data = await getDashboardData(ctx, timeframe);
     return NextResponse.json({ success: true, data });
   } catch (error) {
     return handleApiError(error);

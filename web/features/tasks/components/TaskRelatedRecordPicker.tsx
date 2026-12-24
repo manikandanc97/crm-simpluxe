@@ -2,7 +2,7 @@
 
 import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState, useMemo } from "react";
-import { Search, X } from "lucide-react";
+import { Link2, Search, X } from "lucide-react";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { cn } from "@/shared/lib/utils";
@@ -146,6 +146,7 @@ export function TaskRelatedRecordPicker({
                       RECORD_TYPE_LABELS[r.type].color,
                     )}
                   >
+                    <Link2 className="inline-block size-3 mr-1 align-text-bottom" aria-hidden="true" />
                     {RECORD_TYPE_LABELS[r.type].label}
                   </span>
                   <span className="text-sm font-medium text-foreground truncate">

@@ -1,9 +1,67 @@
 import { test, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+
+const user = {
+  id: 'ac6d82fa-4ecc-4b66-955c-85c315c73872',
+  email: 'regression@example.test',
+  aud: 'authenticated',
+  role: 'authenticated',
+  app_metadata: {},
+  user_metadata: {},
+};
+
+const authStub = createServer((request, response) => {
+  response.setHeader('Content-Type', 'application/json');
+  if (request.method === 'GET' && request.url === '/auth/v1/user') {
+    response.end(JSON.stringify(user));
+  } else {
+    response.writeHead(404).end('{}');
+  }
+});
+
+function mockSession() {
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  const header = encode({ alg: 'HS256', typ: 'JWT' });
+  const claims = encode({ sub: user.id, aud: user.aud, role: user.role, exp: expiresAt, aal: 'aal1' });
+  return 'base64-' + encode({
+    access_token: `${header}.${claims}.synthetic`,
+    refresh_token: 'synthetic',
+    expires_at: expiresAt,
+    user,
+  });
+}
 
 test.describe('Phase 4.19 UX & Contextual Settings Hardening Regression', () => {
-  test.describe.configure({ mode: 'serial' });
+  test.beforeAll(async () => {
+    await new Promise<void>((resolve, reject) => {
+      authStub.once('error', reject).listen(54321, '127.0.0.1', resolve);
+    });
+  });
+  test.afterAll(async () => {
+    if (!authStub.listening) return;
+    await new Promise<void>((resolve) => {
+      authStub.close(() => resolve());
+      authStub.closeAllConnections();
+    });
+  });
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, context, baseURL }) => {
+    if (!baseURL || new URL(baseURL).hostname !== 'localhost') throw new Error('This suite requires the local mock app.');
+    await context.addCookies([{ name: 'sb-127-auth-token', value: mockSession(), url: baseURL }]);
+    await page.route('**/api/**', async (route) => {
+      const { pathname } = new URL(route.request().url());
+      const responses: Record<string, unknown> = {
+        '/api/auth/me': { user: { ...user, name: 'Regression user', role: 'ADMIN', status: 'ACTIVE',
+          tenantId: 'synthetic-workspace', companyName: 'Regression workspace' } },
+        '/api/crm/leads': { leads: [], stats: [] },
+        '/api/crm/invoices': { invoices: [], stats: [] },
+        '/api/crm/quotations': { quotations: [], stats: [] },
+        '/api/crm/pipeline': { items: [], stats: [] },
+        '/api/crm/notifications': { notifications: [], unreadCount: 0 },
+      };
+      await route.fulfill({ json: { success: true, data: responses[pathname] ?? {} } });
+    });
     await page.addLocatorHandler(
       page.getByRole('heading', { name: /two-factor|mfa/i }),
       async () => {
@@ -20,6 +78,7 @@ test.describe('Phase 4.19 UX & Contextual Settings Hardening Regression', () => 
   test('REG-001 View mode state persists in localStorage across module navigation', async ({ page }) => {
     await page.goto('/leads');
     await page.waitForLoadState('domcontentloaded');
+    await expect(page.getByRole('heading', { name: 'Contacts', exact: true })).toBeVisible();
 
     // Set view mode in localStorage
     await page.evaluate(() => {
@@ -29,7 +88,10 @@ test.describe('Phase 4.19 UX & Contextual Settings Hardening Regression', () => 
       }));
     });
 
-    // Verify localStorage key holds value
+    await page.goto('/quotations');
+    await expect(page.getByRole('heading', { name: 'Quotations', exact: true })).toBeVisible();
+    await page.goto('/leads');
+    await expect(page.getByRole('heading', { name: 'Contacts', exact: true })).toBeVisible();
     const storedValue = await page.evaluate(() => localStorage.getItem('crm:view:leads'));
     expect(storedValue).toBe('table');
   });

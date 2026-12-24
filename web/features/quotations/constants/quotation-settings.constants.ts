@@ -9,7 +9,7 @@ export const TEMPLATES: TemplateOption[] = [
   {
     id: "modern",
     name: "Modern Minimal",
-    description: "Clean typography with emerald accents and structured summary blocks.",
+    description: "Clean typography with brand accents and structured summary blocks.",
     badge: "Recommended",
   },
   {

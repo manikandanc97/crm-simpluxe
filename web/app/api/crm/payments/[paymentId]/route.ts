@@ -8,6 +8,7 @@ import {
   PAYMENT_MODULE,
 } from "@/lib/server/auth/permissions";
 import { toNumber } from "@/lib/server/crm/formatters";
+import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -133,6 +134,16 @@ export async function DELETE(
           },
         });
         newBalanceNumber = toNumber(newBalance);
+      }
+
+      const affectedCustomerIds = new Set<string>();
+      if (invoice?.customerId) affectedCustomerIds.add(invoice.customerId);
+      if (projectId) {
+        const proj = await tx.project.findFirst({ where: { id: projectId, tenantId: ctx.tenantId }, select: { customerId: true } });
+        if (proj?.customerId) affectedCustomerIds.add(proj.customerId);
+      }
+      for (const customerId of affectedCustomerIds) {
+        await syncCustomerRevenue(tx, ctx.tenantId, customerId);
       }
 
       await tx.timelineEvent.create({

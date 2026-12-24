@@ -238,7 +238,7 @@ export function MfaEnrollModal({
               <Input
                 type="text"
                 inputMode="numeric"
-                placeholder="000000"
+                placeholder="Enter code"
                 value={verifyOtp}
                 onChange={(e) => setVerifyOtp(e.target.value)}
                 maxLength={6}

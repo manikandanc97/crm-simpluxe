@@ -120,6 +120,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
                   }}
                   className="font-bold text-sm text-foreground hover:text-primary transition-colors cursor-pointer truncate block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
                 >
+                  <Building2 className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
                   {company.name || "Unnamed Company"}
                 </button>
                 <p className="text-xs text-muted-foreground font-mono truncate">

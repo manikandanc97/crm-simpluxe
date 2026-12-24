@@ -9,9 +9,9 @@
 
 @theme inline {
   /* Typography */
-  --font-display: var(--font-geist), "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-sans: var(--font-geist), "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-mono: "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
+  --font-display: var(--font-geist), sans-serif;
+  --font-sans: var(--font-geist), sans-serif;
+  --font-mono: var(--font-geist), sans-serif;
 
   /* Color mappings */
   --color-background: var(--background);

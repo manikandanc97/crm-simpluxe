@@ -9,6 +9,7 @@ export interface UpdateDealPayload {
   companyId?: string | null;
   customerId?: string | null;
   leadId?: string | null;
+  quotationId?: string | null;
   value?: number | string;
   stage?: DealStage;
   probability?: number;
@@ -54,8 +55,42 @@ export async function updateDealForTenant(
       throw new ApiError(404, "Deal not found");
     }
 
-    const { wonReason, actualRevenue, wonDate, projectWorkType, notes, competitor, lostReason, ...cleanData } =
+    const { wonReason, actualRevenue, wonDate, projectWorkType, notes, competitor, lostReason, quotationId, ...cleanData } =
       data;
+
+    // Guard against unsafe stage changes away from WON when the linked Project has financial records.
+    if (
+      oldDeal.stage === DealStage.WON &&
+      cleanData.stage !== undefined &&
+      cleanData.stage !== DealStage.WON
+    ) {
+      const linkedProject = await tx.project.findFirst({
+        where: { dealId: oldDeal.id, tenantId, deletedAt: null },
+        select: { id: true },
+      });
+      if (linkedProject) {
+        const [invoiceCount, paymentCount] = await Promise.all([
+          tx.invoice.count({ where: { projectId: linkedProject.id, tenantId } }),
+          tx.payment.count({
+            where: {
+              tenantId,
+              status: "SUCCESS",
+              reversedAt: null,
+              OR: [
+                { projectId: linkedProject.id },
+                { invoice: { projectId: linkedProject.id } },
+              ],
+            },
+          }),
+        ]);
+        if (invoiceCount > 0 || paymentCount > 0) {
+          throw new ApiError(
+            409,
+            "Cannot change deal stage from WON because its linked project has existing invoices or payments."
+          );
+        }
+      }
+    }
 
     if (projectWorkType && !PROJECT_WORK_TYPES.some((work) => work === projectWorkType)) {
       throw new ApiError(400, "Select a valid type of work.");
@@ -165,6 +200,8 @@ export async function updateDealForTenant(
         name: updated.name,
         description: projectWorkType || updated.description,
         contractValue: actualRevenue ?? updated.value,
+        quotationId: quotationId ?? null,
+        preferQuotationAmount: actualRevenue === undefined || actualRevenue === null,
         sourcePath: "DEAL_UPDATE_WON",
       });
     } else if (

@@ -15,7 +15,7 @@ export function QuotationsSkeleton() {
         disabled: true,
       }}
       rows={10}
-      cols={7}
+      cols={6}
       hasAvatar={false}
     />
   );

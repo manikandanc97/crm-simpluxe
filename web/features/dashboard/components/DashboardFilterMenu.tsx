@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, Filter } from "lucide-react";
+import { CalendarDays, CalendarRange, Globe, MapPin, Users, UserRound, Check, Filter } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import {
@@ -60,36 +60,45 @@ export default function DashboardFilterMenu() {
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 text-xs font-semibold text-foreground/80">Timeframe</div>
         <DropdownMenuCheckboxItem checked={timeframe === "this-month"} onCheckedChange={() => setTimeframe("this-month")} className="text-xs rounded-md">
+          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
           This Month
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={timeframe === "last-month"} onCheckedChange={() => setTimeframe("last-month")} className="text-xs rounded-md">
+          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
           Last Month
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={timeframe === "quarter"} onCheckedChange={() => setTimeframe("quarter")} className="text-xs rounded-md">
+          <CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />
           This Quarter
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={timeframe === "year"} onCheckedChange={() => setTimeframe("year")} className="text-xs rounded-md">
+          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
           This Year
         </DropdownMenuCheckboxItem>
 
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 text-xs font-semibold text-foreground/80">Region</div>
         <DropdownMenuCheckboxItem checked={region === "all"} onCheckedChange={() => setRegion("all")} className="text-xs rounded-md">
+          <Globe className="size-3.5 shrink-0" aria-hidden="true" />
           All Regions
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={region === "na"} onCheckedChange={() => setRegion("na")} className="text-xs rounded-md">
+          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           North America
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={region === "emea"} onCheckedChange={() => setRegion("emea")} className="text-xs rounded-md">
+          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           EMEA
         </DropdownMenuCheckboxItem>
         
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 text-xs font-semibold text-foreground/80">Agent</div>
         <DropdownMenuCheckboxItem checked={agent === "all"} onCheckedChange={() => setAgent("all")} className="text-xs rounded-md">
+          <Users className="size-3.5 shrink-0" aria-hidden="true" />
           All Agents
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={agent === "me"} onCheckedChange={() => setAgent("me")} className="text-xs rounded-md">
+          <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
           My Leads Only
         </DropdownMenuCheckboxItem>
 

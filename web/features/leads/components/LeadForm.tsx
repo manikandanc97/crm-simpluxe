@@ -115,12 +115,12 @@ export const LeadForm = ({ initialData, initialStage, onSuccess, onCancel }: Lea
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput name="name" label="Full Name" placeholder="Enter full name" />
-          <FormInput name="company" label="Company" placeholder="Enter company name" />
+          <FormInput name="name" label="Full Name" placeholder="Enter full name" required />
+          <FormInput name="company" label="Company" placeholder="Enter company name" required />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput name="email" label="Email Address" placeholder="Enter email address" />
+          <FormInput name="email" label="Email Address" placeholder="Enter email address" required />
           <FormInput name="phone" label="Phone Number" placeholder="Enter phone number" />
         </div>
         
@@ -129,6 +129,7 @@ export const LeadForm = ({ initialData, initialStage, onSuccess, onCancel }: Lea
             name="status" 
             label="Status" 
             placeholder="Select status"
+            required
             options={[
               { label: "New Lead", value: "NEW" },
               { label: "Contacted", value: "CONTACTED" },
@@ -160,6 +161,7 @@ export const LeadForm = ({ initialData, initialStage, onSuccess, onCancel }: Lea
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={initialData ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={initialData ? "Updating..." : "Creating..."}

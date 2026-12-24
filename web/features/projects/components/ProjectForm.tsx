@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import {
@@ -297,7 +298,7 @@ export function ProjectForm({
                 name="dealId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Linked Deal *</FormLabel>
+                    <FormLabel required>Linked Deal</FormLabel>
                     <Select
                       value={field.value || ""}
                       onValueChange={handleDealSelect}
@@ -329,9 +330,9 @@ export function ProjectForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project Name *</FormLabel>
+                  <FormLabel required>Project Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Website Redesign & Launch" {...field} />
+                    <Input placeholder="Enter project name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -443,7 +444,7 @@ export function ProjectForm({
                 <FormItem>
                   <FormLabel>Start Date</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <DateInput {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -481,7 +482,7 @@ export function ProjectForm({
                       <Input
                         type="text"
                         inputMode="decimal"
-                        placeholder="0.00"
+                        placeholder="Enter contract value"
                         disabled={isClosed}
                         {...field}
                       />
@@ -496,7 +497,7 @@ export function ProjectForm({
                 name="taxBasis"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>GST Basis</FormLabel>
+                    <FormLabel required>GST Basis</FormLabel>
                     <Select
                       value={field.value}
                       onValueChange={field.onChange}
@@ -565,6 +566,7 @@ export function ProjectForm({
             </Button>
           )}
           <FormSubmitButton
+            iconName={isEdit ? "check" : "plus"}
             isDirty={isEdit ? form.formState.isDirty : true}
             isPending={isPending}
             loadingText={isEdit ? "Saving..." : "Creating..."}

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Switch } from "@/shared/ui/switch";
@@ -154,8 +155,8 @@ function RecordPaymentForm({
           {/* Amount & Payment Mode */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="payment-amount" className="text-xs font-semibold text-foreground">
-                Payment Amount ({curr}) <span className="text-destructive">*</span>
+              <Label htmlFor="payment-amount" required className="text-xs font-semibold text-foreground">
+                Payment Amount ({curr})
               </Label>
               <Input
                 id="payment-amount"
@@ -170,8 +171,8 @@ function RecordPaymentForm({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="payment-method" className="text-xs font-semibold text-foreground">
-                Payment Mode <span className="text-destructive">*</span>
+              <Label htmlFor="payment-method" required className="text-xs font-semibold text-foreground">
+                Payment Mode
               </Label>
               <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                 <SelectTrigger id="payment-method" className="h-9 text-xs">
@@ -222,15 +223,14 @@ function RecordPaymentForm({
           {/* Date & Reference */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="payment-date" className="text-xs font-semibold text-foreground">
-                Payment Date <span className="text-destructive">*</span>
+              <Label htmlFor="payment-date" required className="text-xs font-semibold text-foreground">
+                Payment Date
               </Label>
-              <Input
+              <DateInput
                 id="payment-date"
-                type="date"
                 required
                 value={paymentDate}
-                onChange={(e) => setPaymentDate(e.target.value)}
+                onChange={setPaymentDate}
                 className="h-9 text-xs"
               />
             </div>
@@ -256,7 +256,7 @@ function RecordPaymentForm({
             <Textarea
               id="payment-notes"
               rows={2}
-              placeholder="Received via ICICI Netbanking..."
+              placeholder="Add payment notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="text-xs resize-none"

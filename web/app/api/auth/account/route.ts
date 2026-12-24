@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { isAuthorizedOwnerContext } from "@/lib/server/auth/owner";
+import { detectRequestDbMode } from "@/lib/server/db-context";
 import { isConfiguredOrPersistedDemoIdentity } from "@/lib/server/demo/config";
 import { ApiError, handleApiError } from "@/lib/server/http";
+import { getSupabaseServiceConfig } from "@/lib/server/supabase-service-config";
 import prisma from "@/lib/server/prisma";
 
 export const runtime = "nodejs";
@@ -214,8 +216,11 @@ export async function DELETE(request: NextRequest) {
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           userId
         );
-      const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+      const mode = await detectRequestDbMode();
+      const {
+        url: supabaseUrl,
+        serviceRoleKey: supabaseKey,
+      } = getSupabaseServiceConfig(mode);
       if (isUUID && supabaseUrl && supabaseKey) {
         const supabaseAdmin = createSupabaseClient(supabaseUrl, supabaseKey, {
           auth: { autoRefreshToken: false, persistSession: false },

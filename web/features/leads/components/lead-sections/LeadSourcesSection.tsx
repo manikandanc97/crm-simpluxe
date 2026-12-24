@@ -92,13 +92,13 @@ export function LeadSourcesSection({
           className="mt-3 p-3 rounded-xl border border-dashed border-border/80 flex flex-col sm:flex-row items-center gap-2.5"
         >
           <Input
-            placeholder="Channel name (e.g., Webinar, Google Ads)..."
+            placeholder="Enter channel name"
             value={newSourceName}
             onChange={(e) => setNewSourceName(e.target.value)}
             className="text-xs h-9 flex-1"
           />
           <Input
-            placeholder="Category (e.g., Paid Media)..."
+            placeholder="Enter category"
             value={newSourceCat}
             onChange={(e) => setNewSourceCat(e.target.value)}
             className="text-xs h-9 w-full sm:w-40"

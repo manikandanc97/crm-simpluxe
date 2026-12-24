@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/server/auth/mfa";
+import { detectRequestDbMode } from "@/lib/server/db-context";
 import { invalidateAuthContextCache, requireAuthContext } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -15,7 +16,8 @@ export async function POST(request: NextRequest) {
     }
     const body = (await request.json().catch(() => ({}))) as { factorId?: string };
     const factorId = body?.factorId;
-    const supabaseAdmin = getSupabaseAdminClient();
+    const mode = await detectRequestDbMode();
+    const supabaseAdmin = getSupabaseAdminClient(mode);
 
     if (!supabaseAdmin) {
       throw new ApiError(500, "Supabase authentication is not configured.");

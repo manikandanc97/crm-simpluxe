@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarPlus, ClipboardList, X } from "lucide-react";
 import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -111,7 +112,7 @@ export const MeetingForm = ({
         size="sm"
         title="No CRM record linked"
         description="Link a lead, customer, or deal before scheduling a meeting."
-        secondaryAction={onCancel ? { label: "Close", onClick: onCancel } : undefined}
+        secondaryAction={onCancel ? { label: "Close", icon: X, onClick: onCancel } : undefined}
       />
     );
   }
@@ -124,12 +125,12 @@ export const MeetingForm = ({
           form.clearErrors();
         }}>
           <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="schedule">Schedule Meeting</TabsTrigger>
-            <TabsTrigger value="log">Log Meeting</TabsTrigger>
+            <TabsTrigger value="schedule"><CalendarPlus className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Schedule Meeting</TabsTrigger>
+            <TabsTrigger value="log"><ClipboardList className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />Log Meeting</TabsTrigger>
           </TabsList>
           
           <div className="mt-6 space-y-6">
-            <FormInput name="title" label="Meeting Title" placeholder="Enter meeting title" />
+            <FormInput name="title" label="Meeting Title" placeholder="Enter meeting title" required />
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {activeTab === "schedule" ? (
@@ -137,6 +138,7 @@ export const MeetingForm = ({
                   name="date" 
                   label="Date" 
                   placeholder="Select meeting date"
+                  required
                   disabled={(date) => {
                     const today = new Date();
                     today.setHours(0, 0, 0, 0);
@@ -148,6 +150,7 @@ export const MeetingForm = ({
                   name="date" 
                   label="Date" 
                   placeholder="Select meeting date"
+                  required
                   disabled={(date) => {
                     const tomorrow = new Date();
                     tomorrow.setHours(24, 0, 0, 0);
@@ -156,12 +159,12 @@ export const MeetingForm = ({
                 />
               )}
               
-              <FormInput name="time" label="Time" placeholder="Select or enter time" />
+              <FormInput name="time" label="Time" placeholder="Select or enter time" required />
             </div>
 
             {activeTab === "log" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormInput name="duration" label="Duration (minutes)" placeholder="Enter duration in minutes" />
+                <FormInput name="duration" label="Duration (minutes)" placeholder="Enter duration in minutes" required />
                 <FormInput name="outcome" label="Outcome" placeholder="Enter meeting outcome" />
               </div>
             )}
@@ -180,6 +183,7 @@ export const MeetingForm = ({
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={activeTab === "schedule" ? "calendar" : "file"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={activeTab === "schedule" ? "Scheduling..." : "Logging..."}

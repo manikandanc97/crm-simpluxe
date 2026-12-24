@@ -7,6 +7,7 @@ import {
   PAYMENT_MODULE,
 } from "@/lib/server/auth/permissions";
 import { formatCurrency, toNumber } from "@/lib/server/crm/formatters";
+import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
@@ -124,12 +125,33 @@ export async function POST(
         );
       }
 
+      const trimmedRef = body.referenceNumber?.trim() || null;
+      if (trimmedRef) {
+        const dup = await tx.payment.findFirst({
+          where: {
+            tenantId: ctx.tenantId,
+            invoiceId,
+            referenceNumber: trimmedRef,
+            status: "SUCCESS",
+            reversedAt: null,
+          },
+          select: { id: true },
+        });
+        if (dup) {
+          throw new ApiError(
+            409,
+            `A successful payment with reference "${trimmedRef}" is already recorded for this invoice.`
+          );
+        }
+      }
+
       const paymentNumber = await allocatePaymentNumber(ctx.tenantId, tx);
 
       const payment = await tx.payment.create({
         data: {
           tenantId: ctx.tenantId,
           invoiceId,
+          projectId: invoice.projectId || null,
           paymentNumber,
           amount: paymentAmount,
           currency: body.currency || invoice.currency || "INR",
@@ -137,7 +159,7 @@ export async function POST(
           paymentDate: body.paymentDate
             ? new Date(body.paymentDate)
             : new Date(),
-          referenceNumber: body.referenceNumber || null,
+          referenceNumber: trimmedRef,
           notes: body.notes || null,
           status: body.status || "SUCCESS",
           createdById: ctx.user.id,
@@ -164,6 +186,19 @@ export async function POST(
         });
       }
 
+      if (payment.status === "SUCCESS") {
+        await syncCustomerRevenue(tx, ctx.tenantId, invoice.customerId);
+        if (invoice.projectId) {
+          const proj = await tx.project.findFirst({
+            where: { id: invoice.projectId, tenantId: ctx.tenantId },
+            select: { customerId: true },
+          });
+          if (proj?.customerId && proj.customerId !== invoice.customerId) {
+            await syncCustomerRevenue(tx, ctx.tenantId, proj.customerId);
+          }
+        }
+      }
+
       const paymentAmountNumber = toNumber(paymentAmount);
       const newBalanceNumber = toNumber(newBalance);
       const formattedAmt = formatCurrency(paymentAmountNumber, payment.currency);
@@ -175,6 +210,7 @@ export async function POST(
           action: "PAYMENT_RECORDED",
           description: `Payment ${paymentNumber} of ${formattedAmt} received (${payment.paymentMethod}) for invoice ${invoice.invoiceNumber || invoice.id.slice(0, 8)}`,
           invoiceId: invoice.id,
+          projectId: invoice.projectId || undefined,
           customerId: invoice.customerId,
           companyId: invoice.companyId,
           dealId: invoice.dealId,

@@ -3,8 +3,10 @@
 import { PageEmptyState } from "@/shared/components/EmptyState";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   FileText,
+  Palette,
   Plus,
   Download,
   Trash2,
@@ -34,8 +36,6 @@ import {
   useCreateQuotation,
 } from "@/shared/hooks/use-crm";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { FormModal } from "@/shared/components/crm/FormModal";
-import { QuoteFormSkeleton } from "@/shared/components/skeletons";
 import { QuotationType } from "@/shared/types/quotation";
 import { buildQuotationDuplicatePayload } from "@/features/quotations/utils/quotation-duplicate";
 import { useAuth } from "@/features/auth/components/auth-provider";
@@ -44,19 +44,21 @@ import { useQuotationsUrlState } from "@/features/quotations/hooks/use-quotation
 import { toast } from "sonner";
 import { QuotationsDataTable } from "@/features/quotations/components/QuotationsDataTable";
 
-const QuoteForm = dynamic(
-  () => import("@/features/quotations/components/QuoteForm").then((mod) => ({ default: mod.QuoteForm })),
-  {
-    loading: () => <QuoteFormSkeleton />,
-  }
-);
-
 const QuotationPreview = dynamic(
   () => import("@/features/quotations/components/QuotationPreview"),
   { ssr: false }
 );
 
+const QuotationContextualSettings = dynamic(
+  () =>
+    import("@/features/quotations/components/QuotationContextualSettings").then(
+      (mod) => mod.QuotationContextualSettings
+    ),
+  { ssr: false }
+);
+
 export default function QuotationsPage() {
+  const router = useRouter();
   const { isHydrated, isAuthenticated, isInitializing, hasPermission } = useAuth();
   const { formatCurrency } = useCurrency();
 
@@ -94,9 +96,8 @@ export default function QuotationsPage() {
   const { mutate: createQuotationMutate } = useCreateQuotation();
 
   // ─── Modal / panel state ──────────────────────────────────────────────────
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState<QuotationType | null>(null);
-  const [quoteToEdit, setQuoteToEdit] = useState<QuotationType | null>(null);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
 
   // ─── Delete state ─────────────────────────────────────────────────────────
   const [quoteToDelete, setQuoteToDelete] = useState<QuotationType | null>(null);
@@ -105,11 +106,7 @@ export default function QuotationsPage() {
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
   // ─── URL state sync ────────────────────────────────────────────────────────
-  useQuotationsUrlState({
-    safeQuotations,
-    setIsAddModalOpen,
-    setQuoteToEdit,
-  });
+  useQuotationsUrlState();
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
   const handleDuplicate = (quote: QuotationType) => {
@@ -166,7 +163,7 @@ export default function QuotationsPage() {
 
   const isEmpty = Boolean(!isInitialLoading && hasLoadedQuotations && safeQuotations.length === 0);
   const createAction = hasPermission(PERMISSIONS.QUOTATIONS_CREATE)
-    ? { label: "Create Quote", icon: Plus, onClick: () => { setQuoteToEdit(null); setIsAddModalOpen(true); } }
+    ? { label: "Create Quote", icon: Plus, onClick: () => router.push("/quotations/new") }
     : undefined;
 
   return (
@@ -174,8 +171,16 @@ export default function QuotationsPage() {
       {/* 1. Canonical Page Header */}
       <CRMPageHeader
         title="Quotations"
-        description="Generate and manage sales quotes with real-time tracking and conversion status."
+        description="Manage quotations and track their status."
         icon={FileText}
+        secondaryActions={[
+          {
+            label: "Customize",
+            icon: Palette,
+            variant: "outline",
+            onClick: () => setCustomizeOpen(true),
+          },
+        ]}
         primaryAction={isEmpty ? undefined : createAction}
       />
 
@@ -193,7 +198,7 @@ export default function QuotationsPage() {
         <CRMToolbar
           searchQuery={search}
           setSearchQuery={setSearch}
-          placeholder="Search quotes, clients..."
+          placeholder="Search quotations, projects, customers"
           selectedCount={selectedQuoteIds.length}
           filters={
             <Select
@@ -263,19 +268,13 @@ export default function QuotationsPage() {
           handleClearFilters={handleClearFilters}
           formatCurrency={formatCurrency}
           onViewQuote={(q) => setSelectedQuote(q)}
-          onEditQuote={(q) => {
-            setQuoteToEdit(q);
-            setIsAddModalOpen(true);
-          }}
+          onEditQuote={(q) => router.push("/quotations/" + q.id + "/edit")}
           onDeleteQuote={(q) => setQuoteToDelete(q)}
           onDuplicateQuote={handleDuplicate}
           onUpdateStatus={(id, status) =>
             updateStatusMutate({ id, status: status as "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED" })
           }
-          onCreateQuote={() => {
-            setQuoteToEdit(null);
-            setIsAddModalOpen(true);
-          }}
+          onCreateQuote={() => router.push("/quotations/new")}
         />
 
         {/* Canonical Pagination */}
@@ -293,31 +292,6 @@ export default function QuotationsPage() {
       </CRMTableCard>
       )}
 
-      {/* Modals */}
-      <FormModal
-        title={quoteToEdit ? "Edit Sales Quotation" : "Create Sales Quotation"}
-        description={
-          quoteToEdit
-            ? "Update the details of your existing quotation."
-            : "Generate a professional quote for your client."
-        }
-        isOpen={isAddModalOpen && (Boolean(quoteToEdit) || Boolean(createAction))}
-        onOpenChange={setIsAddModalOpen}
-        size="lg"
-      >
-        <QuoteForm
-          initialData={quoteToEdit || undefined}
-          onSuccess={() => {
-            setIsAddModalOpen(false);
-            setQuoteToEdit(null);
-            refetch();
-          }}
-          onCancel={() => {
-            setIsAddModalOpen(false);
-            setQuoteToEdit(null);
-          }}
-        />
-      </FormModal>
 
       {selectedQuote && (
         <QuotationPreview
@@ -326,6 +300,12 @@ export default function QuotationsPage() {
           onClose={() => setSelectedQuote(null)}
         />
       )}
+
+      <QuotationContextualSettings
+        open={customizeOpen}
+        onOpenChange={setCustomizeOpen}
+        defaultSection="templates"
+      />
 
       {/* Single Delete Dialog */}
       <CRMDeleteDialog

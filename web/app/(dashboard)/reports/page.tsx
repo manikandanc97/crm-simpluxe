@@ -5,7 +5,11 @@ import { useDashboardData } from "@/shared/hooks/use-dashboard";
 import type { ReportsDataType } from "@/shared/types/report";
 import { useState, useMemo } from "react";
 import { escapeCsvValue, triggerBlobDownload } from "@/shared/utils/download";
-import { 
+import {
+  CalendarCheck,
+  CalendarRange,
+  History,
+  CalendarDays,
   BarChart3, 
   Download, 
   Calendar, 
@@ -242,12 +246,12 @@ const ReportsPage = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-36">
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_month")}>This Month</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("today")}>Today</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_week")}>This Week</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_quarter")}>This Quarter</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_year")}>This Year</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("all")}>All Time</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_month")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Month</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("today")}><CalendarCheck className="size-3.5 shrink-0" aria-hidden="true" />Today</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_week")}><CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />This Week</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_quarter")}><CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />This Quarter</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_year")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Year</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("all")}><History className="size-3.5 shrink-0" aria-hidden="true" />All Time</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -278,7 +282,7 @@ const ReportsPage = () => {
             title="No report data for this period"
             description="Choose a different date range to see available activity."
             className="flex-1"
-            secondaryAction={selectedPeriod !== "all" ? { label: "Show All Time", onClick: () => handlePeriodSelect("all") } : undefined}
+            secondaryAction={selectedPeriod !== "all" ? { label: "Show All Time", icon: CalendarDays, onClick: () => handlePeriodSelect("all") } : undefined}
           />
         )
       ) : (
@@ -346,10 +350,10 @@ const ReportsPage = () => {
 
       {/* 4. Row 3: Lead Sources & Sales Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch min-w-0">
-        <div className="min-w-0 min-h-[260px] h-full flex flex-col">
+        <div className="min-w-0 min-h-[296px] h-full flex flex-col">
           <LeadSourceChart data={data?.leadSources ?? []} />
         </div>
-        <div className="min-w-0 min-h-[260px] h-full flex flex-col">
+        <div className="min-w-0 min-h-[296px] h-full flex flex-col">
           <SalesActivities data={data?.salesActivities ?? []} />
         </div>
       </div>

@@ -1,40 +1,17 @@
 import { useEffect } from "react";
-import { QuotationType } from "@/shared/types/quotation";
-import { useEntityUrlState } from "@/shared/hooks/use-entity-url-state";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export interface QuotationsUrlStateOptions {
-  safeQuotations: QuotationType[];
-  setIsAddModalOpen: (open: boolean) => void;
-  setQuoteToEdit: (quote: QuotationType | null) => void;
-}
+export function useQuotationsUrlState() {
+  const router = useRouter();
+  const params = useSearchParams();
 
-/**
- * Syncs URL search parameters to modal/panel state on mount and param changes.
- */
-export function useQuotationsUrlState({
-  safeQuotations,
-  setIsAddModalOpen,
-  setQuoteToEdit,
-}: QuotationsUrlStateOptions) {
-  const { searchParams } = useEntityUrlState({
-    setIsCreateModalOpen: setIsAddModalOpen,
-    onOpenCreate: () => setQuoteToEdit(null)
-  });
-
-  // ?edit=<id>
   useEffect(() => {
-    const editId = searchParams.get("edit");
-    if (editId && safeQuotations.length > 0) {
-      const q = safeQuotations.find(
-        (item) => item.id === editId || item.quoteId === editId
-      );
-      if (q) {
-        setQuoteToEdit(q);
-        setIsAddModalOpen(true);
-      }
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.delete("edit");
-      window.history.replaceState({}, "", newUrl.toString());
+    const edit = params.get("edit");
+    if (edit) {
+      router.replace(`/quotations/${encodeURIComponent(edit)}/edit`);
+    } else if (params.get("new") === "true") {
+      const deal = params.get("dealId");
+      router.replace(deal ? `/quotations/new?dealId=${encodeURIComponent(deal)}` : "/quotations/new");
     }
-  }, [searchParams, safeQuotations, setIsAddModalOpen, setQuoteToEdit]);
+  }, [params, router]);
 }

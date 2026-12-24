@@ -79,7 +79,7 @@ export function CompanyIndustriesSection({
 
           <form onSubmit={onAddIndustry} className="mt-4 flex items-center gap-2 pt-2 border-t border-border/40">
             <Input
-              placeholder="New industry classification (e.g., Aerospace, Hospitality)..."
+              placeholder="Enter industry name"
               value={newIndustry}
               onChange={(e) => setNewIndustry(e.target.value)}
               className="text-xs h-9 flex-1"

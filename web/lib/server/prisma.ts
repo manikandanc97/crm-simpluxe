@@ -1,10 +1,19 @@
 import { PrismaClient } from "@prisma/client";
 import {
+  assertSafeDatabaseEnvironment,
+  formatDatabaseSafetySummary,
+} from "../shared/database-safety.mjs";
+import {
   detectRequestDbMode,
   getDbMode,
   hasExplicitDbMode,
   isDemoDualDbEnabled,
 } from "./db-context";
+
+const databaseSafety = assertSafeDatabaseEnvironment(process.env);
+if (process.env.NODE_ENV === "development") {
+  console.info(`[db-safety] ${formatDatabaseSafetySummary(databaseSafety)}`);
+}
 
 const globalForPrisma = globalThis as unknown as {
   prodPrisma: PrismaClient | undefined;
@@ -26,29 +35,32 @@ function createPrismaClient(url?: string): PrismaClient {
   return new PrismaClient({ log: [...log] });
 }
 
-export const prodPrisma = globalForPrisma.prodPrisma ?? createPrismaClient();
+const prodPrisma = globalForPrisma.prodPrisma ?? createPrismaClient();
 
 const demoDatabaseUrl = process.env.DEMO_DATABASE_URL?.trim();
-export const demoPrisma = demoDatabaseUrl
+const demoPrisma = demoDatabaseUrl
   ? (globalForPrisma.demoPrisma ?? createPrismaClient(demoDatabaseUrl))
-  : prodPrisma;
+  : null;
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prodPrisma = prodPrisma;
-  if (demoDatabaseUrl) {
+  if (demoPrisma) {
     globalForPrisma.demoPrisma = demoPrisma;
   }
 }
 
 async function resolveActivePrisma(): Promise<PrismaClient> {
-  if (!isDemoDualDbEnabled()) return prodPrisma;
-  const mode = await detectRequestDbMode();
-  return mode === "demo" ? demoPrisma : prodPrisma;
+  return prismaForMode(await detectRequestDbMode());
 }
 
 function getSyncPrisma(): PrismaClient {
-  if (!isDemoDualDbEnabled()) return prodPrisma;
-  return getDbMode() === "demo" ? demoPrisma : prodPrisma;
+  return prismaForMode(getDbMode());
+}
+
+function prismaForMode(mode: "prod" | "demo"): PrismaClient {
+  if (mode === "prod") return prodPrisma;
+  if (!demoPrisma) throw new Error("Demo database configuration is missing.");
+  return demoPrisma;
 }
 
 const DELEGATE_ASYNC_WRAPPER_SKIP = new Set([
@@ -89,10 +101,9 @@ function createModelDelegateProxy(modelName: string | symbol) {
 
 const delegateCache = new Map<string | symbol, unknown>();
 
-export const prisma: PrismaClient = isDemoDualDbEnabled()
-  ? (new Proxy(prodPrisma, {
+export const prisma: PrismaClient = new Proxy(prodPrisma, {
       get(_target, prop) {
-        if (hasExplicitDbMode()) {
+        if (hasExplicitDbMode() || !isDemoDualDbEnabled()) {
           const client = getSyncPrisma();
           const val = Reflect.get(client, prop, client);
           return typeof val === "function" ? val.bind(client) : val;
@@ -126,7 +137,6 @@ export const prisma: PrismaClient = isDemoDualDbEnabled()
         }
         return cached;
       },
-    }) as PrismaClient)
-  : prodPrisma;
+    });
 
 export default prisma;

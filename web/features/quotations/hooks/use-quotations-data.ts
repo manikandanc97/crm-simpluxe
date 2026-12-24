@@ -121,12 +121,14 @@ export function useQuotationsData(): UseQuotationsDataReturn {
             quote.quoteId.toLowerCase().includes(search.toLowerCase())) ||
           (quote.client &&
             quote.client.toLowerCase().includes(search.toLowerCase())) ||
+          (quote.projectTitle?.toLowerCase().includes(search.toLowerCase())) ||
           (quote.leadName &&
             quote.leadName.toLowerCase().includes(search.toLowerCase()));
 
         const matchStatus =
           statusFilter === "ALL" ||
-          quote.status?.toUpperCase() === statusFilter.toUpperCase();
+          quote.status?.toUpperCase() === statusFilter.toUpperCase() ||
+          (statusFilter === "ACCEPTED" && quote.status === "APPROVED");
 
         return matchSearch && matchStatus;
       })

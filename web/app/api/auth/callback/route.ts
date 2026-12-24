@@ -8,6 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isApprovedAuthOrigin, sanitizeRedirectPath } from '@/shared/lib/auth/redirect'
 import prisma from '@/lib/server/prisma'
 import { invalidateAuthContextCache } from '@/lib/server/auth-context'
+import { getSupabasePublicConfig } from '@/lib/supabase/config'
 import {
   isAuthorizedOwnerUser,
   isOwnerConfigured,
@@ -116,8 +117,18 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  let supabaseUrl: string | undefined
+  let supabaseAnonKey: string | undefined
+  try {
+    // Owner OAuth always uses the primary configuration; local development
+    // resolves the primary config to the verified non-production demo project.
+    const config = getSupabasePublicConfig('prod')
+    supabaseUrl = config.url
+    supabaseAnonKey = config.anonKey
+  } catch {
+    supabaseUrl = undefined
+    supabaseAnonKey = undefined
+  }
 
   if (!supabaseUrl || !supabaseAnonKey) {
     authDiagnostic('missing_config')

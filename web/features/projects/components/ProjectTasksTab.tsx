@@ -4,7 +4,7 @@ import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import React, { useState } from "react";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -104,6 +104,7 @@ export function ProjectTasksTab({ project, enabled }: ProjectTasksTabProps) {
                   {task.status}
                 </Badge>
               </div>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground self-end sm:self-auto" aria-hidden="true" />
             </button>
           ))}
         </div>

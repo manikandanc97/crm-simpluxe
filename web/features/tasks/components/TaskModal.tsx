@@ -15,9 +15,11 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
@@ -48,7 +50,7 @@ export const taskFormSchema = z.object({
   description: z.string(),
   assignedToId: z.string().min(1, "Please assign this task"),
   priority: z.enum(["URGENT", "HIGH", "MEDIUM", "LOW"]),
-  dueDate: z.string().min(1, "Due date is required"),
+  dueDate: z.iso.datetime({ local: true, precision: -1, error: "Enter a valid due date and time" }),
   checklist: z.array(
     z.object({
       id: z.string(),
@@ -410,8 +412,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       name="title"
                       render={({ field }) => (
                         <FormItem className="space-y-1.5">
-                          <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
-                            Task Title <span className="text-destructive">*</span>
+                          <Label required className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
+                            Task Title
                           </Label>
                           <FormControl>
                             <Input
@@ -457,8 +459,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         name="assignedToId"
                         render={({ field }) => (
                           <FormItem className="space-y-1.5">
-                            <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
-                              Assign To <span className="text-destructive">*</span>
+                            <Label required className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
+                              Assign To
                             </Label>
                             <Select
                               onValueChange={field.onChange}
@@ -535,16 +537,28 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       name="dueDate"
                       render={({ field }) => (
                         <FormItem className="space-y-1.5">
-                          <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
-                            Due Date <span className="text-destructive">*</span>
-                          </Label>
-                          <FormControl>
+                          <FormLabel required className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
+                            Due Date
+                          </FormLabel>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <FormControl>
+                              <DateInput
+                                {...field}
+                                value={field.value.split("T")[0]}
+                                onChange={(date) => field.onChange(date + "T" + (field.value.split("T")[1] ?? ""))}
+                                className="h-10 text-sm"
+                                required
+                              />
+                            </FormControl>
                             <Input
-                              type="datetime-local"
+                              type="time"
+                              value={field.value.split("T")[1] ?? ""}
+                              onChange={(event) => field.onChange(field.value.split("T")[0] + "T" + event.target.value)}
                               className="h-10 text-sm"
-                              {...field}
+                              aria-label="Due time"
+                              required
                             />
-                          </FormControl>
+                          </div>
                           {isPastDue && (
                             <p className="crm-type-caption text-amber-600 flex items-center gap-1 font-semibold">
                               <AlertCircle className="size-3" />
@@ -601,6 +615,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     Cancel
                   </Button>
                   <FormSubmitButton
+                    iconName={isEditMode ? "check" : "plus"}
                     isDirty={isDirty}
                     isPending={isPending}
                     size="sm"

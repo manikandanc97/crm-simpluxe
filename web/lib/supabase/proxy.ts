@@ -78,8 +78,13 @@ export async function updateSession(request: NextRequest) {
 
   const dbMode =
     request.cookies.get(DB_MODE_COOKIE)?.value === 'demo' ? 'demo' : 'prod'
-  const { url: supabaseUrl, anonKey: supabaseAnonKey } =
-    getSupabasePublicConfig(dbMode)
+  let authConfig: ReturnType<typeof getSupabasePublicConfig> | undefined
+  try {
+    authConfig = getSupabasePublicConfig(dbMode)
+  } catch {
+    // A stale demo session on a deployment without demo Auth remains isolated.
+  }
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = authConfig ?? {}
 
   if (!supabaseUrl || !supabaseAnonKey) {
     // Fail closed if Supabase auth configuration is missing

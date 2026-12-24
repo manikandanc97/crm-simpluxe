@@ -1,5 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
-import { DB_MODE_COOKIE, getSupabasePublicConfig, type SupabaseTargetMode } from './config';
+import { DB_MODE_COOKIE, getEffectiveTargetMode, getSupabasePublicConfig, type SupabaseTargetMode } from './config';
 
 function parseCookies(cookieHeader: string): Array<{ name: string; value: string }> {
   if (!cookieHeader) return [];
@@ -55,6 +55,7 @@ function initBrowserClient(mode: SupabaseTargetMode) {
     url!,
     anonKey!,
     {
+      isSingleton: false,
       cookies: {
         getAll() {
           if (typeof document === 'undefined') return [];
@@ -116,7 +117,7 @@ let prodClientInstance: ReturnType<typeof initBrowserClient> | null = null;
 let demoClientInstance: ReturnType<typeof initBrowserClient> | null = null;
 
 export function createClient() {
-  const mode = getBrowserDbMode();
+  const mode = getEffectiveTargetMode(getBrowserDbMode());
 
   if (typeof window !== 'undefined') {
     if (mode === 'demo' && demoClientInstance) return demoClientInstance;

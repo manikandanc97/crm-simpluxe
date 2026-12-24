@@ -1,0 +1,276 @@
+import type { CSSProperties } from "react";
+import {
+  deriveQuotationThemeTokens,
+  quotationTokensToCssVars,
+} from "@/shared/lib/quotation-theme";
+import type { QuotationType } from "@/shared/types/quotation";
+import {
+  filterActiveScopeSections,
+  formatQuotationMoney,
+  normalizeQuotationStructure,
+  quotationProjectTotals,
+  scaled,
+} from "@/shared/validations/quotation";
+import styles from "./quotation-document.module.css";
+
+function dateLabel(value: string) {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
+
+export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
+  const normalized = normalizeQuotationStructure(quotation);
+  const { projects, commonScope } = normalized;
+  const isMultiProject = projects.length > 1;
+  const activeScopeSections = filterActiveScopeSections(commonScope);
+  const hasAdditionalScope = activeScopeSections.length > 0;
+
+  const discount = Number(quotation.discount ?? 0) || 0;
+  const tax = Number(quotation.tax ?? 0) || 0;
+  const currency = quotation.currency || "INR";
+
+  const { subtotal, total } = quotationProjectTotals(
+    projects.map((p) => ({ id: p.id, amount: Number(p.amount) || 0 })),
+    discount,
+    tax
+  );
+
+  // Preserve historical quotation total if a legacy record had no itemized breakdown.
+  const displayTotalPaise =
+    total > BigInt(0) || projects.some((p) => Number(p.amount) > 0)
+      ? total
+      : scaled(quotation.amountValue ?? 0);
+
+  const money = (paise: bigint) => formatQuotationMoney(paise, currency);
+  const { branding } = quotation;
+  const template = branding?.template ?? "modern";
+  const showQuoteNumber = branding?.showQuoteNumber ?? true;
+  const showLogo = branding?.showCompanyLogo ?? true;
+  const showAddress = branding?.showCompanyAddress ?? true;
+  const showGstin = branding?.showGSTIN ?? true;
+  const showSignatory = branding?.showAuthorizedSignatory ?? false;
+  const showGeneratedDate = branding?.showGeneratedDate ?? false;
+  const themeStyle = quotationTokensToCssVars(
+    deriveQuotationThemeTokens(branding?.accent)
+  ) as CSSProperties;
+
+  const showBreakdown = discount > 0 || tax > 0;
+  const singleProject = projects[0];
+  const primaryHeading = isMultiProject
+    ? quotation.projectTitle || quotation.dealName || quotation.quoteId || "Quotation"
+    : singleProject?.name || quotation.projectTitle || quotation.dealName || quotation.quoteId || "Quotation";
+
+  const leadDescription = isMultiProject
+    ? quotation.projectDescription?.trim()
+    : singleProject?.description?.trim() || quotation.projectDescription?.trim();
+
+  return (
+    <article
+      className={styles.document}
+      data-template={template}
+      aria-label="Quotation document"
+      style={themeStyle}
+    >
+      {/* Brand header */}
+      <header className={styles.header}>
+        <div className={styles.brandBlock}>
+          {showLogo && branding?.logo && (
+            // Workspace branding may use the tenant's uploaded asset.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={branding.logo} alt={branding.name} className={styles.logo} />
+          )}
+          {(!showLogo || !branding?.logo) && branding?.name && (
+            <p className={styles.brand}>{branding.name}</p>
+          )}
+          {showAddress && branding?.address && (
+            <p className={styles.companyMeta}>{branding.address}</p>
+          )}
+          {showGstin && branding?.gstin && (
+            <p className={styles.companyMeta}>GSTIN: {branding.gstin}</p>
+          )}
+        </div>
+        <div className={styles.metaBlock}>
+          <p className={styles.label}>QUOTATION</p>
+          {showQuoteNumber && quotation.quoteId && (
+            <p className={styles.metaNumber}>
+              <strong>{quotation.quoteId}</strong>
+            </p>
+          )}
+          {quotation.quotationDate && (
+            <p className={styles.metaDate}>{dateLabel(quotation.quotationDate)}</p>
+          )}
+        </div>
+      </header>
+
+      {/* Section 01: Project Scope */}
+      <section className={styles.heroSection}>
+        <p className={styles.kicker}>01 / PROJECT SCOPE</p>
+        <h1 className={styles.title}>{primaryHeading}</h1>
+        {quotation.client && (
+          <p className={styles.preparedFor}>
+            Prepared for <strong>{quotation.client}</strong>
+          </p>
+        )}
+        {quotation.validTillValue && (
+          <p className={styles.validTill}>Valid until {dateLabel(quotation.validTillValue)}</p>
+        )}
+        {leadDescription && <p className={styles.description}>{leadDescription}</p>}
+      </section>
+
+      {/* Single-project layout: clean 2-column services table without project numbering */}
+      {!isMultiProject && singleProject && singleProject.services.length > 0 && (
+        <section className={styles.servicesSection}>
+          <div className={styles.servicesTableWrap}>
+            <table className={styles.servicesTable}>
+              <thead>
+                <tr>
+                  <th scope="col">Services</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {singleProject.services.map((service, idx) => (
+                  <tr key={service.id || idx}>
+                    <td className={styles.serviceName}>{service.name}</td>
+                    <td className={styles.serviceDesc}>{service.description || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Multi-project layout: numbered project blocks with individual amounts */}
+      {isMultiProject && (
+        <div className={styles.projectsList}>
+          {projects.map((project, index) => (
+            <section key={project.id || index} className={styles.projectBlock}>
+              <div className={styles.projectBlockHeader}>
+                <h2 className={styles.projectBlockTitle}>
+                  <span className={styles.projectNumber}>
+                    {String(index + 1).padStart(2, "0")} /
+                  </span>{" "}
+                  {project.name}
+                </h2>
+                <p className={styles.projectBlockAmount}>
+                  {money(scaled(project.amount))}
+                </p>
+              </div>
+              {project.description?.trim() && (
+                <p className={styles.projectBlockDesc}>{project.description.trim()}</p>
+              )}
+              {project.services.length > 0 && (
+                <div className={styles.servicesTableWrap}>
+                  <table className={styles.servicesTable}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Services</th>
+                        <th scope="col">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {project.services.map((service, sIdx) => (
+                        <tr key={service.id || sIdx}>
+                          <td className={styles.serviceName}>{service.name}</td>
+                          <td className={styles.serviceDesc}>{service.description || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+
+      {/* Total Project Investment */}
+      <section className={styles.totalBox} aria-label="Total project investment">
+        {showBreakdown && (
+          <dl className={styles.breakdown}>
+            <div>
+              <dt>Subtotal</dt>
+              <dd>{money(subtotal)}</dd>
+            </div>
+            {discount > 0 && (
+              <div>
+                <dt>Discount</dt>
+                <dd>−{money(scaled(discount))}</dd>
+              </div>
+            )}
+            {tax > 0 && (
+              <div>
+                <dt>GST / Tax</dt>
+                <dd>{money(scaled(tax))}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        <div className={styles.totalRow}>
+          <span className={styles.totalLabel}>Total Project Investment</span>
+          <strong className={styles.totalValue}>{money(displayTotalPaise)}</strong>
+        </div>
+      </section>
+
+      {/* Section 02: Additional Scope / Common Scope (omitted completely when disabled/empty) */}
+      {hasAdditionalScope && (
+        <section className={styles.scopeSection} aria-label={isMultiProject ? "Common Scope" : "Additional Scope"}>
+          <p className={styles.kicker}>
+            {isMultiProject ? "02 / COMMON SCOPE" : "02 / ADDITIONAL SCOPE"}
+          </p>
+          {isMultiProject && (
+            <p className={styles.scopeSubtitle}>Applies to all included projects.</p>
+          )}
+          <div className={styles.scopeGroups}>
+            {activeScopeSections.map((section, sIdx) => (
+              <div key={section.id || sIdx} className={styles.scopeGroup}>
+                <h3 className={styles.scopeGroupTitle}>{section.title}</h3>
+                <dl className={styles.scopeList}>
+                  {section.items.map((item, iIdx) => (
+                    <div key={item.id || iIdx} className={styles.scopeRow}>
+                      <dt className={styles.scopeItemTitle}>{item.title}</dt>
+                      <dd className={styles.scopeItemDesc}>{item.description || "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Optional authorized signatory block */}
+      {showSignatory && (
+        <section className={styles.signatorySection} aria-label="Authorized signatory">
+          <div className={styles.signatoryBox}>
+            <div className={styles.signatoryLine} />
+            <p className={styles.signatoryLabel}>Authorized Signatory</p>
+            {branding?.name && <p className={styles.signatoryOrg}>{branding.name}</p>}
+          </div>
+          <div className={styles.signatoryBox}>
+            <div className={styles.signatoryLine} />
+            <p className={styles.signatoryLabel}>Client Acceptance</p>
+            <p className={styles.signatoryOrg}>{quotation.client}</p>
+          </div>
+        </section>
+      )}
+
+      {/* Minimal footer with approved business contact details */}
+      {(branding?.website || branding?.email || branding?.phone || showGeneratedDate) && (
+        <footer className={styles.footer}>
+          {branding?.website && <span>{branding.website}</span>}
+          {branding?.email && <span>{branding.email}</span>}
+          {branding?.phone && <span>{branding.phone}</span>}
+          {showGeneratedDate && (
+            <span>Generated {dateLabel(new Date().toISOString())}</span>
+          )}
+        </footer>
+      )}
+    </article>
+  );
+}

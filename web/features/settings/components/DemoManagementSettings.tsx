@@ -395,7 +395,7 @@ export default function DemoManagementSettings() {
                 type="email"
                 value={setupEmail}
                 onChange={(e) => setSetupEmail(e.target.value)}
-                placeholder="demo@simpluxe.in"
+                placeholder="Enter email address"
                 autoComplete="off"
                 disabled={provisionMutation.isPending}
                 required
@@ -652,7 +652,7 @@ export default function DemoManagementSettings() {
                 type="email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="demo@simpluxe.in"
+                placeholder="Enter email address"
                 autoComplete="off"
                 disabled={isBusy || !isReady}
                 required
@@ -874,6 +874,7 @@ export default function DemoManagementSettings() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={revokeMutation.isPending}>
+              <X aria-hidden="true" />
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
@@ -884,9 +885,7 @@ export default function DemoManagementSettings() {
               disabled={revokeMutation.isPending}
               className="gap-2"
             >
-              {revokeMutation.isPending && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              )}
+              {revokeMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}
               Revoke Sessions
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -910,7 +909,6 @@ export default function DemoManagementSettings() {
               id="demo-reset-confirm"
               value={resetConfirmText}
               onChange={(e) => setResetConfirmText(e.target.value)}
-              placeholder="RESET"
               autoComplete="off"
               disabled={resetMutation.isPending}
               className="h-9 text-sm font-mono"
@@ -918,6 +916,7 @@ export default function DemoManagementSettings() {
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={resetMutation.isPending}>
+              <X aria-hidden="true" />
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
@@ -931,9 +930,7 @@ export default function DemoManagementSettings() {
               }}
               className="gap-2"
             >
-              {resetMutation.isPending && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              )}
+              {resetMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
               Reset Data
             </AlertDialogAction>
           </AlertDialogFooter>

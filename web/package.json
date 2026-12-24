@@ -3,10 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "cross-env NODE_ENV=development SIMPLUXE_APP_ENV=development NEXT_PUBLIC_SIMPLUXE_APP_ENV=development next dev -p 3000",
     "build": "prisma generate --schema=prisma/schema.prisma && next build",
     "start": "next start",
     "lint": "eslint",
+    "db:status": "node scripts/db-command.mjs migrate status",
+    "db:migrate:deploy": "node scripts/db-command.mjs migrate deploy",
+    "db:migrate:dev": "node scripts/db-command.mjs migrate dev",
+    "db:reset": "node scripts/db-command.mjs migrate reset",
+    "db:push": "node scripts/db-command.mjs db push",
+    "db:seed:demo": "node scripts/db-command.mjs seed prisma/seed-demo.mjs",
+    "db:seed:demo-data": "node scripts/db-command.mjs seed prisma/seed-demo-data.mjs",
     "test": "playwright test",
     "test:isolated": "cross-env PLAYWRIGHT_ISOLATED=1 playwright test tests/auth/google-oauth-callback.spec.ts tests/auth/google-oauth-popup.spec.ts tests/import/bulk-import-utils.spec.ts tests/regression/phase-5-code-splitting.spec.ts tests/regression/phase-6-performance.spec.ts tests/regression/phase-10-session-isolation.spec.ts tests/regression/phase-11-browser-diagnostics.spec.ts tests/super-admin/super-admin-tenant-switch.spec.ts"
   },

@@ -13,7 +13,7 @@ import { cn } from "@/shared/lib/utils";
 import { EmptyState, type EmptyStateAction } from "@/shared/components/EmptyState";
 import { DataTableColumnHeader, SortDirection } from "@/shared/components/DataTableColumnHeader";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { AlertCircle, RefreshCw, type LucideIcon } from "lucide-react";
+import { FilterX, AlertCircle, RefreshCw, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
 import { TableDensity } from "./table/DataTableDensityToggle";
@@ -122,7 +122,7 @@ export function CRMDataTable<T = unknown>({
           title={emptyCriteria ? undefined : title}
           description={emptyCriteria ? undefined : emptyDescription}
           primaryAction={emptyCriteria && onResetEmptyCriteria
-            ? { label: emptyCriteria === "search" ? "Clear search and filters" : "Clear filters", onClick: onResetEmptyCriteria, variant: "outline" }
+            ? { label: emptyCriteria === "search" ? "Clear search and filters" : "Clear filters", icon: FilterX, onClick: onResetEmptyCriteria, variant: "outline" }
             : emptyAction}
         />
       );

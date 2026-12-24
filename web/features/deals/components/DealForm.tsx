@@ -105,7 +105,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-1">
-        <FormInput name="name" label="Deal Name" placeholder="Enter deal name" />
+        <FormInput name="name" label="Deal Name" placeholder="Enter deal name" required />
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormSelect 
@@ -155,6 +155,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={initialData ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={initialData ? "Updating..." : "Creating..."}

@@ -235,7 +235,7 @@ export function InvoiceBankSection({
                     value={newBank.accountNumber}
                     onChange={(e) => setNewBank({ ...newBank, accountNumber: e.target.value })}
                     className="h-8 text-xs font-mono font-bold"
-                    placeholder="50200012345678"
+                    placeholder="Enter account number"
                   />
                 </SettingsField>
                 <SettingsField label="IFSC Code" required>
@@ -243,7 +243,7 @@ export function InvoiceBankSection({
                     value={newBank.ifscCode}
                     onChange={(e) => setNewBank({ ...newBank, ifscCode: e.target.value.toUpperCase() })}
                     className="h-8 text-xs font-mono font-bold"
-                    placeholder="ICIC0001234"
+                    placeholder="Enter IFSC code"
                   />
                 </SettingsField>
                 <SettingsField label="UPI VPA / ID">
@@ -259,7 +259,7 @@ export function InvoiceBankSection({
                     value={newBank.swiftCode}
                     onChange={(e) => setNewBank({ ...newBank, swiftCode: e.target.value.toUpperCase() })}
                     className="h-8 text-xs font-mono"
-                    placeholder="ICICINBBXXX"
+                    placeholder="Enter SWIFT code"
                   />
                 </SettingsField>
               </div>

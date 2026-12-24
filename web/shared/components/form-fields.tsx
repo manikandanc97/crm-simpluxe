@@ -19,9 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Button } from "@/shared/ui/button";
-import { Calendar } from "@/shared/ui/calendar";
+import { CalendarPopover, DateInput } from "@/shared/ui/date-picker";
 import { cn } from "@/shared/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon, type LucideIcon } from "lucide-react";
@@ -63,6 +62,7 @@ interface BaseFieldProps {
   icon?: LucideIcon | React.ComponentType<{ className?: string }>;
   iconName?: string;
   hideIcon?: boolean;
+  required?: boolean;
 }
 
 export const FormInput = ({
@@ -75,9 +75,10 @@ export const FormInput = ({
   icon,
   iconName,
   hideIcon = false,
+  required = false,
 }: BaseFieldProps) => {
   const { control } = useFormContext();
-  const resolvedIconName = !hideIcon ? (iconName || resolveFormFieldIcon(name, label, type)) : undefined;
+  const resolvedIconName = !hideIcon && type !== "date" ? (iconName || resolveFormFieldIcon(name, label, type)) : undefined;
 
   return (
     <FormField
@@ -85,7 +86,7 @@ export const FormInput = ({
       name={name}
       render={({ field }) => (
         <FormItem className={cn("group", className)}>
-          <FormLabel>{label}</FormLabel>
+          <FormLabel required={required}>{label}</FormLabel>
           <div className="relative flex items-center w-full">
             {(icon || resolvedIconName) && (
               <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground/70 pointer-events-none z-10 transition-colors group-focus-within:text-primary">
@@ -99,12 +100,16 @@ export const FormInput = ({
               </div>
             )}
             <FormControl>
-              <Input
-                type={type}
-                placeholder={placeholder}
-                className={cn((icon || resolvedIconName) ? "pl-9" : "")}
-                {...field}
-              />
+              {type === "date" ? (
+                <DateInput placeholder={placeholder} required={required} {...field} />
+              ) : (
+                <Input
+                  type={type}
+                  placeholder={placeholder}
+                  className={cn((icon || resolvedIconName) ? "pl-9" : "")}
+                  {...field}
+                />
+              )}
             </FormControl>
           </div>
           {description && <FormDescription>{description}</FormDescription>}
@@ -124,6 +129,7 @@ export const FormTextarea = ({
   icon,
   iconName,
   hideIcon = false,
+  required = false,
 }: BaseFieldProps) => {
   const { control } = useFormContext();
   const resolvedIconName = !hideIcon ? (iconName || resolveFormFieldIcon(name, label)) : undefined;
@@ -135,7 +141,7 @@ export const FormTextarea = ({
       render={({ field }) => (
         <FormItem className={cn("group", className)}>
           <div className="flex items-center justify-between">
-            <FormLabel>{label}</FormLabel>
+            <FormLabel required={required}>{label}</FormLabel>
             {(icon || resolvedIconName) && (
               <AppIcon
                 name={resolvedIconName}
@@ -171,6 +177,7 @@ export const FormSelect = ({
   icon,
   iconName,
   hideIcon = false,
+  required = false,
 }: FormSelectProps) => {
   const { control } = useFormContext();
   const resolvedIconName = !hideIcon ? (iconName || resolveFormFieldIcon(name, label)) : undefined;
@@ -181,7 +188,7 @@ export const FormSelect = ({
       name={name}
       render={({ field }) => (
         <FormItem className={cn("group", className)}>
-          <FormLabel>{label}</FormLabel>
+          <FormLabel required={required}>{label}</FormLabel>
           <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
             <div className="relative flex items-center w-full">
               {(icon || resolvedIconName) && (
@@ -230,6 +237,7 @@ export const FormDatePicker = ({
   disabled,
   icon,
   iconName,
+  required = false,
 }: FormDatePickerProps) => {
   const { control } = useFormContext();
   return (
@@ -238,14 +246,21 @@ export const FormDatePicker = ({
       name={name}
       render={({ field }) => (
         <FormItem className={cn("flex flex-col group", className)}>
-          <FormLabel>{label}</FormLabel>
-          <Popover>
-            <PopoverTrigger asChild>
+          <FormLabel required={required}>{label}</FormLabel>
+          <CalendarPopover
+            selected={field.value}
+            onSelect={field.onChange}
+            disabled={disabled ?? ((date) => date > new Date() || date < new Date(1900, 0, 1))}
+            required={required}
+            trigger={
               <FormControl>
                 <Button
-                  variant={"outline"}
+                  type="button"
+                  variant="outline"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
                   className={cn(
-                    "w-full pl-3 text-left font-normal justify-between",
+                    "w-full justify-between pl-3 text-left font-normal",
                     !field.value && "text-muted-foreground"
                   )}
                 >
@@ -255,23 +270,12 @@ export const FormDatePicker = ({
                     icon={icon || CalendarIcon}
                     size={16}
                     disableHover={true}
-                    className="ml-auto h-4 w-4 opacity-70 group-focus-within:opacity-100 group-focus-within:text-primary transition-opacity"
+                    className="ml-auto h-4 w-4 opacity-70 transition-opacity group-focus-within:text-primary group-focus-within:opacity-100"
                   />
                 </Button>
               </FormControl>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={field.value}
-                onSelect={field.onChange}
-                disabled={disabled ?? ((date) =>
-                  date > new Date() || date < new Date("1900-01-01")
-                )}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
+            }
+          />
           {description && <FormDescription>{description}</FormDescription>}
           <FormMessage />
         </FormItem>

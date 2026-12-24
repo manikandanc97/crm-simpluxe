@@ -1,13 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 import { ApiError } from "./http";
-import { getSupabaseAdminKey } from "./supabase-admin-key";
+import { getSupabaseServiceConfig } from "@/lib/server/supabase-service-config";
+import type { SupabaseTargetMode } from "../supabase/config";
+import { detectRequestDbMode } from "./db-context";
 
 const BUCKET_NAME = "workspace-logos";
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
-export function getSupabaseAdminClient() {
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = getSupabaseAdminKey();
+export function getSupabaseAdminClient(mode: SupabaseTargetMode = "prod") {
+  const {
+    url: supabaseUrl,
+    serviceRoleKey: supabaseKey,
+  } = getSupabaseServiceConfig(mode);
 
   if (!supabaseUrl || !supabaseKey) {
     throw new ApiError(500, "Supabase storage configuration is missing.");
@@ -109,16 +113,42 @@ export async function parseImageUploadFromRequest(request: Request): Promise<{
 
 export async function uploadPublicImage(storagePathPrefix: string, buffer: Buffer): Promise<string> {
   const { mimeType, ext } = validateImageBuffer(buffer);
-  const supabase = getSupabaseAdminClient();
+  const mode = await detectRequestDbMode();
+  const supabase = getSupabaseAdminClient(mode);
   const storagePath = `${storagePathPrefix}.${ext}`;
 
-  const { error } = await supabase.storage
+  let { error } = await supabase.storage
     .from(BUCKET_NAME)
     .upload(storagePath, buffer, {
       contentType: mimeType,
       upsert: true,
       cacheControl: "3600",
     });
+
+  // Auto-provision the public bucket on fresh Supabase projects if it doesn't exist yet.
+  if (error && /bucket not found/i.test(error.message)) {
+    const { error: createBucketError } = await supabase.storage.createBucket(BUCKET_NAME, {
+      public: true,
+      fileSizeLimit: MAX_FILE_SIZE_BYTES,
+      allowedMimeTypes: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"],
+    });
+
+    if (!createBucketError || /already exists/i.test(createBucketError.message)) {
+      const retry = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(storagePath, buffer, {
+          contentType: mimeType,
+          upsert: true,
+          cacheControl: "3600",
+        });
+      error = retry.error;
+    } else {
+      throw new ApiError(
+        400,
+        `Storage bucket "${BUCKET_NAME}" is missing and could not be created: ${createBucketError.message}`
+      );
+    }
+  }
 
   if (error) {
     throw new ApiError(400, `Failed to upload image to storage: ${error.message}`);
@@ -132,7 +162,33 @@ export async function uploadPublicImage(storagePathPrefix: string, buffer: Buffe
 }
 
 const ATTACHMENTS_BUCKET_NAME = "crm-attachments";
+const ATTACHMENTS_PATH = `/storage/v1/object/public/${ATTACHMENTS_BUCKET_NAME}/`;
 const MAX_ATTACHMENT_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+
+export function attachmentLink(fileUrl: string, leadId: string, attachmentId: string): string {
+  if (!URL.canParse(fileUrl) || !new URL(fileUrl).pathname.startsWith(ATTACHMENTS_PATH)) return fileUrl;
+  return `/api/crm/leads/${encodeURIComponent(leadId)}/attachments/${encodeURIComponent(attachmentId)}/download`;
+}
+
+export async function resolveAttachmentDownload(fileUrl: string, tenantId: string, leadId: string): Promise<string> {
+  if (!URL.canParse(fileUrl)) throw new ApiError(404, "Stored attachment not found.");
+  const url = new URL(fileUrl);
+  if (!url.pathname.startsWith(ATTACHMENTS_PATH)) throw new ApiError(404, "Stored attachment not found.");
+
+  const mode = await detectRequestDbMode();
+  const { url: projectUrl } = getSupabaseServiceConfig(mode);
+  const segments = url.pathname.slice(ATTACHMENTS_PATH.length).split("/").map(decodeURIComponent);
+  if (!projectUrl || url.origin !== new URL(projectUrl).origin ||
+      segments.length !== 4 || segments[0] !== tenantId || segments[1] !== "leads" ||
+      segments[2] !== leadId || !/^[a-zA-Z0-9._-]+$/.test(segments[3])) {
+    throw new ApiError(403, "The attachment does not belong to this lead.");
+  }
+
+  const { data, error } = await getSupabaseAdminClient(mode).storage
+    .from(ATTACHMENTS_BUCKET_NAME).createSignedUrl(segments.join("/"), 300, { download: true });
+  if (error || !data?.signedUrl) throw new ApiError(503, "The attachment download is unavailable.");
+  return data.signedUrl;
+}
 
 function sanitizeFilename(filename: string): string {
   const trimmed = filename.trim() || "attachment";
@@ -160,7 +216,8 @@ export async function uploadAttachmentFile(
 
   const safeName = sanitizeFilename(originalFilename);
   const storagePath = `${tenantId}/${folderPath}/${Date.now()}-${safeName}`;
-  const supabase = getSupabaseAdminClient();
+  const mode = await detectRequestDbMode();
+  const supabase = getSupabaseAdminClient(mode);
 
   const { error } = await supabase.storage
     .from(ATTACHMENTS_BUCKET_NAME)

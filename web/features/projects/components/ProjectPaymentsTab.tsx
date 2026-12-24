@@ -4,13 +4,14 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import type React from "react";
 import { useState } from "react";
 import { Check, CircleDollarSign, Loader2, RotateCcw, X } from "lucide-react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
@@ -231,11 +232,11 @@ export function ProjectPaymentsTab({
             <DialogDescription>Enter the amount received, payment type, and date.</DialogDescription>
           </DialogHeader>
           <form onSubmit={receiptForm.handleSubmit(submitReceipt)} className="space-y-4">
-            <Field label="Amount" error={receiptForm.formState.errors.amount?.message}>
-              <Input inputMode="decimal" placeholder="0.00" autoFocus {...receiptForm.register("amount")} />
+            <Field label="Amount" required error={receiptForm.formState.errors.amount?.message}>
+              <Input inputMode="decimal" placeholder="Enter payment amount" autoFocus {...receiptForm.register("amount")} />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Payment type" error={receiptForm.formState.errors.paymentType?.message}>
+              <Field label="Payment type" required error={receiptForm.formState.errors.paymentType?.message}>
                 <Select
                   value={selectedPaymentType}
                   onValueChange={(v) => receiptForm.setValue("paymentType", v as ReceiptValues["paymentType"])}
@@ -250,8 +251,12 @@ export function ProjectPaymentsTab({
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Received date" error={receiptForm.formState.errors.paymentDate?.message}>
-                <Input type="date" {...receiptForm.register("paymentDate")} />
+              <Field label="Received date" required error={receiptForm.formState.errors.paymentDate?.message}>
+                <Controller
+                  name="paymentDate"
+                  control={receiptForm.control}
+                  render={({ field }) => <DateInput {...field} aria-label="Received date" required />}
+                />
               </Field>
             </div>
             <DialogFooter className="pt-2">
@@ -277,7 +282,7 @@ export function ProjectPaymentsTab({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitReversal} className="space-y-3">
-            <Field label="Reason">
+            <Field label="Reason" required>
               <Textarea
                 required
                 minLength={3}
@@ -310,17 +315,26 @@ export function ProjectPaymentsTab({
 function Field({
   label,
   error,
+  required = false,
   className,
   children,
 }: {
   label: string;
   error?: string;
+  required?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className={`grid gap-1.5 ${className ?? ""}`}>
-      <Label>{label}</Label>
+      <Label>
+        {label}
+        {required && (
+          <span className="ml-0.5 text-destructive" aria-hidden="true">
+            *
+          </span>
+        )}
+      </Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>

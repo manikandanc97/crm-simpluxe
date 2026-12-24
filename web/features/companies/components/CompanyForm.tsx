@@ -67,11 +67,11 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-1">
-        <FormInput name="name" label="Company Name" placeholder="Enter company name" />
+        <FormInput name="name" label="Company Name" placeholder="Enter company name" required />
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput name="industry" label="Industry" placeholder="Enter industry" />
-          <FormInput name="website" label="Website" placeholder="https://example.com" />
+          <FormInput name="website" label="Website" placeholder="Enter website URL" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -95,6 +95,7 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={initialData ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={initialData ? "Updating..." : "Creating..."}

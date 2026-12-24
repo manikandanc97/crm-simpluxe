@@ -55,7 +55,7 @@ export function CompanyAccountTypesSection({
 
           <form onSubmit={onAddAccountType} className="mt-4 flex items-center gap-2 pt-2 border-t border-border/40">
             <Input
-              placeholder="New account type (e.g., Affiliate, Sub-Contractor)..."
+              placeholder="Enter account type"
               value={newAccountType}
               onChange={(e) => setNewAccountType(e.target.value)}
               className="text-xs h-9 flex-1"

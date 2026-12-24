@@ -2,7 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import * as crypto from "crypto";
 import type { NextRequest } from "next/server";
 import prisma from "@/lib/server/prisma";
-import { getSupabaseAdminKey } from "@/lib/server/supabase-admin-key";
+import { detectRequestDbMode, getDbMode } from "@/lib/server/db-context";
+import { getSupabaseServiceConfig } from "@/lib/server/supabase-service-config";
+import type { SupabaseTargetMode } from "../../supabase/config";
 
 export function hashRecoveryCode(code: string): string {
   const normalized = code.trim().replace(/[-\s]/g, "").toUpperCase();
@@ -14,9 +16,11 @@ export function generateRandomRecoveryCode(): string {
   return `${bytes.slice(0, 4)}-${bytes.slice(4, 8)}`;
 }
 
-export function getSupabaseAdminClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseKey = getSupabaseAdminKey();
+export function getSupabaseAdminClient(mode: SupabaseTargetMode = getDbMode()) {
+  const {
+    url: supabaseUrl,
+    serviceRoleKey: supabaseKey,
+  } = getSupabaseServiceConfig(mode);
 
   if (!supabaseUrl || !supabaseKey) {
     return null;
@@ -71,7 +75,8 @@ interface RawSupabaseFactor {
 }
 
 export async function getMfaStatusData(userId: string, tenantId?: string) {
-  const supabaseAdmin = getSupabaseAdminClient();
+  const mode = await detectRequestDbMode();
+  const supabaseAdmin = getSupabaseAdminClient(mode);
   let factors: Array<{
     id: string;
     friendlyName: string;

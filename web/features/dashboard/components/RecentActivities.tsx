@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Filter, Activity, ArrowRight } from "lucide-react";
+import React, { useState } from "react";
+import { Users, ListTodo, FileText, Filter, Activity, ArrowRight } from "lucide-react";
 
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -17,21 +17,20 @@ import { useRouter } from "next/navigation";
 
 type CategoryType = "all" | "leads" | "tasks" | "quotations";
 
+const activityPrefixes = { leads: "lead-", tasks: "task-", quotations: "quote-" };
+
 const RecentActivities = () => {
   const router = useRouter();
   const { data: dashboardData } = useDashboardData();
   const [filter, setFilter] = useState<CategoryType>("all");
 
-  const filteredActivities = useMemo(() => {
-    const activities = dashboardData?.recentActivities ?? [];
-    return activities.filter(activity => {
-      if (filter === "all") return true;
-      if (filter === "leads") return activity.title.toLowerCase().includes("lead");
-      if (filter === "tasks") return activity.title.toLowerCase().includes("task");
-      if (filter === "quotations") return activity.title.toLowerCase().includes("quotation");
-      return true;
-    }).slice(0, 4);
-  }, [dashboardData?.recentActivities, filter]);
+  const recentActivities = dashboardData?.recentActivities ?? [];
+  const activities = filter === "quotations"
+    ? dashboardData?.recentQuotationActivities ?? recentActivities
+    : recentActivities;
+  const filteredActivities = activities
+    .filter(({ id }) => filter === "all" || id.startsWith(activityPrefixes[filter]))
+    .slice(0, 4);
 
 
   const handleActivityClick = (title: string) => {
@@ -74,16 +73,23 @@ const RecentActivities = () => {
       </CardHeader>
 
       <div className="px-6 pb-3 flex items-center gap-1 shrink-0 overflow-x-auto">
-        {(["all", "leads", "tasks", "quotations"] as const).map((cat) => (
+        {([
+          ["all", Activity],
+          ["leads", Users],
+          ["tasks", ListTodo],
+          ["quotations", FileText],
+        ] as const).map(([cat, Icon]) => (
           <button
             key={cat}
             onClick={() => setFilter(cat)}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer shrink-0 ${
+            aria-pressed={filter === cat}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border cursor-pointer shrink-0 ${
               filter === cat
                 ? "bg-primary/10 text-primary border-primary/20 shadow-xs"
                 : "bg-transparent text-muted-foreground border-transparent hover:bg-muted"
             }`}
           >
+            <Icon className="size-3 shrink-0" aria-hidden="true" />
             {cat}
           </button>
         ))}

@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import {
+  ListTodo,
   Calendar,
   CheckCircle2,
   CheckSquare,
@@ -223,6 +224,7 @@ export function TasksDataTable({
                     task.status === "COMPLETED" && "line-through text-muted-foreground"
                   )}
                 >
+                  <ListTodo className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
                   {task.title || "Untitled Task"}
                 </button>
                 <p className="text-xs text-muted-foreground truncate">

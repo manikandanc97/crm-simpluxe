@@ -93,7 +93,7 @@ export function InvoiceLineItemsTable({
                         aria-label={`Quantity, row ${idx + 1}`}
                       />
                       <Input
-                        placeholder="unit"
+                        placeholder="Unit"
                         value={item.unit}
                         onChange={(e) => onUpdateItem(idx, "unit", e.target.value)}
                         className="h-8 text-[11px] text-center w-14 px-1"

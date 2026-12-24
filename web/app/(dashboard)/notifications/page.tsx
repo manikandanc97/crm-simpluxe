@@ -4,6 +4,13 @@ import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
+  BellDot,
+  Users,
+  Handshake,
+  ListTodo,
+  Receipt,
+  ShieldCheck,
+  SearchX,
   Bell,
   Check,
   Clock,
@@ -265,14 +272,14 @@ export default function NotificationsPage() {
         {/* Filter Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
           {[
-            { id: "all", label: "All", count: rawNotifications.length },
-            { id: "unread", label: "Unread", count: unreadCount },
-            { id: "lead", label: "Leads", count: rawNotifications.filter((n) => n.type.includes("lead")).length },
-            { id: "deal", label: "Deals", count: rawNotifications.filter((n) => n.type.includes("deal")).length },
-            { id: "task", label: "Tasks", count: rawNotifications.filter((n) => n.type.includes("task")).length },
-            { id: "invoice", label: "Invoices & Billing", count: rawNotifications.filter((n) => n.type.includes("invoice") || n.type.includes("quote")).length },
-            { id: "ai", label: "AI Insights", count: rawNotifications.filter((n) => n.type.includes("ai")).length },
-            { id: "security", label: "Security", count: rawNotifications.filter((n) => n.type.includes("security")).length },
+            { id: "all", icon: Bell, label: "All", count: rawNotifications.length },
+            { id: "unread", icon: BellDot, label: "Unread", count: unreadCount },
+            { id: "lead", icon: Users, label: "Leads", count: rawNotifications.filter((n) => n.type.includes("lead")).length },
+            { id: "deal", icon: Handshake, label: "Deals", count: rawNotifications.filter((n) => n.type.includes("deal")).length },
+            { id: "task", icon: ListTodo, label: "Tasks", count: rawNotifications.filter((n) => n.type.includes("task")).length },
+            { id: "invoice", icon: Receipt, label: "Invoices & Billing", count: rawNotifications.filter((n) => n.type.includes("invoice") || n.type.includes("quote")).length },
+            { id: "ai", icon: Sparkles, label: "AI Insights", count: rawNotifications.filter((n) => n.type.includes("ai")).length },
+            { id: "security", icon: ShieldCheck, label: "Security", count: rawNotifications.filter((n) => n.type.includes("security")).length },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -283,6 +290,7 @@ export default function NotificationsPage() {
                   : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
               }`}
             >
+              <tab.icon className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{tab.label}</span>
               {tab.count > 0 && (
                 <span
@@ -407,9 +415,9 @@ export default function NotificationsPage() {
               icon={!searchQuery.trim() && activeTab === "all" ? Bell : undefined}
               title={!searchQuery.trim() && activeTab === "all" ? "All caught up" : undefined}
               primaryAction={searchQuery.trim()
-                ? { label: "Clear search", onClick: () => setSearchQuery(""), variant: "outline" }
+                ? { label: "Clear search", icon: SearchX, onClick: () => setSearchQuery(""), variant: "outline" }
                 : activeTab !== "all"
-                  ? { label: "Show all notifications", onClick: () => setActiveTab("all"), variant: "outline" }
+                  ? { label: "Show all notifications", icon: Bell, onClick: () => setActiveTab("all"), variant: "outline" }
                   : undefined}
             />
           )}

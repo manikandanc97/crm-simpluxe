@@ -4,6 +4,9 @@ try {
 } catch {}
 
 import type { NextConfig } from "next";
+import { assertPublicSupabaseKeys } from "./lib/shared/database-safety.mjs";
+
+assertPublicSupabaseKeys(process.env);
 
 const nextConfig: NextConfig = {
   experimental: {

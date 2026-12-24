@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import {
+  FileText,
+  Activity,
   Printer,
   Mail,
   Clock,
@@ -213,23 +215,26 @@ export function InvoiceDetailModal({
             className="flex flex-col flex-1 min-h-0"
           >
             <div className="px-6 border-b border-border/80 bg-background/50">
-              <TabsList className="bg-transparent border-0 p-0 h-auto gap-6 justify-start">
+              <TabsList className="w-full overflow-x-auto bg-transparent border-0 p-0 h-auto gap-3 sm:gap-6 justify-start">
                 <TabsTrigger
                   value="document"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
                 >
+                  <FileText className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
                   Invoice Document
                 </TabsTrigger>
                 <TabsTrigger
                   value="payments"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
                 >
+                  <CreditCard className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
                   Payments & History {invoice?.payments?.length ? `(${invoice.payments.length})` : ""}
                 </TabsTrigger>
                 <TabsTrigger
                   value="timeline"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent py-3 px-0.5 text-xs font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none"
                 >
+                  <Activity className="mr-1.5 size-3.5 shrink-0" aria-hidden="true" />
                   Activity Timeline {invoice?.timelineEvents?.length ? `(${invoice.timelineEvents.length})` : ""}
                 </TabsTrigger>
               </TabsList>

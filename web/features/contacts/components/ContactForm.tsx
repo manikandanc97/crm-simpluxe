@@ -254,11 +254,13 @@ export const ContactForm = ({
             name="name"
             label={activeType === "lead" ? "Full Name" : "Customer Name"}
             placeholder={activeType === "lead" ? "Enter full name" : "Enter customer name"}
+            required
           />
           <FormInput
             name="company"
             label="Company"
             placeholder="Enter company name"
+            required
           />
         </div>
 
@@ -266,6 +268,7 @@ export const ContactForm = ({
           <FormInput
             name="email"
             label="Email Address"
+            required={activeType === "lead"}
             placeholder={
               activeType === "lead" ? "Enter email address" : "Enter email address (optional)"
             }
@@ -284,6 +287,7 @@ export const ContactForm = ({
                 name="leadStatus"
                 label="Status"
                 placeholder="Select status"
+                required
                 options={[
                   { label: "Proposal", value: "PROPOSAL_SENT" },
                   { label: "Negotiation", value: "CONTACTED" },
@@ -295,6 +299,7 @@ export const ContactForm = ({
                 name="priority"
                 label="Priority"
                 placeholder="Select priority"
+                required
                 options={[
                   { label: "Low", value: "LOW" },
                   { label: "Medium", value: "MEDIUM" },
@@ -322,6 +327,7 @@ export const ContactForm = ({
               name="customerStatus"
               label="Client Status"
               placeholder="Select client status"
+              required
               options={[
                 { label: "Active", value: "ACTIVE" },
                 { label: "Premium", value: "PREMIUM" },
@@ -348,6 +354,7 @@ export const ContactForm = ({
             Cancel
           </Button>
           <FormSubmitButton
+            iconName={isEditing ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
             loadingText={isEditing ? "Updating..." : "Creating..."}

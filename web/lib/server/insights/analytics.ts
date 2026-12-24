@@ -115,14 +115,14 @@ export async function getAnalyticsData(tenantId: string, filter?: string) {
 
     prisma.$queryRaw<Array<{ month_index: number; revenue: number }>>`
       SELECT
-        (EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int - 1) AS month_index,
-        COALESCE(SUM("value"), 0)::float AS revenue
-      FROM "Deal"
+        (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1) AS month_index,
+        COALESCE(SUM("amount"), 0)::float AS revenue
+      FROM "Payment"
       WHERE "tenantId" = ${tenantId}
-        AND "deletedAt" IS NULL
-        AND "stage" = 'WON'::"DealStage"
-        AND "updatedAt" >= ${startOfYear}
-      GROUP BY (EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int - 1)
+        AND "status" = 'SUCCESS'
+        AND "reversedAt" IS NULL
+        AND "paymentDate" >= ${startOfYear}
+      GROUP BY (EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int - 1)
     `,
   ]);
 
@@ -264,8 +264,32 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
       ? "day"
       : "month";
 
-  const [currentWonDeals, previousWonAgg, currentLostCount, previousLostCount] =
-    await Promise.all([
+  const [
+    currentPayments,
+    previousPaymentsAgg,
+    currentWonDeals,
+    previousWonAgg,
+    currentLostCount,
+    previousLostCount,
+  ] = await Promise.all([
+      prisma.payment.findMany({
+        where: {
+          tenantId,
+          status: "SUCCESS",
+          reversedAt: null,
+          paymentDate: { gte: startDate, lt: endDate },
+        },
+        select: { amount: true, paymentDate: true },
+      }),
+      prisma.payment.aggregate({
+        where: {
+          tenantId,
+          status: "SUCCESS",
+          reversedAt: null,
+          paymentDate: { gte: previousStartDate, lt: previousEndDate },
+        },
+        _sum: { amount: true },
+      }),
       prisma.deal.findMany({
         where: {
           tenantId,
@@ -303,20 +327,25 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
       }),
     ]);
 
-  const currentRevenue = currentWonDeals.reduce(
+  const currentRevenue = currentPayments.reduce(
+    (sum, payment) => sum + toNumber(payment.amount),
+    0
+  );
+  const previousRevenue = toNumber(previousPaymentsAgg._sum.amount);
+  const currentWonValue = currentWonDeals.reduce(
     (sum, deal) => sum + toNumber(deal.value),
     0
   );
-  const previousRevenue = toNumber(previousWonAgg._sum.value);
+  const previousWonValue = toNumber(previousWonAgg._sum.value);
   const currentDeals = currentWonDeals.length;
   const previousDeals = previousWonAgg._count.id;
 
   const revenueGrowthInfo = calculatePeriodChange(currentRevenue, previousRevenue);
   const dealsGrowthInfo = calculatePeriodChange(currentDeals, previousDeals);
 
-  const averageDealSize = currentDeals > 0 ? currentRevenue / currentDeals : 0;
+  const averageDealSize = currentDeals > 0 ? currentWonValue / currentDeals : 0;
   const previousAvgDealSize =
-    previousDeals > 0 ? previousRevenue / previousDeals : 0;
+    previousDeals > 0 ? previousWonValue / previousDeals : 0;
   const avgDealSizeGrowthInfo = calculatePeriodChange(
     averageDealSize,
     previousDeals > 0 ? previousAvgDealSize : null
@@ -348,9 +377,12 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
     ];
     chartData = months.map((month) => ({ name: month, value: 0, deals: 0 }));
 
+    for (const payment of currentPayments) {
+      const monthIndex = new Date(payment.paymentDate).getUTCMonth();
+      chartData[monthIndex].value += toNumber(payment.amount);
+    }
     for (const deal of currentWonDeals) {
       const monthIndex = new Date(deal.updatedAt).getUTCMonth();
-      chartData[monthIndex].value += toNumber(deal.value);
       chartData[monthIndex].deals += 1;
     }
 
@@ -376,11 +408,17 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
       dayMap.set(d.toISOString().slice(0, 10), { name, value: 0, deals: 0 });
     }
 
+    for (const payment of currentPayments) {
+      const key = new Date(payment.paymentDate).toISOString().slice(0, 10);
+      const entry = dayMap.get(key);
+      if (entry) {
+        entry.value += toNumber(payment.amount);
+      }
+    }
     for (const deal of currentWonDeals) {
       const key = new Date(deal.updatedAt).toISOString().slice(0, 10);
       const entry = dayMap.get(key);
       if (entry) {
-        entry.value += toNumber(deal.value);
         entry.deals += 1;
       }
     }

@@ -12,7 +12,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
-import { Trash2, Loader2 } from "lucide-react";
+import { X, Trash2, Loader2 } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -181,6 +181,7 @@ export function CRMDeleteDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs font-semibold h-9 px-4 cursor-pointer"
           >
+            <X aria-hidden="true" />
             {cancelLabel}
           </AlertDialogCancel>
           {!hideConfirm && (
@@ -194,7 +195,7 @@ export function CRMDeleteDialog({
               disabled={disabled || isDeleting}
               className="text-xs font-semibold h-9 px-4 cursor-pointer gap-2"
             >
-              {isDeleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
               <span>{resolvedConfirmLabel}</span>
             </AlertDialogAction>
           )}

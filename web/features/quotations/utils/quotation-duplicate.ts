@@ -1,16 +1,6 @@
 import type { QuotationType } from "@/shared/types/quotation";
 
-export interface QuotationDuplicatePayload {
-  client: string;
-  leadId: string;
-  amount: string;
-  status: "DRAFT";
-  validTill: string | undefined;
-  items: NonNullable<QuotationType["items"]>;
-  notes: string;
-  discount: number;
-  tax: number;
-}
+import type { QuotationInput } from "@/shared/lib/api/quotations.api";
 
 /**
  * Pure canonical payload builder for quotation duplication/cloning.
@@ -22,16 +12,31 @@ export interface QuotationDuplicatePayload {
  */
 export function buildQuotationDuplicatePayload(
   quotation: QuotationType
-): QuotationDuplicatePayload {
+): QuotationInput {
+  const clonedProjects = Array.isArray(quotation.projects) && quotation.projects.length > 0
+    ? quotation.projects.map((p) => ({
+        ...p,
+        id: crypto.randomUUID(),
+        dealId: null,
+        dealStage: null,
+        services: (p.services || []).map((s) => ({ ...s, id: crypto.randomUUID() })),
+      }))
+    : undefined;
+
   return {
     client: quotation.client,
-    leadId: quotation.leadId || "",
+    leadId: quotation.leadId,
+    customerId: quotation.customerId,
+    projectTitle: quotation.projectTitle || undefined,
+    projectDescription: quotation.projectDescription,
     amount: String(quotation.amountValue ?? 0),
     status: "DRAFT",
     validTill: quotation.validTillValue
       ? new Date(quotation.validTillValue).toISOString()
       : undefined,
-    items: quotation.items || [],
+    ...(clonedProjects
+      ? { projects: clonedProjects, commonScope: quotation.commonScope }
+      : { items: quotation.items || [] }),
     notes: quotation.notes || "",
     discount: quotation.discount || 0,
     tax: quotation.tax || 0,

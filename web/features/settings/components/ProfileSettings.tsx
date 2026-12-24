@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { 
+import {
+  Check,
   Loader2, 
   Camera,
   Upload,
@@ -346,7 +347,7 @@ const ProfileSettings = () => {
                 id="profile-phone"
                 value={formData.phone}
                 onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                placeholder="+1 (555) 000-0000"
+                placeholder="Enter phone number"
                 className="h-9 text-sm"
               />
             </div>
@@ -375,7 +376,10 @@ const ProfileSettings = () => {
                     Saving...
                   </>
                 ) : (
-                  "Save Changes"
+                  <>
+                    <Check aria-hidden="true" />
+                    Save Changes
+                  </>
                 )}
               </Button>
             </div>

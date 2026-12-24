@@ -2,9 +2,12 @@ import {
   formatCurrency,
   formatPercentage,
   formatRelativeDate,
-  getTenantCurrency,
   toNumber,
 } from "@/lib/server/crm/formatters";
+import type { AuthContext } from "@/lib/server/auth-context";
+import { quotationScope } from "@/lib/server/crm/quotations";
+import { decryptField } from "@/lib/server/encryption";
+import { ApiError } from "@/lib/server/http";
 import {
   calculatePeriodChange,
   calculateTargetAttainment,
@@ -115,12 +118,41 @@ export function buildSparklineBuckets(
   return buckets;
 }
 
-export async function getDashboardData(
-  tenantId: string,
-  timeframe = "month",
-  currencyOverride?: string
-) {
-  const currency = currencyOverride || (await getTenantCurrency(tenantId));
+async function getRecentQuotations(ctx: AuthContext) {
+  let where: ReturnType<typeof quotationScope>;
+  try {
+    where = quotationScope(ctx, "read");
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 403) return [];
+    throw error;
+  }
+
+  return prisma.quotation.findMany({
+    where,
+    select: { id: true, quoteNumber: true, client: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+  });
+}
+
+function quotationActivityTitle(quotation: { client: string; quoteNumber: string }) {
+  let client: string | undefined;
+  try {
+    client = decryptField(quotation.client)?.trim();
+  } catch (error) {
+    // An unreadable client field should not take down the entire dashboard.
+    if (!(error instanceof ApiError && error.code === "FIELD_DECRYPTION_FAILED")) throw error;
+  }
+  return `Quotation: ${client || quotation.quoteNumber}`;
+}
+
+function serializeActivity({ id, title, time }: { id: string; title: string; time: Date }) {
+  return { id, title, time: formatRelativeDate(time, { fallback: "Just now" }) };
+}
+
+export async function getDashboardData(ctx: AuthContext, timeframe = "month") {
+  const { tenantId } = ctx;
+  const currency = ctx.tenantUser.tenant.currency || "INR";
   const now = new Date();
   const bounds = resolvePeriodBounds(timeframe, now);
 
@@ -374,12 +406,7 @@ export async function getDashboardData(
       take: 5,
     }),
 
-    prisma.quotation.findMany({
-      where: { tenantId, deletedAt: null },
-      select: { id: true, client: true, createdAt: true },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-    }),
+    getRecentQuotations(ctx),
 
     prisma.task.findMany({
       where: { tenantId, deletedAt: null, status: "COMPLETED" },
@@ -547,17 +574,18 @@ export async function getDashboardData(
     },
   ];
 
+  const quotationActivities = recentQuotations.map((quotation) => ({
+    id: `quote-${quotation.id}`,
+    title: quotationActivityTitle(quotation),
+    time: quotation.createdAt,
+  }));
   const recentActivities = [
     ...recentDeals.map((d) => ({
       id: `deal-${d.id}`,
       title: `New deal: ${d.name}`,
       time: d.createdAt,
     })),
-    ...recentQuotations.map((q) => ({
-      id: `quote-${q.id}`,
-      title: `Quotation: ${q.client}`,
-      time: q.createdAt,
-    })),
+    ...quotationActivities,
     ...recentCompletedTasks.map((t) => ({
       id: `task-${t.id}`,
       title: `Completed: ${t.title}`,
@@ -666,7 +694,7 @@ export async function getDashboardData(
       return bTime - aTime;
     })
     .slice(0, 5)
-    .map(({ id, title, time }) => ({ id, title, time: formatRelativeDate(time, { fallback: "Just now" }) }));
+    .map(serializeActivity);
 
   // The dashboard period must not determine whether the workspace is empty.
   const hasSummaryData = totalDeals > 0 || totalLeads > 0 || totalWonValue > 0 ||
@@ -709,6 +737,7 @@ export async function getDashboardData(
       weightedForecast,
     },
     recentActivities: combinedRecentActivities,
+    recentQuotationActivities: quotationActivities.map(serializeActivity),
     salesChartData,
     activeUsers: null,
     liveTraffic: null,

@@ -99,7 +99,7 @@ test.describe("Projects Phase 4 — UI, RBAC & Integration Contract", () => {
 
     expect(projectForm).toContain('import { FormModal } from "@/shared/components/crm/FormModal"');
     expect(projectForm).toContain('title={isEdit ? "Edit Project" : "Create Project"}');
-    expect(projectForm).toContain('size="lg"');
+    expect(projectForm).toContain('size={isEdit ? "md" : "lg"}');
     expect(projectForm).not.toContain('from "@/shared/ui/dialog"');
   });
 
@@ -125,7 +125,7 @@ test.describe("Projects Phase 4 — UI, RBAC & Integration Contract", () => {
     expect(summary).not.toContain("rounded-full");
     expect(summary).not.toContain("border-l");
     expect(summary).toContain('aria-label="Projects summary"');
-    expect(summary).toContain("border-t border-border bg-muted/30");
+    expect(summary).toContain("border-t border-border/80 bg-muted/25");
     expect(summary).toContain("text-violet-600");
     expect(summary).toContain("text-emerald-600");
     expect(summary).toContain("text-rose-600");

@@ -70,9 +70,9 @@ const COLOR_VARIANTS = [
 ];
 
 export const ActivityItem = ({ activity, index, onClick }: ActivityItemProps) => {
-  const isLeadActivity = activity.title.toLowerCase().includes("lead");
-  const isQuotationActivity = activity.title.toLowerCase().includes("quotation");
-  const isTaskActivity = activity.title.toLowerCase().includes("task");
+  const isLeadActivity = activity.id.startsWith("lead-");
+  const isQuotationActivity = activity.id.startsWith("quote-");
+  const isTaskActivity = activity.id.startsWith("task-");
   
   const Icon: LucideIcon = isQuotationActivity ? FileText : isTaskActivity ? CheckCircle2 : User;
   const categoryLabel = isQuotationActivity ? "Quotation" : isTaskActivity ? "Task" : isLeadActivity ? "Lead" : "Activity";
@@ -91,10 +91,10 @@ export const ActivityItem = ({ activity, index, onClick }: ActivityItemProps) =>
       
       <div className="flex-1 min-w-0 pt-0.5">
         <div className="flex justify-between items-start gap-2">
-          <p className="font-semibold text-foreground text-sm leading-snug group-hover:text-primary transition-colors">
+          <p className="min-w-0 wrap-anywhere font-semibold text-foreground text-sm leading-snug group-hover:text-primary transition-colors">
             {activity.title}
           </p>
-          <span className="text-[10px] font-medium text-muted-foreground whitespace-nowrap pt-0.5 opacity-80 group-hover:opacity-100">
+          <span className="shrink-0 text-[10px] font-medium text-muted-foreground whitespace-nowrap pt-0.5 opacity-80 group-hover:opacity-100">
             {activity.time}
           </span>
         </div>

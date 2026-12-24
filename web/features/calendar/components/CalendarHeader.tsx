@@ -2,7 +2,7 @@
 
 import React from "react";
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays } from "date-fns";
-import { ChevronLeft, ChevronRight, CalendarDays, Plus, Search } from "lucide-react";
+import { CalendarRange, List, type LucideIcon, ChevronLeft, ChevronRight, CalendarDays, Plus, Search } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { cn } from "@/shared/lib/utils";
@@ -17,11 +17,11 @@ interface CalendarHeaderProps {
   onNewEvent: () => void;
 }
 
-const VIEWS: { id: ViewType; label: string }[] = [
-  { id: "month", label: "Month" },
-  { id: "week", label: "Week" },
-  { id: "day", label: "Day" },
-  { id: "agenda", label: "Agenda" },
+const VIEWS: { id: ViewType; label: string; icon: LucideIcon }[] = [
+  { id: "month", label: "Month", icon: CalendarDays },
+  { id: "week", label: "Week", icon: CalendarRange },
+  { id: "day", label: "Day", icon: CalendarDays },
+  { id: "agenda", label: "Agenda", icon: List },
 ];
 
 export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, onNewEvent }: CalendarHeaderProps) {
@@ -86,7 +86,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
       </div>
 
       {/* Right: search + view toggle + CTA */}
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="relative hidden md:block">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
@@ -98,7 +98,7 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
 
         {/* View toggle segment */}
         <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
-          {VIEWS.map(({ id, label }) => (
+          {VIEWS.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
               variant="ghost"
@@ -106,12 +106,13 @@ export function CalendarHeader({ currentDate, view, onViewChange, onDateChange, 
               onClick={() => onViewChange(id)}
               aria-pressed={view === id}
               className={cn(
-                "h-7 px-2.5 crm-type-caption font-medium rounded-md transition-colors",
+                "h-7 gap-1 px-1.5 sm:px-2 crm-type-caption font-medium rounded-md transition-colors",
                 view === id
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
+              <Icon className="size-3 shrink-0" aria-hidden="true" />
               {label}
             </Button>
           ))}

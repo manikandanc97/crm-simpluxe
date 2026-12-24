@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 import { useMemo } from "react";
@@ -215,17 +216,19 @@ const DashboardPage = () => {
       <WelcomeBanner />
 
       {/* Row 2: Timeframe & Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-        <div className="crm-segment w-fit" role="group" aria-label="Dashboard timeframe">
+      <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:flex-wrap md:items-center">
+        <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" role="group" aria-label="Dashboard timeframe">
           {([['1m', '1 Month'], ['6m', '6 Months'], ['1y', '1 Year'], ['all', 'All']] as const).map(([timeframe, label]) => (
             <Button
               key={timeframe}
+              type="button"
               variant={activeTimeframe === timeframe ? "default" : "ghost"}
               size="sm"
               aria-pressed={activeTimeframe === timeframe}
               onClick={() => setActiveTimeframe(timeframe)}
-              className="h-7 px-3 rounded-sm text-xs font-semibold tracking-wide transition-all"
+              className="h-10 rounded-sm px-2 text-xs font-semibold tracking-wide sm:h-7 sm:px-3"
             >
+              <CalendarDays aria-hidden="true" />
               {label}
             </Button>
           ))}

@@ -1,20 +1,20 @@
 "use client";
 
-import React from "react";
-import {
-  format, startOfWeek, addDays, startOfMonth, endOfMonth,
-  endOfWeek, isSameMonth, isSameDay, parseISO
-} from "date-fns";
-import { CalendarDays, Clock } from "lucide-react";
+import { createContext, useContext } from "react";
+import { format, isSameDay, isValid, parseISO } from "date-fns";
+import type { DayProps } from "react-day-picker";
+import { FilterX, CalendarDays, Clock } from "lucide-react";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
+import { Calendar } from "@/shared/ui/calendar";
+import type { CalendarEventRecord } from "@/features/calendar/hooks/use-calendar-events";
 
 interface CalendarGridProps {
-  events: ReturnType<typeof JSON.parse>[];
+  events: CalendarEventRecord[];
   currentDate: Date;
   view: "month" | "week" | "day" | "agenda";
-  onEventClick: (event: ReturnType<typeof JSON.parse>) => void;
+  onEventClick: (event: CalendarEventRecord) => void;
   onViewChange?: (view: "month") => void;
   onClearFilters?: () => void;
 }
@@ -39,105 +39,103 @@ const DOT: Record<string, string> = {
   BIRTHDAY: "bg-primary",
 };
 
-const DAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MonthEventsContext = createContext<{
+  eventsByDate: Map<string, CalendarEventRecord[]>;
+  onEventClick: CalendarGridProps["onEventClick"];
+} | null>(null);
+
+function EventDay({ day, modifiers, children, ...props }: DayProps) {
+  const schedule = useContext(MonthEventsContext);
+  const events = schedule?.eventsByDate.get(day.isoDate) ?? [];
+
+  return (
+    <td {...props} role="cell">
+      <div className="mb-1 flex justify-end">
+        <span className={cn(
+          "flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums",
+          modifiers.today && "bg-primary font-semibold text-primary-foreground",
+        )}>
+          {children}
+        </span>
+      </div>
+      <div className="space-y-1">
+        {events.slice(0, 3).map((event) => (
+          <Button
+            key={event.id}
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => schedule?.onEventClick(event)}
+            className={cn(
+              "h-auto w-full justify-start gap-1 px-1.5 py-0.5 text-left text-xs",
+              CHIP[event.type] ?? CHIP.MEETING,
+            )}
+          >
+            {!event.isAllDay && (
+              <span className="shrink-0 font-normal tabular-nums">{format(parseISO(event.startTime), "H:mm")}</span>
+            )}
+            <span className="truncate">{event.title}</span>
+          </Button>
+        ))}
+        {events.length > 3 && (
+          <p className="px-1 text-xs font-medium text-muted-foreground">+{events.length - 3} more</p>
+        )}
+      </div>
+    </td>
+  );
+}
+
+const monthComponents: NonNullable<React.ComponentProps<typeof Calendar>["components"]> = {
+  Day: EventDay,
+  MonthGrid: (props) => <table {...props} role="table" />,
+};
+
+function CalendarMonth({ events, currentDate, onEventClick }: Pick<CalendarGridProps, "events" | "currentDate" | "onEventClick">) {
+  const eventsByDate = new Map<string, CalendarEventRecord[]>();
+  for (const event of events) {
+    const start = parseISO(event.startTime);
+    if (!isValid(start)) continue;
+    const key = format(start, "yyyy-MM-dd");
+    const dayEvents = eventsByDate.get(key);
+    if (dayEvents) dayEvents.push(event);
+    else eventsByDate.set(key, [event]);
+  }
+
+  return (
+    <MonthEventsContext.Provider value={{ eventsByDate, onEventClick }}>
+      <div className="overflow-x-auto" role="region" aria-label="Monthly schedule" tabIndex={0}>
+        <Calendar
+          month={currentDate}
+          hideNavigation
+          aria-label="Monthly events"
+          className="min-w-xl bg-transparent p-0"
+          classNames={{
+            root: "w-full",
+            month: "w-full",
+            month_caption: "sr-only",
+            table: "w-full table-fixed border-collapse",
+            weekdays: "border-b border-border bg-muted/40",
+            weekday: "border-r border-border/40 py-2 text-center text-xs font-medium text-muted-foreground last:border-r-0",
+            week: "h-24 border-b border-border/40 last:border-b-0",
+            day: "border-r border-border/40 p-2 align-top last:border-r-0",
+            outside: "bg-muted/25 text-muted-foreground",
+            today: "bg-primary/5",
+          }}
+          components={monthComponents}
+        />
+      </div>
+    </MonthEventsContext.Provider>
+  );
+}
 
 export function CalendarGrid({ events, currentDate, view, onEventClick, onViewChange, onClearFilters }: CalendarGridProps) {
-
-  const renderMonthView = () => {
-    const monthStart = startOfMonth(currentDate);
-    const monthEnd = endOfMonth(monthStart);
-    const gridStart = startOfWeek(monthStart, { weekStartsOn: 0 });
-    const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 0 });
-
-    const weeks: Date[][] = [];
-    let week: Date[] = [];
-    let d = gridStart;
-    while (d <= gridEnd) {
-      week.push(d);
-      if (week.length === 7) { weeks.push(week); week = []; }
-      d = addDays(d, 1);
-    }
-    const today = new Date();
-
-    return (
-      <div className="flex flex-col h-full overflow-hidden">
-        {/* Day labels */}
-        <div className="grid grid-cols-7 border-b border-border/50 bg-muted/40 flex-shrink-0">
-          {DAY_HEADERS.map(dh => (
-            <div key={dh} className="py-2 text-center crm-type-overline text-muted-foreground/60 border-r border-border/30 last:border-r-0">
-              {dh}
-            </div>
-          ))}
-        </div>
-        {/* Weeks grid — let it grow */}
-        <div className="flex-1 grid" style={{ gridTemplateRows: `repeat(${weeks.length}, 1fr)` }}>
-          {weeks.map((wk, wi) => (
-            <div key={wi} className="grid grid-cols-7 border-b border-border/30 last:border-b-0">
-              {wk.map((day, di) => {
-                const dayEvents = events.filter(e => { try { return isSameDay(parseISO(e.startTime), day); } catch { return false; } });
-                const isToday = isSameDay(day, today);
-                const inMonth = isSameMonth(day, monthStart);
-                return (
-                  <div
-                    key={di}
-                    className={cn(
-                      "border-r border-border/40 last:border-r-0 p-2 overflow-hidden transition-colors",
-                      !inMonth ? "bg-muted/25 text-muted-foreground/60" : isToday ? "bg-primary/5 ring-1 ring-inset ring-primary/20" : "bg-card hover:bg-muted/30"
-                    )}
-                  >
-                    {/* Date number */}
-                    <div className="flex justify-end mb-1.5">
-                      <span className={cn(
-                        "w-6 h-6 crm-type-caption flex items-center justify-center rounded-full font-medium tabular-nums",
-                        isToday ? "bg-primary text-primary-foreground font-semibold" : inMonth ? "text-foreground" : "text-muted-foreground/60"
-                      )}>
-                        {format(day, "d")}
-                      </span>
-                    </div>
-                    {/* Event chips */}
-                    <div className="space-y-1">
-                      {dayEvents.slice(0, 3).map(ev => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => onEventClick(ev)}
-                          className={cn(
-                            "w-full text-left text-[11px] font-medium px-1.5 py-0.5 rounded-md truncate border cursor-pointer",
-                            "transition-opacity hover:opacity-80",
-                            CHIP[ev.type] ?? CHIP.MEETING
-                          )}
-                        >
-                          {!ev.isAllDay && (
-                            <span className="opacity-70 mr-1 font-normal tabular-nums">
-                              {format(parseISO(ev.startTime), "H:mm")}
-                            </span>
-                          )}
-                          {ev.title}
-                        </button>
-                      ))}
-                      {dayEvents.length > 3 && (
-                        <p className="text-[11px] text-muted-foreground font-medium px-1 tabular-nums">
-                          +{dayEvents.length - 3} more
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
   const renderAgendaView = () => {
     if (events.length === 0) {
       return onClearFilters ? (
         <EmptyState
           variant="filter"
           title="No events match these filters"
-          primaryAction={{ label: "Clear filters", onClick: onClearFilters, variant: "outline" }}
+          primaryAction={{ label: "Clear filters", icon: FilterX, onClick: onClearFilters, variant: "outline" }}
         />
       ) : (
         <EmptyState icon={CalendarDays} title="No events in this period" />
@@ -145,7 +143,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
     }
 
     const sorted = [...events].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-    const grouped: Record<string, ReturnType<typeof JSON.parse>[]> = {};
+    const grouped: Record<string, CalendarEventRecord[]> = {};
     sorted.forEach(ev => {
       const key = format(parseISO(ev.startTime), "yyyy-MM-dd");
       if (!grouped[key]) grouped[key] = [];
@@ -181,11 +179,12 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                 <div className="flex-1 space-y-2 relative">
                   <div className="absolute left-[-12px] top-1 bottom-1 w-px bg-border" />
                   {dayEvents.map(ev => (
-                    <button
+                    <Button
                       key={ev.id}
                       type="button"
                       onClick={() => onEventClick(ev)}
-                      className="w-full text-left group relative block"
+                      variant="ghost"
+                      className="block h-auto w-full whitespace-normal p-0 text-left text-foreground hover:bg-transparent"
                     >
                       <div className={cn(
                         "absolute -left-[17px] top-3.5 w-2.5 h-2.5 rounded-full border-2 border-card",
@@ -210,7 +209,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
                           </p>
                         )}
                       </div>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -223,7 +222,7 @@ export function CalendarGrid({ events, currentDate, view, onEventClick, onViewCh
 
   return (
     <div className="min-h-[540px] lg:min-h-[600px] h-full flex flex-col overflow-hidden bg-card rounded-xl border border-border">
-      {view === "month" && renderMonthView()}
+      {view === "month" && <CalendarMonth events={events} currentDate={currentDate} onEventClick={onEventClick} />}
       {view === "agenda" && renderAgendaView()}
       {(view === "week" || view === "day") && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8">

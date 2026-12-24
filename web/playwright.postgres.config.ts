@@ -1,11 +1,12 @@
 import { defineConfig } from "@playwright/test";
+import { assertIsolatedTestDatabaseTarget } from "./lib/shared/database-safety.mjs";
 
 if (process.env.RUN_PHASE4B2_PG !== "1") {
-  throw new Error("Live PostgreSQL tests require RUN_PHASE4B2_PG=1. See the manual PowerShell command in the Phase 4B.2 test instructions.");
+  throw new Error(
+    "Live PostgreSQL tests require RUN_PHASE4B2_PG=1 and an explicitly supplied disposable localhost PostgreSQL target."
+  );
 }
-if (!process.env.DATABASE_URL) {
-  throw new Error("Live PostgreSQL tests require DATABASE_URL. Load it from .env.local with node --env-file=.env.local.");
-}
+assertIsolatedTestDatabaseTarget(process.env);
 
 export default defineConfig({
   testDir: "./tests/postgres",

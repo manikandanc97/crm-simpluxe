@@ -24,6 +24,7 @@ model Tenant {
   timezone          String  @default("utc")
   logo              String?
   brandPrimaryColor String?
+  quotationTheme    Json?
   mfaPolicy         String  @default("OPTIONAL")
   securityStatus    String  @default("ACTIVE")
 
@@ -294,6 +295,9 @@ model Quotation {
   assignedToId String?
   quoteNumber  String
   client       String
+  projectTitle String?
+  projectDescription String?
+  quotationDate DateTime? @db.Date
   amount       Decimal         @default(0) @db.Decimal(12, 2)
   status       QuotationStatus @default(DRAFT)
   validTill    DateTime?
@@ -302,13 +306,14 @@ model Quotation {
   updatedAt    DateTime        @updatedAt
   discount     Decimal?        @default(0) @db.Decimal(12, 2)
   items        Json?
-  leadId       String
+  leadId       String?
   notes        String?
   tax          Decimal?        @default(0) @db.Decimal(12, 2)
+  brandingSnapshot Json?
   meetings     Meeting[]
   assignedTo   User?           @relation("QuotationAssignedTo", fields: [assignedToId], references: [id])
   customer     Customer?       @relation(fields: [customerId], references: [id])
-  lead         Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  lead         Lead?           @relation(fields: [leadId], references: [id], onDelete: Cascade)
   tenant       Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   tasks        Task[]          @relation("TaskQuotation")
   invoices     Invoice[]

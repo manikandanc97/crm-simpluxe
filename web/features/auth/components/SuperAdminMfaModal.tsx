@@ -346,7 +346,7 @@ export const SuperAdminMfaModal: React.FC<SuperAdminMfaModalProps> = ({
               <Input
                 type="text"
                 inputMode={isRecoveryMode ? "text" : "numeric"}
-                placeholder={isRecoveryMode ? "ABCD-1234" : "123456"}
+                placeholder={isRecoveryMode ? "Recovery code" : "Enter code"}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 maxLength={isRecoveryMode ? 16 : 6}

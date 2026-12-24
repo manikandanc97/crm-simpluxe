@@ -10,7 +10,8 @@ test("dashboard collected revenue uses active receipts and actual payment dates"
   expect(source).toContain('"status" = \'SUCCESS\'');
   expect(source).toContain('"reversedAt" IS NULL');
   expect(source).toContain('"paymentDate" >= ${currentStart}');
-  expect(source).toContain('"paymentDate" AT TIME ZONE \'UTC\'');
+  expect(source).toContain('"paymentDate" < ${nextStart}');
+  expect(source).toContain('p."paymentDate" >= b.b_start AND p."paymentDate" < b.b_end');
   expect(source).toContain('_sum: { amount: true }');
 });
 
@@ -33,8 +34,8 @@ test("financial overview and collections use tenant schedules with active alloca
   expect(dashboard).toContain('s."status" <> \'CANCELLED\'');
   expect(dashboard).toContain('AS upcoming_collections');
   expect(dashboard).toContain('AS overdue_collections');
-  expect(financialWidget).toContain('"upcoming", label: "Upcoming collections"');
-  expect(financialWidget).toContain('"overdue", label: "Overdue collections"');
+  expect(financialWidget).toMatch(/key: "upcoming",\s+label: "Upcoming collections",\s+value: summary\?\.upcomingCollectionTotal/);
+  expect(financialWidget).toMatch(/key: "overdue",\s+label: "Overdue collections",\s+value: summary\?\.overdueCollectionTotal/);
   expect(collectionsWidget).toContain("&tab=payments");
 });
 

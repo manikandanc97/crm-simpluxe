@@ -33,7 +33,7 @@ export function InvoiceSummaryPanel({
           <Label className="text-xs font-semibold text-foreground mb-1.5">Notes to Customer</Label>
           <Textarea
             rows={2}
-            placeholder="Thank you for your business..."
+            placeholder="Enter customer-facing notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="text-xs resize-none"
@@ -43,7 +43,7 @@ export function InvoiceSummaryPanel({
           <Label className="text-xs font-semibold text-foreground mb-1.5">Terms & Conditions</Label>
           <Textarea
             rows={2}
-            placeholder="Payment is due within 15 days..."
+            placeholder="Enter payment terms"
             value={termsAndConditions}
             onChange={(e) => setTermsAndConditions(e.target.value)}
             className="text-xs resize-none"

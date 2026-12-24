@@ -5,7 +5,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Flame, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { UserPlus, Flame, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useHotLeads } from "@/shared/hooks/use-dashboard";
 import { useCurrency } from "@/shared/hooks/use-currency";
@@ -53,7 +53,7 @@ export default function HotLeads() {
               icon={Flame}
               title="No hot leads"
               description="Keep prospecting to find hot opportunities."
-              primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", href: "/contacts?type=lead&new=true" } : undefined}
+              primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", icon: UserPlus, href: "/contacts?type=lead&new=true" } : undefined}
             />
           ) : (
             <div className="space-y-3">

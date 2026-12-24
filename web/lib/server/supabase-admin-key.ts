@@ -1,4 +1,7 @@
+import { getSupabaseServiceConfig } from "@/lib/server/supabase-service-config";
+import type { SupabaseTargetMode } from "../supabase/config";
+
 /** Elevated Supabase keys must never fall back to a public client key. */
-export function getSupabaseAdminKey(): string | undefined {
-  return process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+export function getSupabaseAdminKey(mode: SupabaseTargetMode = "prod"): string | undefined {
+  return getSupabaseServiceConfig(mode).serviceRoleKey;
 }

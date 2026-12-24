@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { getDbMode } from "@/lib/server/db-context";
-import { getSupabaseServiceConfig } from "@/lib/supabase/config";
+import { getSupabaseServiceConfig } from "@/lib/server/supabase-service-config";
 import {
   getConfiguredDemoIdentity,
   getConfiguredOwnerEmail,

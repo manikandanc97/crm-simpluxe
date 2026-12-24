@@ -4,6 +4,7 @@ import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
+  CalendarDays,
   Calendar,
   Clock,
   Video,
@@ -88,7 +89,7 @@ export default function UpcomingMeetings() {
             <EmptyState size="sm"
               icon={Calendar}
               title="No meetings scheduled"
-              secondaryAction={{ label: "View calendar", href: "/calendar" }}
+              secondaryAction={{ label: "View calendar", icon: CalendarDays, href: "/calendar" }}
             />
           ) : (
             <div className="flex flex-col gap-3 overflow-y-auto custom-scrollbar">

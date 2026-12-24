@@ -135,7 +135,7 @@ export const MfaChallengeModal: React.FC<MfaChallengeModalProps> = ({
             <Input
               type="text"
               inputMode={isRecoveryMode ? "text" : "numeric"}
-              placeholder={isRecoveryMode ? "ABCD-1234" : "000000"}
+              placeholder={isRecoveryMode ? "Recovery code" : "Enter code"}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               maxLength={isRecoveryMode ? 16 : 6}

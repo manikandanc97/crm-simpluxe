@@ -98,7 +98,7 @@ export function InvoiceNotesSection({
               onChange={(e) => { setDefaultNotes(e.target.value); onChangeNotify(); }}
               rows={3}
               className="text-xs resize-none"
-              placeholder="Thank you for your business..."
+              placeholder="Enter default invoice notes"
             />
           </SettingsField>
 
@@ -111,7 +111,7 @@ export function InvoiceNotesSection({
               onChange={(e) => { setDefaultTerms(e.target.value); onChangeNotify(); }}
               rows={4}
               className="text-xs resize-none font-mono"
-              placeholder="1. Payment is due within standard settlement terms..."
+              placeholder="Enter default terms and conditions"
             />
           </SettingsField>
 

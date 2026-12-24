@@ -1,4 +1,5 @@
 import * as crypto from "crypto";
+import { ApiError } from "./http";
 
 const ALGO = "aes-256-gcm";
 const IV_LEN = 12;
@@ -7,30 +8,29 @@ const TAG_LEN = 16;
 let cachedEncKey: Buffer | null = null;
 let cachedHmacKey: Buffer | null = null;
 
-function getEncryptionKey(): Buffer | null {
-  if (cachedEncKey) return cachedEncKey;
+function getMasterKey(): Buffer {
   const raw = process.env.FIELD_ENCRYPTION_KEY;
-  if (!raw) return null;
+  if (!raw || !/^[0-9a-f]{64}$/i.test(raw)) {
+    throw new ApiError(503, "Field encryption is not configured for this database.", "FIELD_ENCRYPTION_CONFIG");
+  }
+  return Buffer.from(raw, "hex");
+}
 
-  const masterKey = Buffer.from(raw, "hex");
-  if (masterKey.length !== 32) return null;
-
+function getEncryptionKey(): Buffer {
+  if (cachedEncKey) return cachedEncKey;
+  // Historical HKDF salt — do NOT rename or existing encrypted rows cannot be decrypted.
   cachedEncKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-encryption-v1", 32)
+    crypto.hkdfSync("sha256", getMasterKey(), "clixprocrm-enc", "field-encryption-v1", 32)
   );
   return cachedEncKey;
 }
 
-function getHmacKey(): Buffer | null {
+function getHmacKey(): Buffer {
   if (cachedHmacKey) return cachedHmacKey;
-  const raw = process.env.FIELD_ENCRYPTION_KEY;
-  if (!raw) return null;
 
-  const masterKey = Buffer.from(raw, "hex");
-  if (masterKey.length !== 32) return null;
-
+  // Historical HKDF salt — do NOT rename or existing HMAC lookup hashes will not match.
   cachedHmacKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-hmac-v1", 32)
+    crypto.hkdfSync("sha256", getMasterKey(), "clixprocrm-enc", "field-hmac-v1", 32)
   );
   return cachedHmacKey;
 }
@@ -40,7 +40,6 @@ export function encryptField(plaintext: string | null | undefined): string | nul
     return plaintext ?? null;
   }
   const key = getEncryptionKey();
-  if (!key) return plaintext;
 
   const iv = crypto.randomBytes(IV_LEN);
   const cipher = crypto.createCipheriv(ALGO, key, iv, { authTagLength: TAG_LEN });
@@ -53,14 +52,13 @@ export function decryptField(ciphertext: string | null | undefined): string | nu
   if (ciphertext === null || ciphertext === undefined || ciphertext === "") {
     return ciphertext ?? null;
   }
+  // Historical records include plaintext fields from before encryption.
+  // Only the canonical, sufficiently long base64 envelope enters decryption.
+  const buf = Buffer.from(ciphertext, "base64");
+  if (buf.length <= IV_LEN + TAG_LEN || buf.toString("base64") !== ciphertext) return ciphertext;
   const key = getEncryptionKey();
-  if (!key) return ciphertext;
 
   try {
-    const buf = Buffer.from(ciphertext, "base64");
-    const minLen = IV_LEN + TAG_LEN + 1;
-    if (buf.length < minLen) return ciphertext;
-
     const iv = buf.subarray(0, IV_LEN);
     const tag = buf.subarray(buf.length - TAG_LEN);
     const encrypted = buf.subarray(IV_LEN, buf.length - TAG_LEN);
@@ -69,7 +67,7 @@ export function decryptField(ciphertext: string | null | undefined): string | nu
     decipher.setAuthTag(tag);
     return decipher.update(encrypted, undefined, "utf8") + decipher.final("utf8");
   } catch {
-    return ciphertext;
+    throw new ApiError(503, "Stored encrypted fields could not be read with the configured field key.", "FIELD_DECRYPTION_FAILED");
   }
 }
 
@@ -77,7 +75,6 @@ export function hashField(value: string | null | undefined): string | null {
   if (!value) return null;
   const key = getHmacKey();
   const normalized = value.trim().toLowerCase();
-  if (!key) return normalized;
   return crypto.createHmac("sha256", key).update(normalized, "utf8").digest("hex");
 }
 

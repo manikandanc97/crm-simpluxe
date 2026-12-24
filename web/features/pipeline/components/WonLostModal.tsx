@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Button } from "@/shared/ui/button";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Trophy, XCircle, Loader2, X, Star } from "lucide-react";
@@ -99,7 +100,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {type === DealStage.WON && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Type of work <span className="text-destructive">*</span></Label>
+              <Label required className="text-xs font-semibold text-muted-foreground">Type of work</Label>
               <Select value={projectWorkType} onValueChange={setProjectWorkType}>
                 <SelectTrigger className="h-9 bg-card"><SelectValue placeholder="Select the work to deliver" /></SelectTrigger>
                 <SelectContent>{PROJECT_WORK_TYPES.map((work) => <SelectItem key={work} value={work}>{work}</SelectItem>)}</SelectContent>
@@ -110,7 +111,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
           {type === DealStage.WON && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground">Actual Revenue <span className="text-destructive ml-0.5">*</span></Label>
+                <Label required className="text-xs font-semibold text-muted-foreground">Actual Revenue</Label>
                 <div className="relative">
                   <CurrencyIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                   <Input
@@ -124,26 +125,22 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground">Won Date <span className="text-destructive ml-0.5">*</span></Label>
-                <div className="relative">
-                  <Input
-                    type="date"
-                    required
-                    value={wonDate}
-                    onChange={(e) => setWonDate(e.target.value)}
-                    className="w-full h-9 text-sm bg-card font-medium"
-                  />
-                </div>
+                <Label htmlFor="deal-won-date" required className="text-xs font-semibold text-muted-foreground">Won Date</Label>
+                <DateInput
+                  id="deal-won-date"
+                  required
+                  value={wonDate}
+                  onChange={setWonDate}
+                  className="h-9 bg-card text-sm font-medium"
+                />
               </div>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground">
+            <Label required={type === DealStage.LOST} className="text-xs font-semibold text-muted-foreground">
               {type === DealStage.WON ? "What helped us win this deal?" : "Why was this deal lost?"}
-              {type === DealStage.LOST ? (
-                <span className="text-destructive ml-0.5">*</span>
-              ) : (
+              {type === DealStage.WON && (
                 <span className="text-muted-foreground font-normal ml-0.5">(Optional)</span>
               )}
             </Label>
@@ -152,7 +149,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
               required={type === DealStage.LOST}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder={type === DealStage.WON ? "Great features, pricing..." : "Pricing, missing features..."}
+              placeholder={type === DealStage.WON ? "Describe why the deal was won" : "Describe why the deal was lost"}
               className="h-9 text-sm bg-card font-medium"
             />
           </div>
@@ -171,8 +168,8 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground">
-              Notes {type === DealStage.LOST ? <span className="text-destructive ml-0.5">*</span> : <span className="text-muted-foreground font-normal ml-0.5">(Optional)</span>}
+            <Label required={type === DealStage.LOST} className="text-xs font-semibold text-muted-foreground">
+              Notes{type === DealStage.WON && <span className="text-muted-foreground font-normal ml-0.5">(Optional)</span>}
             </Label>
             <Textarea
               required={type === DealStage.LOST}

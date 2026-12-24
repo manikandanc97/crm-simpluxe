@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, Settings, LogOut } from "lucide-react";
+import { ChevronDown, X, User, Settings, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,7 +71,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex items-center rounded-lg p-0.5 transition-colors hover:ring-2 hover:ring-primary/20 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer"
+            className="flex items-center gap-1 rounded-lg p-0.5 transition-colors hover:ring-2 hover:ring-primary/20 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer"
             aria-label="User Profile Menu"
           >
             {user?.avatar ? (
@@ -87,6 +87,7 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
                 {initials}
               </div>
             )}
+            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
 
@@ -160,8 +161,9 @@ export default function ProfileMenu({ user, initials }: ProfileMenuProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><X aria-hidden="true" />Cancel</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={handleLogout}>
+              <LogOut aria-hidden="true" />
               Sign out
             </AlertDialogAction>
           </AlertDialogFooter>

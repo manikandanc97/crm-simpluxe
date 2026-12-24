@@ -20,6 +20,14 @@ import {
   getProjectFinancialSummaryForTenant,
   type ProjectFinancialSummary,
 } from "@/lib/server/crm/project-financials";
+import {
+  formatProjectDescriptionFromQuotation,
+  formatProjectDescriptionFromStructuredQuotation,
+  type QuotationSnapshotItem,
+  selectActiveQuotation,
+} from "@/lib/server/crm/lifecycle-rules";
+import { isStructuredQuotationPayload } from "@/shared/validations/quotation";
+import type { QuotationProjectItem } from "@/shared/types/quotation";
 import { ApiError } from "@/lib/server/http";
 import { decryptField } from "@/lib/server/encryption";
 import prisma from "@/lib/server/prisma";
@@ -119,6 +127,8 @@ export interface EnsureProjectForWonDealInput {
   name: string;
   description?: string | null;
   contractValue: Prisma.Decimal | string | number;
+  quotationId?: string | null;
+  preferQuotationAmount?: boolean;
   currency?: string;
   taxBasis?: ProjectTaxBasis;
   sourcePath?: string;
@@ -312,9 +322,104 @@ export async function ensureProjectForWonDeal(
     currency = tenant?.currency || "INR";
   }
 
-  const contractValue = asMoney(input.contractValue);
+  // Look up final accepted or latest active quotation for this Deal.
+  // For multi-project quotations, Project 2+ Deals are linked via TimelineEvent metadata
+  // and matched by stable dealId / quotationProjectId inside Quotation.items (v2).
+  let dealQuotations = await tx.quotation.findMany({
+    where: { dealId: input.dealId, tenantId: input.tenantId, deletedAt: null },
+    select: {
+      id: true,
+      quoteNumber: true,
+      status: true,
+      amount: true,
+      discount: true,
+      tax: true,
+      projectTitle: true,
+      projectDescription: true,
+      items: true,
+      customerId: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  const linkEvents = await tx.timelineEvent.findMany({
+    where: {
+      tenantId: input.tenantId,
+      dealId: input.dealId,
+      action: { in: ["DEAL_AUTO_CREATED", "QUOTATION_PROJECT_LINKED", "QUOTATION_CREATED", "QUOTATION_REVISED"] },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 25,
+    select: { metadata: true },
+  });
+  const linkedQuotationIds = Array.from(
+    new Set(
+      linkEvents
+        .map((e) => (e.metadata as { quotationId?: unknown } | null)?.quotationId)
+        .filter((id): id is string => typeof id === "string" && id.length > 0)
+    )
+  ).filter((id) => !dealQuotations.some((q) => q.id === id));
+
+  if (linkedQuotationIds.length > 0) {
+    const extraQuotations = await tx.quotation.findMany({
+      where: { id: { in: linkedQuotationIds }, tenantId: input.tenantId, deletedAt: null },
+      select: {
+        id: true,
+        quoteNumber: true,
+        status: true,
+        amount: true,
+        discount: true,
+        tax: true,
+        projectTitle: true,
+        projectDescription: true,
+        items: true,
+        customerId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+    dealQuotations = [...dealQuotations, ...extraQuotations];
+  }
+
+  const finalQuotation = selectActiveQuotation(
+    dealQuotations.map((q) => ({ ...q, amount: q.amount.toString() })),
+    input.quotationId
+  );
+
+  const decryptedTitle = finalQuotation?.projectTitle ? decryptField(finalQuotation.projectTitle)?.trim() : null;
+  const decryptedDesc = finalQuotation?.projectDescription ? decryptField(finalQuotation.projectDescription) : null;
+  const structuredPayload = finalQuotation && isStructuredQuotationPayload(finalQuotation.items)
+    ? finalQuotation.items
+    : null;
+  const matchedStructuredProject: QuotationProjectItem | null = structuredPayload
+    ? structuredPayload.projects.find((p) => p.dealId === input.dealId) ??
+      (structuredPayload.projects.length === 1 ? structuredPayload.projects[0] : null)
+    : null;
+  const snapshotItems = Array.isArray(finalQuotation?.items)
+    ? (finalQuotation.items as unknown as QuotationSnapshotItem[])
+    : null;
+
+  const isMultiProject = Boolean(structuredPayload && structuredPayload.projects.length > 1);
+  const quotationAuthoritativeAmount = matchedStructuredProject
+    ? (matchedStructuredProject.finalAmount ?? matchedStructuredProject.amount)
+    : finalQuotation?.amount;
+
+  const contractValue = finalQuotation && quotationAuthoritativeAmount !== undefined && input.preferQuotationAmount
+    ? asMoney(quotationAuthoritativeAmount)
+    : asMoney(input.contractValue);
   const taxBasis = input.taxBasis ?? ProjectTaxBasis.EXCLUSIVE_OF_TAX;
-  const projectName = input.name.trim() || "Untitled Project";
+  const projectName = matchedStructuredProject?.name?.trim() || decryptedTitle || input.name.trim() || "Untitled Project";
+  const projectDescription = matchedStructuredProject
+    ? formatProjectDescriptionFromStructuredQuotation(
+        matchedStructuredProject,
+        structuredPayload?.commonScope,
+        isMultiProject ? "Common Scope" : "Additional Scope"
+      )
+    : finalQuotation
+      ? formatProjectDescriptionFromQuotation(decryptedDesc, snapshotItems, input.description)
+      : (input.description ?? null);
+  const customerId = input.customerId ?? finalQuotation?.customerId ?? null;
   const candidateId = crypto.randomUUID();
 
   const insertedRows = await tx.$queryRaw<
@@ -341,10 +446,10 @@ export async function ensureProjectForWonDeal(
       ${input.tenantId},
       ${input.dealId},
       ${input.companyId ?? null},
-      ${input.customerId ?? null},
+      ${customerId},
       ${input.ownerId ?? null},
       ${projectName},
-      ${input.description ?? null},
+      ${projectDescription},
       ${contractValue},
       ${taxBasis}::"public"."ProjectTaxBasis",
       ${currency},
@@ -365,14 +470,31 @@ export async function ensureProjectForWonDeal(
         dealId: input.dealId,
         projectId: createdProject.id,
         companyId: input.companyId ?? null,
-        customerId: input.customerId ?? null,
+        customerId,
         action: "PROJECT_AUTO_CREATED",
-        description: `Project "${projectName}" created from WON deal.`,
+        description: finalQuotation
+          ? `Project "${projectName}" created from WON deal using quotation ${finalQuotation.quoteNumber}.`
+          : `Project "${projectName}" created from WON deal.`,
         metadata: {
           sourcePath: input.sourcePath || "DEAL_WON",
           contractValue: contractValue.toFixed(2),
           taxBasis,
           currency,
+          ...(finalQuotation
+            ? {
+                quotationId: finalQuotation.id,
+                quoteNumber: finalQuotation.quoteNumber,
+                quotationProjectId: matchedStructuredProject?.id ?? null,
+                projectTitle: projectName,
+                projectDescription: matchedStructuredProject?.description ?? decryptedDesc,
+                services: (matchedStructuredProject?.services ?? []) as unknown as Prisma.InputJsonValue,
+                commonScope: (structuredPayload?.commonScope ?? null) as unknown as Prisma.InputJsonValue,
+                items: (matchedStructuredProject?.services ?? snapshotItems ?? []) as unknown as Prisma.InputJsonValue,
+                discount: matchedStructuredProject?.allocatedDiscount?.toString() ?? finalQuotation.discount?.toString() ?? "0",
+                tax: matchedStructuredProject?.allocatedTax?.toString() ?? finalQuotation.tax?.toString() ?? "0",
+                quotationAmount: quotationAuthoritativeAmount?.toString() ?? finalQuotation.amount,
+              }
+            : {}),
         },
       },
     });
@@ -534,8 +656,11 @@ export async function getProjectByIdForTenant(ctx: AuthContext, projectId: strin
       })
     : [];
 
-  const receiptsForCalc = await prisma.payment.findMany({ where: { tenantId: ctx.tenantId, projectId, status: "SUCCESS", reversedAt: null }, select: { id: true, amount: true, status: true, reversedAt: true } });
-  const allocationsForCalc = await prisma.projectPaymentAllocation.findMany({ where: { tenantId: ctx.tenantId, payment: { projectId, status: "SUCCESS", reversedAt: null } }, select: { id: true, paymentId: true, invoiceId: true, scheduleId: true, amount: true, payment: { select: { amount: true, invoiceId: true, status: true, reversedAt: true } } } });
+  const [receiptsForCalc, allocationsForCalc, snapshotEvent] = await Promise.all([
+    prisma.payment.findMany({ where: { tenantId: ctx.tenantId, projectId, status: "SUCCESS", reversedAt: null }, select: { id: true, amount: true, status: true, reversedAt: true } }),
+    prisma.projectPaymentAllocation.findMany({ where: { tenantId: ctx.tenantId, payment: { projectId, status: "SUCCESS", reversedAt: null } }, select: { id: true, paymentId: true, invoiceId: true, scheduleId: true, amount: true, payment: { select: { amount: true, invoiceId: true, status: true, reversedAt: true } } } }),
+    prisma.timelineEvent.findFirst({ where: { tenantId: ctx.tenantId, projectId, action: "PROJECT_AUTO_CREATED" }, orderBy: { createdAt: "desc" }, select: { metadata: true } }),
+  ]);
   const financials: ProjectFinancialSummary = computeProjectFinancials({
     contractValue: project.contractValue,
     taxBasis: project.taxBasis,
@@ -545,11 +670,28 @@ export async function getProjectByIdForTenant(ctx: AuthContext, projectId: strin
     allocationRows: allocationsForCalc,
   });
 
+  const snapshotMeta = snapshotEvent?.metadata && typeof snapshotEvent.metadata === "object" && !Array.isArray(snapshotEvent.metadata)
+    ? (snapshotEvent.metadata as Record<string, unknown>)
+    : null;
+  const finalQuotationSnapshot = snapshotMeta?.quotationId
+    ? {
+        id: String(snapshotMeta.quotationId),
+        quoteNumber: String(snapshotMeta.quoteNumber ?? ""),
+        projectTitle: typeof snapshotMeta.projectTitle === "string" ? snapshotMeta.projectTitle : null,
+        projectDescription: typeof snapshotMeta.projectDescription === "string" ? snapshotMeta.projectDescription : null,
+        items: Array.isArray(snapshotMeta.items) ? snapshotMeta.items : [],
+        discount: String(snapshotMeta.discount ?? "0"),
+        tax: String(snapshotMeta.tax ?? "0"),
+        amount: String(snapshotMeta.quotationAmount ?? project.contractValue.toString()),
+      }
+    : null;
+
   return {
     ...decryptProjectRelations(project),
     invoices: invoicesForCalc,
     canViewFinancials: true,
     financials,
+    finalQuotation: finalQuotationSnapshot,
   };
 }
 

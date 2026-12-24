@@ -203,9 +203,8 @@ export function SettingsField({
   return (
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-center gap-1.5">
-        <Label className="text-xs font-semibold text-foreground">
+        <Label required={required} className="text-xs font-semibold text-foreground">
           {label}
-          {required && <span className="text-destructive ml-0.5">*</span>}
         </Label>
         {tooltip && (
           <TooltipProvider delayDuration={200}>

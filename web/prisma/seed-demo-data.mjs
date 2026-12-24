@@ -3,6 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Prisma, PrismaClient } from "@prisma/client";
+import {
+  assertSafeDatabaseCommand,
+  formatDatabaseSafetySummary,
+} from "../lib/shared/database-safety.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -65,11 +69,12 @@ function initEncryptionKeys() {
   const masterKey = Buffer.from(raw, "hex");
   if (masterKey.length !== 32) return;
 
+  // Historical HKDF salt — must match lib/server/encryption.ts exactly.
   cachedEncKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-encryption-v1", 32)
+    crypto.hkdfSync("sha256", masterKey, "clixprocrm-enc", "field-encryption-v1", 32)
   );
   cachedHmacKey = Buffer.from(
-    crypto.hkdfSync("sha256", masterKey, "Simpluxe CRM-enc", "field-hmac-v1", 32)
+    crypto.hkdfSync("sha256", masterKey, "clixprocrm-enc", "field-hmac-v1", 32)
   );
 }
 
@@ -294,6 +299,14 @@ async function resetDemoCrmData(prisma, tenantId) {
 // ---------------------------------------------------------------------------
 async function main() {
   loadEnvFileIfPresent(ENV_LOCAL_PATH);
+  const safety = assertSafeDatabaseCommand({
+    command: "seed",
+    env: process.env,
+    args: process.argv.slice(2),
+  });
+  if (process.env.NODE_ENV === "development") {
+    console.log(`[seed-demo-data] Target: ${formatDatabaseSafetySummary(safety)}`);
+  }
 
   if (!process.env.DATABASE_URL?.trim()) {
     fail("Missing DATABASE_URL. Configure /web/.env.local or pass DATABASE_URL in environment.");

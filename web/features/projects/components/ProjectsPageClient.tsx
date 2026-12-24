@@ -4,6 +4,8 @@ import { PageEmptyState } from "@/shared/components/EmptyState";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  List,
+  Filter,
   AlertTriangle,
   FolderKanban,
   Plus,
@@ -191,6 +193,7 @@ export function ProjectsPageClient() {
               setPage(1);
             }}
           >
+            {taxBasis === "UNSPECIFIED" ? <List aria-hidden="true" /> : <Filter aria-hidden="true" />}
             {taxBasis === "UNSPECIFIED" ? "Show All Projects" : "Review Unspecified"}
           </Button>
         </div>

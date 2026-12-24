@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
+import { UserRound, Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge } from "@/shared/components/StatusBadge";
@@ -120,6 +120,7 @@ function ContactsDataTableInner({
                   className="font-bold text-sm text-foreground hover:text-primary transition-colors cursor-pointer truncate block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
                   title={contact.name || "Unnamed Contact"}
                 >
+                  <UserRound className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
                   {contact.name || "Unnamed Contact"}
                 </button>
                 <p className="text-xs text-muted-foreground truncate" title={contact.company || ""}>

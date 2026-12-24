@@ -145,6 +145,10 @@ export function useRecordPayment() {
       queryClient.invalidateQueries({ queryKey: ["crm-payments"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
       toast.success("Payment recorded successfully");
     },
     onError: (error: unknown) => {
@@ -163,7 +167,11 @@ export function useDeletePayment() {
       queryClient.invalidateQueries({ queryKey: ["crm-payments"] });
       queryClient.invalidateQueries({ queryKey: ["revenue"] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Payment deleted successfully");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      toast.success("Payment reversed successfully");
     },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, "Failed to delete payment"));

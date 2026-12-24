@@ -201,6 +201,7 @@ export function InvoicesDataTable({
                   }}
                   className="font-bold text-sm text-foreground hover:text-emerald-600 transition-colors cursor-pointer truncate font-mono block text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xs"
                 >
+                  <Receipt className="inline-block size-3.5 shrink-0 mr-1.5 align-text-bottom" aria-hidden="true" />
                   {inv.invoiceNumber}
                 </button>
                 <p className="text-[11px] text-muted-foreground truncate">

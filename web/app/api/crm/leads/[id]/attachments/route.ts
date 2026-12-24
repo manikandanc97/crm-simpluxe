@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
-import { uploadAttachmentFile } from "@/lib/server/storage";
+import { attachmentLink, uploadAttachmentFile } from "@/lib/server/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,10 +82,14 @@ export async function GET(
       throw new ApiError(404, "Lead not found.");
     }
 
+    const downloads = attachments.map((attachment) => ({
+      ...attachment,
+      fileUrl: attachmentLink(attachment.fileUrl, leadId, attachment.id),
+    }));
     return NextResponse.json({
       success: true,
-      data: attachments,
-    });
+      data: downloads,
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return handleApiError(error);
   }
@@ -135,7 +139,7 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        data: attachment,
+        data: { ...attachment, fileUrl: attachmentLink(attachment.fileUrl, leadId, attachment.id) },
       });
     }
 
@@ -179,17 +183,22 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        data: attachment,
+        data: { ...attachment, fileUrl: attachmentLink(attachment.fileUrl, leadId, attachment.id) },
       });
     }
 
+    const externalUrl = body?.fileUrl || body?.url || "";
+    if (!URL.canParse(externalUrl) || !["https:", "http:"].includes(new URL(externalUrl).protocol) ||
+        new URL(externalUrl).pathname.startsWith("/storage/v1/object/")) {
+      throw new ApiError(400, "Use an external HTTP link or upload the attachment through the CRM.");
+    }
     const attachment = await persistAttachment(
       ctx.tenantId,
       leadId,
       ctx.user.id,
       {
         fileName: body?.fileName || "attachment",
-        fileUrl: body?.fileUrl || body?.url || "",
+        fileUrl: externalUrl,
         fileSize: body?.fileSize ?? 0,
         fileType: body?.fileType || "application/octet-stream",
       }
