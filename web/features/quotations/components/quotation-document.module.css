@@ -35,14 +35,24 @@
   border-bottom: 3px double var(--quotation-accent);
 }
 
-.document[data-template="classic"] .servicesTableWrap {
-  border-radius: 0;
+.document[data-template="classic"] .serviceCard {
+  border-bottom-color: var(--quotation-accent-border);
 }
 
-.document[data-template="classic"] .servicesTable,
-.document[data-template="classic"] .servicesTable th,
-.document[data-template="classic"] .servicesTable td {
-  border: 1px solid var(--quotation-accent-border);
+.document[data-template="compact"] .serviceCards {
+  gap: 0;
+}
+
+.document[data-template="compact"] .serviceCard {
+  padding: 0.6rem 0;
+}
+
+.document[data-template="compact"] .serviceCardBody {
+  margin-top: 0.3rem;
+}
+
+.document[data-template="compact"] .deliverableList {
+  gap: 0.16rem 1.2rem;
 }
 
 .document[data-template="classic"] .totalBox {
@@ -57,11 +67,6 @@
 
 .document[data-template="compact"] .heroSection {
   margin: 0.9rem 0 0.75rem;
-}
-
-.document[data-template="compact"] .servicesTable th,
-.document[data-template="compact"] .servicesTable td {
-  padding: 0.34rem 0.5rem;
 }
 
 .document[data-template="compact"] .projectsList {
@@ -232,65 +237,154 @@
   break-after: avoid;
 }
 
-.servicesTableWrap {
-  margin-top: 0.4rem;
-  border: 1px solid var(--quotation-accent-border);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.servicesTable {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.servicesTable thead {
-  display: table-header-group;
-  background: var(--quotation-accent-soft);
-}
-
-.servicesTable th {
-  padding: 0.5rem 0.65rem;
-  text-align: left;
-  font-size: 8.5pt;
+.servicesSectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1.5px solid var(--quotation-accent-border);
+  font-size: 7.5pt;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--quotation-accent-text);
+  break-after: avoid;
+}
+
+.servicesSectionCount {
+  font-size: 7.5pt;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--quotation-ink);
-  border-bottom: 1px solid var(--quotation-accent-border);
+  color: var(--quotation-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.servicesTable th:first-child {
-  width: 30%;
+.serviceCards {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.servicesTable tbody tr {
+.serviceCard {
+  padding: 0.9rem 0;
+  border: none;
+  border-bottom: 1px solid #eef2f6;
+  background: transparent;
   break-inside: avoid;
 }
 
-.servicesTable tbody tr:nth-child(even) {
-  background: var(--quotation-row-alt);
-}
-
-.servicesTable td {
-  padding: 0.5rem 0.65rem;
-  vertical-align: top;
-  border-bottom: 1px solid var(--quotation-border);
-}
-
-.servicesTable tbody tr:last-child td {
+.serviceCard:last-child {
   border-bottom: none;
+  padding-bottom: 0.35rem;
+}
+
+.serviceCardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.serviceCardBody {
+  margin-top: 0.42rem;
+  padding: 0 0 0 1.85rem;
+}
+
+.serviceNameInner {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.serviceIndex {
+  min-width: 1.3rem;
+  color: var(--quotation-accent-text);
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .serviceName {
-  font-weight: 600;
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   color: var(--quotation-ink);
 }
 
-.serviceDesc {
-  white-space: pre-wrap;
+.deliverableCount {
+  font-size: 7.5pt;
+  font-weight: 500;
   color: var(--quotation-muted);
-  orphans: 2;
-  widows: 2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .serviceCardBody {
+    padding-left: 0;
+  }
+}
+
+.serviceSingleDesc {
+  margin: 0;
+  font-size: 9pt;
+  line-height: 1.52;
+  color: var(--quotation-muted);
+}
+
+.serviceEmpty {
+  color: #9ca3af;
+}
+
+.deliverableList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.deliverableGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.32rem 1.35rem;
+}
+
+.deliverableItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.48rem;
+  font-size: 8.75pt;
+  line-height: 1.44;
+  color: #374151;
+}
+
+.deliverableDot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 9999px;
+  margin-top: 0.42rem;
+  background: var(--quotation-accent);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .deliverableGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .totalBox {

@@ -26,6 +26,63 @@ function dateLabel(value: string) {
   }).format(new Date(value));
 }
 
+function parseDeliverables(description?: string | null): string[] {
+  if (!description) return [];
+  return description
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[-•*]\s+/, ""))
+    .filter(Boolean);
+}
+
+function renderServiceDeliverables(description?: string | null) {
+  const lines = parseDeliverables(description);
+  if (lines.length === 0) return <span className={styles.serviceEmpty}>—</span>;
+  if (lines.length === 1) {
+    return <p className={styles.serviceSingleDesc}>{lines[0]}</p>;
+  }
+  const useGrid = lines.length >= 4;
+  return (
+    <ul
+      className={
+        useGrid
+          ? `${styles.deliverableList} ${styles.deliverableGrid}`
+          : styles.deliverableList
+      }
+    >
+      {lines.map((line, i) => (
+        <li key={i} className={styles.deliverableItem}>
+          <span className={styles.deliverableDot} aria-hidden="true" />
+          <span>{line}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function renderServiceCards(
+  services: Array<{ id?: string; name: string; description?: string | null }>
+) {
+  return (
+    <div className={styles.serviceCards}>
+      {services.map((service, idx) => (
+        <div key={service.id || idx} className={styles.serviceCard}>
+          <div className={styles.serviceCardHeader}>
+            <div className={styles.serviceNameInner}>
+              <span className={styles.serviceIndex} aria-hidden="true">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span className={styles.serviceName}>{service.name}</span>
+            </div>
+          </div>
+          <div className={styles.serviceCardBody}>
+            {renderServiceDeliverables(service.description)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
   const normalized = normalizeQuotationStructure(quotation);
   const { projects, commonScope } = normalized;
@@ -126,27 +183,17 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
         {leadDescription && <p className={styles.description}>{leadDescription}</p>}
       </section>
 
-      {/* Single-project layout: clean 2-column services table without project numbering */}
+      {/* Single-project layout: full-width service deliverable cards */}
       {!isMultiProject && singleProject && singleProject.services.length > 0 && (
         <section className={styles.servicesSection}>
-          <div className={styles.servicesTableWrap}>
-            <table className={styles.servicesTable}>
-              <thead>
-                <tr>
-                  <th scope="col">Services</th>
-                  <th scope="col">Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {singleProject.services.map((service, idx) => (
-                  <tr key={service.id || idx}>
-                    <td className={styles.serviceName}>{service.name}</td>
-                    <td className={styles.serviceDesc}>{service.description || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.servicesSectionBar}>
+            <span>Services &amp; Deliverables</span>
+            <span className={styles.servicesSectionCount}>
+              {singleProject.services.length}{" "}
+              {singleProject.services.length === 1 ? "module" : "modules"}
+            </span>
           </div>
+          {renderServiceCards(singleProject.services)}
         </section>
       )}
 
@@ -169,26 +216,8 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
               {project.description?.trim() && (
                 <p className={styles.projectBlockDesc}>{project.description.trim()}</p>
               )}
-              {project.services.length > 0 && (
-                <div className={styles.servicesTableWrap}>
-                  <table className={styles.servicesTable}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Services</th>
-                        <th scope="col">Description</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {project.services.map((service, sIdx) => (
-                        <tr key={service.id || sIdx}>
-                          <td className={styles.serviceName}>{service.name}</td>
-                          <td className={styles.serviceDesc}>{service.description || "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              {project.services.length > 0 &&
+                renderServiceCards(project.services)}
             </section>
           ))}
         </div>
