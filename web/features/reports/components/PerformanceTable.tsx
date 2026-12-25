@@ -13,7 +13,7 @@ import {
   CRMTableCell, 
   CRMTableHeaderCell,
 } from "@/shared/components/crm";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/shared/ui/card";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { getInitials } from "@/shared/utils/formatters";
@@ -24,8 +24,6 @@ interface PerformanceTableProps {
 }
 
 const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => {
-  const { formatCurrency } = useCurrency();
-
   const safeData = Array.isArray(performance) ? performance : [];
 
   return (
@@ -113,9 +111,10 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                     </CRMTableCell>
 
                     <CRMTableCell>
-                      <span className="text-xs font-bold text-foreground">
-                        {formatCurrency(item.revenueValue || 0)}
-                      </span>
+                      <CurrencyValue
+                        value={item.revenueValue || 0}
+                        className="text-xs font-bold text-foreground"
+                      />
                     </CRMTableCell>
 
                     <CRMTableCell>

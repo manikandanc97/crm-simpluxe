@@ -189,7 +189,7 @@ export function DashboardMetricCard({
       style={delay ? { animationDelay: `${delay * 1000}ms` } : undefined}
       className={cn(
         "group relative overflow-hidden min-w-0 flex flex-col justify-between select-none",
-        "rounded-xl p-5",
+        "rounded-xl p-3.5 sm:p-5",
         "border shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-0.5",
         "animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-both",
         config.bgClass,
@@ -233,18 +233,18 @@ export function DashboardMetricCard({
       </div>
 
       {/* Bottom row: Label + Hero Value + Real Sparkline */}
-      <div className="flex items-end justify-between gap-2 mt-4 sm:mt-5 z-10">
+      <div className="flex items-end justify-between gap-2 mt-3 sm:mt-5 z-10">
         <div className="flex-1 min-w-0 space-y-0.5">
-          <p className={cn("text-xs sm:text-sm font-semibold tracking-tight truncate", config.titleColor)}>
+          <p className={cn("text-[11px] sm:text-sm font-semibold tracking-tight truncate", config.titleColor)}>
             {title}
           </p>
 
           {loading ? (
-            <Skeleton className="h-8 w-24 rounded-md opacity-60 mt-1" />
+            <Skeleton className="h-6 sm:h-8 w-16 sm:w-24 rounded-md opacity-60 mt-1" />
           ) : (
             <h3
               className={cn(
-                "text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums truncate leading-tight",
+                "text-lg sm:text-3xl font-extrabold tracking-tight tabular-nums truncate leading-tight",
                 config.valueColor
               )}
             >
@@ -254,7 +254,7 @@ export function DashboardMetricCard({
         </div>
 
         {!loading && sparklineData && sparklineData.length >= 2 && (
-          <div className="shrink-0 mb-0.5">
+          <div className="hidden sm:block shrink-0 mb-0.5">
             <RealSparkline data={sparklineData} strokeColor={config.sparklineStroke} />
           </div>
         )}

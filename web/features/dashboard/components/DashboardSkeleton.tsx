@@ -35,19 +35,24 @@ export function DashboardSkeleton() {
       toolbar={
         <DashboardToolbar
           timeframe={
-            <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" aria-hidden="true">
-              {["w-20 sm:w-24", "w-24 sm:w-28", "w-[4.5rem] sm:w-20", "w-12 sm:w-14"].map((width) => (
-                <Skeleton key={width} className={cn(dashboardTimeframeItemClass, width)} />
-              ))}
-            </div>
+            <>
+              <Skeleton className="h-9 w-36 rounded-md sm:hidden" aria-hidden="true" />
+              <div className="hidden sm:block">
+                <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" aria-hidden="true">
+                  {["w-20 sm:w-24", "w-24 sm:w-28", "w-[4.5rem] sm:w-20", "w-12 sm:w-14"].map((width) => (
+                    <Skeleton key={width} className={cn(dashboardTimeframeItemClass, width)} />
+                  ))}
+                </div>
+              </div>
+            </>
           }
-          actions={<Skeleton className="h-9 w-10 sm:w-28" />}
+          actions={<Skeleton className="h-9 w-28" />}
         />
       }
       metrics={
-        <CRMMetricsGrid>
+        <CRMMetricsGrid className="grid-cols-2 gap-2.5 sm:gap-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <MetricCardSkeleton key={i} className="min-h-0 min-w-0 rounded-xl bg-card" />
+            <MetricCardSkeleton key={i} className="min-h-0 min-w-0 rounded-xl bg-card p-3.5 sm:p-5" />
           ))}
         </CRMMetricsGrid>
       }

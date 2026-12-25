@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shar
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@/shared/lib/utils";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 
@@ -46,8 +46,11 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
     isDragging
   } = useSortable({ id: item.id, data: { type: 'Card', item } });
   
-  const { formatCurrency } = useCurrency();
   const { hasPermission } = useAuth();
+
+  const numericValue = item.valueAmount
+    ? item.valueAmount
+    : Number(String(item.value || "0").replace(/[^0-9.-]+/g, ""));
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -138,11 +141,10 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
 
       {/* Metrics */}
       <div className="flex items-center justify-between pt-1.5 border-t border-border/60">
-        <span className="text-sm font-semibold text-foreground tabular-nums">
-          {item.valueAmount
-            ? formatCurrency(item.valueAmount)
-            : formatCurrency(Number(String(item.value || "0").replace(/[^0-9.-]+/g, "")))}
-        </span>
+        <CurrencyValue
+          value={numericValue}
+          className="text-sm font-semibold text-foreground"
+        />
         <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
           {item.probability}%
         </span>

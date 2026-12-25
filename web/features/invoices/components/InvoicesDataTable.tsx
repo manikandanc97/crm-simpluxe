@@ -6,6 +6,7 @@ import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDat
 import { StatusBadge, StatusVariant } from "@/shared/components/StatusBadge";
 import { CRMActionMenu } from "@/shared/components/crm/CRMActionMenu";
 import { Checkbox } from "@/shared/ui/checkbox";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { cn } from "@/shared/lib/utils";
 import { formatDate } from "@/shared/utils/formatters";
 import { InvoiceSortConfig } from "@/features/invoices/hooks/use-invoices-data";
@@ -66,7 +67,6 @@ export function InvoicesDataTable({
   emptyPage,
   search,
   handleClearFilters,
-  formatCurrency,
   onOpenDetail,
   onPrintPdf,
   onDeleteDraft,
@@ -211,9 +211,11 @@ export function InvoicesDataTable({
         onSort: (dir) => setSort("totalAmount", dir),
         align: "right",
         cell: (inv: InvoiceType) => (
-          <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-            {formatCurrency(inv.totalAmount || inv.amount || 0, inv.currency)}
-          </span>
+          <CurrencyValue
+            value={inv.totalAmount || inv.amount || 0}
+            currency={inv.currency}
+            className="font-mono text-xs font-semibold text-foreground"
+          />
         ),
         className: "px-4 py-3 text-right",
       },
@@ -223,11 +225,18 @@ export function InvoicesDataTable({
         sortDirection: sortDirection("paidAmount"),
         onSort: (dir) => setSort("paidAmount", dir),
         align: "right",
-        cell: (inv: InvoiceType) => (
-          <span className="font-mono text-xs font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
-            {inv.paidAmount > 0 ? formatCurrency(inv.paidAmount, inv.currency) : "—"}
-          </span>
-        ),
+        cell: (inv: InvoiceType) =>
+          inv.paidAmount > 0 ? (
+            <CurrencyValue
+              value={inv.paidAmount}
+              currency={inv.currency}
+              className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400"
+            />
+          ) : (
+            <span className="font-mono text-xs font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+              —
+            </span>
+          ),
         className: "px-4 py-3 text-right",
       },
       {
@@ -237,9 +246,11 @@ export function InvoicesDataTable({
         onSort: (dir) => setSort("balanceAmount", dir),
         align: "right",
         cell: (inv: InvoiceType) => (
-          <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-            {formatCurrency(inv.balanceAmount || 0, inv.currency)}
-          </span>
+          <CurrencyValue
+            value={inv.balanceAmount || 0}
+            currency={inv.currency}
+            className="font-mono text-xs font-semibold text-foreground"
+          />
         ),
         className: "px-4 py-3 text-right",
       },
@@ -327,7 +338,6 @@ export function InvoicesDataTable({
     toggleSelectInvoice,
     sortDirection,
     setSort,
-    formatCurrency,
     onOpenDetail,
     onPrintPdf,
     onDeleteDraft,

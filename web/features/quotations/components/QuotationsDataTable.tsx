@@ -16,6 +16,7 @@ import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDat
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { CRMActionMenu } from "@/shared/components/crm/CRMActionMenu";
 import { Checkbox } from "@/shared/ui/checkbox";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { cn } from "@/shared/lib/utils";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { QuotationType } from "@/shared/types/quotation";
@@ -59,7 +60,7 @@ export function QuotationsDataTable({
   emptyPage,
   search,
   handleClearFilters,
-  formatCurrency,
+  formatCurrency: _formatCurrency,
   onViewQuote,
   onEditQuote,
   onDeleteQuote,
@@ -201,7 +202,7 @@ export function QuotationsDataTable({
         onSort: (dir) => setSort("amount", dir),
         cell: (quote) => (
           <span className="font-bold text-foreground text-xs font-mono">
-            {formatCurrency(quote.amountValue ?? 0)}
+            <CurrencyValue value={quote.amountValue ?? 0} currency={quote.currency || "INR"} className="font-bold text-foreground text-xs font-mono" />
           </span>
         ),
         className: "px-4 py-3.5",
@@ -298,7 +299,7 @@ export function QuotationsDataTable({
     setSelectedQuoteIds,
     sortDirection,
     setSort,
-    formatCurrency,
+
     onViewQuote,
     onEditQuote,
     onDuplicateQuote,

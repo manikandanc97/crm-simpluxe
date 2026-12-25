@@ -6,10 +6,10 @@ import PipelineCard from "./PipelineCard";
 import { Plus, Target } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/shared/lib/utils";
-import { useCurrency } from "@/shared/hooks/use-currency";
 import { PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
 import { resolveStageColorClasses } from "@/features/deals/constants/deal-settings.constants";
 
@@ -38,8 +38,6 @@ const PipelineColumn = ({
   });
 
   const totalValue = items.reduce((sum, item) => sum + (item.valueAmount || 0), 0);
-  const { formatCurrency } = useCurrency();
-  const formattedTotal = formatCurrency(totalValue);
   const displayTitle = displayName?.trim() || PIPELINE_STAGE_LABELS[title] || title;
   const colors = resolveStageColorClasses(color, title);
 
@@ -91,7 +89,7 @@ const PipelineColumn = ({
           )}
         </div>
         <p className="mt-1.5 text-sm font-semibold text-foreground tabular-nums leading-none">
-          {formattedTotal}
+          <CurrencyValue value={totalValue} />
         </p>
       </div>
 

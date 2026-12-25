@@ -6,12 +6,11 @@ import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { useDashboardData } from "@/shared/hooks/use-dashboard";
-import { useCurrency } from "@/shared/hooks/use-currency";
 
 export default function UpcomingCollectionsWidget() {
   const { data } = useDashboardData();
-  const { formatCurrency } = useCurrency();
   const summary = data?.financialSummary;
   const rows = [
     ...(summary?.overdueCollections ?? []),
@@ -90,9 +89,10 @@ export default function UpcomingCollectionsWidget() {
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block text-sm font-semibold tabular-nums text-foreground">
-                      {formatCurrency(row.remaining)}
-                    </span>
+                    <CurrencyValue
+                      value={row.remaining}
+                      className="block text-sm font-semibold text-foreground"
+                    />
                     <span
                       className={`text-[11px] font-medium ${
                         row.overdue ? "text-rose-600" : "text-muted-foreground"

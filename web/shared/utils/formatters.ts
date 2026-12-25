@@ -46,6 +46,82 @@ export function toNumber(value: unknown): number {
 export interface FormatCurrencyOptions {
   currency?: string;
   decimals?: number;
+  compact?: boolean;
+}
+
+function trimTrailingZeros(value: string): string {
+  return value.replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1");
+}
+
+function getCurrencySymbol(currencyCode: string): string {
+  try {
+    const parts = new Intl.NumberFormat(currencyCode === "INR" ? "en-IN" : "en-US", {
+      style: "currency",
+      currency: currencyCode,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).formatToParts(0);
+    return parts.find((part) => part.type === "currency")?.value || currencyCode;
+  } catch {
+    if (currencyCode === "USD") return "$";
+    if (currencyCode === "EUR") return "€";
+    if (currencyCode === "GBP") return "£";
+    return "₹";
+  }
+}
+
+export function formatCompactCurrency(
+  value: unknown,
+  options?: Omit<FormatCurrencyOptions, "compact"> | string
+): string {
+  const currencyCode =
+    typeof options === "string" ? options : options?.currency || "INR";
+  const num = toNumber(value);
+  if (!Number.isFinite(num)) return formatCurrency(0, { currency: currencyCode });
+
+  const sign = num < 0 ? "-" : "";
+  const abs = Math.abs(num);
+  const symbol = getCurrencySymbol(currencyCode);
+
+  if (currencyCode === "INR") {
+    if (abs >= 1_00_00_000) {
+      return `${sign}${symbol}${trimTrailingZeros((abs / 1_00_00_000).toFixed(2))}Cr`;
+    }
+    if (abs >= 1_00_000) {
+      const lakhs = Number((abs / 1_00_000).toFixed(2));
+      if (lakhs >= 100) {
+        return `${sign}${symbol}${trimTrailingZeros((lakhs / 100).toFixed(2))}Cr`;
+      }
+      return `${sign}${symbol}${trimTrailingZeros(lakhs.toFixed(2))}L`;
+    }
+    if (abs >= 1_000) {
+      const thousands = Number((abs / 1_000).toFixed(1));
+      if (thousands >= 100) {
+        return `${sign}${symbol}${trimTrailingZeros((thousands / 100).toFixed(2))}L`;
+      }
+      return `${sign}${symbol}${trimTrailingZeros(thousands.toFixed(1))}K`;
+    }
+    return formatCurrency(num, { currency: currencyCode, decimals: 0 });
+  }
+
+  if (abs >= 1_000_000_000) {
+    return `${sign}${symbol}${trimTrailingZeros((abs / 1_000_000_000).toFixed(2))}B`;
+  }
+  if (abs >= 1_000_000) {
+    const millions = Number((abs / 1_000_000).toFixed(2));
+    if (millions >= 1000) {
+      return `${sign}${symbol}${trimTrailingZeros((millions / 1000).toFixed(2))}B`;
+    }
+    return `${sign}${symbol}${trimTrailingZeros(millions.toFixed(2))}M`;
+  }
+  if (abs >= 1_000) {
+    const thousands = Number((abs / 1_000).toFixed(1));
+    if (thousands >= 1000) {
+      return `${sign}${symbol}${trimTrailingZeros((thousands / 1000).toFixed(2))}M`;
+    }
+    return `${sign}${symbol}${trimTrailingZeros(thousands.toFixed(1))}K`;
+  }
+  return formatCurrency(num, { currency: currencyCode, decimals: 0 });
 }
 
 export function formatCurrency(
@@ -54,13 +130,17 @@ export function formatCurrency(
 ): string {
   const currencyCode =
     typeof options === "string" ? options : options?.currency || "INR";
+  const isCompact = typeof options === "object" && Boolean(options?.compact);
+  if (isCompact) {
+    return formatCompactCurrency(value, options);
+  }
   const decimals =
     typeof options === "object" && typeof options?.decimals === "number"
       ? options.decimals
       : 0;
 
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(currencyCode === "INR" ? "en-IN" : "en-US", {
       style: "currency",
       currency: currencyCode,
       minimumFractionDigits: decimals,
@@ -69,7 +149,7 @@ export function formatCurrency(
   } catch {
     const num = toNumber(value);
     const symbol = currencyCode === "USD" ? "$" : currencyCode === "EUR" ? "€" : "₹";
-    return `${symbol}${num.toLocaleString("en-IN", {
+    return `${symbol}${num.toLocaleString(currencyCode === "INR" ? "en-IN" : "en-US", {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     })}`;

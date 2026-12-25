@@ -49,7 +49,7 @@ export default function DashboardKPIs() {
   const dashboardQuery = useDashboardData();
   const leadsQuery = useLeads();
   const pipelineQuery = usePipeline();
-  const { formatCurrency, CurrencyIcon } = useCurrency();
+  const { formatCompactCurrency, CurrencyIcon } = useCurrency();
 
   const dashboardData = dashboardQuery.data;
   const leadsData = leadsQuery.data;
@@ -82,7 +82,7 @@ export default function DashboardKPIs() {
         title: "Won Deal Value",
         getValue: () => {
           if (dashboardError) return "Error";
-          return formatCurrency(dashboardRevenue?.valueAmount || 0);
+          return formatCompactCurrency(dashboardRevenue?.valueAmount || 0);
         },
         getChange: () =>
           dashboardRevenue?.change && dashboardRevenue.change !== "N/A"
@@ -171,7 +171,7 @@ export default function DashboardKPIs() {
       pipelineError,
       pipelineActiveDeals,
       pipelineWinRate,
-      formatCurrency,
+      formatCompactCurrency,
       CurrencyIcon,
     ]
   );
@@ -208,7 +208,7 @@ export default function DashboardKPIs() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <CRMMetricsGrid>
+      <CRMMetricsGrid className="grid-cols-2 gap-2.5 sm:gap-4">
         {accessibleKpis.map((kpi, index) => {
           const Icon = kpi.icon;
           return (

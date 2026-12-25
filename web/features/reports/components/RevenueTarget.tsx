@@ -17,6 +17,7 @@ import {
 } from "@/shared/ui/dialog";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { RevenueTargetType } from "@/shared/types/report";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 
@@ -35,7 +36,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
   const canConfigure =
     hasPermission(PERMISSIONS.SETTINGS_MANAGE) &&
     (user?.role === CRM_ROLES.ADMIN || user?.isOrgOwner || user?.isSuperAdmin);
-  const { formatCurrency, CurrencyIcon } = useCurrency();
+  const { CurrencyIcon } = useCurrency();
   const [isConfigOpen, setIsConfigOpen] = useState(false);
 
   const currentRevenue = data?.revenue ?? 0;
@@ -111,7 +112,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                   No revenue target set
                 </p>
                 <p className="text-xs text-primary-foreground/80 tabular-nums">
-                  Current revenue: {formatCurrency(currentRevenue)}
+                  Current revenue: <CurrencyValue value={currentRevenue} />
                 </p>
               </div>
               {(canConfigure || onOpenSettings) && (
@@ -136,7 +137,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                       Current Revenue
                     </p>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-primary-foreground tracking-tight tabular-nums truncate">
-                      {formatCurrency(currentRevenue)}
+                      <CurrencyValue value={currentRevenue} />
                     </h3>
                   </div>
                   <div className="text-right min-w-0">
@@ -144,7 +145,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                       Target
                     </p>
                     <h4 className="text-lg sm:text-xl font-bold text-primary-foreground/90 tracking-tight tabular-nums truncate">
-                      {formatCurrency(targetRevenue)}
+                      <CurrencyValue value={targetRevenue} />
                     </h4>
                   </div>
                 </div>
@@ -179,7 +180,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                     Remaining
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-primary-foreground tabular-nums truncate">
-                    {formatCurrency(remaining)}
+                    <CurrencyValue value={remaining} />
                   </p>
                 </div>
                 <div className="p-3.5 bg-primary-foreground/15 backdrop-blur-md rounded-xl border border-primary-foreground/25 space-y-0.5 min-w-0">

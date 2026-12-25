@@ -12,7 +12,7 @@ import {
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { useHotLeads } from "@/shared/hooks/use-dashboard";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Button } from "@/shared/ui/button";
@@ -36,7 +36,6 @@ export default function HotLeads() {
   const router = useRouter();
   const { data, isPending, isError } = useHotLeads();
   const leads = data?.leads ?? [];
-  const { formatCurrency } = useCurrency();
 
   const totalValue = leads.reduce(
     (sum, lead) => sum + parseLeadValue(lead.value),
@@ -173,9 +172,10 @@ export default function HotLeads() {
 
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="flex flex-col items-end gap-1">
-                          <span className="font-bold text-foreground text-sm tabular-nums leading-none">
-                            {formatCurrency(numericValue)}
-                          </span>
+                          <CurrencyValue
+                            value={numericValue}
+                            className="font-bold text-foreground text-sm leading-none"
+                          />
                           <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning-foreground tabular-nums leading-none">
                             <Flame className="w-3 h-3 shrink-0 text-warning" aria-hidden="true" />
                             {lead.score} Score
@@ -197,9 +197,10 @@ export default function HotLeads() {
                 <span className="text-xs font-medium text-muted-foreground">
                   Total value ({leads.length} {leads.length === 1 ? "lead" : "leads"})
                 </span>
-                <span className="text-sm font-bold text-foreground tabular-nums">
-                  {formatCurrency(totalValue)}
-                </span>
+                <CurrencyValue
+                  value={totalValue}
+                  className="text-sm font-bold text-foreground"
+                />
               </div>
             </div>
           )}

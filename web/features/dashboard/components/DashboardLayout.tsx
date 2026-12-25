@@ -20,7 +20,7 @@ export const dashboardHeroContentClass = "relative z-10 flex flex-col justify-be
 
 export function DashboardRevenueChartFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-slot="dashboard-revenue-chart" className="h-[300px] w-full min-w-0 shrink-0 sm:h-[350px]">
+    <div data-slot="dashboard-revenue-chart" className="flex min-h-[340px] w-full min-w-0 shrink-0 flex-col sm:h-[360px]">
       {children}
     </div>
   );
@@ -28,9 +28,9 @@ export function DashboardRevenueChartFrame({ children }: { children: ReactNode }
 
 export function DashboardToolbar({ timeframe, actions }: { timeframe: ReactNode; actions: ReactNode }) {
   return (
-    <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:flex-wrap md:items-center">
+    <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
       {timeframe}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">{actions}</div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">{actions}</div>
     </div>
   );
 }

@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Handshake, ArrowRight, Kanban } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { usePipeline } from "@/shared/hooks/use-dashboard";
-import { useCurrency } from "@/shared/hooks/use-currency";
 import { DealStage } from "@/shared/types/pipeline";
 import { cn } from "@/shared/lib/utils";
 
@@ -67,7 +67,6 @@ const STAGE_ORDER: StageConfig[] = [
 
 export default function PipelineSummaryWidget() {
   const { data } = usePipeline();
-  const { formatCurrency } = useCurrency();
 
   const { stages, totalDeals, totalValue } = useMemo(() => {
     const items = Array.isArray(data?.items) ? data.items : [];
@@ -121,9 +120,10 @@ export default function PipelineSummaryWidget() {
                     {totalDeals} deal{totalDeals === 1 ? "" : "s"}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-foreground/80 tabular-nums">
-                    {formatCurrency(totalValue)}
-                  </span>
+                  <CurrencyValue
+                    value={totalValue}
+                    className="font-semibold text-foreground/80"
+                  />
                   <span>total value</span>
                 </span>
               ) : (
@@ -185,7 +185,7 @@ export default function PipelineSummaryWidget() {
             </div>
 
             {/* Stage breakdown tiles */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
               {stages.map((stage) => {
                 const isActive = stage.count > 0;
                 return (
@@ -193,15 +193,15 @@ export default function PipelineSummaryWidget() {
                     key={stage.key}
                     href="/deals"
                     className={cn(
-                      "group rounded-xl border p-3.5 transition-all duration-200 flex flex-col justify-between gap-3",
+                      "group min-w-0 rounded-xl border p-3 sm:p-3.5 transition-all duration-200 flex flex-col justify-between gap-2.5 sm:gap-3",
                       "hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
                         ? cn(stage.activeBgClass, stage.activeBorderClass, stage.cardHoverClass)
                         : "bg-muted/25 border-border/60 hover:bg-muted/40 opacity-80"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                         <span
                           className={cn(
                             "size-2 rounded-full shrink-0",
@@ -232,14 +232,14 @@ export default function PipelineSummaryWidget() {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
+                      <div className="flex items-baseline justify-between gap-1.5 sm:gap-2">
                         <p
                           className={cn(
-                            "text-base font-extrabold tracking-tight tabular-nums truncate",
+                            "text-sm sm:text-base font-extrabold tracking-tight tabular-nums truncate",
                             isActive ? "text-foreground" : "text-muted-foreground/80"
                           )}
                         >
-                          {formatCurrency(stage.value)}
+                          <CurrencyValue value={stage.value} />
                         </p>
                         {isActive && (
                           <span className="text-[11px] font-semibold text-muted-foreground tabular-nums shrink-0">

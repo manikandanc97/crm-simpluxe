@@ -68,7 +68,7 @@ export function DashboardWidgetPlaceholder({ id }: { id: DashboardWidgetId }) {
         {id === "pipelineSummary" && (
           <div className="space-y-4">
             <Skeleton className="h-2 w-full rounded-full" />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
               {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
             </div>
           </div>

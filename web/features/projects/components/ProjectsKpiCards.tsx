@@ -7,7 +7,7 @@ import {
   IndianRupee,
   Wallet,
 } from "lucide-react";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { ProjectsListSummary } from "@/shared/types/project";
 import { toMoneyNumber } from "../utils/project-display";
@@ -111,7 +111,6 @@ export function ProjectsSummaryFooter({
   canViewFinancials,
   loading = false,
 }: ProjectsSummaryFooterProps) {
-  const { formatCurrency } = useCurrency();
   const currency = summary?.currency || "INR";
 
   const remainingTotal = summary
@@ -135,21 +134,33 @@ export function ProjectsSummaryFooter({
           <>
             <SummaryItem
               label="Contract Value"
-              value={formatCurrency(toMoneyNumber(summary?.totalContractValue), currency)}
+              value={
+                <CurrencyValue
+                  value={toMoneyNumber(summary?.totalContractValue)}
+                  currency={currency}
+                />
+              }
               icon={IndianRupee}
               loading={loading}
               tone="violet"
             />
             <SummaryItem
               label="Received"
-              value={formatCurrency(toMoneyNumber(summary?.totalReceivedAmount), currency)}
+              value={
+                <CurrencyValue
+                  value={toMoneyNumber(summary?.totalReceivedAmount)}
+                  currency={currency}
+                />
+              }
               icon={Wallet}
               loading={loading}
               tone="emerald"
             />
             <SummaryItem
               label="Remaining"
-              value={formatCurrency(remainingTotal, currency)}
+              value={
+                <CurrencyValue value={remainingTotal} currency={currency} />
+              }
               detail={
                 summary?.taxBasisAmbiguousCount
                   ? `${summary.taxBasisAmbiguousCount} GST pending`

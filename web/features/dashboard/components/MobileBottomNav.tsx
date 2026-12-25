@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m } from "framer-motion";
+import { MOTION_EASINGS } from "@/shared/lib/motion";
 import { CORE_NAVIGATION_GROUPS, isNavRouteActive } from "@/shared/lib/auth/rbac";
 
 export function MobileBottomNav() {
@@ -15,6 +16,11 @@ export function MobileBottomNav() {
       href: item.href,
       label: item.title,
       exact: item.exact || item.match === "exact",
+      iconColorClass: item.iconColorClass,
+      iconBgClass: item.iconBgClass,
+      activeBgClass: item.activeBgClass,
+      activeTextClass: item.activeTextClass,
+      activePillClass: item.activePillClass,
     }));
 
   const allHrefs = navItems.map((item) => item.href).filter(Boolean);
@@ -22,9 +28,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border pb-safe"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)] shadow-soft"
     >
-      <div className="flex items-center justify-around px-2 py-1.5">
+      <div className="grid grid-cols-4 items-center px-2 py-2">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = isNavRouteActive(item.href, pathname, allHrefs, item.exact);
@@ -34,26 +40,49 @@ export function MobileBottomNav() {
               key={item.label}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
-              className="relative flex flex-col items-center justify-center py-1.5 px-3 min-w-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-lg"
+              className="group relative flex flex-col items-center justify-center gap-1 min-h-11 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:opacity-80"
             >
-              <div className="relative">
-                <Icon
-                  className={`w-5 h-5 transition-colors duration-150 ${
-                    isActive ? "text-primary" : "text-muted-foreground"
-                  }`}
+              {isActive && (
+                <m.span
+                  layoutId="mobile-nav-active-pill"
+                  className={`absolute -top-2 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full ${item.activePillClass || "bg-primary"}`}
+                  initial={false}
+                  transition={MOTION_EASINGS.springGlider}
                 />
+              )}
+              <span
+                aria-hidden="true"
+                className={`relative flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-150 ${
+                  item.iconColorClass || ""
+                } ${
+                  item.iconBgClass
+                    ? `${item.iconBgClass} ${isActive ? "ring-1 ring-current/20" : "group-hover:scale-105"}`
+                    : ""
+                }`}
+              >
                 {isActive && (
-                  <m.div
+                  <m.span
                     layoutId="mobile-nav-indicator"
-                    className="absolute -inset-1.5 bg-primary/[0.08] rounded-lg -z-10"
+                    className={`absolute inset-0 rounded-xl ${item.activeBgClass || "bg-primary/10"}`}
                     initial={false}
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    transition={MOTION_EASINGS.springGlider}
                   />
                 )}
-              </div>
+                <Icon
+                  className={`relative z-10 h-5 w-5 transition-colors duration-150 ${
+                    item.iconColorClass
+                      ? item.iconColorClass
+                      : isActive
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-foreground"
+                  } ${isActive ? "stroke-[2.1]" : "stroke-[1.75]"}`}
+                />
+              </span>
               <span
-                className={`text-[10px] mt-1 font-medium transition-colors duration-150 ${
-                  isActive ? "text-primary font-semibold" : "text-muted-foreground"
+                className={`text-[11px] leading-none tracking-normal truncate max-w-full px-1 transition-colors duration-150 ${
+                  isActive
+                    ? `${item.activeTextClass || "text-primary"} font-semibold`
+                    : "text-muted-foreground font-medium group-hover:text-foreground"
                 }`}
               >
                 {item.label}

@@ -23,7 +23,7 @@ interface RevenueChartProps {
 }
 
 const RevenueChart = ({ data, loading }: RevenueChartProps) => {
-  const { formatCurrency, currencySymbol } = useCurrency();
+  const { formatCurrency, formatCompactCurrency, currencySymbol } = useCurrency();
 
   const hasData = Boolean(data && data.some((d) => (d.total || 0) > 0));
 
@@ -31,31 +31,31 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
     <div
       className="min-w-0 h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex-1 flex flex-col">
-        <CardHeader className="flex flex-row items-center justify-between p-5 pb-2">
-          <div className="flex items-center gap-3">
+      <Card className="bg-card rounded-xl border-border/80 shadow-xs overflow-hidden group min-w-0 h-full flex-1 flex flex-col gap-0">
+        <CardHeader className="flex flex-row items-center justify-between p-4 pb-2 sm:p-5 sm:pb-2">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105">
-              <AppIcon name="trendingUp"icon={TrendingUp} size={18} className="text-emerald-600" />
+              <AppIcon name="trendingUp" icon={TrendingUp} size={18} className="text-emerald-600" />
             </div>
-            <div>
+            <div className="min-w-0">
               <CardTitle className="font-bold text-foreground text-base tracking-tight">Revenue Trend</CardTitle>
               <CardDescription className="text-muted-foreground text-xs mt-0.5">Revenue for the selected dashboard period</CardDescription>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 pt-2 min-w-0 flex-1 flex flex-col justify-between">
-          <div className="flex-1 w-full min-w-0 h-[260px] sm:h-[300px] lg:h-[320px]">
+        <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2 min-w-0 flex-1 flex flex-col justify-between gap-2">
+          <div className="w-full min-w-0 flex-1 min-h-[210px] sm:min-h-[240px]">
             <ChartContainer 
               height="100%" 
-              minHeight={260}
+              minHeight={210}
               loading={loading}
               hasData={hasData}
               emptyMessage="No revenue recorded for this period"
               skeletonType="area"
-              className="flex-1 w-full h-full min-w-0 min-h-[260px]"
+              className="w-full h-full min-w-0"
             >
-              <AreaChart data={data} margin={{ top: 15, right: 15, left: -10, bottom: 5 }}>
+              <AreaChart data={data} margin={{ top: 10, right: 12, left: -10, bottom: 8 }}>
                 <defs>
                   <linearGradient id="colorRevenueTrend" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10b981" stopOpacity={0.2}/>
@@ -68,13 +68,14 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
                   axisLine={false} 
                   tickLine={false} 
                   tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }} 
-                  dy={10}
+                  dy={8}
+                  interval="preserveStartEnd"
                 />
                 <YAxis 
                   axisLine={false} 
                   tickLine={false} 
                   tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }} 
-                  tickFormatter={(value) => `${currencySymbol}${value >= 1000 ? `${value / 1000}k` : value}`}
+                  tickFormatter={(value) => formatCompactCurrency(value)}
                 />
                 <Tooltip 
                   cursor={{ 
@@ -123,7 +124,7 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
             </ChartContainer>
           </div>
 
-          <div className="flex items-center justify-center gap-2 pt-2 text-xs text-muted-foreground font-medium">
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground font-medium">
             <span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500" />
             <span>Revenue ({currencySymbol})</span>
           </div>

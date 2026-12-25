@@ -18,7 +18,7 @@ import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 import { Progress } from "@/shared/ui/progress";
 import { cn } from "@/shared/lib/utils";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import type {
   DerivedProjectPaymentStatus,
   ListProjectsParams,
@@ -107,8 +107,6 @@ export function ProjectsDataTable({
   search,
   onClearFilters,
 }: ProjectsDataTableProps) {
-  const { formatCurrency } = useCurrency();
-
   const sortDirection = useMemo(
     () =>
       (field: NonNullable<ListProjectsParams["sortBy"]>): SortDirection =>
@@ -186,12 +184,11 @@ export function ProjectsDataTable({
           sortDirection: sortDirection("contractValue"),
           onSort: (dir) => onSort("contractValue", dir),
           cell: (project) => (
-            <span className="font-bold text-foreground text-xs font-mono whitespace-nowrap">
-              {formatCurrency(
-                toMoneyNumber(project.financials?.contractValue ?? project.contractValue),
-                project.currency || "INR"
-              )}
-            </span>
+            <CurrencyValue
+              value={toMoneyNumber(project.financials?.contractValue ?? project.contractValue)}
+              currency={project.currency || "INR"}
+              className="font-bold text-foreground text-xs font-mono whitespace-nowrap"
+            />
           ),
           className: "px-3 py-3.5 whitespace-nowrap",
           headerClassName: "px-3 py-3.5 whitespace-nowrap",
@@ -205,11 +202,15 @@ export function ProjectsDataTable({
           onSort: (dir) => onSort("receivedAmount", dir),
           cell: (project) => {
             const received = toMoneyNumber(project.financials?.receivedAmount);
-            return (
+            return received > 0 ? (
+              <CurrencyValue
+                value={received}
+                currency={project.currency || "INR"}
+                className="font-semibold text-emerald-600 text-xs font-mono whitespace-nowrap"
+              />
+            ) : (
               <span className="font-semibold text-emerald-600 text-xs font-mono whitespace-nowrap">
-                {received > 0
-                  ? formatCurrency(received, project.currency || "INR")
-                  : "—"}
+                —
               </span>
             );
           },
@@ -246,12 +247,11 @@ export function ProjectsDataTable({
               );
             }
             return (
-              <span className="font-bold text-foreground text-xs font-mono whitespace-nowrap">
-                {formatCurrency(
-                  toMoneyNumber(fin.remainingContractAmount),
-                  project.currency || "INR"
-                )}
-              </span>
+              <CurrencyValue
+                value={toMoneyNumber(fin.remainingContractAmount)}
+                currency={project.currency || "INR"}
+                className="font-bold text-foreground text-xs font-mono whitespace-nowrap"
+              />
             );
           },
           className: "px-3 py-3.5 whitespace-nowrap",
@@ -366,7 +366,6 @@ export function ProjectsDataTable({
     canDelete,
     sortDirection,
     onSort,
-    formatCurrency,
     onEdit,
     onView,
     onDelete,

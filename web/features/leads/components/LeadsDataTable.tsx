@@ -6,7 +6,8 @@ import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDat
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge, type StatusVariant } from "@/shared/components/StatusBadge";
 import { Checkbox } from "@/shared/ui/checkbox";
-import { formatCurrency, formatDate } from "@/shared/utils/formatters";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
+import { formatDate } from "@/shared/utils/formatters";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { cn } from "@/shared/lib/utils";
 import type { ContactItem } from "../hooks/use-leads-data";
@@ -217,10 +218,14 @@ function ContactsDataTableInner({
         onSort: (dir) => onSort("revenue", dir),
         cell: (contact) => {
           const revenueVal = contact.valueAmount ?? contact.revenueValue ?? 0;
-          return (
-            <span className="font-bold text-foreground">
-              {revenueVal > 0 ? formatCurrency(revenueVal, currency) : "—"}
-            </span>
+          return revenueVal > 0 ? (
+            <CurrencyValue
+              value={revenueVal}
+              currency={currency}
+              className="font-bold text-foreground"
+            />
+          ) : (
+            <span className="font-bold text-foreground">—</span>
           );
         },
         className: "w-32",

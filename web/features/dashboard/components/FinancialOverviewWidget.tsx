@@ -6,8 +6,8 @@ import { ArrowRight, Wallet } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { useDashboardData } from "@/shared/hooks/use-dashboard";
-import { useCurrency } from "@/shared/hooks/use-currency";
 
 const ROWS = [
   { key: "invoicedAmount", label: "Invoiced", color: "bg-emerald-600" },
@@ -17,7 +17,6 @@ const ROWS = [
 
 export default function FinancialOverviewWidget() {
   const { data } = useDashboardData();
-  const { formatCurrency } = useCurrency();
   const summary = data?.financialSummary;
 
   const values = useMemo(
@@ -89,9 +88,10 @@ export default function FinancialOverviewWidget() {
                 }}
               />
             </div>
-            <span className="min-w-[5.5rem] text-right font-semibold tabular-nums text-foreground">
-              {formatCurrency(row.value)}
-            </span>
+            <CurrencyValue
+              value={row.value}
+              className="min-w-[4.5rem] text-right font-semibold text-foreground"
+            />
           </div>
         ))}
         {(summary?.unbilledAmbiguousProjects ?? 0) > 0 && (

@@ -13,6 +13,13 @@ import {
   usePipeline,
 } from "@/shared/hooks/use-dashboard";
 import { Button } from "@/shared/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 
@@ -209,6 +216,13 @@ const widgets: Record<DashboardWidgetId, React.ComponentType> = {
   recentActivities: RecentActivitiesWidget,
 };
 
+const TIMEFRAME_OPTIONS = [
+  ["1m", "1 Month"],
+  ["6m", "6 Months"],
+  ["1y", "1 Year"],
+  ["all", "All"],
+] as const;
+
 const DashboardPage = () => {
   const activeTimeframe = useCRMStore((state) => state.activeTimeframe);
   const setActiveTimeframe = useCRMStore((state) => state.setActiveTimeframe);
@@ -239,22 +253,46 @@ const DashboardPage = () => {
       toolbar={
         <DashboardToolbar
           timeframe={
-            <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" role="group" aria-label="Dashboard timeframe">
-              {([["1m", "1 Month"], ["6m", "6 Months"], ["1y", "1 Year"], ["all", "All"]] as const).map(([timeframe, label]) => (
-                <Button
-                  key={timeframe}
-                  type="button"
-                  variant={activeTimeframe === timeframe ? "default" : "ghost"}
-                  size="sm"
-                  aria-pressed={activeTimeframe === timeframe}
-                  onClick={() => setActiveTimeframe(timeframe)}
-                  className={dashboardTimeframeItemClass}
+            <>
+              <div className="sm:hidden">
+                <Select
+                  value={activeTimeframe}
+                  onValueChange={(value) => setActiveTimeframe(value as typeof activeTimeframe)}
                 >
-                  <CalendarDays aria-hidden="true" />
-                  {label}
-                </Button>
-              ))}
-            </div>
+                  <SelectTrigger className="w-fit min-w-[136px]" aria-label="Dashboard timeframe">
+                    <span className="flex items-center gap-2">
+                      <CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />
+                      <SelectValue placeholder="Select timeframe" />
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIMEFRAME_OPTIONS.map(([timeframe, label]) => (
+                      <SelectItem key={timeframe} value={timeframe}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="hidden sm:block">
+                <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" role="group" aria-label="Dashboard timeframe">
+                  {TIMEFRAME_OPTIONS.map(([timeframe, label]) => (
+                    <Button
+                      key={timeframe}
+                      type="button"
+                      variant={activeTimeframe === timeframe ? "default" : "ghost"}
+                      size="sm"
+                      aria-pressed={activeTimeframe === timeframe}
+                      onClick={() => setActiveTimeframe(timeframe)}
+                      className={dashboardTimeframeItemClass}
+                    >
+                      <CalendarDays aria-hidden="true" />
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </>
           }
           actions={<CreateNewMenu />}
         />

@@ -4,7 +4,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import React from "react";
 import { Crown, Users } from "lucide-react";
 import { TopCustomerType } from "@/shared/types/report";
-import { useCurrency } from "@/shared/hooks/use-currency";
+import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { ReportWidgetCard } from "./ReportWidgetCard";
 
 interface TopCustomersProps {
@@ -13,7 +13,6 @@ interface TopCustomersProps {
 }
 
 const TopCustomers = ({ data }: TopCustomersProps) => {
-  const { formatCurrency } = useCurrency();
   const safeData = Array.isArray(data) ? data : [];
 
   return (
@@ -42,7 +41,7 @@ const TopCustomers = ({ data }: TopCustomersProps) => {
                   {customer.name || customer.company || `Customer ${index + 1}`}
                 </p>
                 <p className="text-[11px] font-bold text-muted-foreground mt-0.5">
-                  {formatCurrency(customer.revenue || 0)}
+                  <CurrencyValue value={customer.revenue || 0} />
                 </p>
               </div>
             </div>

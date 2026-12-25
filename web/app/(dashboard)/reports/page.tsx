@@ -119,7 +119,7 @@ const ReportsPage = () => {
   const isPeriodEmpty = Boolean(data && !hasPeriodData(data));
   const availability = useDashboardData("all", isPeriodEmpty);
   const isWorkspaceEmpty = isPeriodEmpty && availability.data?.hasWorkspaceData === false;
-  const { CurrencyIcon, formatCurrency } = useCurrency();
+  const { CurrencyIcon, formatCompactCurrency } = useCurrency();
 
   // Handle date period selection
   const handlePeriodSelect = (period: PeriodKey) => {
@@ -177,7 +177,13 @@ const ReportsPage = () => {
 
     const totalLeadsVal = totalLeadsStat?.value ?? (data?.leadSources?.reduce((acc, curr) => acc + curr.value, 0) || 0);
     const wonDealsVal = wonDealsStat?.value ?? 0;
-    const revenueVal = revenueStat ? (typeof revenueStat.value === "number" ? formatCurrency(revenueStat.value) : revenueStat.value) : formatCurrency(data?.revenueTarget?.revenue || 0);
+    const revenueVal = revenueStat
+      ? revenueStat.valueAmount !== undefined
+        ? formatCompactCurrency(revenueStat.valueAmount)
+        : typeof revenueStat.value === "number"
+          ? formatCompactCurrency(revenueStat.value)
+          : revenueStat.value
+      : formatCompactCurrency(data?.revenueTarget?.revenue || 0);
     const conversionVal = conversionStat?.value ?? "0.0%";
 
     return {
@@ -206,7 +212,7 @@ const ReportsPage = () => {
         trend: (conversionStat?.positive ? "up" : "neutral") as "up" | "down" | "neutral",
       },
     };
-  }, [data, formatCurrency]);
+  }, [data, formatCompactCurrency]);
 
   const isInitialLoading = !data && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
