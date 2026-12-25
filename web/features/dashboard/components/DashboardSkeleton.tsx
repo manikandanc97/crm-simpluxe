@@ -1,4 +1,4 @@
-﻿import { CRMMetricsGrid } from "@/shared/components/crm/CRMMetricsGrid";
+import { CRMMetricsGrid } from "@/shared/components/crm/CRMMetricsGrid";
 import { MetricCardSkeleton } from "@/shared/components/skeletons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { cn } from "@/shared/lib/utils";

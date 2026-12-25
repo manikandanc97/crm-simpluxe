@@ -8,6 +8,7 @@ import {
   Building2,
   Calendar,
   CalendarClock,
+  Check,
   Copy,
   Eye,
   Factory,
@@ -94,48 +95,68 @@ function parseDeliverables(description?: string | null): string[] {
 
 export function QuotationDetailSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Skeleton className="h-3.5 w-32" />
-          <Skeleton className="h-8 w-72" />
-          <Skeleton className="h-4 w-48" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-7 w-72 sm:w-96" />
+            <Skeleton className="h-5 w-20 rounded-md" />
+          </div>
+          <Skeleton className="h-4 w-56" />
         </div>
         <div className="flex flex-wrap gap-2">
           <Skeleton className="h-9 w-28 rounded-lg" />
           <Skeleton className="h-9 w-36 rounded-lg" />
-          <Skeleton className="h-9 w-24 rounded-lg" />
+          <Skeleton className="h-9 w-20 rounded-lg" />
+          <Skeleton className="h-9 w-9 rounded-lg" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-            <div className="space-y-3 pt-2">
-              <Skeleton className="h-24 w-full rounded-lg" />
-              <Skeleton className="h-24 w-full rounded-lg" />
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border px-6 py-4">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-5 w-20 rounded-full" />
             </div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <Skeleton className="h-5 w-36" />
-            <Skeleton className="h-16 w-full rounded-lg" />
+            <div className="p-6 space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+                <Skeleton className="h-7 w-28" />
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pt-2">
+                <Skeleton className="h-36 w-full rounded-xl" />
+                <Skeleton className="h-36 w-full rounded-xl" />
+                <Skeleton className="h-36 w-full rounded-xl" />
+                <Skeleton className="h-36 w-full rounded-xl" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="border-b border-border px-5 py-4">
+              <Skeleton className="h-5 w-32" />
+            </div>
+            <div className="p-5 space-y-4">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+            </div>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-5/6" />
-            <Skeleton className="h-4 w-2/3" />
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="border-b border-border px-5 py-4">
+              <Skeleton className="h-5 w-40" />
+            </div>
+            <div className="p-5 space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-5/6" />
+              <Skeleton className="h-10 w-2/3" />
+            </div>
           </div>
         </div>
       </div>
@@ -156,8 +177,8 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-        <Icon className="h-4 w-4" aria-hidden="true" />
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-muted-foreground">
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
         <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
@@ -319,9 +340,11 @@ function QuotationDetailContent({
       ? quote.leadDetails.name
       : "";
   const showMoreMenu = canCreate || canDelete;
+  const totalServicesCount = projects.reduce((sum, p) => sum + p.services.length, 0);
+  const formattedQuotationDate = formatDisplayDate(quote.quotationDate);
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-10">
       <CRMPageHeader
         title={primaryHeading}
         breadcrumbs={[
@@ -329,21 +352,37 @@ function QuotationDetailContent({
           { label: quote.quoteId || "Quotation" },
         ]}
         badge={
-          <span className="inline-flex items-center gap-1.5">
+          <Badge
+            variant="outline"
+            className="shrink-0 border-border/80 bg-muted/50 px-2 py-0.5 font-mono text-xs font-semibold text-foreground tabular-nums"
+          >
             {quote.quoteId}
             {(quote.revisionNumber ?? 1) > 1 && (
-              <span className="text-muted-foreground">· Rev {quote.revisionNumber}</span>
+              <span className="ml-1 text-muted-foreground">· Rev {quote.revisionNumber}</span>
             )}
-          </span>
+          </Badge>
         }
         description={
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <span>{quote.client || "Untitled customer"}</span>
-            <span className="text-muted-foreground/50">•</span>
+          <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-0.5">
+            <span className="font-medium text-foreground/85">
+              {quote.client || "Untitled customer"}
+            </span>
+            <span className="text-muted-foreground/40" aria-hidden="true">
+              •
+            </span>
             <StatusBadge
               status={getQuotationStatusLabel(quote.status)}
               variant={getQuotationStatusVariant(quote.status)}
+              showDot
             />
+            {formattedQuotationDate !== "—" && (
+              <>
+                <span className="text-muted-foreground/40" aria-hidden="true">
+                  •
+                </span>
+                <span className="tabular-nums">Issued {formattedQuotationDate}</span>
+              </>
+            )}
           </span>
         }
         rightContent={
@@ -356,13 +395,17 @@ function QuotationDetailContent({
               >
                 <SelectTrigger
                   aria-label="Change quotation status"
-                  className="h-9 w-[132px] rounded-lg border-border/70 bg-background text-xs font-semibold shadow-xs"
+                  className="h-9 w-[136px] rounded-lg border-border/80 bg-card text-xs font-semibold shadow-xs transition-colors hover:bg-muted/40"
                 >
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   {statusOptions.map(([value, label]) => (
-                    <SelectItem key={value} value={value} className="text-xs font-medium cursor-pointer">
+                    <SelectItem
+                      key={value}
+                      value={value}
+                      className="text-xs font-medium cursor-pointer"
+                    >
                       {label}
                     </SelectItem>
                   ))}
@@ -370,7 +413,7 @@ function QuotationDetailContent({
               </Select>
             )}
 
-            <Button asChild variant="outline" size="default" className="gap-1.5">
+            <Button asChild variant="outline" size="default" className="gap-1.5 bg-card shadow-xs">
               <Link href={`/quotations/${quote.id}/pdf`}>
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 <span>Preview quotation</span>
@@ -378,7 +421,7 @@ function QuotationDetailContent({
             </Button>
 
             {canEdit && (
-              <Button asChild size="default" className="gap-1.5">
+              <Button asChild size="default" className="gap-1.5 shadow-xs">
                 <Link href={`/quotations/${quote.id}/edit`}>
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                   <span>Edit</span>
@@ -392,7 +435,7 @@ function QuotationDetailContent({
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-9 w-9"
+                    className="h-9 w-9 bg-card shadow-xs"
                     aria-label="More quotation actions"
                   >
                     <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -430,14 +473,16 @@ function QuotationDetailContent({
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         {/* Main content column */}
         <div className="space-y-6 lg:col-span-2">
           {/* Quotation Overview (for multi-project description or separate overall description) */}
           {overviewDescription && (
-            <section className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-2">
+            <section className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-2.5">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
                 <h2 className="text-sm font-semibold text-foreground">Overview</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
@@ -448,16 +493,28 @@ function QuotationDetailContent({
 
           {/* Projects & Services */}
           <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
-              <div className="flex items-center gap-2">
-                <FolderKanban className="h-4 w-4 text-primary" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-5 py-3.5 sm:px-6">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
                 <h2 className="text-sm font-semibold text-foreground">
                   {isMultiProject ? "Projects & Services" : "Project Scope & Deliverables"}
                 </h2>
               </div>
-              <Badge variant="secondary" className="text-xs font-medium tabular-nums">
-                {projects.length} {projects.length === 1 ? "project" : "projects"}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs font-medium tabular-nums">
+                  {projects.length} {projects.length === 1 ? "project" : "projects"}
+                </Badge>
+                {totalServicesCount > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="border-border/70 bg-background text-xs font-medium text-muted-foreground tabular-nums"
+                  >
+                    {totalServicesCount} {totalServicesCount === 1 ? "service" : "services"}
+                  </Badge>
+                )}
+              </div>
             </div>
 
             <div className="divide-y divide-border">
@@ -470,18 +527,21 @@ function QuotationDetailContent({
                   isMultiProject && (discount > 0 || tax > 0) && allocation;
 
                 return (
-                  <div key={project.id || pIdx} className="p-5 sm:p-6 space-y-4">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="space-y-1 min-w-0">
+                  <div key={project.id || pIdx} className="p-5 sm:p-6 space-y-5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-1.5 min-w-0 max-w-2xl">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex h-6 items-center rounded-md bg-primary/10 px-2 text-xs font-bold text-primary tabular-nums">
+                          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-primary/10 px-2 text-xs font-bold text-primary tabular-nums">
                             {String(pIdx + 1).padStart(2, "0")}
                           </span>
-                          <h3 className="text-base font-semibold text-foreground">
+                          <h3 className="text-base font-semibold tracking-tight text-foreground">
                             {project.name || `Project ${pIdx + 1}`}
                           </h3>
                           {project.dealStage && (
-                            <Badge variant="outline" className="gap-1 text-[11px] font-medium">
+                            <Badge
+                              variant="outline"
+                              className="gap-1 border-border/80 bg-muted/40 text-xs font-medium text-muted-foreground"
+                            >
                               {isLocked && <Lock className="h-3 w-3" aria-hidden="true" />}
                               {project.dealStage}
                             </Badge>
@@ -494,8 +554,8 @@ function QuotationDetailContent({
                         )}
                       </div>
 
-                      <div className="text-left sm:text-right shrink-0">
-                        <p className="text-base font-bold text-foreground tabular-nums">
+                      <div className="shrink-0 sm:text-right">
+                        <p className="font-display text-lg font-bold tracking-tight text-foreground tabular-nums">
                           {money(scaled(project.amount))}
                         </p>
                         {hasAllocationDelta && (
@@ -507,11 +567,13 @@ function QuotationDetailContent({
                     </div>
 
                     {project.services.length > 0 && (
-                      <div className="space-y-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                          Services &amp; Deliverables ({project.services.length})
-                        </p>
-                        <div className="space-y-2.5">
+                      <div className="space-y-3.5 border-t border-border/60 pt-5">
+                        <div className="flex items-center justify-between">
+                          <p className="crm-type-overline text-muted-foreground">
+                            Services &amp; Deliverables ({project.services.length})
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                           {project.services.map((service, sIdx) => {
                             const deliverables = parseDeliverables(service.description);
                             const legacyItem = legacyItems[sIdx];
@@ -521,23 +583,29 @@ function QuotationDetailContent({
                                 legacyItem.price !== undefined ||
                                 legacyItem.rate !== undefined ||
                                 legacyItem.unitPrice !== undefined);
+                            const isOddLastCard =
+                              project.services.length % 2 === 1 &&
+                              sIdx === project.services.length - 1;
 
                             return (
                               <div
                                 key={service.id || sIdx}
-                                className="rounded-lg border border-border/70 bg-muted/25 p-4 space-y-2"
+                                className={cn(
+                                  "group rounded-xl border border-border/80 bg-muted/20 p-4 transition-colors hover:border-primary/30 hover:bg-muted/35 space-y-3",
+                                  isOddLastCard && "md:col-span-2"
+                                )}
                               >
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <span className="text-xs font-mono font-semibold text-muted-foreground tabular-nums">
+                                <div className="flex items-start justify-between gap-2.5">
+                                  <div className="flex items-start gap-2.5 min-w-0">
+                                    <span className="mt-0.5 inline-flex h-5 min-w-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background px-1.5 font-mono text-xs font-semibold text-muted-foreground tabular-nums transition-colors group-hover:border-primary/30 group-hover:text-primary">
                                       {String(sIdx + 1).padStart(2, "0")}
                                     </span>
-                                    <span className="text-sm font-semibold text-foreground">
+                                    <h4 className="text-sm font-semibold leading-snug text-foreground">
                                       {service.name || `Service ${sIdx + 1}`}
-                                    </span>
+                                    </h4>
                                   </div>
-                                  {hasLegacyPricing && (
-                                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                                  {hasLegacyPricing ? (
+                                    <span className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">
                                       {legacyItem.quantity ?? 1}
                                       {legacyItem.unit ? ` ${legacyItem.unit}` : ""} ×{" "}
                                       {money(
@@ -550,25 +618,36 @@ function QuotationDetailContent({
                                         )
                                       )}
                                     </span>
-                                  )}
+                                  ) : deliverables.length > 0 ? (
+                                    <span className="shrink-0 rounded-full bg-background/80 px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums border border-border/60">
+                                      {deliverables.length}
+                                    </span>
+                                  ) : null}
                                 </div>
 
                                 {deliverables.length === 1 && (
-                                  <p className="text-sm text-muted-foreground leading-relaxed pl-6">
+                                  <p className="text-sm text-muted-foreground leading-relaxed pl-8">
                                     {deliverables[0]}
                                   </p>
                                 )}
                                 {deliverables.length > 1 && (
-                                  <ul className="space-y-1.5 pl-6">
+                                  <ul
+                                    className={cn(
+                                      "space-y-1.5 pl-1",
+                                      isOddLastCard && "md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-1.5 md:space-y-0"
+                                    )}
+                                  >
                                     {deliverables.map((line, dIdx) => (
                                       <li
                                         key={dIdx}
-                                        className="flex items-start gap-2 text-sm text-muted-foreground leading-relaxed"
+                                        className="flex items-start gap-2 text-sm text-muted-foreground leading-snug"
                                       >
                                         <span
-                                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70"
+                                          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
                                           aria-hidden="true"
-                                        />
+                                        >
+                                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                        </span>
                                         <span>{line}</span>
                                       </li>
                                     ))}
@@ -589,9 +668,11 @@ function QuotationDetailContent({
           {/* Additional / Common Scope */}
           {activeScopeSections.length > 0 && (
             <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-              <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
+              <div className="flex items-center justify-between border-b border-border bg-muted/20 px-5 py-3.5 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
                   <h2 className="text-sm font-semibold text-foreground">
                     {isMultiProject ? "Common Scope" : "Additional Scope"}
                   </h2>
@@ -605,11 +686,11 @@ function QuotationDetailContent({
                 {activeScopeSections.map((section, sIdx) => (
                   <div key={section.id || sIdx} className="p-5 sm:p-6 space-y-3">
                     <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
-                    <dl className="space-y-3">
+                    <dl className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       {section.items.map((item, iIdx) => (
                         <div
                           key={item.id || iIdx}
-                          className="rounded-lg border border-border/60 bg-muted/20 px-4 py-3"
+                          className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3.5"
                         >
                           <dt className="text-xs font-semibold text-foreground">{item.title}</dt>
                           {item.description && (
@@ -628,28 +709,54 @@ function QuotationDetailContent({
 
           {/* Notes */}
           {quote.notes?.trim() && (
-            <section className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-2">
-              <div className="flex items-center gap-2">
-                <StickyNote className="h-4 w-4 text-primary" aria-hidden="true" />
+            <section className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
                 <h2 className="text-sm font-semibold text-foreground">Notes</h2>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                {quote.notes.trim()}
-              </p>
+              <div className="rounded-lg border border-border/60 bg-muted/25 px-4 py-3">
+                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                  {quote.notes.trim()}
+                </p>
+              </div>
             </section>
           )}
         </div>
 
         {/* Sidebar column */}
-        <div className="space-y-6">
+        <div className="space-y-6 lg:sticky lg:top-6">
           {/* Pricing Summary */}
           <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-              <Receipt className="h-4 w-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-foreground">Pricing Summary</h2>
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/20 px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <h2 className="text-sm font-semibold text-foreground">Pricing Summary</h2>
+              </div>
+              <span className="font-mono text-xs font-medium text-muted-foreground">
+                {currency}
+              </span>
             </div>
-            <div className="p-5 space-y-3">
+            <div className="p-5 space-y-4">
               <dl className="space-y-2.5 text-sm">
+                {isMultiProject &&
+                  projects.map((project, pIdx) => (
+                    <div
+                      key={project.id || pIdx}
+                      className="flex items-center justify-between gap-3 text-xs"
+                    >
+                      <dt className="truncate text-muted-foreground">
+                        {project.name || `Project ${pIdx + 1}`}
+                      </dt>
+                      <dd className="shrink-0 font-medium text-foreground/85 tabular-nums">
+                        {money(scaled(project.amount))}
+                      </dd>
+                    </div>
+                  ))}
+                {isMultiProject && <div className="border-t border-border/60 pt-2.5" />}
                 <div className="flex items-center justify-between gap-4">
                   <dt className="text-muted-foreground">Subtotal</dt>
                   <dd className="font-medium text-foreground tabular-nums">
@@ -659,7 +766,7 @@ function QuotationDetailContent({
                 {discount > 0 && (
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-muted-foreground">Discount</dt>
-                    <dd className="font-medium text-foreground tabular-nums">
+                    <dd className="font-medium text-success tabular-nums">
                       −{money(scaled(discount))}
                     </dd>
                   </div>
@@ -674,19 +781,25 @@ function QuotationDetailContent({
                 )}
               </dl>
 
-              <div className="border-t border-border pt-3 flex items-center justify-between gap-4">
-                <span className="text-sm font-semibold text-foreground">Total Amount</span>
-                <span className="text-lg font-bold text-foreground tabular-nums">
-                  {money(displayTotalPaise)}
-                </span>
+              <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Total Amount
+                  </span>
+                  <span className="font-display text-2xl font-bold tracking-tight text-foreground tabular-nums">
+                    {money(displayTotalPaise)}
+                  </span>
+                </div>
               </div>
             </div>
           </section>
 
           {/* Customer & Quotation Details */}
           <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-              <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 border-b border-border bg-muted/20 px-5 py-3.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
               <h2 className="text-sm font-semibold text-foreground">Customer &amp; Details</h2>
             </div>
             <dl className="p-5 space-y-4">
@@ -699,13 +812,31 @@ function QuotationDetailContent({
                 <DetailRow icon={User} label="Contact Name" value={contactName} />
               )}
               {contactEmail && (
-                <DetailRow icon={Mail} label="Email" value={contactEmail} />
+                <DetailRow
+                  icon={Mail}
+                  label="Email"
+                  value={
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="text-foreground transition-colors hover:text-primary hover:underline"
+                    >
+                      {contactEmail}
+                    </a>
+                  }
+                />
               )}
               {contactPhone && (
                 <DetailRow
                   icon={Phone}
                   label="Phone Number (internal)"
-                  value={contactPhone}
+                  value={
+                    <a
+                      href={`tel:${contactPhone}`}
+                      className="text-foreground transition-colors hover:text-primary hover:underline"
+                    >
+                      {contactPhone}
+                    </a>
+                  }
                   mono
                 />
               )}
@@ -720,7 +851,8 @@ function QuotationDetailContent({
                 <DetailRow
                   icon={Calendar}
                   label="Quotation Date"
-                  value={formatDisplayDate(quote.quotationDate)}
+                  value={formattedQuotationDate}
+                  mono
                 />
                 <DetailRow
                   icon={CalendarClock}
@@ -730,6 +862,7 @@ function QuotationDetailContent({
                       ? formatDisplayDate(quote.validTillValue)
                       : quote.validTill || "No expiry"
                   }
+                  mono={Boolean(quote.validTillValue)}
                 />
                 {quote.dealName && (
                   <DetailRow
@@ -739,7 +872,10 @@ function QuotationDetailContent({
                       <span className="inline-flex flex-wrap items-center gap-2">
                         <span>{quote.dealName}</span>
                         {quote.dealStage && (
-                          <Badge variant="outline" className="text-[11px] font-medium">
+                          <Badge
+                            variant="outline"
+                            className="border-border/80 bg-muted/40 text-xs font-medium text-muted-foreground"
+                          >
                             {quote.dealStage}
                           </Badge>
                         )}
