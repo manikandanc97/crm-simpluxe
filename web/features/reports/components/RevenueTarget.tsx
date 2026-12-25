@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ArrowUpRight, Settings, Target } from "lucide-react";
 import { CRM_ROLES } from "@/shared/lib/auth/rbac/roles";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
@@ -152,7 +152,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                 {/* Progress Bar & Status */}
                 <div className="space-y-2 min-w-0">
                   <div className="relative h-2.5 w-full bg-black/25 rounded-full overflow-hidden shadow-inner border border-primary-foreground/15">
-                    <motion.div
+                    <m.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min(percentage, 100)}%` }}
                       transition={{ duration: 0.8, ease: "easeOut" }}

@@ -122,8 +122,9 @@ model TenantUser {
   user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, userId])
-  @@index([tenantId])
   @@index([userId])
+  @@index([roleId])
+  @@index([reportingManagerId])
   @@index([tenantId, isOrgOwner])
 }
 
@@ -160,9 +161,9 @@ model Customer {
   branchId       String?
 
   @@index([tenantId, status])
-  @@index([tenantId, deletedAt])
   @@index([tenantId, deletedAt, createdAt])
   @@index([tenantId, assignedToId, deletedAt])
+  @@index([tenantId, companyId])
   @@index([assignedToId])
   @@index([tenantId, emailHash])
   @@index([tenantId, teamId])
@@ -212,10 +213,10 @@ model Lead {
   branchId          String?
 
   @@index([tenantId, stage])
-  @@index([tenantId, deletedAt])
   @@index([tenantId, stage, deletedAt])
   @@index([tenantId, deletedAt, createdAt])
   @@index([tenantId, assignedToId, deletedAt])
+  @@index([tenantId, companyId])
   @@index([assignedToId])
   @@index([customerId])
   @@index([createdAt])
@@ -271,7 +272,6 @@ model Task {
 
   @@index([tenantId, status])
   @@index([tenantId, dueDate])
-  @@index([tenantId, deletedAt])
   @@index([tenantId, status, deletedAt])
   @@index([tenantId, deletedAt, dueDate])
   @@index([tenantId, assignedToId, deletedAt])
@@ -279,6 +279,9 @@ model Task {
   @@index([tenantId, deletedAt, createdAt])
   @@index([tenantId, deletedAt, status, createdAt])
   @@index([tenantId, deletedAt, status, updatedAt])
+  @@index([tenantId, relatedDealId])
+  @@index([tenantId, relatedMeetingId])
+  @@index([tenantId, relatedQuotationId])
   @@index([assignedToId])
   @@index([createdById])
   @@index([relatedLeadId])
@@ -334,10 +337,11 @@ model Quotation {
   branchId     String?
 
   @@unique([tenantId, quoteNumber])
-  @@index([tenantId])
   @@index([tenantId, deletedAt])
   @@index([tenantId, deletedAt, createdAt])
   @@index([tenantId, status])
+  @@index([tenantId, dealId])
+  @@index([parentQuotationId])
   @@index([customerId])
   @@index([assignedToId])
   @@index([leadId])
@@ -371,7 +375,6 @@ model RolePermission {
   role      Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([roleId, module])
-  @@index([roleId])
 }
 
 model Invoice {
@@ -443,12 +446,12 @@ model Invoice {
   timelineEvents TimelineEvent[]
 
   @@unique([tenantId, invoiceNumber])
-  @@index([tenantId])
   @@index([customerId])
   @@index([companyId])
   @@index([dealId])
   @@index([projectId])
   @@index([tenantId, projectId])
+  @@index([tenantId, quotationId])
   @@index([status])
   @@index([dueDate])
   @@index([tenantId, status])
@@ -511,7 +514,6 @@ model Payment {
 
   @@unique([tenantId, paymentNumber])
   @@unique([id, tenantId])
-  @@index([tenantId])
   @@index([invoiceId])
   @@index([tenantId, projectId, paymentDate])
   @@index([paymentDate])
@@ -587,11 +589,10 @@ model Meeting {
   teamId     String?
   branchId   String?
 
-  @@index([tenantId])
   @@index([tenantId, startTime, endTime])
   @@index([tenantId, ownerId])
-  @@index([tenantId, assignedToId])
   @@index([tenantId, assignedToId, startTime])
+  @@index([tenantId, dealId])
   @@index([assignedToId])
   @@index([leadId])
   @@index([customerId])
@@ -610,9 +611,7 @@ model Notification {
   createdAt DateTime @default(now())
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  @@index([tenantId])
   @@index([userId])
-  @@index([tenantId, userId])
   @@index([tenantId, userId, isRead])
   @@index([tenantId, isRead])
   @@index([tenantId, userId, createdAt])
@@ -683,10 +682,13 @@ model TimelineEvent {
   task     Task?     @relation("TimelineTask", fields: [taskId], references: [id], onDelete: Cascade)
   invoice  Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
-  @@index([tenantId])
   @@index([leadId])
   @@index([projectId])
   @@index([invoiceId])
+  @@index([dealId])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([taskId])
   @@index([tenantId, leadId])
   @@index([tenantId, createdAt])
 }
@@ -712,6 +714,7 @@ model Attachment {
 
   @@index([tenantId])
   @@index([leadId])
+  @@index([taskId])
 }
 
 enum TenantStatus {
@@ -878,8 +881,6 @@ model Project {
   timelineEvents TimelineEvent[]    @relation("TimelineProject")
 
   @@unique([id, tenantId])
-  @@index([tenantId])
-  @@index([tenantId, deletedAt])
   @@index([tenantId, status])
   @@index([tenantId, deletedAt, status])
   @@index([tenantId, ownerId])
@@ -908,7 +909,6 @@ model ProjectMilestone {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   paymentSchedules ProjectPaymentSchedule[]
 
-  @@index([tenantId])
   @@index([tenantId, projectId])
   @@index([projectId, sortOrder])
   @@index([tenantId, status])
@@ -1033,13 +1033,11 @@ model Deal {
   teamId         String?
   branchId       String?
 
-  @@index([tenantId])
-  @@index([tenantId, deletedAt])
   @@index([tenantId, stage])
-  @@index([tenantId, deletedAt, stage])
   @@index([tenantId, deletedAt, stage, updatedAt])
   @@index([tenantId, deletedAt, createdAt])
   @@index([tenantId, ownerId, deletedAt])
+  @@index([tenantId, leadId])
   @@index([companyId])
   @@index([customerId])
   @@index([ownerId])
@@ -1084,7 +1082,6 @@ model UserSession {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, revokedAt])
-  @@index([sessionId])
 }
 
 model DemoAccountConfig {
