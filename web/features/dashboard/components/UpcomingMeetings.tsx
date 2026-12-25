@@ -86,9 +86,12 @@ export default function UpcomingMeetings() {
 
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">
           {!hasMeetings ? (
-            <EmptyState size="sm"
+            <EmptyState
+              size="sm"
+              className="flex-1"
               icon={Calendar}
               title="No meetings scheduled"
+              description="Meetings scheduled for today and upcoming days will appear here."
               secondaryAction={{ label: "View calendar", icon: CalendarDays, href: "/calendar" }}
             />
           ) : (

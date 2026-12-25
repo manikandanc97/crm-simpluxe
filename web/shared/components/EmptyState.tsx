@@ -34,10 +34,24 @@ const variants = {
 };
 
 const sizes = {
-  inline: "gap-1 px-2 py-3",
-  sm: "gap-2 px-4 py-5",
-  default: "gap-3 px-4 py-8 sm:px-6",
-  lg: "gap-3 px-4 py-10 sm:px-8 sm:py-12",
+  inline: "gap-2 px-2 py-3.5",
+  sm: "gap-3 px-4 py-6",
+  default: "gap-3.5 px-4 py-8 sm:px-6",
+  lg: "gap-4 px-4 py-10 sm:px-8 sm:py-12",
+};
+
+const iconBoxSizes = {
+  inline: "size-8 rounded-lg",
+  sm: "size-11 rounded-2xl ring-4 ring-muted/40",
+  default: "size-12 rounded-2xl ring-4 ring-muted/40",
+  lg: "size-14 rounded-2xl ring-4 ring-muted/40",
+};
+
+const iconSizes = {
+  inline: "size-3.5",
+  sm: "size-[18px]",
+  default: "size-5",
+  lg: "size-6",
 };
 
 function EmptyStateButton({
@@ -53,14 +67,14 @@ function EmptyStateButton({
 
   if (action.href && !action.disabled) {
     return (
-      <Button asChild size="sm" variant={buttonVariant}>
+      <Button asChild size="sm" variant={buttonVariant} className="shadow-xs">
         <Link href={action.href}>{content}</Link>
       </Button>
     );
   }
 
   return (
-    <Button type="button" size="sm" variant={buttonVariant} onClick={action.onClick} disabled={action.disabled}>
+    <Button type="button" size="sm" variant={buttonVariant} className="shadow-xs" onClick={action.onClick} disabled={action.disabled}>
       {content}
     </Button>
   );
@@ -77,25 +91,53 @@ export function EmptyState({
   className,
   pageLevel = false,
 }: EmptyStateProps) {
+  const isHighlighted = pageLevel || variant === "onboarding";
+
   return (
     <div className={cn("flex w-full min-w-0 flex-col items-center justify-center text-center", sizes[size], className)}>
-      <div role="status" className="flex min-w-0 max-w-sm flex-col items-center gap-1">
-        <Icon
-          aria-hidden="true"
+      <div role="status" className="flex min-w-0 max-w-sm flex-col items-center">
+        <div
           className={cn(
-            "mb-1 shrink-0 text-muted-foreground",
-            size === "inline" ? "size-4" : "size-5",
-            size === "lg" && "size-6",
-            (pageLevel || variant === "onboarding") && "text-primary"
+            "mb-3 flex shrink-0 items-center justify-center border shadow-xs",
+            size === "inline" && "mb-2",
+            iconBoxSizes[size],
+            isHighlighted
+              ? "border-primary/20 bg-gradient-to-b from-primary/10 to-primary/5 ring-primary/5"
+              : "border-border/70 bg-gradient-to-b from-background to-muted/60"
           )}
-        />
-        <p className={cn(pageLevel ? "font-medium text-foreground" : "font-semibold text-foreground", size === "inline" ? "text-xs" : "text-sm", size === "lg" && "sm:text-base")}>
+        >
+          <Icon
+            aria-hidden="true"
+            className={cn(
+              "shrink-0",
+              iconSizes[size],
+              isHighlighted ? "text-primary" : "text-muted-foreground"
+            )}
+          />
+        </div>
+        <p
+          className={cn(
+            "font-semibold tracking-tight text-foreground",
+            size === "inline" ? "text-xs font-medium" : "text-sm",
+            size === "lg" && "sm:text-base"
+          )}
+        >
           {title}
         </p>
-        {description && <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>}
+        {description && (
+          <p
+            className={cn(
+              "mt-1 leading-relaxed text-muted-foreground",
+              size === "sm" ? "max-w-[260px] text-xs" : "max-w-xs text-xs",
+              size === "lg" && "sm:text-sm"
+            )}
+          >
+            {description}
+          </p>
+        )}
       </div>
       {(primaryAction || secondaryAction) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
           {primaryAction && <EmptyStateButton action={primaryAction} variant="default" />}
           {secondaryAction && <EmptyStateButton action={secondaryAction} variant="outline" />}
         </div>

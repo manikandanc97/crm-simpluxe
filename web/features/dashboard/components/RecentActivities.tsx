@@ -95,33 +95,45 @@ const RecentActivities = () => {
         ))}
       </div>
 
-      <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 overflow-y-auto max-h-[500px] custom-scrollbar">
-        <div className="space-y-3 relative py-1">
-          <AnimatePresence mode="popLayout">
-            {filteredActivities.length > 0 ? (
-              filteredActivities.map((activity, index) => (
+      <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto max-h-[500px] custom-scrollbar">
+        {filteredActivities.length > 0 ? (
+          <div className="space-y-3 relative py-1">
+            <AnimatePresence mode="popLayout">
+              {filteredActivities.map((activity, index) => (
                 <ActivityItem
                   key={activity.id}
                   activity={activity}
                   index={index}
                   onClick={handleActivityClick}
                 />
-              ))
-            ) : (
-              <m.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="h-full min-h-[260px] flex flex-col"
-              >
-                <EmptyState size="sm"
-                  icon={Filter}
-                  title="No activities recorded"
-                  description="No recent activity or events logged."
-                />
-              </m.div>
-            )}
-          </AnimatePresence>
-        </div>
+              ))}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex-1 min-h-[260px] flex flex-col"
+          >
+            <EmptyState
+              size="sm"
+              className="flex-1"
+              variant={filter === "all" ? "records" : "filter"}
+              icon={filter === "all" ? Activity : Filter}
+              title={filter === "all" ? "No activities recorded" : `No ${filter} activity`}
+              description={
+                filter === "all"
+                  ? "Updates from leads, tasks, and quotations will appear here."
+                  : `No recent ${filter} updates match this filter.`
+              }
+              secondaryAction={
+                filter !== "all"
+                  ? { label: "Show all", icon: Activity, onClick: () => setFilter("all") }
+                  : { label: "View reports", icon: ArrowRight, href: "/reports" }
+              }
+            />
+          </m.div>
+        )}
       </CardContent>
     </CRMCard>
   );

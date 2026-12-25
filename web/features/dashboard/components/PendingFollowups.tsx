@@ -68,9 +68,13 @@ export default function PendingFollowups({ data: initialData }: { data?: TasksDa
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-hidden">
           {pendingTasks.length === 0 ? (
-            <EmptyState size="sm"
+            <EmptyState
+              size="sm"
+              className="flex-1"
               icon={CheckSquare}
               title="No pending tasks"
+              description="You're all caught up on follow-ups and reminders."
+              secondaryAction={{ label: "View tasks", icon: CheckSquare, href: "/tasks" }}
             />
           ) : (
             <div className="space-y-3 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pr-1">

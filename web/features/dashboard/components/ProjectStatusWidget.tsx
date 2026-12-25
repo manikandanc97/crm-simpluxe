@@ -57,63 +57,71 @@ export default function ProjectStatusWidget() {
         </Button>
       </CardHeader>
 
-      <CardContent className="px-6 pb-6 pt-0 flex-1 flex items-center">
-        <div className="flex flex-col sm:flex-row items-center gap-6 w-full">
-          <div
-            className="relative h-32 w-32 shrink-0"
-            aria-label={`${total} projects by status`}
-          >
-            <ChartContainer height="100%" className="h-full w-full" skeletonType="donut">
-              <PieChart>
-                <Pie
-                  data={rows}
-                  dataKey="count"
-                  nameKey="status"
-                  innerRadius={39}
-                  outerRadius={57}
-                  paddingAngle={2}
-                  stroke="none"
-                >
-                  {rows.map((row) => (
-                    <Cell
-                      key={row.status}
-                      fill={COLORS[row.status] ?? "#94a3b8"}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => [value, "Projects"]} />
-              </PieChart>
-            </ChartContainer>
-            <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold tabular-nums">
-              {total}
-            </span>
-          </div>
+      <CardContent className="px-6 pb-6 pt-0 flex-1 flex flex-col justify-center">
+        {rows.length === 0 ? (
+          <EmptyState
+            size="sm"
+            className="flex-1"
+            icon={FolderKanban}
+            title="No projects yet"
+            description="Project status breakdowns will appear once projects are created."
+            secondaryAction={{ label: "View projects", icon: FolderKanban, href: "/projects" }}
+          />
+        ) : (
+          <div className="flex flex-col sm:flex-row items-center gap-6 w-full">
+            <div
+              className="relative h-32 w-32 shrink-0"
+              aria-label={`${total} projects by status`}
+            >
+              <ChartContainer height="100%" className="h-full w-full" skeletonType="donut">
+                <PieChart>
+                  <Pie
+                    data={rows}
+                    dataKey="count"
+                    nameKey="status"
+                    innerRadius={39}
+                    outerRadius={57}
+                    paddingAngle={2}
+                    stroke="none"
+                  >
+                    {rows.map((row) => (
+                      <Cell
+                        key={row.status}
+                        fill={COLORS[row.status] ?? "#94a3b8"}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => [value, "Projects"]} />
+                </PieChart>
+              </ChartContainer>
+              <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold tabular-nums">
+                {total}
+              </span>
+            </div>
 
-          <div className="min-w-0 flex-1 w-full space-y-2.5">
-            {rows.map((row) => (
-              <div
-                key={row.status}
-                className="flex items-center justify-between gap-3 text-xs sm:text-sm"
-              >
-                <span className="flex min-w-0 items-center gap-2 truncate text-muted-foreground font-medium">
-                  <i
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: COLORS[row.status] ?? "#94a3b8" }}
-                  />
-                  {PROJECT_STATUS_META[
-                    row.status as keyof typeof PROJECT_STATUS_META
-                  ]?.label ?? row.status}
-                </span>
-                <span className="font-semibold tabular-nums text-foreground">
-                  {row.count}
-                </span>
-              </div>
-            ))}
-            {rows.length === 0 && (
-              <EmptyState size="inline" title="No projects yet" />
-            )}
+            <div className="min-w-0 flex-1 w-full space-y-2.5">
+              {rows.map((row) => (
+                <div
+                  key={row.status}
+                  className="flex items-center justify-between gap-3 text-xs sm:text-sm"
+                >
+                  <span className="flex min-w-0 items-center gap-2 truncate text-muted-foreground font-medium">
+                    <i
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: COLORS[row.status] ?? "#94a3b8" }}
+                    />
+                    {PROJECT_STATUS_META[
+                      row.status as keyof typeof PROJECT_STATUS_META
+                    ]?.label ?? row.status}
+                  </span>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {row.count}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </CRMCard>
   );

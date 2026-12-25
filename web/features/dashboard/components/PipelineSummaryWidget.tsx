@@ -147,7 +147,14 @@ export default function PipelineSummaryWidget() {
 
       <CardContent className="p-5 pt-1 flex-1 flex flex-col justify-center gap-4">
         {totalDeals === 0 ? (
-          <EmptyState size="sm" icon={Handshake} title="No deals in the pipeline" className="flex-1" />
+          <EmptyState
+            size="sm"
+            className="flex-1"
+            icon={Handshake}
+            title="No deals in the pipeline"
+            description="Add deals to track stage progress and revenue value."
+            secondaryAction={{ label: "View deals", icon: Handshake, href: "/deals" }}
+          />
         ) : (
           <>
             {/* Proportional stage distribution bar */}

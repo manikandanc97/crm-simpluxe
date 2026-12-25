@@ -49,11 +49,14 @@ export default function HotLeads() {
         </CardHeader>
         <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col">
           {leads.length === 0 ? (
-            <EmptyState size="sm"
+            <EmptyState
+              size="sm"
+              className="flex-1"
               icon={Flame}
               title="No hot leads"
-              description="Keep prospecting to find hot opportunities."
+              description="High-intent opportunities will surface here as leads score higher."
               primaryAction={hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "Add lead", icon: UserPlus, href: "/leads?type=lead&new=true" } : undefined}
+              secondaryAction={!hasPermission(PERMISSIONS.LEADS_CREATE) ? { label: "View leads", icon: ArrowRight, href: "/leads" } : undefined}
             />
           ) : (
             <div className="space-y-3">

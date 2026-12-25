@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarClock } from "lucide-react";
+import { ArrowRight, CalendarClock, FolderKanban } from "lucide-react";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -57,10 +57,13 @@ export default function UpcomingCollectionsWidget() {
 
       <CardContent className="px-6 pb-6 pt-0 flex-1 flex flex-col justify-center">
         {rows.length === 0 ? (
-          <EmptyState size="sm"
+          <EmptyState
+            size="sm"
+            className="flex-1"
             icon={CalendarClock}
             title="No scheduled collections"
-            description="No outstanding scheduled collections."
+            description="Payment milestones from active projects will appear here."
+            secondaryAction={{ label: "View projects", icon: FolderKanban, href: "/projects" }}
           />
         ) : (
           <div className="space-y-2">
