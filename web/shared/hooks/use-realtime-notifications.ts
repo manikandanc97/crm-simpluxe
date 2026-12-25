@@ -4,20 +4,35 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/features/auth/components/auth-provider";
+import { useNotificationSettings } from "@/shared/hooks/use-settings";
+import client from "@/shared/lib/api/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { playEnterpriseNotificationChime, sendBrowserDesktopNotification } from "@/shared/lib/notifications/sound-chime";
+import {
+  playEnterpriseNotificationChime,
+  sendBrowserDesktopNotification,
+} from "@/shared/lib/notifications/sound-chime";
 import { toast } from "sonner";
 
+const REMINDER_CHECK_INTERVAL_MS = 60_000;
+
 /**
- * Hook providing instant, zero-polling Supabase Realtime subscriptions
- * for user notifications, activity alerts, and badge updates.
+ * Hook providing instant Supabase Realtime subscriptions for user notifications,
+ * preference-aware delivery (sound chime, desktop push, in-app toast), and
+ * periodic dispatching of due calendar & task reminders.
  */
 export function useRealtimeNotifications() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { data: notificationSettings } = useNotificationSettings();
   const channelRef = useRef<RealtimeChannel | null>(null);
   const invalidateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefsRef = useRef(notificationSettings);
 
+  useEffect(() => {
+    prefsRef.current = notificationSettings;
+  }, [notificationSettings]);
+
+  // 1. Supabase Realtime subscription for instant Notification inserts
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
       return;
@@ -63,16 +78,19 @@ export function useRealtimeNotifications() {
               message?: string;
               type?: string;
             };
+            const prefs = prefsRef.current;
 
-            // 1. Play subtle audio chime
-            try {
-              playEnterpriseNotificationChime(0.25);
-            } catch {
-              // Audio context may be restricted by browser policy before first interaction
+            // 1. Play subtle audio chime if enabled
+            if (prefs?.soundEnabled !== false) {
+              try {
+                playEnterpriseNotificationChime(0.25);
+              } catch {
+                // Audio context may be restricted by browser policy before first interaction
+              }
             }
 
-            // 2. Dispatch desktop notification if granted
-            if (newNotif.title) {
+            // 2. Dispatch desktop notification if enabled and granted
+            if (prefs?.browserPush === true && newNotif.title) {
               sendBrowserDesktopNotification(
                 newNotif.title,
                 newNotif.message || "You have a new update in Simpluxe CRM",
@@ -80,11 +98,13 @@ export function useRealtimeNotifications() {
               );
             }
 
-            // 3. Display reactive in-app toast notification
-            toast.info(newNotif.title || "New Notification", {
-              description: newNotif.message,
-              duration: 4500,
-            });
+            // 3. Display reactive in-app toast notification if enabled
+            if (prefs?.inAppAlerts !== false) {
+              toast.info(newNotif.title || "New Notification", {
+                description: newNotif.message,
+                duration: 4500,
+              });
+            }
           }
         }
       )
@@ -107,4 +127,53 @@ export function useRealtimeNotifications() {
       }
     };
   }, [isAuthenticated, user?.id, queryClient]);
+
+  // 2. Periodic due-reminder dispatcher for calendar events and tasks
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id || !user?.tenantId) {
+      return;
+    }
+
+    let cancelled = false;
+    let inFlight = false;
+
+    const dispatchDueReminders = async () => {
+      if (cancelled || inFlight) return;
+      inFlight = true;
+      try {
+        const timeZone =
+          typeof Intl !== "undefined"
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : "Asia/Kolkata";
+        const res = await client.post("/crm/notifications/reminders/dispatch", {
+          timeZone,
+        });
+        const dispatched = Number(res.data?.data?.dispatched ?? 0);
+        if (dispatched > 0 && !cancelled) {
+          queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+      } catch {
+        // Silent retry on next interval; avoid interrupting the user on transient errors
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    // Check shortly after mount/login, then every minute
+    const initialTimer = setTimeout(() => {
+      void dispatchDueReminders();
+    }, 3_000);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
+      }
+      void dispatchDueReminders();
+    }, REMINDER_CHECK_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
+  }, [isAuthenticated, user?.id, user?.tenantId, queryClient]);
 }

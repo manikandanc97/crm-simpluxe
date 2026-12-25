@@ -80,7 +80,9 @@ export const FormModal = ({
     return (
       <>
         <Sheet open={effectiveOpen} onOpenChange={handleOpenChange}>
-          <SheetContent className={cn(
+          <SheetContent
+            {...(!description ? { "aria-describedby": undefined } : {})}
+            className={cn(
             "overflow-y-auto sm:max-w-xl flex flex-col",
             size === "lg" && "sm:max-w-2xl",
             size === "xl" && "sm:max-w-3xl",
@@ -120,7 +122,10 @@ export const FormModal = ({
   return (
     <>
       <Dialog open={effectiveOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className={cn("overflow-hidden p-0", sizeClasses[size])}>
+        <DialogContent
+          {...(!description ? { "aria-describedby": undefined } : {})}
+          className={cn("overflow-hidden p-0", sizeClasses[size])}
+        >
           <DialogHeader className="p-6 pb-0">
             <DialogTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground">{title}</DialogTitle>
             {description && (

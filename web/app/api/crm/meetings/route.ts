@@ -122,6 +122,7 @@ export async function POST(request: NextRequest) {
       isAllDay?: boolean;
       assignedToId?: string;
       ownerId?: string;
+      reminderAt?: string | null;
       visibility?: EventVisibility;
       leadId?: string | null;
       customerId?: string | null;
@@ -145,6 +146,10 @@ export async function POST(request: NextRequest) {
 
     const ownerId = body.ownerId || ctx.user.id;
     const assignedToId = body.assignedToId || ctx.user.id;
+    const reminderAt = body.reminderAt ? new Date(body.reminderAt) : null;
+    if (reminderAt && isNaN(reminderAt.getTime())) {
+      throw new ApiError(400, "Invalid reminderAt.");
+    }
 
     const meeting = await prisma.$transaction(async (tx) => {
       const conflict = await tx.meeting.findFirst({
@@ -181,6 +186,7 @@ export async function POST(request: NextRequest) {
           isAllDay: Boolean(body.isAllDay),
           assignedToId,
           ownerId,
+          reminderAt,
           visibility: body.visibility || EventVisibility.PRIVATE,
           leadId: body.leadId ?? null,
           customerId: body.customerId ?? null,

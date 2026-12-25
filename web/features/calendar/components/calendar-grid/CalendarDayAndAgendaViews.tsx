@@ -1,7 +1,7 @@
 "use client";
 
 import { format, isSameDay, isToday as isDateToday, parseISO } from "date-fns";
-import { CalendarDays, Clock, FilterX } from "lucide-react";
+import { CalendarDays, Clock, FilterX, Plus } from "lucide-react";
 import type { CalendarEventRecord } from "@/features/calendar/hooks/use-calendar-events";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { cn } from "@/shared/lib/utils";
@@ -16,11 +16,13 @@ export function CalendarDayView({
   currentDate,
   onEventClick,
   onClearFilters,
+  onAddEvent,
 }: {
   eventsByDate: Map<string, CalendarEventRecord[]>;
   currentDate: Date;
   onEventClick: (event: CalendarEventRecord) => void;
   onClearFilters?: () => void;
+  onAddEvent?: (date: Date) => void;
 }) {
   const dateKey = format(currentDate, "yyyy-MM-dd");
   const dayEvents = eventsByDate.get(dateKey) ?? [];
@@ -76,6 +78,15 @@ export function CalendarDayView({
               icon={CalendarDays}
               title="Clear schedule"
               description="No meetings, calls, or tasks scheduled for this date."
+              primaryAction={
+                onAddEvent
+                  ? {
+                      label: "New Event",
+                      icon: Plus,
+                      onClick: () => onAddEvent(currentDate),
+                    }
+                  : undefined
+              }
             />
           )}
         </div>

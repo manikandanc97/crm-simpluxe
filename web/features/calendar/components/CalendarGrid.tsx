@@ -7,6 +7,7 @@ import {
   EVENT_CHIP_STYLES,
   EVENT_DOT_STYLES,
   groupEventsByDate,
+  isEventOnDay,
 } from "./calendar-grid/calendar-grid-styles";
 import {
   CalendarAgendaView,
@@ -15,7 +16,7 @@ import {
 import { CalendarMonthView } from "./calendar-grid/CalendarMonthView";
 import { CalendarWeekView } from "./calendar-grid/CalendarWeekView";
 
-export { EVENT_BADGE_STYLES, EVENT_CHIP_STYLES, EVENT_DOT_STYLES };
+export { EVENT_BADGE_STYLES, EVENT_CHIP_STYLES, EVENT_DOT_STYLES, isEventOnDay };
 
 interface CalendarGridProps {
   events: CalendarEventRecord[];
@@ -25,6 +26,7 @@ interface CalendarGridProps {
   onDateSelect?: (date: Date) => void;
   onViewChange?: (view: "month" | "week" | "day" | "agenda") => void;
   onClearFilters?: () => void;
+  onAddEvent?: (date: Date) => void;
 }
 
 export function CalendarGrid({
@@ -35,6 +37,7 @@ export function CalendarGrid({
   onDateSelect,
   onViewChange,
   onClearFilters,
+  onAddEvent,
 }: CalendarGridProps) {
   const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
@@ -47,6 +50,7 @@ export function CalendarGrid({
           onEventClick={onEventClick}
           onDateSelect={onDateSelect}
           onViewChange={onViewChange}
+          onAddEvent={onAddEvent}
         />
       )}
       {view === "week" && (
@@ -55,6 +59,7 @@ export function CalendarGrid({
           currentDate={currentDate}
           onEventClick={onEventClick}
           onDateSelect={onDateSelect}
+          onAddEvent={onAddEvent}
         />
       )}
       {view === "day" && (
@@ -63,6 +68,7 @@ export function CalendarGrid({
           currentDate={currentDate}
           onEventClick={onEventClick}
           onClearFilters={onClearFilters}
+          onAddEvent={onAddEvent}
         />
       )}
       {view === "agenda" && (

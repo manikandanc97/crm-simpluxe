@@ -12,6 +12,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
+import { Plus } from "lucide-react";
 import type { CalendarEventRecord } from "@/features/calendar/hooks/use-calendar-events";
 import { cn } from "@/shared/lib/utils";
 import {
@@ -26,12 +27,14 @@ export function CalendarMonthView({
   onEventClick,
   onDateSelect,
   onViewChange,
+  onAddEvent,
 }: {
   eventsByDate: Map<string, CalendarEventRecord[]>;
   currentDate: Date;
   onEventClick: (event: CalendarEventRecord) => void;
   onDateSelect?: (date: Date) => void;
   onViewChange?: (view: "month" | "week" | "day" | "agenda") => void;
+  onAddEvent?: (date: Date) => void;
 }) {
   const days = useMemo(() => {
     const start = startOfWeek(startOfMonth(currentDate));
@@ -105,11 +108,27 @@ export function CalendarMonthView({
                   >
                     {format(day, "d")}
                   </span>
-                  {dayEvents.length > 0 && inMonth && (
-                    <span className="hidden xl:inline-flex text-[10px] font-medium text-muted-foreground/70 tabular-nums">
-                      {dayEvents.length}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1">
+                    {onAddEvent && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDateSelect?.(day);
+                          onAddEvent(day);
+                        }}
+                        aria-label={`Add event on ${format(day, "MMMM d, yyyy")}`}
+                        className="inline-flex size-5 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover/cell:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Plus className="size-3" />
+                      </button>
+                    )}
+                    {dayEvents.length > 0 && inMonth && (
+                      <span className="hidden xl:inline-flex text-[10px] font-medium text-muted-foreground/70 tabular-nums">
+                        {dayEvents.length}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-1 min-w-0">

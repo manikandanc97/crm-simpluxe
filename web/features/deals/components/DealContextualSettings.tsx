@@ -17,7 +17,9 @@ import {
   DEFAULT_STANDARD_FIELDS,
   DEFAULT_CUSTOM_FIELDS,
   COLOR_PRESETS,
+  normalizeStages,
 } from "../constants/deal-settings.constants";
+import { dispatchPipelineSettingsUpdated } from "../hooks/use-pipeline-settings";
 import { DealPipelineSection } from "./deal-sections/DealPipelineSection";
 import { DealAgingSection } from "./deal-sections/DealAgingSection";
 import { DealForecastSection } from "./deal-sections/DealForecastSection";
@@ -49,7 +51,7 @@ export function DealContextualSettings({
   const [newStageName, setNewStageName] = useState("");
   const [newStageProb, setNewStageProb] = useState("50");
   const [newStageSla, setNewStageSla] = useState("5");
-  const [newStageColor, setNewStageColor] = useState("bg-blue-500");
+  const [newStageColor, setNewStageColor] = useState("info");
 
   // 2. Deal Aging & Alerts
   const [dealRotDays, setDealRotDays] = useState("14");
@@ -102,7 +104,9 @@ export function DealContextualSettings({
       const stored = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed.stages && Array.isArray(parsed.stages)) setStages(parsed.stages);
+        if (parsed.stages && Array.isArray(parsed.stages) && parsed.stages.length > 0) {
+          setStages(normalizeStages(parsed.stages));
+        }
         if (parsed.dealRotDays !== undefined) setDealRotDays(String(parsed.dealRotDays));
         if (parsed.stageAgingAlertEnabled !== undefined) setStageAgingAlertEnabled(parsed.stageAgingAlertEnabled);
         if (parsed.closeDateRiskAlertEnabled !== undefined) setCloseDateRiskAlertEnabled(parsed.closeDateRiskAlertEnabled);
@@ -151,6 +155,7 @@ export function DealContextualSettings({
           requireDealValueApproval, dealValueThreshold, lockClosedDeals, allowReopenClosed, autoAssignDeals,
           enableStagnantReassignment, reassignOnStuckDays, updatedAt: new Date().toISOString(),
         }));
+        dispatchPipelineSettingsUpdated(tenantId, stages);
         setAutoSaveStatus("saved");
         setTimeout(() => setAutoSaveStatus("idle"), 1800);
       } catch {
@@ -158,7 +163,7 @@ export function DealContextualSettings({
       }
     }, 300);
   }, [
-    storageKey, stages, dealRotDays, stageAgingAlertEnabled, closeDateRiskAlertEnabled, closeDateRiskDays,
+    storageKey, tenantId, stages, dealRotDays, stageAgingAlertEnabled, closeDateRiskAlertEnabled, closeDateRiskDays,
     staleDealNotificationEnabled, overdueDealEscalationEnabled, weightedForecast, includeOmittedInFunnel,
     fiscalYearStartMonth, standardFields, customFields, requireExpectedCloseDate, requireDealSource,
     enableCompetitorTracking, enableLostReasonAnalysis, requireQuotationApproval, discountThreshold,
@@ -167,6 +172,14 @@ export function DealContextualSettings({
   ]);
 
   // Stage Handlers
+  const handleUpdateName = (id: string, name: string) => {
+    setStages((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
+    triggerAutoSave();
+  };
+  const handleUpdateColor = (id: string, color: string) => {
+    setStages((prev) => prev.map((s) => (s.id === id ? { ...s, color } : s)));
+    triggerAutoSave();
+  };
   const handleUpdateProbability = (id: string, prob: number) => {
     setStages((prev) => prev.map((s) => (s.id === id ? { ...s, probability: Math.min(100, Math.max(0, prob)) } : s)));
     triggerAutoSave();
@@ -182,6 +195,11 @@ export function DealContextualSettings({
     const [moved] = updated.splice(index, 1);
     updated.splice(targetIndex, 0, moved);
     setStages(updated);
+    triggerAutoSave();
+  };
+  const handleResetStages = () => {
+    setStages(DEFAULT_STAGES);
+    toast.success("Pipeline stages reset to default order and colors");
     triggerAutoSave();
   };
   const handleAddStage = (e: React.FormEvent) => {
@@ -271,11 +289,14 @@ export function DealContextualSettings({
           newStageSla={newStageSla} setNewStageSla={setNewStageSla}
           newStageColor={newStageColor} setNewStageColor={setNewStageColor}
           totalOpenSlaDays={totalOpenSlaDays}
+          onUpdateName={handleUpdateName}
+          onUpdateColor={handleUpdateColor}
           onUpdateProbability={handleUpdateProbability}
           onUpdateSla={handleUpdateSla}
           onMoveStage={handleMoveStage}
           onAddStage={handleAddStage}
           onDeleteStage={handleDeleteStage}
+          onResetStages={handleResetStages}
         />
       ),
     },

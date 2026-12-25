@@ -2,7 +2,8 @@
 
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Handshake, Plus } from "lucide-react";
+import { Handshake, Plus, SlidersHorizontal } from "lucide-react";
+import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
@@ -21,9 +22,19 @@ import { FormModal } from "@/shared/components/crm/FormModal";
 import { useCRMStore } from "@/shared/store/useCRMStore";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
+import { usePipelineSettings } from "@/features/deals/hooks/use-pipeline-settings";
+import { isSystemDealStage } from "@/features/deals/constants/deal-settings.constants";
 
 const DealForm = dynamic(
   () => import("@/features/deals/components/DealForm").then((mod) => mod.DealForm)
+);
+
+const CustomizePipelineModal = dynamic(
+  () =>
+    import("@/features/deals/components/CustomizePipelineModal").then(
+      (mod) => mod.CustomizePipelineModal
+    ),
+  { ssr: false }
 );
 
 const DealsPage = () => {
@@ -34,8 +45,10 @@ const DealsPage = () => {
   const { data: pipelineData, isLoading: pipelineLoading, isPending: pipelinePending, error: pipelineError, refetch: refetchPipeline } = usePipeline();
 
   const { pipelineItems, setPipelineItems } = useCRMStore();
+  const { stages: pipelineStages } = usePipelineSettings();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [selectedDeal, setSelectedDeal] = useState<PipelineLeadType | null>(null);
   const [preselectedStage, setPreselectedStage] = useState<string | undefined>();
 
@@ -58,7 +71,14 @@ const DealsPage = () => {
   }, [pipelineData?.items, setPipelineItems]);
 
   const handleNewDeal = (stage?: string) => {
-    setPreselectedStage(stage);
+    if (stage && !isSystemDealStage(stage)) {
+      toast.info("Creating deals in custom stages requires backend stage support.", {
+        description: "Select a default stage (Proposal, Negotiation, Won, Lost) to save the deal.",
+      });
+      setPreselectedStage(DealStage.PROPOSAL);
+    } else {
+      setPreselectedStage(stage);
+    }
     setIsAddModalOpen(true);
   };
 
@@ -91,6 +111,12 @@ const DealsPage = () => {
   const createAction = canCreateDeal
     ? { label: "Create Deal", icon: Plus, onClick: () => handleNewDeal() }
     : undefined;
+  const customizeAction = {
+    label: "Customize",
+    icon: SlidersHorizontal,
+    variant: "outline" as const,
+    onClick: () => setIsCustomizeOpen(true),
+  };
 
   return (
     <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
@@ -98,6 +124,7 @@ const DealsPage = () => {
         title="Deals & Pipeline"
         description="Track sales opportunities, manage stages, and forecast revenue."
         icon={Handshake}
+        secondaryActions={[customizeAction]}
         primaryAction={isEmpty ? undefined : createAction}
       />
 
@@ -113,6 +140,7 @@ const DealsPage = () => {
           <div className="flex-1 flex flex-col min-h-0 h-full animate-in fade-in duration-200">
             <PipelineBoard 
               items={sortedPipelineItems} 
+              pipelineStages={pipelineStages}
               onAddDeal={canCreateDeal ? handleNewDeal : undefined}
             />
           </div>
@@ -136,6 +164,11 @@ const DealsPage = () => {
           onCancel={() => { setIsAddModalOpen(false); setSelectedDeal(null); }} 
         />
       </FormModal>
+
+      <CustomizePipelineModal
+        open={isCustomizeOpen}
+        onOpenChange={setIsCustomizeOpen}
+      />
 
     </CRMPageContainer>
   );

@@ -9,6 +9,7 @@ import {
   isToday as isDateToday,
   startOfWeek,
 } from "date-fns";
+import { Plus } from "lucide-react";
 import type { CalendarEventRecord } from "@/features/calendar/hooks/use-calendar-events";
 import { cn } from "@/shared/lib/utils";
 import { EVENT_CHIP_STYLES, formatEventTimeRange } from "./calendar-grid-styles";
@@ -18,11 +19,13 @@ export function CalendarWeekView({
   currentDate,
   onEventClick,
   onDateSelect,
+  onAddEvent,
 }: {
   eventsByDate: Map<string, CalendarEventRecord[]>;
   currentDate: Date;
   onEventClick: (event: CalendarEventRecord) => void;
   onDateSelect?: (date: Date) => void;
+  onAddEvent?: (date: Date) => void;
 }) {
   const weekDays = useMemo(() => {
     const start = startOfWeek(currentDate);
@@ -81,14 +84,30 @@ export function CalendarWeekView({
               <div
                 key={dateKey}
                 className={cn(
-                  "min-w-0 p-2 border-r border-border/50 last:border-r-0 space-y-2",
+                  "group/col min-w-0 p-2 border-r border-border/50 last:border-r-0 space-y-2",
                   isToday && "bg-primary/[0.02]"
                 )}
               >
                 {dayEvents.length === 0 ? (
-                  <p className="text-[11px] text-muted-foreground/50 text-center pt-6">
-                    No events
-                  </p>
+                  <div className="flex flex-col items-center justify-center pt-6 gap-1.5">
+                    <p className="text-[11px] text-muted-foreground/50 text-center">
+                      No events
+                    </p>
+                    {onAddEvent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDateSelect?.(day);
+                          onAddEvent(day);
+                        }}
+                        aria-label={`Add event on ${format(day, "MMMM d, yyyy")}`}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover/col:opacity-100 focus-visible:opacity-100"
+                      >
+                        <Plus className="size-3" />
+                        Add
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   dayEvents.map((ev) => (
                     <button

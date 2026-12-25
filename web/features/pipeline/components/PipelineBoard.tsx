@@ -29,25 +29,34 @@ import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { WonLostModal, WonLostSubmitData } from "./WonLostModal";
 import { ConfirmMoveModal, type ConfirmMoveSubmitData } from "./ConfirmMoveModal";
 import { useCurrency } from "@/shared/hooks/use-currency";
+import {
+  DEFAULT_STAGES,
+  getStageKey,
+  isSystemDealStage,
+  type Stage,
+} from "@/features/deals/constants/deal-settings.constants";
+import { cn } from "@/shared/lib/utils";
 
 const DealDrawer = dynamic(
   () => import("./DealDrawer").then((m) => ({ default: m.DealDrawer })),
   { ssr: false }
 );
 
-const stages: PipelineLeadType["stage"][] = [
-  DealStage.PROPOSAL,
-  DealStage.NEGOTIATION,
-  DealStage.WON,
-  DealStage.LOST,
-];
-
 interface PipelineBoardProps {
   items: PipelineLeadType[];
+  pipelineStages?: Stage[];
   onAddDeal?: (stage: string) => void;
 }
 
-const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
+const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: PipelineBoardProps) => {
+  const activeStages = useMemo(
+    () => (pipelineStages.length > 0 ? pipelineStages : DEFAULT_STAGES),
+    [pipelineStages]
+  );
+  const stageKeys = useMemo(
+    () => activeStages.map((s) => getStageKey(s)),
+    [activeStages]
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [sortValue, setSortValue] = useState("created_desc");
   const [filterValue, setFilterValue] = useState("all");
@@ -162,7 +171,7 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
       }
     }
 
-    if (isOverAColumn && stages.includes(overId as PipelineLeadType["stage"])) {
+    if (isOverAColumn && stageKeys.includes(String(overId))) {
       movePipelineItem(activeId as string, overId as PipelineLeadType["stage"]);
     }
   };
@@ -197,6 +206,14 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
     // Prevent API call if dropped in the same column, but ensure visual state is correct
     if (targetStage === originalStage) {
       movePipelineItem(deal.id as string, originalStage as PipelineLeadType["stage"]);
+      return;
+    }
+
+    if (!isSystemDealStage(targetStage)) {
+      movePipelineItem(deal.id as string, originalStage as PipelineLeadType["stage"]);
+      toast.info("Custom stage order and color are saved locally.", {
+        description: "Moving deals into custom stages requires backend stage support.",
+      });
       return;
     }
 
@@ -350,15 +367,26 @@ const PipelineBoard = ({ items, onAddDeal }: PipelineBoardProps) => {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex-1 min-h-0 flex lg:grid lg:grid-cols-4 gap-3.5 overflow-x-auto lg:overflow-x-visible overflow-y-hidden pb-2 kanban-board-scroll items-stretch">
-          {stages.map((stage) => {
-            const stageItems = filteredItems.filter((item) => item.stage === stage);
+        <div
+          className={cn(
+            "flex-1 min-h-0 gap-3.5 overflow-x-auto overflow-y-hidden pb-2 kanban-board-scroll items-stretch",
+            activeStages.length <= 4
+              ? "flex lg:grid lg:grid-cols-4 lg:overflow-x-visible"
+              : "flex"
+          )}
+        >
+          {activeStages.map((stage) => {
+            const stageKey = getStageKey(stage);
+            const stageItems = filteredItems.filter((item) => item.stage === stageKey);
 
             return (
-              <PipelineColumn 
-                key={stage} 
-                title={stage} 
-                items={stageItems} 
+              <PipelineColumn
+                key={stageKey}
+                title={stageKey}
+                displayName={stage.name}
+                color={stage.color}
+                items={stageItems}
+                compactGrid={activeStages.length <= 4}
                 onSelectDeal={setSelectedDeal}
                 onAddDeal={onAddDeal}
               />

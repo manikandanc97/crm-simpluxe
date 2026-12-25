@@ -36,7 +36,7 @@ export function CalendarSidebar({
   const isToday = isDateToday(currentDate);
 
   return (
-    <aside className="hidden lg:flex w-[260px] xl:w-[272px] lg:h-full lg:min-h-0 shrink-0 flex-col bg-card rounded-xl border border-border shadow-xs p-3.5 gap-3.5 overflow-hidden">
+    <aside className="hidden lg:flex w-[260px] xl:w-[272px] self-start lg:max-h-full lg:min-h-0 shrink-0 flex-col bg-card rounded-xl border border-border shadow-xs p-3.5 gap-3.5 overflow-hidden">
       {/* Mini Calendar */}
       <div className="shrink-0">
         <Calendar
@@ -77,7 +77,7 @@ export function CalendarSidebar({
       </div>
 
       {/* Selected Day Agenda Preview — only this list scrolls if needed */}
-      <div className="flex-1 min-h-0 flex flex-col pt-3 border-t border-border/70">
+      <div className="min-h-0 flex flex-col pt-3 border-t border-border/70">
         <div className="shrink-0 flex items-center justify-between mb-2">
           <p className="crm-type-overline text-muted-foreground">
             {isToday ? "Today's Agenda" : format(currentDate, "MMM d")}

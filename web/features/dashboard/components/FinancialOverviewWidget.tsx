@@ -76,7 +76,7 @@ export default function FinancialOverviewWidget() {
         {values.map((row) => (
           <div
             key={row.key}
-            className="grid grid-cols-[minmax(130px,1fr)_2fr_auto] items-center gap-3 text-xs sm:text-sm"
+            className="grid grid-cols-[140px_minmax(0,1fr)_auto] sm:grid-cols-[160px_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4 text-xs sm:text-sm"
           >
             <span className="truncate text-muted-foreground font-medium">
               {row.label}

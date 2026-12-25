@@ -16,7 +16,7 @@ interface CRMPageContainerProps {
 export const CRMPageContainer = ({
   children,
   className,
-  maxWidth = "max-w-none",
+  maxWidth = "max-w-[1600px]",
   fullHeight = false,
   fillContent = false,
   twoStageScroll = false,

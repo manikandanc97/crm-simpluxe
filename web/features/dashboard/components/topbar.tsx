@@ -68,35 +68,37 @@ export default function Topbar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 w-full h-14 shrink-0 bg-background/95 backdrop-blur-md border-b border-border/60 text-sidebar-foreground px-4 sm:px-6 flex items-center justify-between gap-4"
+      className="sticky top-0 z-30 w-full h-14 shrink-0 bg-background/95 backdrop-blur-md border-b border-border/60 text-sidebar-foreground px-4 sm:px-6 flex items-center"
     >
-      {/* Left: Mobile Nav Drawer & Search */}
-      <div className="flex flex-1 min-w-0 items-center gap-2.5 max-w-full md:max-w-md">
-        <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden shrink-0 size-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
-            >
-              <AppIcon icon={Menu} name="menu" size={18} />
-              <span className="sr-only">Toggle menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-0 w-64 bg-sidebar border-r border-sidebar-border/70 [&>button]:hidden">
-            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-            <SidebarContent isMobile={true} />
-          </SheetContent>
-        </Sheet>
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4">
+        {/* Left: Mobile Nav Drawer & Search */}
+        <div className="flex flex-1 min-w-0 items-center gap-2.5 max-w-full md:max-w-md">
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden shrink-0 size-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <AppIcon icon={Menu} name="menu" size={18} />
+                <span className="sr-only">Toggle menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-0 w-64 bg-sidebar border-r border-sidebar-border/70 [&>button]:hidden">
+              <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+              <SidebarContent isMobile={true} />
+            </SheetContent>
+          </Sheet>
 
-        <GlobalSearch />
-      </div>
+          <GlobalSearch />
+        </div>
 
-      {/* Right: Notifications & Profile */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        <NotificationPanel />
-        <div className="h-4 w-px bg-border/80 mx-0.5 hidden sm:block" />
-        <ProfileMenu user={user} initials={initials} />
+        {/* Right: Notifications & Profile */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <NotificationPanel />
+          <div className="h-4 w-px bg-border/80 mx-0.5 hidden sm:block" />
+          <ProfileMenu user={user} initials={initials} />
+        </div>
       </div>
     </header>
   );

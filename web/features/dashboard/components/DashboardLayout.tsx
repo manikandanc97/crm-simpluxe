@@ -56,8 +56,8 @@ export function DashboardLayout({
         {toolbar}
         {metrics}
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-4">
-          <div className="flex min-w-0 flex-col gap-4 sm:gap-5 xl:col-span-3">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
             {primaryWidgets.map(renderWidget)}
           </div>
           <div className="flex w-full min-w-0 flex-col gap-4 self-start sm:gap-5 xl:sticky xl:top-5">
