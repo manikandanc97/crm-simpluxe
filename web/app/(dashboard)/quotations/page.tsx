@@ -43,11 +43,6 @@ import { useQuotationsData } from "@/features/quotations/hooks/use-quotations-da
 import { useQuotationsUrlState } from "@/features/quotations/hooks/use-quotations-url-state";
 import { QuotationsDataTable } from "@/features/quotations/components/QuotationsDataTable";
 
-const QuotationPreview = dynamic(
-  () => import("@/features/quotations/components/QuotationPreview"),
-  { ssr: false }
-);
-
 const QuotationContextualSettings = dynamic(
   () =>
     import("@/features/quotations/components/QuotationContextualSettings").then(
@@ -95,7 +90,6 @@ export default function QuotationsPage() {
   const { mutate: createQuotationMutate } = useCreateQuotation();
 
   // ─── Modal / panel state ──────────────────────────────────────────────────
-  const [selectedQuote, setSelectedQuote] = useState<QuotationType | null>(null);
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
   // ─── Delete state ─────────────────────────────────────────────────────────
@@ -266,7 +260,7 @@ export default function QuotationsPage() {
           search={search}
           handleClearFilters={handleClearFilters}
           formatCurrency={formatCurrency}
-          onViewQuote={(q) => setSelectedQuote(q)}
+          onViewQuote={(q) => router.push("/quotations/" + q.id)}
           onEditQuote={(q) => router.push("/quotations/" + q.id + "/edit")}
           onDeleteQuote={(q) => setQuoteToDelete(q)}
           onDuplicateQuote={handleDuplicate}
@@ -290,14 +284,6 @@ export default function QuotationsPage() {
       </CRMTableCard>
       )}
 
-
-      {selectedQuote && (
-        <QuotationPreview
-          quotation={selectedQuote}
-          isOpen
-          onClose={() => setSelectedQuote(null)}
-        />
-      )}
 
       <QuotationContextualSettings
         open={customizeOpen}

@@ -72,6 +72,16 @@ import {
   Handshake,
   BriefcaseBusiness,
   Palette,
+  IndianRupee,
+  Percent,
+  Hash,
+  MapPin,
+  CalendarClock,
+  StickyNote,
+  Factory,
+  AlignLeft,
+  Target,
+  Flag,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
@@ -167,6 +177,16 @@ export type IconName =
   | "video"
   | "image"
   | "play"
+  | "currency"
+  | "percent"
+  | "hash"
+  | "mapPin"
+  | "calendarClock"
+  | "stickyNote"
+  | "industry"
+  | "alignLeft"
+  | "target"
+  | "flag"
   | "default";
 
 export interface AppIconProps {
@@ -296,6 +316,47 @@ const CANONICAL_ICONS: Record<string, IconName> = {
   accentcolor: "palette",
   color: "palette",
   theme: "palette",
+  currency: "currency",
+  amount: "currency",
+  value: "currency",
+  price: "currency",
+  revenue: "currency",
+  budget: "currency",
+  cost: "currency",
+  rupee: "currency",
+  indianrupee: "currency",
+  percent: "percent",
+  percentage: "percent",
+  probability: "percent",
+  discount: "percent",
+  tax: "percent",
+  gst: "percent",
+  hash: "hash",
+  number: "hash",
+  taxid: "hash",
+  gstin: "hash",
+  revision: "hash",
+  mappin: "mapPin",
+  location: "mapPin",
+  address: "mapPin",
+  calendarclock: "calendarClock",
+  expiry: "calendarClock",
+  validtill: "calendarClock",
+  validuntil: "calendarClock",
+  duedate: "calendarClock",
+  stickynote: "stickyNote",
+  note: "stickyNote",
+  notes: "stickyNote",
+  outcome: "stickyNote",
+  industry: "industry",
+  factory: "industry",
+  alignleft: "alignLeft",
+  description: "alignLeft",
+  summary: "alignLeft",
+  title: "alignLeft",
+  target: "target",
+  flag: "flag",
+  priority: "flag",
 };
 
 const ICON_MAP: Record<IconName, LucideIcon> = {
@@ -389,6 +450,16 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
   video: Video,
   image: Image,
   play: Play,
+  currency: IndianRupee,
+  percent: Percent,
+  hash: Hash,
+  mapPin: MapPin,
+  calendarClock: CalendarClock,
+  stickyNote: StickyNote,
+  industry: Factory,
+  alignLeft: AlignLeft,
+  target: Target,
+  flag: Flag,
   default: Layers,
 };
 

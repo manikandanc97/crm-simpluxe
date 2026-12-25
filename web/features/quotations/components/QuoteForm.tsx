@@ -29,7 +29,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm, useFormContext, useWatch, type FieldPath } from "react-hook-form";
 import type { z } from "zod";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { FormInput, FormTextarea } from "@/shared/components/form-fields";
+import { FieldIcon, FormInput, FormTextarea } from "@/shared/components/form-fields";
 import { UnsavedWarning } from "@/shared/components/unsaved-warning";
 import {
   INDUSTRY_OPTIONS,
@@ -323,8 +323,10 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
     const data = form.getValues();
     setPreview({
       ...data,
-      id: "draft-preview",
-      status: "DRAFT",
+      id: initialData?.id ?? "draft-preview",
+      quoteId: initialData?.quoteId,
+      status: initialData?.status ?? "DRAFT",
+      revisionNumber: initialData?.revisionNumber,
       amount: formatQuotationMoney(total, currency),
       amountValue: Number(total) / 100,
       client: data.client?.trim() || data.customerCompany.trim(),
@@ -337,7 +339,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
       validTill: data.validTill,
       validTillValue: data.validTill || null,
       currency,
-      branding: draftBranding,
+      branding: initialData?.branding ?? draftBranding,
     });
   }
 
@@ -376,7 +378,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
       form.reset(data);
       resetDirty(data);
       unsavedGuard.allowNavigation();
-      router.replace(destination === "preview" ? `/quotations/${result.id}/pdf` : "/quotations");
+      router.replace(destination === "preview" ? `/quotations/${result.id}/pdf` : `/quotations/${result.id}`);
     } catch {
       // Mutation hook displays error toast and form retains all entered values.
     } finally {
@@ -404,7 +406,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
         noValidate
         className="flex flex-1 flex-col"
         onSubmit={(event) => {
-          if (!initialData && step < lastStep) {
+          if (step < lastStep) {
             event.preventDefault();
             void form.trigger([...quotationSteps[step].fields], { shouldFocus: true }).then((valid) => {
               if (valid) goToStep(step + 1);
@@ -414,7 +416,6 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
           const submitter = (event.nativeEvent as SubmitEvent).submitter;
           const destination = submitter?.getAttribute("value") === "preview" ? "preview" : "save";
           void form.handleSubmit((data) => save(data, destination), (errors) => {
-            if (initialData) return;
             const errorStep = quotationSteps.findIndex(({ fields }) => fields.some((field) => errors[field]));
             if (errorStep >= 0) goToStep(errorStep);
           })(event);
@@ -423,7 +424,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
         <fieldset disabled={pending} className="grid flex-1 min-w-0 items-start gap-5 pb-5 xl:grid-cols-12">
           <div className="min-w-0 space-y-5 xl:col-span-8">
             {/* A. Quotation Information */}
-            <section hidden={!initialData && step !== 0} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="quotation-info">
+            <section hidden={step !== 0} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="quotation-info">
               <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
@@ -500,9 +501,12 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                             }
                           }}
                         >
-                          <SelectTrigger className="w-full bg-background">
-                            <SelectValue placeholder={isFetchingCustomers ? "Loading customers…" : "Select existing customer"} />
-                          </SelectTrigger>
+                          <div className="relative flex items-center w-full group">
+                            <FieldIcon iconName="user" />
+                            <SelectTrigger className="w-full bg-background pl-9">
+                              <SelectValue placeholder={isFetchingCustomers ? "Loading customers…" : "Select existing customer"} />
+                            </SelectTrigger>
+                          </div>
                           <SelectContent>
                             {customerOptions.map((c) => (
                               <SelectItem key={c.id} value={c.id}>
@@ -540,13 +544,11 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                       label="Company / customer name"
                       placeholder="Enter company or customer name"
                       required
-                      hideIcon
                     />
                     <FormInput
                       name="client"
                       label="Contact person (optional)"
                       placeholder="Enter contact name"
-                      hideIcon
                     />
                     <FormInput
                       name="customerEmail"
@@ -554,14 +556,12 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                       type="email"
                       placeholder="Enter email address"
                       className="sm:col-span-2"
-                      hideIcon
                     />
                     <FormInput
                       name="customerPhone"
                       label="Phone number (optional)"
                       type="tel"
                       placeholder="Enter phone number"
-                      hideIcon
                     />
                     <IndustryField key={customerSelectionVersion} />
                     <p className="text-[11px] text-muted-foreground sm:col-span-2">
@@ -634,11 +634,14 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                                   field.onChange(value);
                                 }}
                               >
-                                <FormControl>
-                                  <SelectTrigger className="w-full bg-background" ref={field.ref} onBlur={field.onBlur}>
-                                    <SelectValue placeholder="Select an existing deal" />
-                                  </SelectTrigger>
-                                </FormControl>
+                                <div className="relative flex items-center w-full group">
+                                  <FieldIcon iconName="deals" />
+                                  <FormControl>
+                                    <SelectTrigger className="w-full bg-background pl-9" ref={field.ref} onBlur={field.onBlur}>
+                                      <SelectValue placeholder="Select an existing deal" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                </div>
                                 <SelectContent>
                                   {selectedDealId && !selectedDeal && (
                                     <SelectItem value={selectedDealId}>{initialData?.dealName || "Selected deal"}</SelectItem>
@@ -692,7 +695,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
             </section>
 
             {/* B. Projects & Services */}
-            <section hidden={!initialData && step !== 1} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="projects-heading">
+            <section hidden={step !== 1} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="projects-heading">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
@@ -714,17 +717,6 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                     </p>
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={projectFields.length >= 25}
-                  onClick={() => appendProject(makeProject())}
-                  className="shrink-0"
-                >
-                  <Plus className="size-3.5" />
-                  Add project
-                </Button>
               </div>
 
               <div className="space-y-4 p-4 sm:p-6">
@@ -735,13 +727,11 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                       label="Quotation title"
                       placeholder="Enter quotation title"
                       required
-                      hideIcon
                     />
                     <FormTextarea
                       name="projectDescription"
                       label="Quotation description (optional)"
                       placeholder="Brief overview covering the included projects"
-                      hideIcon
                     />
                   </div>
                 )}
@@ -765,11 +755,22 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                     {form.formState.errors.projects.message || form.formState.errors.projects.root?.message}
                   </p>
                 )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full border-dashed border-border bg-muted/15 text-foreground hover:border-foreground/30 hover:bg-muted/40"
+                  disabled={projectFields.length >= 25}
+                  onClick={() => appendProject(makeProject())}
+                >
+                  <Plus className="size-3.5" />
+                  Add project
+                </Button>
               </div>
             </section>
 
             {/* C. Additional Scope / Common Scope */}
-            <section hidden={!initialData && step !== 2} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="common-scope-heading">
+            <section hidden={step !== 2} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="common-scope-heading">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
@@ -823,6 +824,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="w-full border-dashed border-border bg-muted/15 text-foreground hover:border-foreground/30 hover:bg-muted/40"
                     disabled={scopeSectionFields.length >= 30}
                     onClick={() => appendScopeSection(makeScopeSection())}
                   >
@@ -885,18 +887,63 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                   </div>
                 )}
 
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-semibold tracking-wide text-muted-foreground">
-                      Total Investment
-                    </span>
-                    <output className="text-xl font-bold tracking-tight tabular-nums text-foreground" aria-live="polite">
-                      {formatQuotationMoney(total, currency)}
+                <div className="rounded-xl border border-primary/20 bg-primary/10 p-4 sm:p-5">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+                        Total Investment
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-2.5 py-0.5 text-[10px] font-semibold text-primary ring-1 ring-primary/15">
+                        <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                        {taxPaise > BigInt(0) && discountPaise > BigInt(0)
+                          ? "Net Total"
+                          : taxPaise > BigInt(0)
+                            ? "Incl. GST"
+                            : discountPaise > BigInt(0)
+                              ? "Discounted"
+                              : "Ready"}
+                      </span>
+                    </div>
+
+                    <output className="flex items-baseline gap-0.5 tabular-nums" aria-live="polite">
+                      {(() => {
+                        const formatted = formatQuotationMoney(total, currency);
+                        const dotIndex = formatted.lastIndexOf(".");
+                        if (dotIndex === -1) {
+                          return (
+                            <span className="text-3xl font-bold tracking-tight text-primary">
+                              {formatted}
+                            </span>
+                          );
+                        }
+                        return (
+                          <>
+                            <span className="text-3xl font-bold tracking-tight text-primary">
+                              {formatted.slice(0, dotIndex)}
+                            </span>
+                            <span className="text-lg font-semibold text-primary/60">
+                              {formatted.slice(dotIndex)}
+                            </span>
+                          </>
+                        );
+                      })()}
                     </output>
+
+                    <div className="flex items-center justify-between gap-3 border-t border-primary/15 pt-2.5 text-[11px] text-primary/75">
+                      <span className="truncate tabular-nums">
+                        {projectCountLabel}
+                        {discountPaise > BigInt(0)
+                          ? ` · −${formatQuotationMoney(discountPaise, currency)}`
+                          : ""}
+                        {taxPaise > BigInt(0)
+                          ? ` · +${formatQuotationMoney(taxPaise, currency)} tax`
+                          : ""}
+                      </span>
+                      <span className="shrink-0 font-mono font-semibold uppercase tracking-wider text-primary">
+                        {currency}
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">
-                    Calculated in INR with deterministic paise precision.
-                  </p>
                 </div>
               </div>
             </section>
@@ -926,15 +973,15 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
 
             <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
               <Button asChild variant="ghost" size="default">
-                <Link href="/quotations"><X aria-hidden="true" />Cancel</Link>
+                <Link href={initialData ? `/quotations/${initialData.id}` : "/quotations"}><X aria-hidden="true" />Cancel</Link>
               </Button>
-              {!initialData && step > 0 && (
+              {step > 0 && (
                 <Button type="button" variant="outline" disabled={pending || form.formState.isValidating} onClick={() => goToStep(step - 1)}>
                   <ArrowLeft aria-hidden="true" />
                   Back
                 </Button>
               )}
-              {!initialData && step < lastStep ? (
+              {step < lastStep ? (
                 <Button type="submit" disabled={form.formState.isValidating}>
                   Next
                   <ArrowRight aria-hidden="true" />
@@ -969,7 +1016,7 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                   </Button>}
                 </>
               )}
-              {!initialData && (
+              {(!initialData || step < lastStep) && (
                 <Dialog
                   open={Boolean(preview)}
                   onOpenChange={(open) => {
@@ -986,14 +1033,20 @@ export function QuoteForm({ initialData, dealId }: { initialData?: QuotationType
                   <DialogContent className="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0 sm:max-w-4xl">
                     <DialogHeader className="border-b px-5 py-4 pr-12">
                       <DialogTitle>Quotation preview</DialogTitle>
-                      <DialogDescription>Unsaved draft</DialogDescription>
+                      <DialogDescription>
+                        {initialData
+                          ? isDirty
+                            ? `Live preview with unsaved changes for ${initialData.quoteId ?? "quotation"}`
+                            : `Live preview of ${initialData.quoteId ?? "quotation"}`
+                          : "Unsaved draft"}
+                      </DialogDescription>
                     </DialogHeader>
                     <div className="overflow-y-auto bg-muted/30 px-3 pb-5 sm:px-5">
                       {preview && (
                         <QuotationDocument
                           quotation={{
                             ...preview,
-                            branding: draftBranding ?? preview.branding,
+                            branding: preview.branding ?? draftBranding,
                           }}
                         />
                       )}
@@ -1086,7 +1139,6 @@ function ProjectEditorBlock({
           label="Project name"
           placeholder="Enter project name"
           required
-          hideIcon
           className="sm:col-span-8"
         />
         <div className="sm:col-span-4">
@@ -1101,7 +1153,6 @@ function ProjectEditorBlock({
           name={`projects.${index}.description`}
           label="Project description (optional)"
           placeholder="Describe the project"
-          hideIcon
           className="sm:col-span-12 min-h-16"
         />
       </div>
@@ -1109,16 +1160,9 @@ function ProjectEditorBlock({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold text-foreground">Services &amp; deliverables</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            disabled={isLocked || serviceFields.length >= 100}
-            onClick={() => appendService(makeService())}
-          >
-            <Plus className="size-3" />
-            Add service
-          </Button>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            {serviceFields.length} {serviceFields.length === 1 ? "service" : "services"}
+          </span>
         </div>
 
         <div className="space-y-2.5">
@@ -1187,6 +1231,18 @@ function ProjectEditorBlock({
             </div>
           ))}
         </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-full border-dashed text-muted-foreground hover:border-foreground/30 hover:bg-muted/40 hover:text-foreground"
+          disabled={isLocked || serviceFields.length >= 100}
+          onClick={() => appendService(makeService())}
+        >
+          <Plus className="size-3.5" />
+          Add service
+        </Button>
       </div>
     </fieldset>
   );
@@ -1309,11 +1365,12 @@ function ScopeSectionBlock({
       <Button
         type="button"
         variant="outline"
-        size="xs"
+        size="sm"
+        className="w-full border-dashed text-muted-foreground hover:border-foreground/30 hover:bg-muted/40 hover:text-foreground"
         disabled={itemFields.length >= 50}
         onClick={() => appendItem(makeScopeItem())}
       >
-        <Plus className="size-3" />
+        <Plus className="size-3.5" />
         Add item
       </Button>
     </div>
@@ -1356,15 +1413,18 @@ function IndustryField() {
               }
             }}
           >
-            <FormControl>
-              <SelectTrigger
-                className="w-full bg-background"
-                ref={field.ref}
-                onBlur={field.onBlur}
-              >
-                <SelectValue placeholder="Select industry" />
-              </SelectTrigger>
-            </FormControl>
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="industry" />
+              <FormControl>
+                <SelectTrigger
+                  className="w-full bg-background pl-9"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                >
+                  <SelectValue placeholder="Select industry" />
+                </SelectTrigger>
+              </FormControl>
+            </div>
             <SelectContent className="max-h-72">
               {INDUSTRY_OPTIONS.map((option) => (
                 <SelectItem key={option} value={option}>

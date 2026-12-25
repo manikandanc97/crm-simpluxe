@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Globe, Mail, Phone } from "lucide-react";
 import {
   deriveQuotationThemeTokens,
   type QuotationTemplateId,
@@ -186,9 +187,6 @@ export function QuotationLivePreview({
           <h3 className={isCompact ? "text-sm font-bold text-slate-900" : "text-base font-bold text-slate-900"}>
             Brand Website &amp; CRM Setup
           </h3>
-          <p className="text-[10px] text-slate-500">
-            Prepared for <span className="font-semibold text-slate-800">Acme Corporation</span>
-          </p>
         </section>
 
         {/* Sample Services Table */}
@@ -275,16 +273,28 @@ export function QuotationLivePreview({
 
         {/* Footer */}
         {showFooter && (
-          <footer className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-400">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-              {companyWebsite && <span>{companyWebsite}</span>}
-              {companyEmail && <span>{companyEmail}</span>}
-              {companyPhone && <span>{companyPhone}</span>}
-              {!companyWebsite && !companyEmail && !companyPhone && showGeneratedDate && (
-                <span>Generated {todayLabel}</span>
+          <footer className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-500">
+            <div className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              {companyWebsite && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Globe className="size-2.5 shrink-0 opacity-70" aria-hidden="true" />
+                  <span>{companyWebsite}</span>
+                </span>
               )}
-              {(companyWebsite || companyEmail || companyPhone) && showGeneratedDate && (
-                <span>Generated {todayLabel}</span>
+              {companyPhone && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+                  <Phone className="size-2.5 shrink-0 opacity-70" aria-hidden="true" />
+                  <span>{companyPhone}</span>
+                </span>
+              )}
+              {companyEmail && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Mail className="size-2.5 shrink-0 opacity-70" aria-hidden="true" />
+                  <span>{companyEmail}</span>
+                </span>
+              )}
+              {showGeneratedDate && (
+                <span className="text-slate-400">Generated {todayLabel}</span>
               )}
             </div>
             {showPageNumber && (

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Globe, Mail, Phone } from "lucide-react";
 import {
   deriveQuotationThemeTokens,
   quotationTokensToCssVars,
@@ -173,11 +174,6 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
       <section className={styles.heroSection}>
         <p className={styles.kicker}>01 / Project Scope</p>
         <h1 className={styles.title}>{primaryHeading}</h1>
-        {quotation.client && (
-          <p className={styles.preparedFor}>
-            Prepared for <strong>{quotation.client}</strong>
-          </p>
-        )}
         {quotation.validTillValue && (
           <p className={styles.validTill}>Valid until {dateLabel(quotation.validTillValue)}</p>
         )}
@@ -296,13 +292,30 @@ export function QuotationDocument({ quotation }: { quotation: QuotationType }) {
       )}
 
       {/* Minimal footer with approved business contact details */}
-      {(branding?.website || branding?.email || branding?.phone || showGeneratedDate) && (
+      {(branding?.website || branding?.phone || branding?.email || showGeneratedDate) && (
         <footer className={styles.footer}>
-          {branding?.website && <span>{branding.website}</span>}
-          {branding?.email && <span>{branding.email}</span>}
-          {branding?.phone && <span>{branding.phone}</span>}
+          {branding?.website && (
+            <span className={styles.footerItem}>
+              <Globe className={styles.footerIcon} aria-hidden="true" />
+              <span>{branding.website}</span>
+            </span>
+          )}
+          {branding?.phone && (
+            <span className={`${styles.footerItem} ${styles.footerPhone}`}>
+              <Phone className={styles.footerIcon} aria-hidden="true" />
+              <span>{branding.phone}</span>
+            </span>
+          )}
+          {branding?.email && (
+            <span className={styles.footerItem}>
+              <Mail className={styles.footerIcon} aria-hidden="true" />
+              <span>{branding.email}</span>
+            </span>
+          )}
           {showGeneratedDate && (
-            <span>Generated {dateLabel(new Date().toISOString())}</span>
+            <span className={styles.footerGenerated}>
+              Generated {dateLabel(new Date().toISOString())}
+            </span>
           )}
         </footer>
       )}

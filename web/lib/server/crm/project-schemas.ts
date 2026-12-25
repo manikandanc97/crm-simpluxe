@@ -99,6 +99,7 @@ export const transitionProjectStatusSchema = z
   .object({
     status: z.nativeEnum(ProjectStatus),
     reason: z.string().trim().max(1000).optional(),
+    effectiveDate: optionalNullableDateSchema,
     deliveredAt: optionalNullableDateSchema,
   })
   .strict();

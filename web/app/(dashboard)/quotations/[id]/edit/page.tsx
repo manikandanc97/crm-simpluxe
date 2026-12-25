@@ -18,7 +18,9 @@ export default function EditQuotationPage() {
         badge={data?.quoteId}
         breadcrumbs={[
           { label: "Quotations", href: "/quotations" },
-          { label: data?.quoteId ?? "Edit quotation" },
+          ...(data?.quoteId
+            ? [{ label: data.quoteId, href: `/quotations/${id}` }, { label: "Edit" }]
+            : [{ label: "Edit quotation" }]),
         ]}
       />
       {isPending ? <QuoteFormSkeleton editing /> : data ? <QuoteForm key={data.id} initialData={data} /> : (

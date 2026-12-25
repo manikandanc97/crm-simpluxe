@@ -288,6 +288,7 @@ export function useTransitionProjectStatus(projectId: string) {
     mutationFn: (payload: {
       status: ProjectStatus;
       reason?: string;
+      effectiveDate?: string | null;
       deliveredAt?: string | null;
     }) => transitionProjectStatus(projectId, payload),
     onSuccess: () => {

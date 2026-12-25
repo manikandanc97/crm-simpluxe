@@ -72,7 +72,7 @@ export async function fetchProjectMilestones(
 
 export async function fetchProjectActivity(
   projectId: string,
-  limit = 50
+  limit = 100
 ): Promise<ProjectActivityEvent[]> {
   const res = await client.get<{
     success: boolean;
@@ -162,7 +162,12 @@ export async function deleteProject(id: string): Promise<{ id: string }> {
 
 export async function transitionProjectStatus(
   id: string,
-  payload: { status: ProjectStatus; reason?: string; deliveredAt?: string | null }
+  payload: {
+    status: ProjectStatus;
+    reason?: string;
+    effectiveDate?: string | null;
+    deliveredAt?: string | null;
+  }
 ): Promise<ProjectRecord> {
   const res = await client.post<{ success: boolean; data: ProjectRecord }>(
     `/crm/projects/${id}/status`,

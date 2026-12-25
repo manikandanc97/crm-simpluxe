@@ -43,6 +43,8 @@ import { ProjectFormDialog } from "./ProjectFormDialog";
 import { ReopenProjectDialog } from "./ProjectCloseReopenDialogs";
 import { ProjectOverviewTab } from "./ProjectOverviewTab";
 import { ProjectPaymentsTab } from "./ProjectPaymentsTab";
+import { ProjectStatusHistoryCard } from "./ProjectStatusHistoryCard";
+import { ProjectStatusTransitionDialog } from "./ProjectStatusTransitionDialog";
 import {
   ALLOWED_PROJECT_TRANSITIONS,
   getPaymentProgressPercent,
@@ -109,6 +111,7 @@ export function ProjectDetailClient({
   const [editOpen, setEditOpen] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [openPaymentForm, setOpenPaymentForm] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<ProjectStatus | null>(null);
 
   const { data: project, isPending, error, refetch } =
     useProjectDetail(projectId);
@@ -225,7 +228,7 @@ export function ProjectDetailClient({
                     <DropdownMenuItem
                       variant="custom"
                       disabled={statusMutation.isPending}
-                      onSelect={() => statusMutation.mutate({ status: "COMPLETED" })}
+                      onSelect={() => setPendingStatus("COMPLETED")}
                       className={`font-medium ${cfg.className}`}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -241,7 +244,7 @@ export function ProjectDetailClient({
                       key={s}
                       variant="custom"
                       disabled={statusMutation.isPending}
-                      onSelect={() => statusMutation.mutate({ status: s as ProjectStatus })}
+                      onSelect={() => setPendingStatus(s as ProjectStatus)}
                       className={cfg.className}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -259,7 +262,7 @@ export function ProjectDetailClient({
                     <DropdownMenuItem
                       variant="destructive"
                       disabled={statusMutation.isPending}
-                      onSelect={() => statusMutation.mutate({ status: "CANCELLED" })}
+                      onSelect={() => setPendingStatus("CANCELLED")}
                       className={cfg.className}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -279,13 +282,29 @@ export function ProjectDetailClient({
         </div>
       </div>
 
-      {canViewFinancials && project.financials && <FinancialOverview project={project} formatCurrency={formatCurrency} />}
-
-      {/* Single-screen Payment & Project Details (70 / 30 split on desktop) */}
+      {/* 2x2 Balanced Bento Grid */}
       <div className={`${inModal ? "min-h-0 flex-1 overflow-y-auto custom-scrollbar pr-0.5" : ""}`}>
-        <div className={`grid grid-cols-1 gap-4 items-start ${canViewFinancials ? "lg:grid-cols-10" : ""}`}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.55fr_1fr] items-stretch">
+          {canViewFinancials && project.financials && (
+            <div className="min-w-0">
+              <FinancialOverview project={project} formatCurrency={formatCurrency} />
+            </div>
+          )}
+
+          <div className={`min-w-0 ${canViewFinancials && project.financials ? "" : "lg:col-span-2"}`}>
+            <ProjectOverviewTab
+              project={project}
+              canViewFinancials={canViewFinancials}
+              canEdit={canEdit}
+            />
+          </div>
+
+          <div className={`min-w-0 ${canViewFinancials ? "" : "lg:col-span-2"}`}>
+            <ProjectStatusHistoryCard project={project} />
+          </div>
+
           {canViewFinancials && (
-            <div className="min-w-0 lg:col-span-7">
+            <div className="min-w-0">
               <ProjectPaymentsTab
                 project={project}
                 enabled={canViewFinancials}
@@ -295,14 +314,6 @@ export function ProjectDetailClient({
               />
             </div>
           )}
-
-          <div className={`min-w-0 ${canViewFinancials ? "lg:col-span-3" : ""}`}>
-            <ProjectOverviewTab
-              project={project}
-              canViewFinancials={canViewFinancials}
-              canEdit={canEdit}
-            />
-          </div>
         </div>
       </div>
 
@@ -319,6 +330,23 @@ export function ProjectDetailClient({
         onOpenChange={setReopenOpen}
         project={project}
       />
+
+      <ProjectStatusTransitionDialog
+        open={Boolean(pendingStatus)}
+        targetStatus={pendingStatus}
+        projectName={project.name}
+        isPending={statusMutation.isPending}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !statusMutation.isPending) {
+            setPendingStatus(null);
+          }
+        }}
+        onConfirm={(payload) => {
+          statusMutation.mutate(payload, {
+            onSuccess: () => setPendingStatus(null),
+          });
+        }}
+      />
     </div>
   );
 }
@@ -330,46 +358,57 @@ function FinancialOverview({ project, formatCurrency }: { project: NonNullable<R
   const progress = getPaymentProgressPercent(fin);
   return (
     <section
-      className="shrink-0 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-4"
-      aria-label="Project financial overview"
+      className="h-full rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-5"
+      aria-label="Project financials"
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <FinancialMetric label="Contract Value" value={amount(fin.contractValue)} />
-        <FinancialMetric label="Total Received" value={amount(fin.receivedAmount)} green />
-        <FinancialMetric label="Remaining Balance" value={amount(fin.remainingContractAmount)} />
-      </div>
-      {progress !== null && (
-        <div className="flex items-center gap-3 pt-0.5">
+      <div className="space-y-4">
+        <h2 className="text-base font-semibold tracking-tight text-foreground">
+          Project financials
+        </h2>
+
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">
+              Contract value
+            </p>
+            <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums truncate">
+              {amount(fin.contractValue)}
+            </p>
+          </div>
+          {progress !== null && (
+            <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
+              {progress}% collected
+            </span>
+          )}
+        </div>
+
+        {progress !== null && (
           <Progress
             value={progress}
-            aria-label={`Payment received: ${progress}%`}
-            className="h-2 flex-1"
+            aria-label={`Payment collected: ${progress}%`}
+            className="h-2.5 w-full bg-muted"
           />
-          <span className="text-xs font-medium tabular-nums text-muted-foreground shrink-0">
-            {progress}% received
-          </span>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 divide-x divide-border/70 border-t border-border/60 pt-4">
+        <div className="pr-4 min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">
+            Total received
+          </p>
+          <p className="mt-1 truncate text-lg sm:text-xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {amount(fin.receivedAmount)}
+          </p>
         </div>
-      )}
+        <div className="pl-4 min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">
+            Remaining balance
+          </p>
+          <p className="mt-1 truncate text-lg sm:text-xl font-bold tracking-tight text-foreground tabular-nums">
+            {amount(fin.remainingContractAmount)}
+          </p>
+        </div>
+      </div>
     </section>
-  );
-}
-function FinancialMetric({ label, value, green = false }: { label: string; value: string; green?: boolean }) {
-  return (
-    <div
-      className={`min-w-0 rounded-lg border px-3.5 py-2.5 ${
-        green
-          ? "border-emerald-500/25 bg-emerald-500/5"
-          : "border-border/70 bg-muted/25"
-      }`}
-    >
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p
-        className={`mt-1 truncate text-base sm:text-lg font-bold tracking-tight tabular-nums ${
-          green ? "text-emerald-600 dark:text-emerald-400" : "text-foreground"
-        }`}
-      >
-        {value}
-      </p>
-    </div>
   );
 }

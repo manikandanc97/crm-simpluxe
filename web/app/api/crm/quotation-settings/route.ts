@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
       accent: theme.accentColor,
       website: isSimpluxe ? "simpluxe.in" : undefined,
       email: isSimpluxe ? "connect@simpluxe.in" : undefined,
-      phone: isSimpluxe ? process.env.SIMPLUXE_BUSINESS_PHONE : undefined,
+      phone: isSimpluxe ? (process.env.SIMPLUXE_BUSINESS_PHONE || "+91 86757 48207") : undefined,
       address: decryptField(tenant?.address ?? null) || undefined,
       gstin: decryptField(tenant?.taxId ?? null) || undefined,
       filenamePrefix: isSimpluxe ? "Simpluxe-" : "",

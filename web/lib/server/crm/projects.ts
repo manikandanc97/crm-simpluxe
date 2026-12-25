@@ -808,7 +808,11 @@ export async function transitionProjectStatusForTenant(
   ctx: AuthContext,
   projectId: string,
   targetStatus: ProjectStatus,
-  options?: { reason?: string; deliveredAt?: Date | string | null }
+  options?: {
+    reason?: string;
+    effectiveDate?: Date | string | null;
+    deliveredAt?: Date | string | null;
+  }
 ) {
   if (targetStatus === ProjectStatus.CLOSED) {
     return closeProjectForTenant(ctx, projectId, { reason: options?.reason });
@@ -853,18 +857,22 @@ export async function transitionProjectStatusForTenant(
     }
 
     const now = new Date();
+    const effectiveAt = parseOptionalDate(options?.effectiveDate) ?? now;
     const updateData: Prisma.ProjectUncheckedUpdateInput = { status: targetStatus };
 
     if (targetStatus === ProjectStatus.IN_PROGRESS && !existing.startDate) {
-      updateData.startDate = now;
+      updateData.startDate = effectiveAt;
     }
 
     if (targetStatus === ProjectStatus.COMPLETED) {
       const deliveredAt =
-        parseOptionalDate(options?.deliveredAt) ?? existing.deliveredAt ?? now;
+        parseOptionalDate(options?.deliveredAt) ??
+        parseOptionalDate(options?.effectiveDate) ??
+        existing.deliveredAt ??
+        now;
       updateData.deliveredAt = deliveredAt;
-      updateData.completedAt = now;
-      if (!existing.startDate) updateData.startDate = now;
+      updateData.completedAt = effectiveAt;
+      if (!existing.startDate) updateData.startDate = effectiveAt;
     } else if (existing.status === ProjectStatus.COMPLETED) {
       updateData.completedAt = null;
     }
@@ -888,6 +896,7 @@ export async function transitionProjectStatusForTenant(
           fromStatus: existing.status,
           toStatus: targetStatus,
           reason: options?.reason ?? null,
+          effectiveDate: effectiveAt.toISOString(),
         },
       },
     });
@@ -1927,26 +1936,51 @@ export async function listProjectActivityForTenant(
       ],
     },
     orderBy: { createdAt: "desc" },
-    take: Math.max(1, Math.min(limit, 100)),
+    take: Math.max(1, Math.min(limit, 200)),
     include: {
       user: { select: { id: true, name: true, email: true } },
     },
   });
 
-  return events.map((ev) => ({
-    id: ev.id,
-    action: ev.action,
-    description: ev.description,
-    metadata: canViewFinancials ? ev.metadata : null,
-    createdAt: ev.createdAt.toISOString(),
-    user: ev.user
-      ? {
-          ...ev.user,
-          name: decryptField(ev.user.name),
-          email: decryptField(ev.user.email),
-        }
-      : null,
-  }));
+  const STATUS_METADATA_ACTIONS = new Set([
+    "PROJECT_STATUS_CHANGED",
+    "PROJECT_REOPENED",
+  ]);
+
+  return events.map((ev) => {
+    let safeMetadata: Prisma.JsonValue | null = null;
+    if (canViewFinancials) {
+      safeMetadata = ev.metadata;
+    } else if (
+      STATUS_METADATA_ACTIONS.has(ev.action) &&
+      ev.metadata &&
+      typeof ev.metadata === "object" &&
+      !Array.isArray(ev.metadata)
+    ) {
+      const raw = ev.metadata as Record<string, unknown>;
+      safeMetadata = {
+        ...(typeof raw.fromStatus === "string" ? { fromStatus: raw.fromStatus } : {}),
+        ...(typeof raw.toStatus === "string" ? { toStatus: raw.toStatus } : {}),
+        ...(typeof raw.reason === "string" ? { reason: raw.reason } : {}),
+        ...(typeof raw.effectiveDate === "string" ? { effectiveDate: raw.effectiveDate } : {}),
+      };
+    }
+
+    return {
+      id: ev.id,
+      action: ev.action,
+      description: ev.description,
+      metadata: safeMetadata,
+      createdAt: ev.createdAt.toISOString(),
+      user: ev.user
+        ? {
+            ...ev.user,
+            name: decryptField(ev.user.name),
+            email: decryptField(ev.user.email),
+          }
+        : null,
+    };
+  });
 }
 
 export async function createProjectMilestoneForTenant(

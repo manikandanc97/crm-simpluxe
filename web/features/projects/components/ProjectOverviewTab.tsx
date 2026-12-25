@@ -2,15 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Building2,
-  Calendar,
-  BriefcaseBusiness,
-  Handshake,
-  Loader2,
-  User,
-} from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
   Select,
@@ -30,6 +22,23 @@ interface ProjectOverviewTabProps {
   canEdit: boolean;
 }
 
+function DetailRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[120px_1fr] items-baseline gap-3 py-2.5 first:pt-0 last:pb-0">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-semibold text-foreground min-w-0 break-words">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
 export function ProjectOverviewTab({
   project,
   canViewFinancials,
@@ -44,129 +53,96 @@ export function ProjectOverviewTab({
     updateMutation.mutate({ taxBasis: nextBasis });
   };
 
+  const workType = PROJECT_WORK_TYPES.find((work) => work === project.description) || "Not set";
+  const clientName = project.company?.name || project.customer?.name || "—";
+  const ownerName = project.owner?.name || project.owner?.email || "Unassigned";
+
   return (
-    <div className="space-y-4">
-      {canViewFinancials && fin?.taxBasisAmbiguous && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-foreground">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              <p className="text-sm font-semibold">
-                GST Basis Needed
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Unbilled and remaining contract balances cannot be confirmed as settled until you choose Exclusive or Inclusive of GST.
-              </p>
-            </div>
-          </div>
-          {canEdit && !isClosed && (
-            <div className="flex items-center gap-2 shrink-0">
-              {updateMutation.isPending && (
-                <Loader2 className="size-4 animate-spin text-amber-600 dark:text-amber-400" />
-              )}
-              <Select
-                value={project.taxBasis === "UNSPECIFIED" ? undefined : project.taxBasis}
-                onValueChange={(v) => handleTaxBasisChange(v as ProjectTaxBasis)}
-                disabled={updateMutation.isPending}
-              >
-                <SelectTrigger className="w-48 bg-background border-amber-500/40 h-9">
-                  <SelectValue placeholder="Select GST basis" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem>
-                  <SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </div>
-      )}
+    <Card className="h-full overflow-hidden shadow-xs flex flex-col">
+      <CardHeader className="px-5 sm:px-6 pt-5 pb-3 space-y-0">
+        <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+          Project details
+        </CardTitle>
+      </CardHeader>
 
-      <Card className="overflow-hidden shadow-xs">
-        <CardHeader className="border-b border-border/60 bg-muted/20 px-5 py-4">
-          <CardTitle className="text-base font-semibold">Project Context</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2 lg:grid-cols-1">
-          <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground"><BriefcaseBusiness className="size-4" /></div>
-            <div className="min-w-0"><p className="text-xs text-muted-foreground">Type of Work</p><p className="font-medium text-foreground truncate">{PROJECT_WORK_TYPES.find((work) => work === project.description) || "Not set"}</p></div>
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-              <Building2 className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Client</p>
-              <p className="font-medium text-foreground truncate">
-                {project.company?.name || project.customer?.name || "—"}
-              </p>
-              {project.company?.name && project.customer?.name && (
-                <p className="text-xs text-muted-foreground truncate">
-                  {project.customer.name}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-              <User className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Owner</p>
-              <p className="font-medium text-foreground truncate">
-                {project.owner?.name || project.owner?.email || "Unassigned"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-              <Handshake className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Originating Deal</p>
-              {project.deal?.name ? (
+      <CardContent className="px-5 sm:px-6 pb-5 pt-0 flex-1 flex flex-col justify-between gap-4">
+        <dl className="divide-y divide-border/50">
+          <DetailRow label="Type of work" value={workType} />
+          <DetailRow
+            label="Client"
+            value={
+              <div className="min-w-0">
+                <p className="truncate">{clientName}</p>
+                {project.company?.name && project.customer?.name && (
+                  <p className="text-xs font-normal text-muted-foreground truncate">
+                    {project.customer.name}
+                  </p>
+                )}
+              </div>
+            }
+          />
+          <DetailRow label="Owner" value={<span className="truncate block">{ownerName}</span>} />
+          <DetailRow
+            label="Originating deal"
+            value={
+              project.deal?.name ? (
                 <Link
                   href="/deals"
-                  className="font-medium text-primary hover:underline block truncate"
+                  className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 hover:underline block truncate"
                 >
                   {project.deal.name}
                 </Link>
               ) : (
-                <p className="font-medium text-foreground">—</p>
-              )}
-            </div>
-          </div>
+                "—"
+              )
+            }
+          />
+          <DetailRow label="Start date" value={formatShortDate(project.startDate)} />
+          {project.deliveredAt && (
+            <DetailRow label="Delivered" value={formatShortDate(project.deliveredAt)} />
+          )}
+          {project.completedAt && (
+            <DetailRow label="Completed" value={formatShortDate(project.completedAt)} />
+          )}
+          {project.closedAt && (
+            <DetailRow label="Closed" value={formatShortDate(project.closedAt)} />
+          )}
+        </dl>
 
-          <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-              <Calendar className="size-4" />
+        {canViewFinancials && fin?.taxBasisAmbiguous && (
+          <div className="flex flex-col gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-foreground">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold">GST Basis Needed</p>
+                <p className="text-[11px] text-muted-foreground leading-snug">
+                  Choose Exclusive or Inclusive of GST to confirm balances.
+                </p>
+              </div>
             </div>
-            <div className="space-y-0.5 min-w-0">
-              <p className="text-xs text-muted-foreground">Timeline</p>
-              <p className="text-xs text-muted-foreground">
-                Start: <span className="font-medium text-foreground">{formatShortDate(project.startDate)}</span>
-              </p>
-              {project.deliveredAt && (
-                <p className="text-xs text-muted-foreground">
-                  Delivered: <span className="font-medium text-foreground">{formatShortDate(project.deliveredAt)}</span>
-                </p>
-              )}
-              {project.completedAt && (
-                <p className="text-xs text-muted-foreground">
-                  Completed: <span className="font-medium text-foreground">{formatShortDate(project.completedAt)}</span>
-                </p>
-              )}
-              {project.closedAt && (
-                <p className="text-xs text-muted-foreground">
-                  Closed: <span className="font-medium text-foreground">{formatShortDate(project.closedAt)}</span>
-                </p>
-              )}
-            </div>
+            {canEdit && !isClosed && (
+              <div className="flex items-center gap-2">
+                {updateMutation.isPending && (
+                  <Loader2 className="size-3.5 animate-spin text-amber-600 dark:text-amber-400" />
+                )}
+                <Select
+                  value={project.taxBasis === "UNSPECIFIED" ? undefined : project.taxBasis}
+                  onValueChange={(v) => handleTaxBasisChange(v as ProjectTaxBasis)}
+                  disabled={updateMutation.isPending}
+                >
+                  <SelectTrigger className="w-full bg-background border-amber-500/40 h-8 text-xs">
+                    <SelectValue placeholder="Select GST basis" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem>
+                    <SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

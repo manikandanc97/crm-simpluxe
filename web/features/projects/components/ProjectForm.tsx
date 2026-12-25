@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { FieldIcon } from "@/shared/components/form-fields";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { useCompanies, useCustomers, useDeals, useEmployees } from "@/shared/hooks/use-crm";
@@ -270,13 +271,16 @@ export function ProjectForm({
                 value={field.value || NONE_VALUE}
                 onValueChange={(value) => field.onChange(value === NONE_VALUE ? "" : value)}
               >
-                <FormControl>
-                  <SelectTrigger className="w-full min-w-0 *:data-[slot=select-value]:min-w-0">
-                    <SelectValue>
-                      <span className="truncate">{field.value || "Not set"}</span>
-                    </SelectValue>
-                  </SelectTrigger>
-                </FormControl>
+                <div className="relative flex items-center w-full group">
+                  <FieldIcon iconName="modules" />
+                  <FormControl>
+                    <SelectTrigger className="w-full min-w-0 pl-9 *:data-[slot=select-value]:min-w-0">
+                      <SelectValue>
+                        <span className="truncate">{field.value || "Not set"}</span>
+                      </SelectValue>
+                    </SelectTrigger>
+                  </FormControl>
+                </div>
                 <SelectContent position="popper" className="w-(--radix-select-trigger-width)">
                   <SelectItem value={NONE_VALUE}>Not set</SelectItem>
                   {existingWork && !PROJECT_WORK_TYPES.some((work) => work === existingWork) && (
@@ -293,8 +297,8 @@ export function ProjectForm({
             </FormItem>
           )}
         />
-        <FormField control={form.control} name="status" render={({ field }) => <FormItem><FormLabel>Status</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={!canTransition || isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value={project!.status}>{PROJECT_STATUS_META[project!.status].label}</SelectItem>{ALLOWED_PROJECT_TRANSITIONS[project!.status].filter((status) => status !== "CLOSED").map((status) => <SelectItem key={status} value={status}>{PROJECT_STATUS_META[status].label}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>} />
-        {canEditFinancials && <FormField control={form.control} name="taxBasis" render={({ field }) => <FormItem><FormLabel>GST Basis</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={isClosed}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem><SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem></SelectContent></Select><FormMessage /></FormItem>} />}
+        <FormField control={form.control} name="status" render={({ field }) => <FormItem><FormLabel>Status</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={!canTransition || isClosed}><div className="relative flex items-center w-full group"><FieldIcon iconName="tag" /><FormControl><SelectTrigger className="w-full pl-9"><SelectValue /></SelectTrigger></FormControl></div><SelectContent><SelectItem value={project!.status}>{PROJECT_STATUS_META[project!.status].label}</SelectItem>{ALLOWED_PROJECT_TRANSITIONS[project!.status].filter((status) => status !== "CLOSED").map((status) => <SelectItem key={status} value={status}>{PROJECT_STATUS_META[status].label}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>} />
+        {canEditFinancials && <FormField control={form.control} name="taxBasis" render={({ field }) => <FormItem><FormLabel>GST Basis</FormLabel><Select value={field.value} onValueChange={field.onChange} disabled={isClosed}><div className="relative flex items-center w-full group"><FieldIcon iconName="invoices" /><FormControl><SelectTrigger className="w-full pl-9"><SelectValue /></SelectTrigger></FormControl></div><SelectContent><SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem><SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem></SelectContent></Select><FormMessage /></FormItem>} />}
       </div>
       <div className="flex justify-end gap-2 border-t pt-4">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
@@ -335,11 +339,14 @@ export function ProjectForm({
                       value={field.value || ""}
                       onValueChange={handleDealSelect}
                     >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a deal" />
-                        </SelectTrigger>
-                      </FormControl>
+                      <div className="relative flex items-center w-full group">
+                        <FieldIcon iconName="deals" />
+                        <FormControl>
+                          <SelectTrigger className="w-full pl-9">
+                            <SelectValue placeholder="Select a deal" />
+                          </SelectTrigger>
+                        </FormControl>
+                      </div>
                       <SelectContent>
                         {deals.map((deal) => (
                           <SelectItem key={deal.id} value={deal.id}>
@@ -363,9 +370,12 @@ export function ProjectForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel required>Project Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter project name" {...field} />
-                  </FormControl>
+                  <div className="relative flex items-center w-full group">
+                    <FieldIcon iconName="modules" />
+                    <FormControl>
+                      <Input placeholder="Enter project name" className="pl-9" {...field} />
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -388,11 +398,14 @@ export function ProjectForm({
                 <FormItem>
                   <FormLabel>Company</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="None" />
-                      </SelectTrigger>
-                    </FormControl>
+                    <div className="relative flex items-center w-full group">
+                      <FieldIcon iconName="companies" />
+                      <FormControl>
+                        <SelectTrigger className="w-full pl-9">
+                          <SelectValue placeholder="None" />
+                        </SelectTrigger>
+                      </FormControl>
+                    </div>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>None</SelectItem>
                       {companies.map((c) => (
@@ -414,11 +427,14 @@ export function ProjectForm({
                 <FormItem>
                   <FormLabel>Contact / Customer</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="None" />
-                      </SelectTrigger>
-                    </FormControl>
+                    <div className="relative flex items-center w-full group">
+                      <FieldIcon iconName="user" />
+                      <FormControl>
+                        <SelectTrigger className="w-full pl-9">
+                          <SelectValue placeholder="None" />
+                        </SelectTrigger>
+                      </FormControl>
+                    </div>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>None</SelectItem>
                       {customers.map((c) => (
@@ -440,11 +456,14 @@ export function ProjectForm({
                 <FormItem>
                   <FormLabel>Project Owner</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Assign owner" />
-                      </SelectTrigger>
-                    </FormControl>
+                    <div className="relative flex items-center w-full group">
+                      <FieldIcon iconName="employees" />
+                      <FormControl>
+                        <SelectTrigger className="w-full pl-9">
+                          <SelectValue placeholder="Assign owner" />
+                        </SelectTrigger>
+                      </FormControl>
+                    </div>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>Unassigned</SelectItem>
                       {employees.map((emp) => (
@@ -510,15 +529,19 @@ export function ProjectForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Contract Value (INR)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="Enter contract value"
-                        disabled={isClosed}
-                        {...field}
-                      />
-                    </FormControl>
+                    <div className="relative flex items-center w-full group">
+                      <FieldIcon iconName="currency" />
+                      <FormControl>
+                        <Input
+                          type="text"
+                          inputMode="decimal"
+                          placeholder="Enter contract value"
+                          disabled={isClosed}
+                          className="pl-9"
+                          {...field}
+                        />
+                      </FormControl>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -535,11 +558,14 @@ export function ProjectForm({
                       onValueChange={field.onChange}
                       disabled={isClosed}
                     >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select GST basis" />
-                        </SelectTrigger>
-                      </FormControl>
+                      <div className="relative flex items-center w-full group">
+                        <FieldIcon iconName="invoices" />
+                        <FormControl>
+                          <SelectTrigger className="w-full pl-9">
+                            <SelectValue placeholder="Select GST basis" />
+                          </SelectTrigger>
+                        </FormControl>
+                      </div>
                       <SelectContent>
                         <SelectItem value="EXCLUSIVE_OF_TAX">
                           Exclusive of GST (GST billed on top)
@@ -570,13 +596,17 @@ export function ProjectForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea
-                    rows={4}
-                    placeholder="Scope summary, deliverables, or handoff notes"
-                    {...field}
-                  />
-                </FormControl>
+                <div className="relative flex w-full group">
+                  <FieldIcon iconName="alignLeft" align="top" />
+                  <FormControl>
+                    <Textarea
+                      rows={4}
+                      placeholder="Scope summary, deliverables, or handoff notes"
+                      className="pl-9"
+                      {...field}
+                    />
+                  </FormControl>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

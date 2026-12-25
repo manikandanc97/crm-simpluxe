@@ -29,6 +29,7 @@ const ImageCropperModal = dynamic(
   () => import("@/shared/components/ImageCropperModal").then((m) => ({ default: m.ImageCropperModal })),
   { ssr: false }
 );
+import { FieldIcon } from "@/shared/components/form-fields";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/shared/lib/api/error";
@@ -314,42 +315,51 @@ const ProfileSettings = () => {
               <Label htmlFor="profile-name" className="text-xs font-medium text-foreground">
                 Display Name
               </Label>
-              <Input
-                id="profile-name"
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Full Name"
-                required
-                className="h-9 text-sm"
-              />
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="user" />
+                <Input
+                  id="profile-name"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Full Name"
+                  required
+                  className="h-9 pl-9 text-sm"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="profile-email" className="text-xs font-medium text-foreground">
                 Email Address
               </Label>
-              <Input
-                id="profile-email"
-                value={formData.email}
-                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                placeholder="Enter your email address"
-                required
-                type="email"
-                className="h-9 text-sm"
-              />
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="mail" />
+                <Input
+                  id="profile-email"
+                  value={formData.email}
+                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                  placeholder="Enter your email address"
+                  required
+                  type="email"
+                  className="h-9 pl-9 text-sm"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="profile-phone" className="text-xs font-medium text-foreground">
                 Phone Number
               </Label>
-              <Input
-                id="profile-phone"
-                value={formData.phone}
-                onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                placeholder="Enter phone number"
-                className="h-9 text-sm"
-              />
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="phone" />
+                <Input
+                  id="profile-phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                  placeholder="Enter phone number"
+                  className="h-9 pl-9 text-sm"
+                />
+              </div>
             </div>
 
             <div className="px-5 py-3 bg-muted/30 border-t border-border/60 flex items-center justify-end gap-2 -mx-5 -mb-4 mt-4">

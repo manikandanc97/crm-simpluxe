@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { FieldIcon } from "@/shared/components/form-fields";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { UnsavedWarning } from "@/shared/components/unsaved-warning";
@@ -415,14 +416,17 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                           <Label required className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                             Task Title
                           </Label>
-                          <FormControl>
-                            <Input
-                              placeholder="Enter task title"
-                              className="h-10 text-sm font-medium"
-                              autoFocus
-                              {...field}
-                            />
-                          </FormControl>
+                          <div className="relative flex items-center w-full group">
+                            <FieldIcon iconName="tasks" />
+                            <FormControl>
+                              <Input
+                                placeholder="Enter task title"
+                                className="h-10 pl-9 text-sm font-medium"
+                                autoFocus
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                           <FormMessage className="text-xs" />
                         </FormItem>
                       )}
@@ -437,17 +441,20 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                           <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
                             Description
                           </Label>
-                          <FormControl>
-                            <Textarea
-                              placeholder={
-                                isEditMode
-                                  ? "Enter task description or context..."
-                                  : "Enter task notes or context..."
-                              }
-                              className="resize-none min-h-18 text-sm"
-                              {...field}
-                            />
-                          </FormControl>
+                          <div className="relative flex w-full group">
+                            <FieldIcon iconName="alignLeft" align="top" />
+                            <FormControl>
+                              <Textarea
+                                placeholder={
+                                  isEditMode
+                                    ? "Enter task description or context..."
+                                    : "Enter task notes or context..."
+                                }
+                                className="resize-none min-h-18 pl-9 text-sm"
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                         </FormItem>
                       )}
                     />
@@ -466,11 +473,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                               onValueChange={field.onChange}
                               value={field.value}
                             >
-                              <FormControl>
-                                <SelectTrigger className="h-10 w-full text-sm font-medium">
-                                  <SelectValue placeholder="Select..." />
-                                </SelectTrigger>
-                              </FormControl>
+                              <div className="relative flex items-center w-full group">
+                                <FieldIcon iconName="employees" />
+                                <FormControl>
+                                  <SelectTrigger className="h-10 w-full pl-9 text-sm font-medium">
+                                    <SelectValue placeholder="Select..." />
+                                  </SelectTrigger>
+                                </FormControl>
+                              </div>
                               <SelectContent>
                                 {employees.map(
                                   (emp: {
@@ -510,11 +520,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                               onValueChange={field.onChange}
                               value={field.value}
                             >
-                              <FormControl>
-                                <SelectTrigger className="h-10 w-full text-sm font-medium">
-                                  <SelectValue placeholder="Select priority" />
-                                </SelectTrigger>
-                              </FormControl>
+                              <div className="relative flex items-center w-full group">
+                                <FieldIcon iconName="flag" />
+                                <FormControl>
+                                  <SelectTrigger className="h-10 w-full pl-9 text-sm font-medium">
+                                    <SelectValue placeholder="Select priority" />
+                                  </SelectTrigger>
+                                </FormControl>
+                              </div>
                               <SelectContent>
                                 {PRIORITY_OPTIONS.map((p) => (
                                   <SelectItem key={p.value} value={p.value}>
@@ -550,14 +563,17 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                                 required
                               />
                             </FormControl>
-                            <Input
-                              type="time"
-                              value={field.value.split("T")[1] ?? ""}
-                              onChange={(event) => field.onChange(field.value.split("T")[0] + "T" + event.target.value)}
-                              className="h-10 text-sm"
-                              aria-label="Due time"
-                              required
-                            />
+                            <div className="relative flex items-center w-full group">
+                              <FieldIcon iconName="clock" />
+                              <Input
+                                type="time"
+                                value={field.value.split("T")[1] ?? ""}
+                                onChange={(event) => field.onChange(field.value.split("T")[0] + "T" + event.target.value)}
+                                className="h-10 pl-9 text-sm"
+                                aria-label="Due time"
+                                required
+                              />
+                            </div>
                           </div>
                           {isPastDue && (
                             <p className="crm-type-caption text-amber-600 flex items-center gap-1 font-semibold">

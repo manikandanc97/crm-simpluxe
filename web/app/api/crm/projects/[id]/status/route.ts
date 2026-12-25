@@ -24,6 +24,7 @@ export async function POST(
 
     const result = await transitionProjectStatusForTenant(ctx, id, body.status, {
       reason: body.reason,
+      effectiveDate: body.effectiveDate,
       deliveredAt: body.deliveredAt,
     });
 

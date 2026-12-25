@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Check, Loader2, X } from "lucide-react";
+import { FieldIcon } from "@/shared/components/form-fields";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Button } from "@/shared/ui/button";
@@ -52,56 +53,74 @@ export function WorkspaceEditModal({
         <form onSubmit={handleSaveModal} className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label htmlFor="workspace-name">Company Name</Label>
-            <Input
-              id="workspace-name"
-              value={formData.name}
-              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              placeholder="Company or Organization Name"
-              required
-            />
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="companies" />
+              <Input
+                id="workspace-name"
+                value={formData.name}
+                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                placeholder="Company or Organization Name"
+                required
+                className="pl-9"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="workspace-tax-id">GSTIN / Tax ID</Label>
-            <Input
-              id="workspace-tax-id"
-              value={formData.taxId}
-              onChange={(e) => setFormData((prev) => ({ ...prev, taxId: e.target.value }))}
-              placeholder="Enter tax ID / GSTIN"
-            />
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="hash" />
+              <Input
+                id="workspace-tax-id"
+                value={formData.taxId}
+                onChange={(e) => setFormData((prev) => ({ ...prev, taxId: e.target.value }))}
+                placeholder="Enter tax ID / GSTIN"
+                className="pl-9"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="workspace-address">Business Address</Label>
-            <Input
-              id="workspace-address"
-              value={formData.address}
-              onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
-              placeholder="Enter business address"
-            />
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="mapPin" />
+              <Input
+                id="workspace-address"
+                value={formData.address}
+                onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
+                placeholder="Enter business address"
+                className="pl-9"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="workspace-currency">Currency</Label>
-              <Input
-                id="workspace-currency"
-                value="INR – Indian Rupee (₹)"
-                disabled
-                readOnly
-                className="bg-muted/50 text-muted-foreground"
-              />
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="currency" />
+                <Input
+                  id="workspace-currency"
+                  value="INR – Indian Rupee (₹)"
+                  disabled
+                  readOnly
+                  className="bg-muted/50 pl-9 text-muted-foreground"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="workspace-timezone">Timezone</Label>
-              <Input
-                id="workspace-timezone"
-                value="Asia/Kolkata (IST, UTC+5:30)"
-                disabled
-                readOnly
-                className="bg-muted/50 text-muted-foreground"
-              />
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="globe" />
+                <Input
+                  id="workspace-timezone"
+                  value="Asia/Kolkata (IST, UTC+5:30)"
+                  disabled
+                  readOnly
+                  className="bg-muted/50 pl-9 text-muted-foreground"
+                />
+              </div>
             </div>
           </div>
 

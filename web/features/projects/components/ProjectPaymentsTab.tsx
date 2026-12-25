@@ -218,23 +218,22 @@ export function ProjectPaymentsTab({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="h-full flex flex-col gap-4">
       {mutationError && (
         <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           {mutationError}
         </div>
       )}
 
-      <Card className="overflow-hidden shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-4">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">Payment History</CardTitle>
-              <Badge variant="secondary" className="rounded-full px-2 py-0 text-[11px] font-medium tabular-nums">
-                {paymentsLoading ? <Skeleton className="h-3 w-4" /> : paymentData?.length ?? "—"}
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">Recorded payments for this project.</p>
+      <Card className="flex-1 overflow-hidden shadow-xs flex flex-col">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 px-5 sm:px-6 pt-5 pb-3 space-y-0">
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+              Payment history
+            </CardTitle>
+            <Badge variant="secondary" className="rounded-full px-2 py-0 text-[11px] font-medium tabular-nums">
+              {paymentsLoading ? <Skeleton className="h-3 w-4" /> : paymentData?.length ?? "—"}
+            </Badge>
           </div>
           {(activeInvoice || canCreateInvoice) && (
             <Button
@@ -258,7 +257,7 @@ export function ProjectPaymentsTab({
           )}
         </CardHeader>
 
-        <CardContent className="p-0">
+        <CardContent className="p-0 flex-1 flex flex-col">
           {!paymentsLoading && !paymentData ? (
             <div className="space-y-3 p-5">
               <p role="alert" className="text-sm text-destructive">Payment history could not be loaded.</p>
@@ -267,7 +266,9 @@ export function ProjectPaymentsTab({
               </Button>
             </div>
           ) : !paymentsLoading && payments.length === 0 ? (
-            <EmptyState size="sm" icon={CircleDollarSign} title="No payments recorded" />
+            <div className="flex-1 flex items-center justify-center p-6">
+              <EmptyState size="sm" icon={CircleDollarSign} title="No payments recorded" />
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
