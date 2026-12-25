@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -27,6 +28,7 @@ import {
 } from "@/shared/hooks/use-projects";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Progress } from "@/shared/ui/progress";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,12 +41,43 @@ import {
   ProjectPaymentBadge,
   ProjectStatusBadge,
 } from "./ProjectBadges";
-import { ProjectFormDialog } from "./ProjectFormDialog";
-import { ReopenProjectDialog } from "./ProjectCloseReopenDialogs";
 import { ProjectOverviewTab } from "./ProjectOverviewTab";
-import { ProjectPaymentsTab } from "./ProjectPaymentsTab";
 import { ProjectStatusHistoryCard } from "./ProjectStatusHistoryCard";
-import { ProjectStatusTransitionDialog } from "./ProjectStatusTransitionDialog";
+
+const ProjectPaymentsTab = dynamic(
+  () => import("./ProjectPaymentsTab").then((mod) => ({ default: mod.ProjectPaymentsTab })),
+  {
+    loading: () => (
+      <div className="h-full rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4" aria-busy="true">
+        <span role="status" className="sr-only">Loading project payments</span>
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-8 w-28" />
+        </div>
+        <div className="space-y-2.5">
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton key={index} className="h-10 w-full" />
+          ))}
+        </div>
+      </div>
+    ),
+  }
+);
+
+const ProjectFormDialog = dynamic(
+  () => import("./ProjectFormDialog").then((mod) => ({ default: mod.ProjectFormDialog })),
+  { ssr: false }
+);
+
+const ReopenProjectDialog = dynamic(
+  () => import("./ProjectCloseReopenDialogs").then((mod) => ({ default: mod.ReopenProjectDialog })),
+  { ssr: false }
+);
+
+const ProjectStatusTransitionDialog = dynamic(
+  () => import("./ProjectStatusTransitionDialog").then((mod) => ({ default: mod.ProjectStatusTransitionDialog })),
+  { ssr: false }
+);
 import {
   ALLOWED_PROJECT_TRANSITIONS,
   getPaymentProgressPercent,
@@ -318,35 +351,41 @@ export function ProjectDetailClient({
       </div>
 
       {/* Dialogs */}
-      <ProjectFormDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        project={project}
-        canEditFinancials={canViewFinancials}
-      />
+      {editOpen && (
+        <ProjectFormDialog
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          project={project}
+          canEditFinancials={canViewFinancials}
+        />
+      )}
 
-      <ReopenProjectDialog
-        open={reopenOpen}
-        onOpenChange={setReopenOpen}
-        project={project}
-      />
+      {reopenOpen && (
+        <ReopenProjectDialog
+          open={reopenOpen}
+          onOpenChange={setReopenOpen}
+          project={project}
+        />
+      )}
 
-      <ProjectStatusTransitionDialog
-        open={Boolean(pendingStatus)}
-        targetStatus={pendingStatus}
-        projectName={project.name}
-        isPending={statusMutation.isPending}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen && !statusMutation.isPending) {
-            setPendingStatus(null);
-          }
-        }}
-        onConfirm={(payload) => {
-          statusMutation.mutate(payload, {
-            onSuccess: () => setPendingStatus(null),
-          });
-        }}
-      />
+      {Boolean(pendingStatus) && (
+        <ProjectStatusTransitionDialog
+          open={Boolean(pendingStatus)}
+          targetStatus={pendingStatus}
+          projectName={project.name}
+          isPending={statusMutation.isPending}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen && !statusMutation.isPending) {
+              setPendingStatus(null);
+            }
+          }}
+          onConfirm={(payload) => {
+            statusMutation.mutate(payload, {
+              onSuccess: () => setPendingStatus(null),
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

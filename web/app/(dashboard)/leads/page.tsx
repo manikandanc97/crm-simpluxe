@@ -38,7 +38,7 @@ import {
   useBulkDeleteLeads,
 } from "@/shared/hooks/use-crm";
 import { FormModal } from "@/shared/components/crm/FormModal";
-import { FormSkeleton } from "@/shared/components/skeletons";
+import { FormSkeleton, TableSkeleton } from "@/shared/components/skeletons";
 import { useContactSettings } from "@/features/leads/hooks/use-lead-settings";
 import { useContactsUrlState } from "@/features/leads/hooks/use-leads-url-state";
 import {
@@ -46,8 +46,15 @@ import {
   type ContactItem,
 } from "@/features/leads/hooks/use-leads-data";
 import { ContactsDataTable } from "@/features/leads/components/LeadsDataTable";
-import { ContactsCompaniesPanel } from "@/features/leads/components/LeadsCompaniesPanel";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
+
+const ContactsCompaniesPanel = dynamic(
+  () =>
+    import("@/features/leads/components/LeadsCompaniesPanel").then((mod) => ({
+      default: mod.ContactsCompaniesPanel,
+    })),
+  { loading: () => <TableSkeleton rows={6} cols={5} /> }
+);
 
 const BulkImportModal = dynamic(
   () =>

@@ -1,22 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  Check,
-  Eye,
-  FileText,
-  ImagePlus,
-  Loader2,
-  Palette,
-  RotateCcw,
-  Save,
-  Sparkles,
-  Trash2,
-  Undo2,
-  X,
-  Pencil,
-} from "lucide-react";
+import { AlertTriangle, Check, FileText, Loader2, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -25,19 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Switch } from "@/shared/ui/switch";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import {
@@ -49,17 +22,22 @@ import {
 import {
   DEFAULT_QUOTATION_ACCENT,
   extractPaletteFromLogo,
-  getReadableTextColor,
   isValidHexColor,
   type QuotationTemplateId,
 } from "@/shared/lib/quotation-theme";
-import { cn } from "@/shared/lib/utils";
 import {
   TemplateOption,
   TEMPLATES,
   CURRENCIES,
   PAYMENT_PRESETS,
 } from "../constants/quotation-settings.constants";
+import { LogoColorSection } from "./contextual-settings/LogoColorSection";
+import { TemplatePickerSection } from "./contextual-settings/TemplatePickerSection";
+import { UnsavedChangesDialog } from "./contextual-settings/UnsavedChangesDialog";
+import {
+  type VisibilityItem,
+  VisibilityTogglesSection,
+} from "./contextual-settings/VisibilityTogglesSection";
 import { QuotationLivePreview } from "./QuotationLivePreview";
 
 export interface QuotationContextualSettingsProps {
@@ -78,14 +56,6 @@ const ACCEPTED_LOGO_TYPES = new Set([
   "image/svg+xml",
 ]);
 
-interface VisibilityItem {
-  key: string;
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}
-
 export function QuotationContextualSettings({
   open,
   onOpenChange,
@@ -96,12 +66,9 @@ export function QuotationContextualSettings({
     (user as { activeTenantId?: string })?.activeTenantId ||
     "default";
 
-  // DB-backed Quotation Theme Settings
   const [selectedTemplate, setSelectedTemplate] =
     useState<QuotationTemplateId>("modern");
-  const [accentColor, setAccentColor] = useState<string>(
-    DEFAULT_QUOTATION_ACCENT
-  );
+  const [accentColor, setAccentColor] = useState<string>(DEFAULT_QUOTATION_ACCENT);
   const [quotationLogo, setQuotationLogo] = useState<string | null>(null);
   const [extractedPalette, setExtractedPalette] = useState<string[]>([]);
   const [showQuoteNumber, setShowQuoteNumber] = useState(true);
@@ -133,7 +100,6 @@ export function QuotationContextualSettings({
   const effectiveLogo = quotationLogo || serverData?.workspaceLogo || null;
   const branding = serverData?.branding;
 
-  // Hydrate theme settings from DB when modal opens
   useEffect(() => {
     if (!open) {
       hydratedThemeKeyRef.current = null;
@@ -287,89 +253,15 @@ export function QuotationContextualSettings({
   };
 
   const visibilityItems: VisibilityItem[] = [
-    {
-      key: "logo",
-      label: "Company Logo",
-      description: "Show logo in header (falls back to name).",
-      checked: showCompanyLogo,
-      onChange: (c) => {
-        setShowCompanyLogo(c);
-        markDirty();
-      },
-    },
-    {
-      key: "address",
-      label: "Company Address",
-      description: "Show office address under brand.",
-      checked: showCompanyAddress,
-      onChange: (c) => {
-        setShowCompanyAddress(c);
-        markDirty();
-      },
-    },
-    {
-      key: "gstin",
-      label: "GSTIN / Tax ID",
-      description: "Show tax registration number.",
-      checked: showGSTIN,
-      onChange: (c) => {
-        setShowGSTIN(c);
-        markDirty();
-      },
-    },
-    {
-      key: "quoteNumber",
-      label: "Quote Number",
-      description: "Show reference ID (e.g. QT-1042).",
-      checked: showQuoteNumber,
-      onChange: (c) => {
-        setShowQuoteNumber(c);
-        markDirty();
-      },
-    },
-    {
-      key: "signatory",
-      label: "Authorized Signatory",
-      description: "Show signature & acceptance block.",
-      checked: showAuthorizedSignatory,
-      onChange: (c) => {
-        setShowAuthorizedSignatory(c);
-        markDirty();
-      },
-    },
-    {
-      key: "generatedDate",
-      label: "Generated Date",
-      description: "Show print/export date in footer.",
-      checked: showGeneratedDate,
-      onChange: (c) => {
-        setShowGeneratedDate(c);
-        markDirty();
-      },
-    },
-    {
-      key: "pageNumber",
-      label: "Page Numbers",
-      description: "Show pagination in footer.",
-      checked: showPageNumber,
-      onChange: (c) => {
-        setShowPageNumber(c);
-        markDirty();
-      },
-    },
-    {
-      key: "qrCode",
-      label: "Verification QR Code",
-      description: "Show scannable authenticity QR code.",
-      checked: showQrCode,
-      onChange: (c) => {
-        setShowQrCode(c);
-        markDirty();
-      },
-    },
+    { key: "logo", label: "Company Logo", description: "Show logo in header (falls back to name).", checked: showCompanyLogo, onChange: (c) => { setShowCompanyLogo(c); markDirty(); } },
+    { key: "address", label: "Company Address", description: "Show office address under brand.", checked: showCompanyAddress, onChange: (c) => { setShowCompanyAddress(c); markDirty(); } },
+    { key: "gstin", label: "GSTIN / Tax ID", description: "Show tax registration number.", checked: showGSTIN, onChange: (c) => { setShowGSTIN(c); markDirty(); } },
+    { key: "quoteNumber", label: "Quote Number", description: "Show reference ID (e.g. QT-1042).", checked: showQuoteNumber, onChange: (c) => { setShowQuoteNumber(c); markDirty(); } },
+    { key: "signatory", label: "Authorized Signatory", description: "Show signature & acceptance block.", checked: showAuthorizedSignatory, onChange: (c) => { setShowAuthorizedSignatory(c); markDirty(); } },
+    { key: "generatedDate", label: "Generated Date", description: "Show print/export date in footer.", checked: showGeneratedDate, onChange: (c) => { setShowGeneratedDate(c); markDirty(); } },
+    { key: "pageNumber", label: "Page Numbers", description: "Show pagination in footer.", checked: showPageNumber, onChange: (c) => { setShowPageNumber(c); markDirty(); } },
+    { key: "qrCode", label: "Verification QR Code", description: "Show scannable authenticity QR code.", checked: showQrCode, onChange: (c) => { setShowQrCode(c); markDirty(); } },
   ];
-
-  const hexDraft = hexInput ?? accentColor;
 
   return (
     <>
@@ -415,261 +307,44 @@ export function QuotationContextualSettings({
 
           {/* Split Body: Controls (Left) + Live Preview (Right) */}
           <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] overflow-hidden">
-            {/* Left: Simple Controls */}
             <div className="overflow-y-auto p-4 sm:p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-border/60 custom-scrollbar bg-background/50">
-              {/* 1. Template */}
-              <section className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Template
-                  </h3>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={!canEdit}
-                    onClick={handleReset}
-                    className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
-                  >
-                    <RotateCcw className="size-3" />
-                    Reset
-                  </Button>
-                </div>
+              <TemplatePickerSection
+                selectedTemplate={selectedTemplate}
+                canEdit={canEdit}
+                onSelectTemplate={(tmpl) => {
+                  setSelectedTemplate(tmpl);
+                  markDirty();
+                }}
+                onReset={handleReset}
+              />
 
-                <div className="grid grid-cols-3 gap-2">
-                  {TEMPLATES.map((tmpl) => {
-                    const isSelected = selectedTemplate === tmpl.id;
-                    const shortName =
-                      tmpl.id === "modern"
-                        ? "Modern"
-                        : tmpl.id === "classic"
-                          ? "Classic"
-                          : "Compact";
-                    return (
-                      <button
-                        key={tmpl.id}
-                        type="button"
-                        disabled={!canEdit}
-                        onClick={() => {
-                          setSelectedTemplate(tmpl.id as QuotationTemplateId);
-                          markDirty();
-                        }}
-                        className={cn(
-                          "relative rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          isSelected
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-card text-foreground hover:bg-muted/40"
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-semibold">{shortName}</span>
-                          {isSelected && <Check className="size-3.5 shrink-0" />}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+              <LogoColorSection
+                fileInputRef={fileInputRef}
+                canEdit={canEdit}
+                quotationLogo={quotationLogo}
+                effectiveLogo={effectiveLogo}
+                isUploading={uploadLogoMutation.isPending}
+                isRemoving={removeLogoMutation.isPending}
+                isExtracting={isExtracting}
+                accentColor={accentColor}
+                hexDraft={hexInput ?? accentColor}
+                extractedPalette={extractedPalette}
+                onLogoFile={(file) => void handleLogoFile(file)}
+                onRemoveLogo={() => void handleRemoveLogo()}
+                onColorPick={(color) => {
+                  setAccentColor(color);
+                  markDirty();
+                }}
+                onHexChange={handleHexChange}
+                onHexBlur={() => setHexInput(null)}
+                onReExtract={() => void handleReExtract()}
+                onSelectPaletteColor={(hex) => {
+                  setAccentColor(hex);
+                  markDirty();
+                }}
+              />
 
-              {/* 2. Logo & Accent Color */}
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Palette className="size-3.5" />
-                  Logo &amp; Color
-                </h3>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleLogoFile(file);
-                    e.target.value = "";
-                  }}
-                />
-
-                <div className="rounded-xl border border-border bg-card p-3 space-y-3">
-                  {/* Logo Row */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-10 w-16 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0 px-1.5">
-                        {uploadLogoMutation.isPending ? (
-                          <Loader2 className="size-4 animate-spin text-primary" />
-                        ) : quotationLogo ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={quotationLogo}
-                            alt="Quotation logo"
-                            className="max-h-7 max-w-full object-contain"
-                          />
-                        ) : (
-                          <ImagePlus className="size-4 text-muted-foreground" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">
-                          {quotationLogo ? "Custom logo" : "Quotation logo"}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          PNG, JPG, WebP, SVG
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-7 px-2.5 text-[11px]"
-                        disabled={!canEdit || uploadLogoMutation.isPending}
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        {quotationLogo ? "Change" : "Upload"}
-                      </Button>
-                      {quotationLogo && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label="Remove quotation logo"
-                          className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
-                          disabled={!canEdit || removeLogoMutation.isPending}
-                          onClick={() => void handleRemoveLogo()}
-                        >
-                          {removeLogoMutation.isPending ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-3.5" />
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Color Row */}
-                  <div className="pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <label className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-border">
-                        <input
-                          type="color"
-                          aria-label="Pick accent color"
-                          disabled={!canEdit}
-                          value={
-                            isValidHexColor(accentColor)
-                              ? accentColor
-                              : DEFAULT_QUOTATION_ACCENT
-                          }
-                          onChange={(e) => {
-                            setAccentColor(e.target.value.toLowerCase());
-                            markDirty();
-                          }}
-                          className="absolute -inset-2 size-12 cursor-pointer border-0 p-0"
-                        />
-                      </label>
-                      <Input
-                        aria-label="Accent hex color"
-                        disabled={!canEdit}
-                        value={hexDraft}
-                        onChange={(e) => handleHexChange(e.target.value)}
-                        onBlur={() => setHexInput(null)}
-                        placeholder="#059669"
-                        className="h-7 w-22 font-mono text-[11px] uppercase px-2"
-                        maxLength={7}
-                      />
-                    </div>
-
-                    {effectiveLogo && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
-                        disabled={!canEdit || isExtracting}
-                        onClick={() => void handleReExtract()}
-                      >
-                        {isExtracting ? (
-                          <Loader2 className="size-3 animate-spin" />
-                        ) : (
-                          <Sparkles className="size-3" />
-                        )}
-                        Match logo
-                      </Button>
-                    )}
-                  </div>
-
-                  {extractedPalette.length > 0 && (
-                    <div className="flex items-center gap-1.5">
-                      {extractedPalette.map((hex) => {
-                        const isActive =
-                          accentColor.toLowerCase() === hex.toLowerCase();
-                        return (
-                          <button
-                            key={hex}
-                            type="button"
-                            disabled={!canEdit}
-                            title={hex.toUpperCase()}
-                            aria-label={`Use color ${hex}`}
-                            aria-pressed={isActive}
-                            onClick={() => {
-                              setAccentColor(hex.toLowerCase());
-                              markDirty();
-                            }}
-                            className={cn(
-                              "size-6 rounded-full border flex items-center justify-center cursor-pointer transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              isActive
-                                ? "scale-110 border-foreground"
-                                : "border-border hover:scale-105"
-                            )}
-                            style={{ backgroundColor: hex }}
-                          >
-                            {isActive && (
-                              <Check
-                                className="size-3 stroke-[3]"
-                                style={{ color: getReadableTextColor(hex) }}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              {/* 3. Show / Hide Elements */}
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Eye className="size-3.5" />
-                  Show / Hide on Quotation
-                </h3>
-
-                <div className="rounded-xl border border-border bg-card divide-y divide-border/50">
-                  {visibilityItems.map((item) => (
-                    <div
-                      key={item.key}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground leading-tight">
-                          {item.label}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
-                          {item.description}
-                        </p>
-                      </div>
-                      <Switch
-                        checked={item.checked}
-                        disabled={!canEdit}
-                        onCheckedChange={item.onChange}
-                        aria-label={`Show ${item.label}`}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <VisibilityTogglesSection items={visibilityItems} canEdit={canEdit} />
             </div>
 
             {/* Right: Live Preview */}
@@ -678,9 +353,7 @@ export function QuotationContextualSettings({
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Live Preview
                 </span>
-                <span className="text-[11px] text-muted-foreground">
-                  Updates instantly
-                </span>
+                <span className="text-[11px] text-muted-foreground">Updates instantly</span>
               </div>
 
               <div className="my-auto mx-auto w-full max-w-lg">
@@ -759,37 +432,15 @@ export function QuotationContextualSettings({
         </DialogContent>
       </Dialog>
 
-      {/* Unsaved Changes Confirmation */}
-      <AlertDialog open={showExitConfirm} onOpenChange={setShowExitConfirm}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold flex items-center gap-2">
-              <AlertTriangle className="size-4 text-amber-500" />
-              Discard Unsaved Changes?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground">
-              You have unsaved changes. If you close now, your edits will be discarded.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="text-xs font-semibold h-8.5">
-              <Pencil aria-hidden="true" />
-              Keep Editing
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setShowExitConfirm(false);
-                setHasChanges(false);
-                onOpenChange(false);
-              }}
-              className="text-xs font-semibold h-8.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-            >
-              <Undo2 aria-hidden="true" />
-              Discard &amp; Close
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <UnsavedChangesDialog
+        open={showExitConfirm}
+        onOpenChange={setShowExitConfirm}
+        onDiscard={() => {
+          setShowExitConfirm(false);
+          setHasChanges(false);
+          onOpenChange(false);
+        }}
+      />
     </>
   );
 }

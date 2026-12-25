@@ -1,0 +1,158 @@
+"use client";
+
+import { Check, Loader2, X } from "lucide-react";
+import { useFormContext } from "react-hook-form";
+import { FieldIcon } from "@/shared/components/form-fields";
+import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
+import type { ProjectRecord } from "@/shared/types/project";
+import { Button } from "@/shared/ui/button";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
+import { ALLOWED_PROJECT_TRANSITIONS, PROJECT_STATUS_META } from "../../utils/project-display";
+import { NONE_VALUE, type ProjectFormValues } from "./project-form-schema";
+
+export function ProjectEditFields({
+  project,
+  canEditFinancials,
+  canTransition,
+  isClosed,
+  isPending,
+  onCancel,
+}: {
+  project: ProjectRecord;
+  canEditFinancials: boolean;
+  canTransition: boolean;
+  isClosed: boolean;
+  isPending: boolean;
+  onCancel?: () => void;
+}) {
+  const form = useFormContext<ProjectFormValues>();
+  const existingWork = project.description;
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem className="min-w-0 grid-cols-1 sm:col-span-2">
+              <FormLabel>Type of work</FormLabel>
+              <Select
+                value={field.value || NONE_VALUE}
+                onValueChange={(value) => field.onChange(value === NONE_VALUE ? "" : value)}
+              >
+                <div className="relative flex items-center w-full group">
+                  <FieldIcon iconName="modules" />
+                  <FormControl>
+                    <SelectTrigger className="w-full min-w-0 pl-9 *:data-[slot=select-value]:min-w-0">
+                      <SelectValue>
+                        <span className="truncate">{field.value || "Not set"}</span>
+                      </SelectValue>
+                    </SelectTrigger>
+                  </FormControl>
+                </div>
+                <SelectContent position="popper" className="w-(--radix-select-trigger-width)">
+                  <SelectItem value={NONE_VALUE}>Not set</SelectItem>
+                  {existingWork && !PROJECT_WORK_TYPES.some((work) => work === existingWork) && (
+                    <SelectItem value={existingWork} className="whitespace-pre-wrap wrap-anywhere">
+                      {existingWork}
+                    </SelectItem>
+                  )}
+                  {PROJECT_WORK_TYPES.map((work) => (
+                    <SelectItem key={work} value={work}>
+                      {work}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Status</FormLabel>
+              <Select
+                value={field.value}
+                onValueChange={field.onChange}
+                disabled={!canTransition || isClosed}
+              >
+                <div className="relative flex items-center w-full group">
+                  <FieldIcon iconName="tag" />
+                  <FormControl>
+                    <SelectTrigger className="w-full pl-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                </div>
+                <SelectContent>
+                  <SelectItem value={project.status}>
+                    {PROJECT_STATUS_META[project.status].label}
+                  </SelectItem>
+                  {ALLOWED_PROJECT_TRANSITIONS[project.status]
+                    .filter((status) => status !== "CLOSED")
+                    .map((status) => (
+                      <SelectItem key={status} value={status}>
+                        {PROJECT_STATUS_META[status].label}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {canEditFinancials && (
+          <FormField
+            control={form.control}
+            name="taxBasis"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>GST Basis</FormLabel>
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isClosed}
+                >
+                  <div className="relative flex items-center w-full group">
+                    <FieldIcon iconName="invoices" />
+                    <FormControl>
+                      <SelectTrigger className="w-full pl-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                  </div>
+                  <SelectContent>
+                    <SelectItem value="EXCLUSIVE_OF_TAX">Exclusive of GST</SelectItem>
+                    <SelectItem value="INCLUSIVE_OF_TAX">Inclusive of GST</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+      </div>
+      <div className="flex justify-end gap-2 border-t pt-4">
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+          <X className="w-4 h-4" />
+          Cancel
+        </Button>
+        <Button type="submit" disabled={isPending || !form.formState.isDirty}>
+          {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+          {isPending ? "Saving…" : "Save Changes"}
+        </Button>
+      </div>
+    </>
+  );
+}

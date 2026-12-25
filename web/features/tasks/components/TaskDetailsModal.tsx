@@ -3,64 +3,51 @@
 import type { ComponentType } from "react";
 import React, { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/shared/ui/dialog";
-import { TaskType, TaskHistoryLog, TaskTimelineEvent } from "@/shared/types/task";
-import { EmployeeType } from "@/shared/types/employee";
-import { Badge } from "@/shared/ui/badge";
-import { StatusBadge } from "@/shared/components/StatusBadge";
-import { getPriorityVariant, getTaskStatusVariant } from "./TasksDataTable";
-import {
-  UserRound,
-  Check,
   Calendar,
   CheckCircle2,
   Clock,
   Loader2,
-  Sparkles,
-  Tag,
-  X,
-  UserPlus,
-  UserMinus,
-  UserCog,
-  MessageSquare,
-  FileText,
-  HelpCircle,
-  ShieldAlert,
   RotateCcw,
+  Tag,
+  UserMinus,
+  UserRound,
+  X,
 } from "lucide-react";
-import { Button } from "@/shared/ui/button";
-import { ScrollArea } from "@/shared/ui/scroll-area";
-import { Progress } from "@/shared/ui/progress";
+import { useAuth } from "@/features/auth/components/auth-provider";
 import {
-  ActivityTimeline,
   ActivityComposer,
-  EntityHeader,
+  ActivityTimeline,
   CRMAlert,
-  TimelineItem,
+  EntityHeader,
 } from "@/shared/components/crm";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import {
+  useAddTaskTimelineEvent,
+  useCompleteTask,
+  useEmployees,
+  useResolveTaskBlocker,
+  useTaskHistory,
+  useUpdateTask,
+  useUpdateTaskProgress,
+} from "@/shared/hooks/use-crm";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { cn } from "@/shared/lib/utils";
-import { Textarea } from "@/shared/ui/textarea";
+import type { EmployeeType } from "@/shared/types/employee";
+import type { TaskHistoryLog, TaskType } from "@/shared/types/task";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import {
-  useUpdateTask,
-  useEmployees,
-  useTaskHistory,
-  useAddTaskTimelineEvent,
-  useUpdateTaskProgress,
-  useCompleteTask,
-  useResolveTaskBlocker,
-} from "@/shared/hooks/use-crm";
-import { useAuth } from "@/features/auth/components/auth-provider";
-import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import { Progress } from "@/shared/ui/progress";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { buildTaskActivityItems } from "./task-details/build-activity-items";
+import { TaskCompletionOverlay } from "./task-details/TaskCompletionOverlay";
+import { getPriorityVariant, getTaskStatusVariant } from "./TasksDataTable";
 
 interface TaskDetailsModalProps {
   task: TaskType | null;
@@ -98,123 +85,12 @@ const TaskDetailsModal = ({
     (hasPermission(PERMISSIONS.TASKS_UPDATE_ASSIGNED) && task.assignedToId === user?.id) ||
     (hasPermission(PERMISSIONS.TASKS_UPDATE_ASSIGNED) && task.createdById === user?.id);
   const canReassign = hasPermission(PERMISSIONS.TASKS_UPDATE);
+  const isCompleted = task.status === "COMPLETED";
 
-  const isCompleted = task?.status === "COMPLETED";
-
-  const activityItems: TimelineItem[] = [];
-
-  if (historyData && historyData.length > 0) {
-    (historyData as TaskHistoryLog[]).forEach((log: TaskHistoryLog) => {
-      if (log.action === "TASK_CREATED") {
-        activityItems.push({
-          id: log.id,
-          title: "Task created",
-          description: `Created by ${log.actor}.`,
-          time: new Date(log.createdAt).toLocaleString(),
-          type: "TASK",
-          icon: Sparkles,
-        });
-      } else if (log.action === "TASK_ASSIGNED") {
-        activityItems.push({
-          id: log.id,
-          title: "Task assigned",
-          description: `Assigned to ${log.assignedTo || "Unknown"} by ${log.actor}.`,
-          time: new Date(log.createdAt).toLocaleString(),
-          type: "ASSIGNMENT",
-          icon: UserPlus,
-        });
-      } else if (log.action === "TASK_REASSIGNED") {
-        activityItems.push({
-          id: log.id,
-          title: "Task reassigned",
-          description: `Reassigned from ${log.previousAssignee || "Unknown"} to ${log.assignedTo || "Unknown"} by ${log.actor}.`,
-          time: new Date(log.createdAt).toLocaleString(),
-          type: "ASSIGNMENT",
-          icon: UserCog,
-        });
-      } else if (log.action === "TASK_UNASSIGNED") {
-        activityItems.push({
-          id: log.id,
-          title: "Task unassigned",
-          description: `Unassigned from ${log.previousAssignee || "Unknown"} by ${log.actor}.`,
-          time: new Date(log.createdAt).toLocaleString(),
-          type: "ASSIGNMENT",
-          icon: UserMinus,
-        });
-      }
-    });
-  } else if (task.createdAt) {
-    activityItems.push({
-      id: `${task.id}-created`,
-      title: "Task created",
-      description: "Task was created.",
-      time: new Date(task.createdAt).toLocaleString(),
-      type: "TASK",
-      icon: Sparkles,
-    });
-  }
-
-  if (task.updatedAt && task.updatedAt !== task.createdAt) {
-    activityItems.push({
-      id: `${task.id}-updated`,
-      title: "Task updated",
-      description: "Task was recently modified.",
-      time: new Date(task.updatedAt).toLocaleString(),
-      type: "STATUS_CHANGE",
-      icon: Clock,
-    });
-  }
-
-  // Include timelineEvents from Task
-  if (task.timelineEvents && task.timelineEvents.length > 0) {
-    task.timelineEvents.forEach((event: TaskTimelineEvent) => {
-      let icon = MessageSquare;
-      let title = "Update";
-      let eventType: TimelineItem["type"] = "NOTE";
-
-      if (event.action === "NOTE") {
-        icon = FileText;
-        title = "Note";
-        eventType = "NOTE";
-      } else if (event.action === "QUESTION") {
-        icon = HelpCircle;
-        title = "Question";
-        eventType = "CUSTOM";
-      } else if (event.action === "BLOCKER_REPORTED") {
-        icon = ShieldAlert;
-        title = "Blocker Reported";
-        eventType = "BLOCKER_REPORTED";
-      } else if (event.action === "BLOCKER_RESOLVED") {
-        icon = CheckCircle2;
-        title = "Blocker Resolved";
-        eventType = "BLOCKER_RESOLVED";
-      } else if (event.action === "PROGRESS_UPDATED") {
-        icon = CheckCircle2;
-        title = "Progress Updated";
-        eventType = "PROGRESS_UPDATED";
-      } else if (event.action === "TASK_COMPLETED") {
-        icon = Sparkles;
-        title = "Completed";
-        eventType = "TASK_COMPLETED";
-      }
-
-      activityItems.push({
-        id: event.id,
-        title,
-        description: event.description,
-        time: new Date(event.createdAt).toLocaleString(),
-        type: eventType,
-        icon,
-      });
-    });
-  }
-
-  // Sort activity items by time descending (newest first)
-  activityItems.sort((a, b) => {
-    if (a.time === "Now") return -1;
-    if (b.time === "Now") return 1;
-    return new Date(b.time).getTime() - new Date(a.time).getTime();
-  });
+  const activityItems = buildTaskActivityItems(
+    task,
+    historyData as TaskHistoryLog[] | undefined
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -227,7 +103,6 @@ const TaskDetailsModal = ({
           Task details and collaboration timeline for {task.title}
         </DialogDescription>
 
-        {/* Canonical Entity Header */}
         <EntityHeader
           title={task.title}
           subtitle={`Managed by ${task.assignedTo?.name || "Unassigned"} • Last updated ${
@@ -249,11 +124,7 @@ const TaskDetailsModal = ({
               {task.category ?? "General"}
             </Badge>,
             task.isUrgent ? (
-              <Badge
-                key="urgent"
-                variant="destructive"
-                className="crm-type-overline"
-              >
+              <Badge key="urgent" variant="destructive" className="crm-type-overline">
                 Urgent
               </Badge>
             ) : null,
@@ -288,7 +159,11 @@ const TaskDetailsModal = ({
                       )}
                     >
                       <span>{task.assignedTo?.name || "Unassigned"}</span>
-                      {isAssigning ? <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden="true" /> : <UserRound aria-hidden="true" />}
+                      {isAssigning ? (
+                        <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden="true" />
+                      ) : (
+                        <UserRound aria-hidden="true" />
+                      )}
                     </Button>
                   </DropdownMenuTrigger>
                   {canReassign && (
@@ -341,18 +216,12 @@ const TaskDetailsModal = ({
           }
         />
 
-        {/* Scrollable Content Body */}
         <div className="flex-1 overflow-hidden">
           <ScrollArea className="h-full">
             <div className="space-y-5 px-6 py-5 pb-20">
-              {/* Progress & Stats Card */}
               <section className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
-                  <StatTile
-                    label="Progress"
-                    value={`${task.progress}%`}
-                    icon={CheckCircle2}
-                  />
+                  <StatTile label="Progress" value={`${task.progress}%`} icon={CheckCircle2} />
                   <StatTile
                     label="Attachments"
                     value={String(task.attachmentsCount ?? 0)}
@@ -391,7 +260,6 @@ const TaskDetailsModal = ({
                 </div>
               </section>
 
-              {/* Description & AI Summary Card */}
               <section className="rounded-xl border border-border/70 bg-card p-4 space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Description
@@ -402,9 +270,7 @@ const TaskDetailsModal = ({
 
                 {task.aiSummary && (
                   <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
-                    <p className="crm-type-overline text-primary">
-                      AI Summary
-                    </p>
+                    <p className="crm-type-overline text-primary">AI Summary</p>
                     <p className="mt-1 text-xs leading-relaxed text-foreground/80">
                       {task.aiSummary}
                     </p>
@@ -426,11 +292,10 @@ const TaskDetailsModal = ({
                 )}
               </section>
 
-              {/* Collaboration Workspace Card */}
               <section className="rounded-xl border border-border/70 bg-card p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Activity & Collaboration
+                    Activity &amp; Collaboration
                   </h3>
                 </div>
 
@@ -439,16 +304,10 @@ const TaskDetailsModal = ({
                     allowedTypes={["UPDATE", "NOTE", "QUESTION", "BLOCKER"]}
                     onSubmit={async ({ type, content }) => {
                       setIsSubmittingEvent(true);
-                      const action =
-                        type === "BLOCKER" ? "BLOCKER_REPORTED" : type;
+                      const action = type === "BLOCKER" ? "BLOCKER_REPORTED" : type;
                       addTaskTimelineEvent(
-                        {
-                          id: task.id,
-                          data: { action, description: content },
-                        },
-                        {
-                          onSettled: () => setIsSubmittingEvent(false),
-                        }
+                        { id: task.id, data: { action, description: content } },
+                        { onSettled: () => setIsSubmittingEvent(false) }
                       );
                     }}
                     isSubmitting={isSubmittingEvent}
@@ -458,7 +317,6 @@ const TaskDetailsModal = ({
                 <ActivityTimeline items={activityItems} showFilters />
               </section>
 
-              {/* Blocker Banner */}
               {task.status === "BLOCKED" && canEditTask && (
                 <CRMAlert
                   variant="destructive"
@@ -478,7 +336,6 @@ const TaskDetailsModal = ({
                 />
               )}
 
-              {/* Overdue Banner */}
               {task.isOverdue && task.status !== "BLOCKED" && (
                 <CRMAlert
                   variant="warning"
@@ -490,7 +347,6 @@ const TaskDetailsModal = ({
           </ScrollArea>
         </div>
 
-        {/* Modal Footer Actions */}
         <footer className="shrink-0 border-t border-border/60 bg-card px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <div className="flex items-center justify-end gap-2">
@@ -498,7 +354,8 @@ const TaskDetailsModal = ({
                 type="button"
                 variant="outline"
                 onClick={() => onScheduleMeeting?.(task)}
-                className="px-3.5 text-xs font-semibold gap-1.5" >
+                className="px-3.5 text-xs font-semibold gap-1.5"
+              >
                 <Calendar className="size-3.5" />
                 <span>Schedule Meeting</span>
               </Button>
@@ -518,7 +375,8 @@ const TaskDetailsModal = ({
                   } else {
                     setShowCompletionDialog(true);
                   }
-                }} >
+                }}
+              >
                 {isUpdating ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : isCompleted ? (
@@ -532,58 +390,26 @@ const TaskDetailsModal = ({
           </div>
         </footer>
 
-        {/* Completion Dialog Overlay */}
         {showCompletionDialog && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-xs p-4">
-            <div className="w-full max-w-sm rounded-xl border border-border/80 bg-card p-5 shadow-elevated relative animate-in fade-in zoom-in-95 duration-200 space-y-4">
-              <div>
-                <h3 className="text-sm font-bold text-foreground">Complete Task</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Add an optional note about what was accomplished.
-                </p>
-              </div>
-              <Textarea
-                placeholder="What was done? (Optional)"
-                value={completionNote}
-                onChange={(e) => setCompletionNote(e.target.value)}
-                className="min-h-[80px] text-xs resize-none"
-              />
-              <div className="flex justify-end gap-2 pt-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowCompletionDialog(false)}
-                  className="h-8 text-xs font-semibold"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={isCompleting}
-                  onClick={() => {
-                    setIsCompleting(true);
-                    completeTask(
-                      { id: task.id, note: completionNote },
-                      {
-                        onSettled: () => setIsCompleting(false),
-                        onSuccess: () => {
-                          setShowCompletionDialog(false);
-                          setCompletionNote("");
-                        },
-                      }
-                    );
-                  }}
-                  className="h-8 text-xs font-semibold gap-1.5"
-                >
-                  {isCompleting ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
-                  Confirm Completion
-                </Button>
-              </div>
-            </div>
-          </div>
+          <TaskCompletionOverlay
+            completionNote={completionNote}
+            setCompletionNote={setCompletionNote}
+            isCompleting={isCompleting}
+            onCancel={() => setShowCompletionDialog(false)}
+            onConfirm={() => {
+              setIsCompleting(true);
+              completeTask(
+                { id: task.id, note: completionNote },
+                {
+                  onSettled: () => setIsCompleting(false),
+                  onSuccess: () => {
+                    setShowCompletionDialog(false);
+                    setCompletionNote("");
+                  },
+                }
+              );
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>
@@ -599,9 +425,7 @@ interface StatTileProps {
 const StatTile = ({ label, value, icon: Icon }: StatTileProps) => (
   <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
     <div className="mb-1.5 flex items-center justify-between">
-      <span className="crm-type-overline text-muted-foreground">
-        {label}
-      </span>
+      <span className="crm-type-overline text-muted-foreground">{label}</span>
       <Icon className="size-3.5 text-muted-foreground" />
     </div>
     <p className="text-xs sm:text-sm font-bold text-foreground">{value}</p>

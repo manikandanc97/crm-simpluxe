@@ -5,7 +5,6 @@ import {
   ContextualSettingsDrawer,
   ContextualSettingSection,
 } from "@/shared/components/crm/ContextualSettingsDrawer";
-import { CRMDeleteDialog } from "@/shared/components/crm/CRMDeleteDialog";
 import { toast } from "sonner";
 import {
   CheckSquare,
@@ -33,6 +32,7 @@ import { TaskStatusesSection } from "./task-sections/TaskStatusesSection";
 import { TaskPrioritiesSection, TaskDueDatesSection } from "./task-sections/TaskPrioritiesAndDueSection";
 import { TaskRemindersSection } from "./task-sections/TaskRemindersSection";
 import { TaskAssignmentSection, TaskFieldRulesSection } from "./task-sections/TaskAssignmentAndFieldsSection";
+import { TaskSettingsDeleteDialogs } from "./task-sections/TaskSettingsDeleteDialogs";
 
 export type { TaskTypeDef, TaskStatusDef, PriorityDef };
 export { DEFAULT_TYPES, DEFAULT_STATUSES, DEFAULT_PRIORITIES };
@@ -559,58 +559,15 @@ export function TaskContextualSettings({
         autoSaveStatus={autoSaveStatus}
       />
 
-      {/* Confirm Delete Task Type Dialog */}
-      <CRMDeleteDialog
-        isOpen={Boolean(typeToDelete)}
-        onOpenChange={(open) => !open && setTypeToDelete(null)}
-        title="Delete Task Type"
-        itemName="Task Type"
-        description={
-          <>
-            Are you sure you want to delete the custom task type{" "}
-            <strong className="font-semibold text-foreground">&quot;{typeToDelete?.name}&quot;</strong>?
-            {(!typeToDelete || getTypeUsageCount(typeToDelete.name) === 0) && (
-              <span className="block mt-1">
-                This action is permanent and removes the option from creation dialogs.
-              </span>
-            )}
-          </>
-        }
-        warningText={
-          typeToDelete && getTypeUsageCount(typeToDelete.name) > 0 ? (
-            <span className="font-medium text-amber-600">
-              Warning: This task type is actively referenced by {getTypeUsageCount(typeToDelete.name)} task(s). Deleting it may cause data inconsistencies. Consider deactivating instead.
-            </span>
-          ) : undefined
-        }
-        confirmLabel="Delete Task Type"
-        onConfirm={handleConfirmDeleteType}
-      />
-
-      {/* Confirm Delete Task Status Dialog */}
-      <CRMDeleteDialog
-        isOpen={Boolean(statusToDelete)}
-        onOpenChange={(open) => !open && setStatusToDelete(null)}
-        title="Delete Task Status"
-        itemName="Task Status"
-        description={
-          <>
-            Are you sure you want to delete status{" "}
-            <strong className="font-semibold text-foreground">&quot;{statusToDelete?.name}&quot;</strong>?
-            {(!statusToDelete || getStatusUsageCount(statusToDelete.key) === 0) && (
-              <span className="block mt-1">This action cannot be undone.</span>
-            )}
-          </>
-        }
-        warningText={
-          statusToDelete && getStatusUsageCount(statusToDelete.key) > 0 ? (
-            <span className="font-medium text-amber-600">
-              Warning: This status is actively assigned to {getStatusUsageCount(statusToDelete.key)} task(s). Deletion is blocked to prevent data corruption.
-            </span>
-          ) : undefined
-        }
-        confirmLabel="Delete Status"
-        onConfirm={handleConfirmDeleteStatus}
+      <TaskSettingsDeleteDialogs
+        typeToDelete={typeToDelete}
+        setTypeToDelete={setTypeToDelete}
+        getTypeUsageCount={getTypeUsageCount}
+        onConfirmDeleteType={handleConfirmDeleteType}
+        statusToDelete={statusToDelete}
+        setStatusToDelete={setStatusToDelete}
+        getStatusUsageCount={getStatusUsageCount}
+        onConfirmDeleteStatus={handleConfirmDeleteStatus}
       />
     </>
   );

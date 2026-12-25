@@ -4,7 +4,6 @@ import React, { useRef, useState } from "react";
 import {
   Check,
   ImagePlus,
-  LayoutTemplate,
   Loader2,
   Palette,
   RotateCcw,
@@ -12,12 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  SettingsSection,
-  SettingsToggleRow,
-} from "@/shared/components/crm/ContextualSettingsComponents";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { SettingsSection } from "@/shared/components/crm/ContextualSettingsComponents";
 import {
   DEFAULT_QUOTATION_ACCENT,
   deriveQuotationThemeTokens,
@@ -26,7 +20,10 @@ import {
   isValidHexColor,
   type QuotationTemplateId,
 } from "@/shared/lib/quotation-theme";
-import { TEMPLATES } from "../../constants/quotation-settings.constants";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { QuotationLayoutTemplatesCard } from "./templates/QuotationLayoutTemplatesCard";
+import { QuotationMiniPreviewCard } from "./templates/QuotationMiniPreviewCard";
 
 interface QuotationTemplatesSectionProps {
   selectedTemplate: QuotationTemplateId;
@@ -171,7 +168,6 @@ export function QuotationTemplatesSection({
 
   return (
     <div className="space-y-4">
-      {/* 1. Separate Quotation Logo & Brand Color Extraction */}
       <SettingsSection
         title="Quotation Brand Logo & Colors"
         description="Upload a dedicated logo for new quotations. Theme colors are automatically extracted from the logo to match your brand."
@@ -204,9 +200,7 @@ export function QuotationTemplatesSection({
             if (file) void handleFile(file);
           }}
           className={`rounded-xl border border-dashed p-3.5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDragging
-              ? "border-primary bg-primary/5"
-              : "border-border bg-muted/20"
+            isDragging ? "border-primary bg-primary/5" : "border-border bg-muted/20"
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -316,7 +310,6 @@ export function QuotationTemplatesSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Native color picker + hex input */}
             <div className="flex items-center gap-2">
               <label className="relative flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-border shadow-xs">
                 <input
@@ -343,7 +336,6 @@ export function QuotationTemplatesSection({
               />
             </div>
 
-            {/* Extracted Swatches */}
             {extractedPalette.length > 0 && (
               <div className="flex items-center gap-1.5 pl-1 border-l border-border">
                 <span className="text-[10px] font-medium text-muted-foreground mr-1">
@@ -382,262 +374,35 @@ export function QuotationTemplatesSection({
           </div>
         </div>
 
-        {/* Live Branded Quotation Mini-Preview */}
-        <div
-          className="rounded-xl border border-border bg-white p-4 shadow-xs text-slate-900 space-y-3"
-          aria-label="Live quotation theme preview"
-        >
-          <div
-            className="flex items-start justify-between gap-3 pb-2.5"
-            style={{
-              borderBottom:
-                selectedTemplate === "classic"
-                  ? `3px double ${tokens.accent}`
-                  : `2px solid ${tokens.accent}`,
-            }}
-          >
-            <div className="min-w-0 flex items-center gap-2">
-              {showCompanyLogo && effectivePreviewLogo ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={effectivePreviewLogo}
-                  alt={workspaceName}
-                  className="max-h-7 max-w-28 object-contain"
-                />
-              ) : (
-                <p className="text-sm font-bold tracking-tight truncate">{workspaceName}</p>
-              )}
-            </div>
-            <div className="text-right shrink-0">
-              <p
-                className="text-[9px] font-bold tracking-[0.06em]"
-                style={{ color: tokens.accentText }}
-              >
-                Quotation
-              </p>
-              {showQuoteNumber && (
-                <p className="text-[11px] font-semibold">QT-1042</p>
-              )}
-            </div>
-          </div>
-
-          <div
-            className="rounded-md overflow-hidden border"
-            style={{ borderColor: tokens.accentBorder }}
-          >
-            <div
-              className="grid grid-cols-3 px-2.5 py-1.5 text-[9px] font-bold tracking-wide"
-              style={{
-                backgroundColor: tokens.accentSoft,
-                color: "#111827",
-                borderBottom: `1px solid ${tokens.accentBorder}`,
-              }}
-            >
-              <span>Services</span>
-              <span className="col-span-2">Description</span>
-            </div>
-            <div className="grid grid-cols-3 px-2.5 py-1.5 text-[10px] bg-white">
-              <span className="font-semibold">Brand Website</span>
-              <span className="col-span-2 text-slate-600">Design & responsive development</span>
-            </div>
-            <div
-              className="grid grid-cols-3 px-2.5 py-1.5 text-[10px]"
-              style={{ backgroundColor: tokens.rowAlt }}
-            >
-              <span className="font-semibold">CMS Setup</span>
-              <span className="col-span-2 text-slate-600">Content & launch checklist</span>
-            </div>
-          </div>
-
-          <div
-            className="rounded-md px-3 py-2 flex items-center justify-between"
-            style={{
-              backgroundColor: tokens.totalBg,
-              color: tokens.totalInk,
-            }}
-          >
-            <span className="text-xs font-bold tracking-normal">
-              Total Project Investment
-            </span>
-            <span className="text-sm font-bold tabular-nums">₹1,25,000</span>
-          </div>
-        </div>
+        <QuotationMiniPreviewCard
+          selectedTemplate={selectedTemplate}
+          tokens={tokens}
+          showCompanyLogo={showCompanyLogo}
+          effectivePreviewLogo={effectivePreviewLogo}
+          workspaceName={workspaceName}
+          showQuoteNumber={showQuoteNumber}
+        />
       </SettingsSection>
 
-      {/* 2. Layout Templates */}
-      <SettingsSection
-        title="Quotation PDF & Layout Templates"
-        description="Select visual styling, brand layout, and presentation density for new customer quotes."
-        icon={LayoutTemplate}
-      >
-        {/* Visual Template Thumbnails */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {TEMPLATES.map((tmpl) => {
-            const isSelected = selectedTemplate === tmpl.id;
-            return (
-              <button
-                key={tmpl.id}
-                type="button"
-                disabled={!canEdit}
-                onClick={() => {
-                  setSelectedTemplate(tmpl.id as QuotationTemplateId);
-                  setHasChanges(true);
-                }}
-                className={`relative p-3 rounded-xl border text-left cursor-pointer transition-all duration-150 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  isSelected
-                    ? "border-primary bg-primary/5 ring-1 ring-primary/30 shadow-xs"
-                    : "border-border/80 hover:border-border hover:bg-muted/30 bg-card"
-                }`}
-              >
-                {/* Visual Preview Miniature */}
-                <div className="w-full h-20 rounded-lg bg-muted/40 border border-border/50 p-2 mb-2.5 flex flex-col justify-between overflow-hidden pointer-events-none">
-                  {tmpl.id === "modern" && (
-                    <div className="space-y-1.5 w-full">
-                      <div className="flex items-center justify-between">
-                        <div className="h-2 w-10 rounded" style={{ backgroundColor: tokens.accent }} />
-                        <div className="h-1.5 w-6 rounded bg-muted-foreground/30" />
-                      </div>
-                      <div className="h-0.5 w-full" style={{ backgroundColor: tokens.accent }} />
-                      <div className="space-y-1">
-                        <div className="h-1.5 w-full bg-muted-foreground/20 rounded-xs" />
-                        <div className="h-1.5 w-4/5 bg-muted-foreground/15 rounded-xs" />
-                        <div className="h-1.5 w-3/4 bg-muted-foreground/15 rounded-xs" />
-                      </div>
-                      <div className="flex justify-end pt-1">
-                        <div className="h-2.5 w-12 rounded" style={{ backgroundColor: tokens.totalBg }} />
-                      </div>
-                    </div>
-                  )}
-
-                  {tmpl.id === "classic" && (
-                    <div className="space-y-1 w-full border border-border/70 p-1 rounded-xs bg-background/50 h-full flex flex-col justify-between">
-                      <div
-                        className="flex items-center justify-between pb-1"
-                        style={{ borderBottom: `2px double ${tokens.accent}` }}
-                      >
-                        <div className="h-2 w-8 rounded-xs" style={{ backgroundColor: tokens.accent }} />
-                        <div className="h-1.5 w-8 rounded-xs bg-foreground/40" />
-                      </div>
-                      <div className="grid grid-cols-3 gap-0.5 py-0.5">
-                        <div className="h-1.5 bg-muted-foreground/20" />
-                        <div className="h-1.5 bg-muted-foreground/20" />
-                        <div className="h-1.5 bg-muted-foreground/20" />
-                        <div className="h-1.5 bg-muted-foreground/10" />
-                        <div className="h-1.5 bg-muted-foreground/10" />
-                        <div className="h-1.5 bg-muted-foreground/10" />
-                      </div>
-                      <div className="border-t border-border/60 pt-0.5 flex justify-between">
-                        <div className="h-1.5 w-6 bg-muted-foreground/30" />
-                        <div className="h-1.5 w-8" style={{ backgroundColor: tokens.totalBg }} />
-                      </div>
-                    </div>
-                  )}
-
-                  {tmpl.id === "compact" && (
-                    <div className="space-y-1 w-full h-full flex flex-col justify-between">
-                      <div className="flex items-center justify-between">
-                        <div className="h-1.5 w-12 rounded-xs" style={{ backgroundColor: tokens.accent }} />
-                        <div className="h-1.5 w-10 rounded-xs bg-muted-foreground/40" />
-                      </div>
-                      <div className="space-y-0.5">
-                        <div className="h-1 w-full bg-muted-foreground/25" />
-                        <div className="h-1 w-full" style={{ backgroundColor: tokens.accentSoft }} />
-                        <div className="h-1 w-full bg-muted-foreground/25" />
-                        <div className="h-1 w-full" style={{ backgroundColor: tokens.accentSoft }} />
-                        <div className="h-1 w-full bg-muted-foreground/25" />
-                      </div>
-                      <div className="flex justify-end gap-1">
-                        <div className="h-1.5 w-6 bg-muted-foreground/30" />
-                        <div className="h-1.5 w-6" style={{ backgroundColor: tokens.totalBg }} />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Template Details */}
-                <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="font-semibold text-xs text-foreground tracking-tight">
-                      {tmpl.name}
-                    </p>
-                    {isSelected && (
-                      <div className="w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
-                    {tmpl.description}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Branding & Header Elements */}
-        <div className="pt-2">
-          <h5 className="text-xs font-semibold text-foreground mb-2 px-1">
-            Branding & Header Elements
-          </h5>
-          <div className="divide-y divide-border/40 border border-border/60 rounded-lg px-3 bg-muted/10">
-            <SettingsToggleRow
-              label="Show Company Logo"
-              description="Display your quotation logo on the top header of new quotation documents."
-              checked={showCompanyLogo}
-              onCheckedChange={(c) => {
-                setShowCompanyLogo(c);
-                setHasChanges(true);
-              }}
-            />
-            <SettingsToggleRow
-              label="Show Company Address & Contact"
-              description="Include registered office location, contact phone, and official email on the quote header."
-              checked={showCompanyAddress}
-              onCheckedChange={(c) => {
-                setShowCompanyAddress(c);
-                setHasChanges(true);
-              }}
-            />
-            <SettingsToggleRow
-              label="Show GSTIN / Tax Registration Number"
-              description="Display company GSTIN / corporate tax identification on the quotation document."
-              checked={showGSTIN}
-              onCheckedChange={(c) => {
-                setShowGSTIN(c);
-                setHasChanges(true);
-              }}
-            />
-            <SettingsToggleRow
-              label="Show Authorized Signatory Block"
-              description="Display signature line, signee name, and acceptance confirmation block."
-              checked={showAuthorizedSignatory}
-              onCheckedChange={(c) => {
-                setShowAuthorizedSignatory(c);
-                setHasChanges(true);
-              }}
-            />
-            <SettingsToggleRow
-              label="Show Page Numbers"
-              description="Include document pagination indicators (e.g., Page 1 of 2) in footer."
-              checked={showPageNumber}
-              onCheckedChange={(c) => {
-                setShowPageNumber(c);
-                setHasChanges(true);
-              }}
-            />
-            <SettingsToggleRow
-              label="Show Generated Date & Timestamp"
-              description="Print quote creation timestamp and system reference metadata."
-              checked={showGeneratedDate}
-              onCheckedChange={(c) => {
-                setShowGeneratedDate(c);
-                setHasChanges(true);
-              }}
-            />
-          </div>
-        </div>
-      </SettingsSection>
+      <QuotationLayoutTemplatesCard
+        selectedTemplate={selectedTemplate}
+        setSelectedTemplate={setSelectedTemplate}
+        tokens={tokens}
+        canEdit={canEdit}
+        showCompanyLogo={showCompanyLogo}
+        setShowCompanyLogo={setShowCompanyLogo}
+        showCompanyAddress={showCompanyAddress}
+        setShowCompanyAddress={setShowCompanyAddress}
+        showGSTIN={showGSTIN}
+        setShowGSTIN={setShowGSTIN}
+        showAuthorizedSignatory={showAuthorizedSignatory}
+        setShowAuthorizedSignatory={setShowAuthorizedSignatory}
+        showPageNumber={showPageNumber}
+        setShowPageNumber={setShowPageNumber}
+        showGeneratedDate={showGeneratedDate}
+        setShowGeneratedDate={setShowGeneratedDate}
+        setHasChanges={setHasChanges}
+      />
     </div>
   );
 }

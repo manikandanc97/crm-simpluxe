@@ -1,7 +1,7 @@
 "use client";
 
-import { EmptyState } from "@/shared/components/EmptyState";
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -15,96 +15,36 @@ import {
   RotateCcw,
   Save,
   Sparkles,
-  UserPlus,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
+import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import client from "@/shared/lib/api/client";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Separator } from "@/shared/ui/separator";
-import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
-import { DemoSettingsSkeleton } from "./SettingsSkeletons";
 import { Switch } from "@/shared/ui/switch";
+import { DemoCredentialsBanner } from "./demo-management/DemoCredentialsBanner";
 
-interface DemoAccountInfo {
-  configured: boolean;
-  serviceRoleReady: boolean;
-  migrationRequired: boolean;
-  userId: string | null;
-  email?: string | null;
-  username: string | null;
-  isEnabled: boolean;
-  activeSessions: number;
-  lastPasswordChangedAt: string | null;
-  lastResetAt: string | null;
-  resetInProgress: boolean;
-  sessionInvalidatedAt: string | null;
-  lastUpdatedAt: string | null;
-  configSource:
-    | "DEMO_ACCOUNT_CONFIG"
-    | "DEMO_ACCOUNT_USER_ID"
-    | "DEMO_ACCOUNT_EMAIL"
-    | null;
-  notFound?: boolean;
-}
+const DemoRevokeDialog = dynamic(
+  () => import("./demo-management/DemoActionDialogs").then((mod) => ({ default: mod.DemoRevokeDialog })),
+  { ssr: false }
+);
 
-function randomInt(max: number): number {
-  const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
-  return arr[0] % max;
-}
-
-function generateClientDemoEmail(current?: string): string {
-  const base = "demo@simpluxe.in";
-  if (!current || current.trim().toLowerCase() !== base) {
-    return base;
-  }
-  const tag = 100 + randomInt(900);
-  return `demo.${tag}@simpluxe.in`;
-}
-
-function generateClientDemoPassword(): string {
-  const words = ["Simpluxe", "DemoCrm", "Welcome", "Preview"];
-  const symbols = ["@", "#", "!"];
-  const word = words[randomInt(words.length)];
-  const sym = symbols[randomInt(symbols.length)];
-  const num = 1000 + randomInt(9000);
-  return `${word}${sym}${num}`;
-}
-
-function getErrorMsg(err: unknown, fallback: string): string {
-  if (typeof err === "object" && err !== null) {
-    const candidate = err as {
-      response?: { data?: { message?: string } };
-      message?: string;
-    };
-    return candidate.response?.data?.message || candidate.message || fallback;
-  }
-  return fallback;
-}
-
-function formatTimestamp(iso: string | null | undefined): string {
-  if (!iso) return "Never";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Never";
-  return date.toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
+const DemoResetDialog = dynamic(
+  () => import("./demo-management/DemoActionDialogs").then((mod) => ({ default: mod.DemoResetDialog })),
+  { ssr: false }
+);
+import {
+  type DemoAccountInfo,
+  formatTimestamp,
+  generateClientDemoEmail,
+  generateClientDemoPassword,
+  getErrorMsg,
+} from "./demo-management/demo-management-helpers";
+import { DemoProvisionCard } from "./demo-management/DemoProvisionCard";
+import { DemoSettingsSkeleton } from "./SettingsSkeletons";
 
 export default function DemoManagementSettings() {
   const queryClient = useQueryClient();
@@ -132,7 +72,6 @@ export default function DemoManagementSettings() {
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [resetConfirmText, setResetConfirmText] = useState("");
 
-  // Provisioning form state (used when no demo account exists yet)
   const [setupEmail, setSetupEmail] = useState(() => generateClientDemoEmail());
   const [setupPassword, setSetupPassword] = useState(() => generateClientDemoPassword());
   const [showSetupPassword, setShowSetupPassword] = useState(true);
@@ -155,7 +94,6 @@ export default function DemoManagementSettings() {
     }
   };
 
-  // Sync form state whenever server snapshot updates
   const currentSyncKey = data
     ? `${data.username ?? ""}|${data.isEnabled}|${data.lastUpdatedAt ?? ""}`
     : "";
@@ -359,150 +297,18 @@ export default function DemoManagementSettings() {
 
   if (!data?.configured || data?.notFound) {
     return (
-      <CRMCard hoverable={false} className="space-y-6">
-        <EmptyState
-          size="sm"
-          variant="onboarding"
-          icon={UserPlus}
-          title="No demo account configured"
-          description="Create a demo login below to provision an isolated workspace with sample CRM data."
-        />
-
-        <Separator />
-
-        <form onSubmit={handleProvision} className="space-y-5">
-          <div className="space-y-1.5 max-w-lg">
-            <Label htmlFor="setup-demo-email" className="text-xs font-medium text-foreground">
-              Demo Login Email (Username)
-            </Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="setup-demo-email"
-                type="email"
-                value={setupEmail}
-                onChange={(e) => setSetupEmail(e.target.value)}
-                placeholder="Enter email address"
-                autoComplete="off"
-                disabled={provisionMutation.isPending}
-                required
-                className="h-9 text-sm"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={provisionMutation.isPending}
-                onClick={() => setSetupEmail(generateClientDemoEmail(setupEmail))}
-                className="gap-1.5 shrink-0 h-9"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Generate
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!setupEmail}
-                onClick={() => void handleCopy("Demo email", setupEmail)}
-                aria-label="Copy demo email"
-                className="h-9 px-2.5 shrink-0"
-              >
-                {copiedField === "Demo email" ? (
-                  <Check className="h-3.5 w-3.5 text-primary" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-1.5 max-w-lg">
-            <Label htmlFor="setup-demo-password" className="text-xs font-medium text-foreground">
-              Demo Password
-            </Label>
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Input
-                  id="setup-demo-password"
-                  type={showSetupPassword ? "text" : "password"}
-                  value={setupPassword}
-                  onChange={(e) => setSetupPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                  autoComplete="new-password"
-                  disabled={provisionMutation.isPending}
-                  required
-                  className="h-9 pr-9 text-sm font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowSetupPassword((prev) => !prev)}
-                  aria-label={showSetupPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                >
-                  {showSetupPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={provisionMutation.isPending}
-                onClick={() => {
-                  setSetupPassword(generateClientDemoPassword());
-                  setShowSetupPassword(true);
-                }}
-                className="gap-1.5 shrink-0 h-9"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Generate
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!setupPassword}
-                onClick={() => void handleCopy("Demo password", setupPassword)}
-                aria-label="Copy demo password"
-                className="h-9 px-2.5 shrink-0"
-              >
-                {copiedField === "Demo password" ? (
-                  <Check className="h-3.5 w-3.5 text-primary" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Creates an isolated demo workspace with sample companies, contacts, leads, deals, tasks, meetings, quotations, invoices, and payments.
-            </p>
-          </div>
-
-          <div className="flex justify-end pt-1">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={provisionMutation.isPending}
-              className="gap-2"
-            >
-              {provisionMutation.isPending ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Creating Demo Account &amp; Data...
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Create Demo Account &amp; Add Sample Data
-                </>
-              )}
-            </Button>
-          </div>
-        </form>
-      </CRMCard>
+      <DemoProvisionCard
+        setupEmail={setupEmail}
+        setSetupEmail={setSetupEmail}
+        setupPassword={setupPassword}
+        setSetupPassword={setSetupPassword}
+        showSetupPassword={showSetupPassword}
+        setShowSetupPassword={setShowSetupPassword}
+        copiedField={copiedField}
+        isPending={provisionMutation.isPending}
+        onCopy={(label, value) => void handleCopy(label, value)}
+        onSubmit={handleProvision}
+      />
     );
   }
 
@@ -525,63 +331,12 @@ export default function DemoManagementSettings() {
       )}
 
       {lastCredentials && (
-        <div
-          role="status"
-          className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-              <span>Demo Credentials Ready</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setLastCredentials(null)}
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              Dismiss
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2">
-              <div className="truncate">
-                <span className="text-muted-foreground mr-1.5">Email:</span>
-                <span className="font-mono text-foreground">{lastCredentials.email}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleCopy("Email", lastCredentials.email)}
-                className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                aria-label="Copy email"
-              >
-                {copiedField === "Email" ? (
-                  <Check className="h-3.5 w-3.5 text-primary" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2">
-              <div className="truncate">
-                <span className="text-muted-foreground mr-1.5">Password:</span>
-                <span className="font-mono text-foreground">{lastCredentials.password}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleCopy("Password", lastCredentials.password)}
-                className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                aria-label="Copy password"
-              >
-                {copiedField === "Password" ? (
-                  <Check className="h-3.5 w-3.5 text-primary" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <DemoCredentialsBanner
+          credentials={lastCredentials}
+          copiedField={copiedField}
+          onCopy={(label, value) => void handleCopy(label, value)}
+          onDismiss={() => setLastCredentials(null)}
+        />
       )}
 
       <CRMCard hoverable={false} className="space-y-6">
@@ -589,9 +344,7 @@ export default function DemoManagementSettings() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-foreground">
-                Demo Account Status
-              </h3>
+              <h3 className="text-sm font-semibold text-foreground">Demo Account Status</h3>
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-medium ${
                   data.isEnabled ? "text-primary" : "text-muted-foreground"
@@ -789,9 +542,7 @@ export default function DemoManagementSettings() {
         {/* Revoke Sessions */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-foreground">
-              Revoke Demo Sessions
-            </h3>
+            <h3 className="text-sm font-semibold text-foreground">Revoke Demo Sessions</h3>
             <p className="text-xs text-muted-foreground">
               Immediately signs out all active demo tokens ({data.activeSessions} tracked). Never affects owner sessions.
             </p>
@@ -814,9 +565,7 @@ export default function DemoManagementSettings() {
         {/* Manual Demo Data Reset */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-foreground">
-              Reset Demo Data
-            </h3>
+            <h3 className="text-sm font-semibold text-foreground">Reset Demo Data</h3>
             <p className="text-xs text-muted-foreground">
               Restores the isolated demo workspace to its original fictional dataset. Last reset: {formatTimestamp(data.lastResetAt)}.
             </p>
@@ -849,79 +598,25 @@ export default function DemoManagementSettings() {
         )}
       </CRMCard>
 
-      {/* Revoke Confirmation Dialog */}
-      <AlertDialog open={showRevokeDialog} onOpenChange={setShowRevokeDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Revoke all demo sessions?</AlertDialogTitle>
-            <AlertDialogDescription>
-              All existing demo access tokens and active sessions will be invalidated immediately. The demo user will need to sign in again. Owner sessions are never affected.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={revokeMutation.isPending}>
-              <X aria-hidden="true" />
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                revokeMutation.mutate();
-              }}
-              disabled={revokeMutation.isPending}
-              className="gap-2"
-            >
-              {revokeMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}
-              Revoke Sessions
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {showRevokeDialog && (
+        <DemoRevokeDialog
+          open={showRevokeDialog}
+          onOpenChange={setShowRevokeDialog}
+          isPending={revokeMutation.isPending}
+          onConfirm={() => revokeMutation.mutate()}
+        />
+      )}
 
-      {/* Reset Confirmation Dialog */}
-      <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset demo workspace data?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This replaces all CRM records inside the isolated demo workspace with the original fictional dataset. Production data, demo credentials, and workspace membership are preserved.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-1.5 py-1">
-            <Label htmlFor="demo-reset-confirm" className="text-xs font-medium text-foreground">
-              Type <span className="font-mono font-semibold">RESET</span> to confirm
-            </Label>
-            <Input
-              id="demo-reset-confirm"
-              value={resetConfirmText}
-              onChange={(e) => setResetConfirmText(e.target.value)}
-              autoComplete="off"
-              disabled={resetMutation.isPending}
-              className="h-9 text-sm font-mono"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={resetMutation.isPending}>
-              <X aria-hidden="true" />
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={resetConfirmText !== "RESET" || resetMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault();
-                if (resetConfirmText === "RESET") {
-                  resetMutation.mutate();
-                }
-              }}
-              className="gap-2"
-            >
-              {resetMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
-              Reset Data
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {showResetDialog && (
+        <DemoResetDialog
+          open={showResetDialog}
+          onOpenChange={setShowResetDialog}
+          confirmText={resetConfirmText}
+          setConfirmText={setResetConfirmText}
+          isPending={resetMutation.isPending}
+          onConfirm={() => resetMutation.mutate()}
+        />
+      )}
     </div>
   );
 }
