@@ -193,6 +193,18 @@ export default function QuotationsPage() {
           setSearchQuery={setSearch}
           placeholder="Search quotations, projects, customers"
           selectedCount={selectedQuoteIds.length}
+          mobileSearchAction={
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={exportCSV}
+              aria-label="Export"
+              title="Export"
+              className="h-9 w-9 shrink-0 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-muted-foreground" />
+            </Button>
+          }
           filters={
             <Select
               value={statusFilter}
@@ -200,7 +212,7 @@ export default function QuotationsPage() {
             >
               <SelectTrigger
                 aria-label="Status filter"
-                className="w-[130px] border-border font-semibold shadow-none cursor-pointer"
+                className="w-full sm:w-[130px] border-border font-semibold shadow-none cursor-pointer"
               >
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
@@ -226,24 +238,33 @@ export default function QuotationsPage() {
             </Button>
           }
           actions={
-            <>
+            <div
+              className={
+                hasActiveFilters
+                  ? "flex w-full items-center gap-2 sm:w-auto"
+                  : "hidden sm:flex sm:w-auto sm:items-center sm:gap-2"
+              }
+            >
               {hasActiveFilters && (
                 <Button
                   variant="outline"
                   onClick={handleClearFilters}
-                  className="gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150" >
+                  className="flex-1 sm:flex-none gap-1.5 text-xs font-semibold cursor-pointer animate-in fade-in zoom-in-95 duration-150" >
                   <RotateCcw className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <span>Reset Filters</span>
                 </Button>
               )}
               <Button
                 variant="outline"
+                size="icon"
                 onClick={exportCSV}
-                className="gap-1.5 text-xs font-semibold cursor-pointer" >
-                <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                <span>Export</span>
+                aria-label="Export"
+                title="Export"
+                className="hidden sm:inline-flex h-9 w-9 shrink-0 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-muted-foreground" />
               </Button>
-            </>
+            </div>
           }
         />
 

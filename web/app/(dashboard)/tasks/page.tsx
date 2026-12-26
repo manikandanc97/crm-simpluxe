@@ -28,7 +28,6 @@ import {
   CRMToolbar,
   CRMPagination,
   CRMDeleteDialog,
-  DataTableDensityToggle,
 } from "@/shared/components/crm";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import {
@@ -71,7 +70,6 @@ export default function TasksPage() {
   const [bulkDeleteModalOpen, setBulkDeleteModalOpen] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [togglingTaskId, setTogglingTaskId] = useState<string | null>(null);
-  const [density, setDensity] = useState<"compact" | "default" | "comfortable">("default");
 
   // URL state synchronization
   useTasksUrlState({
@@ -228,7 +226,7 @@ export default function TasksPage() {
         />
       ) : (
       <CRMTableCard>
-        {/* Toolbar — search, filters, density, bulk actions, export */}
+        {/* Toolbar — search, filters, bulk actions, export */}
         <CRMToolbar
           searchQuery={search}
           setSearchQuery={setSearch}
@@ -246,7 +244,7 @@ export default function TasksPage() {
             </Button>
           }
           filters={
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
               {/* Status Filter */}
               <Select
                 value={statusFilter}
@@ -257,7 +255,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by status"
-                  className="h-9 flex-1 min-w-[120px] sm:flex-none sm:w-[140px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[140px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -282,7 +280,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by priority"
-                  className="h-9 flex-1 min-w-[130px] sm:flex-none sm:w-[150px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[150px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Priorities" />
                 </SelectTrigger>
@@ -293,40 +291,56 @@ export default function TasksPage() {
                   <SelectItem value="LOW">Low Priority</SelectItem>
                 </SelectContent>
               </Select>
+
+              {/* Mobile Export Icon Button */}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={exportCSV}
+                aria-label="Export"
+                title="Export"
+                className="h-9 w-9 shrink-0 cursor-pointer sm:hidden"
+              >
+                <Download className="w-4 h-4 text-muted-foreground" />
+              </Button>
             </div>
           }
           actions={
-            <div className="flex items-center gap-2">
-              {/* Density Toggle */}
-              <DataTableDensityToggle
-                density={density}
-                onDensityChange={setDensity}
-              />
-
+            <div
+              className={
+                hasActiveFilters
+                  ? "flex w-full items-center gap-2 sm:w-auto"
+                  : "hidden sm:flex sm:w-auto sm:items-center sm:gap-2"
+              }
+            >
               {/* Reset Filters — conditionally shown */}
               {hasActiveFilters && (
                 <Button
                   variant="outline"
                   onClick={handleClearFilters}
-                  className="gap-1.5 text-xs font-semibold cursor-pointer" >
+                  className="flex-1 sm:flex-none gap-1.5 text-xs font-semibold cursor-pointer"
+                >
                   <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
                   <span>Reset Filters</span>
                 </Button>
               )}
 
-              {/* Export Button */}
+              {/* Desktop Export Icon Button */}
               <Button
                 variant="outline"
+                size="icon"
                 onClick={exportCSV}
-                className="gap-1.5 text-xs font-semibold cursor-pointer" >
-                <Download className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Export</span>
+                aria-label="Export"
+                title="Export"
+                className="hidden sm:inline-flex h-9 w-9 shrink-0 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-muted-foreground" />
               </Button>
             </div>
           }
         />
 
-        {/* Table Content — TasksDataTable with density support */}
+        {/* Table Content — TasksDataTable */}
         <TasksDataTable
           paginatedTasks={paginatedTasks}
           isInitialLoading={isInitialLoading}
@@ -342,7 +356,6 @@ export default function TasksPage() {
           formatDate={formatDate}
           getTaskColor={getTaskColor}
           togglingTaskId={togglingTaskId}
-          density={density}
           onSelectTask={setSelectedTask}
           onEditTask={(task) => setTaskToEdit(task)}
           onToggleComplete={handleToggleComplete}

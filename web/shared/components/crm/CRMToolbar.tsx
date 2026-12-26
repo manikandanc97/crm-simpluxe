@@ -21,6 +21,8 @@ export interface CRMToolbarProps {
   /** Bulk action controls when rows are selected */
   bulkActions?: React.ReactNode;
   selectedCount?: number;
+  /** Optional action button shown beside the search input on mobile (< sm) */
+  mobileSearchAction?: React.ReactNode;
   /** Right-side action buttons */
   actions?: React.ReactNode;
   viewMode?: string;
@@ -41,6 +43,7 @@ export const CRMToolbar = ({
   filterGroups,
   bulkActions,
   selectedCount = 0,
+  mobileSearchAction,
   actions,
   viewMode,
   setViewMode,
@@ -82,29 +85,34 @@ export const CRMToolbar = ({
     >
       {/* ── SEARCH (Full width row on mobile, inline left on sm+) ── */}
       {hasSearch && (
-        <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm group sm:min-w-[200px]">
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none">
-            <AppIcon icon={Search} name="search" size={15} />
-          </div>
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={placeholder}
-            aria-label={placeholder}
-            className={cn(
-              "h-9 text-xs border-border/80 bg-muted/40 pl-9 shadow-none focus-visible:border-primary focus-visible:bg-background transition-colors",
-              searchQuery && "pr-8"
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm sm:min-w-[200px]">
+          <div className="relative flex-1 min-w-0 group">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none">
+              <AppIcon icon={Search} name="search" size={15} />
+            </div>
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              className={cn(
+                "h-9 text-xs border-border/80 bg-muted/40 pl-9 shadow-none focus-visible:border-primary focus-visible:bg-background transition-colors",
+                searchQuery && "pr-8"
+              )}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer size-6 inline-flex items-center justify-center"
+                aria-label="Clear search"
+              >
+                <AppIcon icon={X} name="close" size={13} />
+              </button>
             )}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer size-6 inline-flex items-center justify-center"
-              aria-label="Clear search"
-            >
-              <AppIcon icon={X} name="close" size={13} />
-            </button>
+          </div>
+          {mobileSearchAction && (
+            <div className="shrink-0 sm:hidden">{mobileSearchAction}</div>
           )}
         </div>
       )}
@@ -113,7 +121,7 @@ export const CRMToolbar = ({
       {(hasFilterControls || (selectedCount > 0 && bulkActions) || hasRightControls) && (
         <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-1">
           {hasFilterControls && (
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="flex flex-1 min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-none has-[>.w-full]:w-full has-[>.w-full]:flex-none sm:has-[>.w-full]:w-auto">
               {onFilterClick && (
                 <Button
                   variant="outline"

@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
-import { CRMDataTable, CRMDataTableColumn, TableDensity } from "@/shared/components/crm/CRMDataTable";
+import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import {
   SortDirection,
 } from "@/shared/components/DataTableColumnHeader";
@@ -71,7 +71,6 @@ export interface TasksDataTableProps {
   formatDate: (dateStr?: string | null) => { date: string; time: string };
   getTaskColor: (title: string) => { bg: string; text: string; border: string };
   togglingTaskId: string | null;
-  density?: TableDensity;
   onSelectTask: (task: TaskType) => void;
   onEditTask: (task: TaskType) => void;
   onToggleComplete: (task: TaskType) => void;
@@ -96,7 +95,6 @@ export function TasksDataTable({
   formatDate,
   getTaskColor,
   togglingTaskId,
-  density = "default",
   onSelectTask,
   onEditTask,
   onToggleComplete,
@@ -125,12 +123,7 @@ export function TasksDataTable({
     [sortConfig]
   );
 
-  const cellPy =
-    density === "compact"
-      ? "py-2"
-      : density === "comfortable"
-      ? "py-3.5"
-      : "py-2.5";
+  const cellPy = "py-2.5";
 
   const avatarDimensions = "h-10 w-10 text-sm rounded-lg";
 
@@ -416,7 +409,6 @@ export function TasksDataTable({
     <CRMDataTable
       data={paginatedTasks}
       columns={columns}
-      density={density}
       isLoading={isInitialLoading}
       onRowClick={(task) => onSelectTask(task)}
       hasPagination={false}

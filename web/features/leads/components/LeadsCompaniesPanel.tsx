@@ -220,11 +220,11 @@ export function ContactsCompaniesPanel({
             </Button>
           }
           filters={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
               <Select value={statusFilter} onValueChange={handleStatusChange}>
                 <SelectTrigger
                   aria-label="Filter by status"
-                  className="h-9 w-[130px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[130px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -239,7 +239,7 @@ export function ContactsCompaniesPanel({
               <Select value={industryFilter} onValueChange={handleIndustryChange}>
                 <SelectTrigger
                   aria-label="Filter by industry"
-                  className="h-9 w-[150px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[150px] text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Industries" />
                 </SelectTrigger>
@@ -252,15 +252,32 @@ export function ContactsCompaniesPanel({
                   ))}
                 </SelectContent>
               </Select>
+
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={exportCSV}
+                aria-label="Export"
+                title="Export"
+                className="h-9 w-9 shrink-0 cursor-pointer sm:hidden"
+              >
+                <Download className="w-4 h-4 text-muted-foreground" />
+              </Button>
             </div>
           }
           actions={
-            <div className="flex items-center gap-2">
+            <div
+              className={
+                hasActiveFilters
+                  ? "flex w-full items-center gap-2 sm:w-auto"
+                  : "hidden sm:flex sm:w-auto sm:items-center sm:gap-2"
+              }
+            >
               {hasActiveFilters && (
                 <Button
                   variant="outline"
                   onClick={handleClearFilters}
-                  className="gap-1.5 text-xs font-semibold cursor-pointer"
+                  className="flex-1 sm:flex-none gap-1.5 text-xs font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>Reset</span>
@@ -269,11 +286,13 @@ export function ContactsCompaniesPanel({
 
               <Button
                 variant="outline"
+                size="icon"
                 onClick={exportCSV}
-                className="gap-1.5 text-xs font-semibold cursor-pointer"
+                aria-label="Export"
+                title="Export"
+                className="hidden sm:inline-flex h-9 w-9 shrink-0 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 shrink-0" />
-                <span>Export</span>
+                <Download className="w-4 h-4 text-muted-foreground" />
               </Button>
             </div>
           }
