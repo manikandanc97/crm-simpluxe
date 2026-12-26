@@ -110,6 +110,9 @@ export async function resetDemoWorkspaceData(params: {
           throw new ApiError(403, "Demo tenant verification failed inside transaction.", "DEMO_ISOLATION_VIOLATION");
         }
 
+        // Transaction-local marker checked by Phase 4B.2 delete triggers strictly for `simpluxe-demo`.
+        await tx.$executeRaw`SELECT set_config('app.simpluxe_demo_reset', 'true', true)`;
+
         // Scoped delete of CRM records (strictly filtered by tenantId & FK-safe order)
         const delAllocations = await tx.projectPaymentAllocation.deleteMany({ where: { tenantId } });
         const delPayments = await tx.payment.deleteMany({ where: { tenantId } });

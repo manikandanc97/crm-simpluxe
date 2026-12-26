@@ -242,6 +242,7 @@ function fail(message) {
 // ---------------------------------------------------------------------------
 async function resetDemoCrmData(prisma, tenantId) {
   const deleted = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT set_config('app.simpluxe_demo_reset', 'true', true)`;
     const allocations = await tx.projectPaymentAllocation.deleteMany({ where: { tenantId } });
     const payments = await tx.payment.deleteMany({ where: { tenantId } });
     const invoiceItems = await tx.invoiceItem.deleteMany({
