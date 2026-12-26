@@ -7,7 +7,9 @@ import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { LayoutDashboard, Activity, ListTodo, StickyNote, Plus, Save } from "lucide-react";
+import { LayoutDashboard, Activity, ListTodo, StickyNote, Plus, Save, Trash2 } from "lucide-react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -29,6 +31,7 @@ interface DealDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onStageChange?: (deal: PipelineLeadType, newStage: string) => void;
+  onDelete?: (deal: PipelineLeadType) => void;
 }
 
 const stageToProbability: Record<string, number> = {
@@ -49,9 +52,11 @@ const getStageVariant = (stage?: string): StatusVariant => {
   }
 };
 
-export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerProps) {
+export function DealDrawer({ item, isOpen, onClose, onStageChange, onDelete }: DealDrawerProps) {
   const { mutate: updateDeal, isPending } = useUpdatePipelineItem();
   const { CurrencyIcon } = useCurrency();
+  const { hasPermission } = useAuth();
+  const canDeleteDeal = hasPermission(PERMISSIONS.DEALS_DELETE);
   
   // Local state for editing
   const [formData, setFormData] = useState<Partial<PipelineLeadType>>({});
@@ -266,11 +271,25 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange }: DealDrawerP
           </Tabs>
         </div>
 
-        <div className="p-4 border-t border-border bg-card/50">
+        <div className="p-4 border-t border-border bg-card/50 flex items-center gap-2">
+          {canDeleteDeal && onDelete && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => onDelete(item)}
+              disabled={isPending}
+              aria-label="Delete deal"
+              title="Delete deal"
+              className="h-9 w-9 shrink-0 text-destructive border-destructive/25 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          )}
           <Button 
             onClick={handleSave} 
             disabled={isPending || !hasChanges} 
-            className="w-full font-semibold text-xs h-9 gap-2 shadow-xs"
+            className="flex-1 font-semibold text-xs h-9 gap-2 shadow-xs"
           >
             <Save className="w-4 h-4" /> {isPending ? "Saving…" : "Save Changes"}
           </Button>

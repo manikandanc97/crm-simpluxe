@@ -6,6 +6,7 @@ import {
   Clock,
   FileText,
   MessageSquare,
+  Trash2,
 } from "lucide-react";
 import { StatusBadge, StatusVariant } from "@/shared/components/StatusBadge";
 import { CRMActionMenu } from "@/shared/components/crm";
@@ -21,6 +22,7 @@ interface Props {
   item: PipelineLeadType;
   isOverlay?: boolean;
   onSelect?: () => void;
+  onDelete?: () => void;
 }
 
 export function getPriorityVariant(priority?: string): StatusVariant {
@@ -46,7 +48,7 @@ function getProbabilityBarClass(probability: number, stage?: string): string {
   return "bg-info";
 }
 
-const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
+const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
   const {
     attributes,
     listeners,
@@ -140,6 +142,14 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
               icon: FileText,
               href: `/quotations/new?dealId=${encodeURIComponent(item.id)}`,
               hidden: !hasPermission(PERMISSIONS.QUOTATIONS_CREATE),
+            },
+            {
+              label: "Delete deal",
+              icon: Trash2,
+              variant: "destructive",
+              separatorBefore: true,
+              onClick: () => onDelete?.(),
+              hidden: !onDelete || !hasPermission(PERMISSIONS.DEALS_DELETE),
             },
           ]}
         />

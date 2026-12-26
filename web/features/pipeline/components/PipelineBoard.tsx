@@ -25,7 +25,8 @@ import { PipelineToolbar } from "./PipelineToolbar";
 import { PipelineLeadType, DealStage } from "@/shared/types/pipeline";
 import { toast } from "sonner";
 import { useCRMStore } from "@/shared/store/useCRMStore";
-import { useUpdatePipelineItem } from "@/shared/hooks/use-crm";
+import { useDeleteDeal, useUpdatePipelineItem } from "@/shared/hooks/use-crm";
+import { CRMDeleteDialog } from "@/shared/components/crm";
 import { WonLostModal, WonLostSubmitData } from "./WonLostModal";
 import { ConfirmMoveModal, type ConfirmMoveSubmitData } from "./ConfirmMoveModal";
 import { useCurrency } from "@/shared/hooks/use-currency";
@@ -63,6 +64,7 @@ const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: Pi
 
   const [activeItem, setActiveItem] = useState<PipelineLeadType | null>(null);
   const [selectedDeal, setSelectedDeal] = useState<PipelineLeadType | null>(null);
+  const [dealToDelete, setDealToDelete] = useState<PipelineLeadType | null>(null);
   const [hasOpenedDealDrawer, setHasOpenedDealDrawer] = useState(false);
 
   if (selectedDeal && !hasOpenedDealDrawer) {
@@ -84,6 +86,7 @@ const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: Pi
   
   const { movePipelineItem, setPipelineItems } = useCRMStore();
   const { mutate: updatePipelineItem, isPending: isUpdating } = useUpdatePipelineItem();
+  const { mutate: deleteDeal, isPending: isDeleting } = useDeleteDeal();
   const { formatCurrency } = useCurrency();
 
   const filteredItems = useMemo(() => {
@@ -389,6 +392,7 @@ const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: Pi
                 compactGrid={activeStages.length <= 4}
                 onSelectDeal={setSelectedDeal}
                 onAddDeal={onAddDeal}
+                onDeleteDeal={setDealToDelete}
               />
             );
           })}
@@ -419,6 +423,10 @@ const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: Pi
             // Briefly timeout to allow drawer to close before opening the modal
             setTimeout(() => handleStageChange(deal, targetStage, deal.stage), 150);
           }}
+          onDelete={(deal) => {
+            setSelectedDeal(null);
+            setTimeout(() => setDealToDelete(deal), 150);
+          }}
         />
       )}
       
@@ -438,6 +446,36 @@ const PipelineBoard = ({ items, pipelineStages = DEFAULT_STAGES, onAddDeal }: Pi
         onClose={handleWonLostCancel}
         onSubmit={handleWonLostSubmit}
         isLoading={isUpdating}
+      />
+
+      <CRMDeleteDialog
+        isOpen={!!dealToDelete}
+        onOpenChange={(open) => {
+          if (!open) setDealToDelete(null);
+        }}
+        itemName="Deal"
+        description={
+          dealToDelete ? (
+            <>
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-foreground">{dealToDelete.name}</span>? This
+              action cannot be undone.
+            </>
+          ) : undefined
+        }
+        isDeleting={isDeleting}
+        onConfirm={() => {
+          if (!dealToDelete) return;
+          const targetId = dealToDelete.id;
+          deleteDeal(targetId, {
+            onSuccess: () => {
+              const currentItems = useCRMStore.getState().pipelineItems;
+              setPipelineItems(currentItems.filter((item) => item.id !== targetId));
+              toast.success("Deal deleted successfully");
+              setDealToDelete(null);
+            },
+          });
+        }}
       />
     </div>
   );

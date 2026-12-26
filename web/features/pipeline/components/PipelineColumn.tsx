@@ -21,6 +21,7 @@ interface Props {
   compactGrid?: boolean;
   onSelectDeal?: (deal: PipelineLeadType) => void;
   onAddDeal?: (stage: string) => void;
+  onDeleteDeal?: (deal: PipelineLeadType) => void;
 }
 
 const PipelineColumn = ({
@@ -31,6 +32,7 @@ const PipelineColumn = ({
   compactGrid = true,
   onSelectDeal,
   onAddDeal,
+  onDeleteDeal,
 }: Props) => {
   const { setNodeRef, isOver } = useDroppable({
     id: title,
@@ -106,6 +108,7 @@ const PipelineColumn = ({
                   key={item.id}
                   item={item}
                   onSelect={() => onSelectDeal?.(item)}
+                  onDelete={onDeleteDeal ? () => onDeleteDeal(item) : undefined}
                 />
               ))}
             </div>
