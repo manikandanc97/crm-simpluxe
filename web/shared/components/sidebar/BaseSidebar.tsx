@@ -118,7 +118,7 @@ export function BaseSidebarContent({
                 >
                   {group.label && !collapsed && (
                     <div className="px-2.5 mb-2">
-                      <p className="text-[11px] font-medium text-muted-foreground/80 uppercase tracking-[0.06em] leading-none">
+                      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.06em] leading-none">
                         {group.label}
                       </p>
                     </div>

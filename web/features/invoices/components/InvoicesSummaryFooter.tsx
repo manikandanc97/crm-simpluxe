@@ -91,10 +91,10 @@ function SummaryItem({
         <Icon className="size-3.5 sm:size-4" />
       </div>
       <div className="min-w-0 flex-1 leading-tight">
-        <dt className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {label}
-        </dt>
-        <dd className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-nowrap sm:whitespace-nowrap">
+        </span>
+        <div className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-nowrap sm:whitespace-nowrap">
           {loading ? (
             <Skeleton className="h-4 w-16 sm:w-20" />
           ) : (
@@ -111,7 +111,7 @@ function SummaryItem({
               )}
             </>
           )}
-        </dd>
+        </div>
       </div>
     </div>
   );
@@ -127,7 +127,7 @@ export function InvoicesSummaryFooter({
       className="shrink-0 border-t border-border/80 bg-muted/25 px-3 py-2.5 sm:px-4"
       aria-label="Invoices summary"
     >
-      <dl className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4">
         <SummaryItem
           label="Total Invoiced"
           value={<CurrencyValue value={stats?.totalInvoiced ?? 0} currency={currency} />}
@@ -158,7 +158,7 @@ export function InvoicesSummaryFooter({
           loading={loading}
           tone="rose"
         />
-      </dl>
+      </div>
     </div>
   );
 }

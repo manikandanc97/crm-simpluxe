@@ -6,6 +6,25 @@ import prisma from "@/lib/server/prisma";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET(request: NextRequest) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: ctx.tenantId },
+      select: { mfaPolicy: true },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        mfaPolicy: tenant?.mfaPolicy ?? "OPTIONAL",
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
 export async function PATCH(request: NextRequest) {
   try {
     const ctx = await requireAuthContext(request);

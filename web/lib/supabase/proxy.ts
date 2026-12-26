@@ -12,6 +12,7 @@ export const PUBLIC_AUTH_PATHS = [
 export const PUBLIC_PATHS = [
   ...PUBLIC_AUTH_PATHS,
   '/account-deleted',
+  '/unauthorized',
   '/verify',
 ] as const
 

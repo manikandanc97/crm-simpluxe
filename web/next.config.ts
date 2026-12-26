@@ -90,6 +90,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Keep verification tokens private: override global Referrer-Policy for verify API
+        source: '/api/verify/:path*',
+        headers: [
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer',
+          },
+        ],
+      },
     ];
   },
 };

@@ -94,6 +94,8 @@ const PipelineCard = ({ item, isOverlay, onSelect }: Props) => {
       )}
       {...attributes}
       {...listeners}
+      role="article"
+      aria-label={`Deal: ${item.name}`}
     >
       {/* Header: Priority, Stuck Alert & Actions */}
       <div className="flex items-center justify-between gap-2">

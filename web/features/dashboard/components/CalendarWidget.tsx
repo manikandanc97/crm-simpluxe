@@ -86,7 +86,7 @@ export default function CalendarWidget() {
                 <CalendarIcon className="h-3.5 w-3.5 text-primary" />
               </div>
               <div className="min-w-0">
-                <p className="truncate crm-type-caption font-semibold uppercase tracking-widest text-muted-foreground/70 leading-none mb-0.5">
+                <p className="truncate crm-type-caption font-semibold uppercase tracking-widest text-muted-foreground leading-none mb-0.5">
                   Schedule
                 </p>
                 <h3
@@ -156,7 +156,7 @@ export default function CalendarWidget() {
                 nav: "hidden",
                 weekdays: "flex w-full mb-1",
                 weekday:
-                  "flex-1 crm-type-overline font-semibold tracking-wider text-muted-foreground/60 text-center py-1",
+                  "flex-1 crm-type-overline font-semibold tracking-wider text-muted-foreground text-center py-1",
                 week: "flex w-full mt-0.5",
                 day: "relative flex-1 aspect-square rounded-md p-0 text-center select-none transition-colors hover:bg-muted/70 group/day",
                 selected:
@@ -177,7 +177,7 @@ export default function CalendarWidget() {
             {/* Events header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="crm-type-overline font-semibold tracking-widest text-muted-foreground/60">
+                <span className="crm-type-overline font-semibold tracking-widest text-muted-foreground">
                   Events
                 </span>
                 {date && (

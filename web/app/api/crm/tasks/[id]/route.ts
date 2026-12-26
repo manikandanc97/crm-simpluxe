@@ -384,3 +384,5 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
+
+export { PUT as PATCH };

@@ -12,6 +12,49 @@ import prisma from "@/lib/server/prisma";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { id } = await context.params;
+
+    const customer = await prisma.customer.findFirst({
+      where: { id, tenantId: ctx.tenantId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        company: true,
+        email: true,
+        revenue: true,
+        status: true,
+        companyId: true,
+        assignedToId: true,
+        lastContactAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!customer) {
+      throw new ApiError(404, "Customer not found.");
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...customer,
+        name: decryptField(customer.name) || "",
+        company: decryptField(customer.company) || "",
+        email: decryptField(customer.email),
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }

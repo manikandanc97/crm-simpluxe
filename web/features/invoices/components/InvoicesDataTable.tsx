@@ -278,10 +278,10 @@ export function InvoicesDataTable({
             <CurrencyValue
               value={inv.paidAmount}
               currency={inv.currency}
-              className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400"
+              className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400"
             />
           ) : (
-            <span className="font-mono text-xs font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono text-xs font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
               —
             </span>
           ),

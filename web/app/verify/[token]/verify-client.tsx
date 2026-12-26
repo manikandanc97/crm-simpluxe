@@ -142,7 +142,7 @@ export function VerifyDocumentClient({ token }: { token: string }) {
               <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold">{meta.label}</p>
-                <p className="mt-0.5 text-xs opacity-90">{result?.message || meta.description}</p>
+                <p className="mt-0.5 text-xs">{result?.message || meta.description}</p>
               </div>
             </div>
 

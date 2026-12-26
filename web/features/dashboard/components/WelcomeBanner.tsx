@@ -49,20 +49,18 @@ export default function WelcomeBanner() {
         <div className="flex-1 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-3">
             <div
-              className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 border shadow-xs"
+              className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 border shadow-xs text-emerald-300"
               style={{
-                backgroundColor: "color-mix(in srgb, var(--primary) 14%, transparent)",
-                borderColor: "color-mix(in srgb, var(--primary) 30%, transparent)",
-                color: "var(--primary)",
+                backgroundColor: "color-mix(in srgb, var(--primary) 18%, transparent)",
+                borderColor: "color-mix(in srgb, var(--primary) 40%, transparent)",
               }}
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
               <Zap
-                className="w-3 h-3"
-                style={{ fill: "var(--primary)", color: "var(--primary)" }}
+                className="w-3 h-3 fill-emerald-300 text-emerald-300"
               />
               <span>System Live</span>
             </div>
