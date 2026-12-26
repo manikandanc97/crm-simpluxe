@@ -7,21 +7,12 @@ import React, { useState, useCallback } from "react";
 import {
   Users,
   UserPlus,
-  RotateCcw,
-  Download,
   Upload,
   Trash2,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/shared/ui/button";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 import {
   CRMPageContainer,
   CRMPageHeader,
@@ -42,13 +33,16 @@ import { FormSkeleton } from "@/shared/components/skeletons";
 import { CompaniesSkeleton } from "@/features/companies/components/CompaniesSkeleton";
 import { useContactSettings } from "@/features/leads/hooks/use-lead-settings";
 import { useContactsUrlState, type ContactTypeFilter } from "@/features/leads/hooks/use-leads-url-state";
-import { LEAD_SOURCE_OPTIONS } from "@/shared/types/lead";
-import { LeadSourceBadge } from "@/shared/components/LeadSourceBadge";
 import {
   useContactsData,
   type ContactItem,
 } from "@/features/leads/hooks/use-leads-data";
 import { ContactsDataTable } from "@/features/leads/components/LeadsDataTable";
+import {
+  LeadsToolbarActions,
+  LeadsToolbarFilters,
+} from "@/features/leads/components/LeadsToolbarFilters";
+import { exportLeadsToCsv } from "@/features/leads/utils/export-leads-csv";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 
 const ContactsCompaniesPanel = dynamic(
@@ -259,52 +253,7 @@ export default function LeadsPage() {
 
   // CSV Export
   const exportCSV = useCallback(() => {
-    if (combinedContacts.length === 0) {
-      toast.error("No contacts available to export.");
-      return;
-    }
-    const headers = [
-      "ID",
-      "Full Name",
-      "Type",
-      "Company",
-      "Phone",
-      "Email",
-      "Source",
-      "Status",
-      "Service Required",
-      "Estimated Budget",
-      "Next Follow-up",
-      "Created At",
-    ];
-    const rows = combinedContacts.map((c) => [
-      c.id,
-      `"${c.name || ""}"`,
-      c.type,
-      `"${c.company || ""}"`,
-      c.phone || "",
-      c.email || "",
-      c.type === "Lead" ? `"${c.raw.source || ""}"` : "",
-      c.status || c.stage || "",
-      c.type === "Lead" ? `"${c.raw.serviceRequired || ""}"` : "",
-      c.valueAmount || c.revenueValue || 0,
-      c.type === "Lead" ? c.raw.followUpAt || "" : "",
-      c.createdAt || "",
-    ]);
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute(
-      "download",
-      `crm_simpluxe_leads_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Leads exported successfully.");
+    exportLeadsToCsv(combinedContacts);
   }, [combinedContacts]);
 
   const handleEditContact = useCallback((contact: ContactItem) => {
@@ -369,110 +318,22 @@ export default function LeadsPage() {
             </Button>
           }
           filters={
-            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-              {/* Record Type Filter (All / Leads / Customers) */}
-              <Select
-                value={typeFilter === "inactive" ? "ALL" : typeFilter}
-                onValueChange={handleTypeChange}
-              >
-                <SelectTrigger
-                  aria-label="Filter by type"
-                  className="h-9 w-full sm:w-[135px] text-xs font-semibold bg-background"
-                >
-                  <SelectValue placeholder="All Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Types</SelectItem>
-                  <SelectItem value="lead">Leads Only</SelectItem>
-                  <SelectItem value="customer">Customers Only</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Status Filter */}
-              <Select
-                value={statusFilter}
-                onValueChange={handleStatusChange}
-              >
-                <SelectTrigger
-                  aria-label="Filter by status"
-                  className="h-9 w-full sm:w-[140px] text-xs font-semibold bg-background"
-                >
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Status</SelectItem>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="contacted">Contacted</SelectItem>
-                  <SelectItem value="proposal_sent">Proposal Sent</SelectItem>
-                  <SelectItem value="won">Won / Converted</SelectItem>
-                  <SelectItem value="lost">Lost / Inactive</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Lead Source Filter + Mobile Export Icon */}
-              <div className="col-span-2 flex items-center gap-2 sm:contents">
-                {typeFilter !== "customer" && (
-                  <Select
-                    value={sourceFilter}
-                    onValueChange={handleSourceChange}
-                  >
-                    <SelectTrigger
-                      aria-label="Filter by source"
-                      className="h-9 min-w-0 flex-1 w-full sm:w-[150px] sm:flex-none text-xs font-semibold bg-background"
-                    >
-                      <SelectValue placeholder="All Sources" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All Sources</SelectItem>
-                      {LEAD_SOURCE_OPTIONS.map((source) => (
-                        <SelectItem key={source} value={source}>
-                          <LeadSourceBadge source={source} className="whitespace-nowrap" />
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={exportCSV}
-                  aria-label="Export"
-                  title="Export"
-                  className="ml-auto shrink-0 cursor-pointer sm:hidden"
-                >
-                  <Download className="w-4 h-4 text-muted-foreground" />
-                </Button>
-              </div>
-            </div>
+            <LeadsToolbarFilters
+              typeFilter={typeFilter}
+              statusFilter={statusFilter}
+              sourceFilter={sourceFilter}
+              onTypeChange={handleTypeChange}
+              onStatusChange={handleStatusChange}
+              onSourceChange={handleSourceChange}
+              onExport={exportCSV}
+            />
           }
           actions={
-            <div
-              className={
-                hasActiveFilters
-                  ? "flex w-full items-center gap-2 sm:w-auto"
-                  : "hidden sm:flex sm:w-auto sm:items-center sm:gap-2"
-              }
-            >
-              {hasActiveFilters && (
-                <Button
-                  variant="outline"
-                  onClick={handleClearFilters}
-                  className="flex-1 sm:flex-none gap-1.5 text-xs font-semibold cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>Reset Filters</span>
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                onClick={exportCSV}
-                className="hidden sm:inline-flex gap-1.5 text-xs font-semibold cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Export</span>
-              </Button>
-            </div>
+            <LeadsToolbarActions
+              hasActiveFilters={hasActiveFilters}
+              onClearFilters={handleClearFilters}
+              onExport={exportCSV}
+            />
           }
         />
 

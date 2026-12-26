@@ -1,4 +1,4 @@
-export const LOCKED_STAGES = new Set(["WON", "LOST"]);
+export { LOCKED_STAGES } from "@/features/quotations/utils/quotation-status";
 
 export function formatDisplayDate(value?: string | null) {
   if (!value) return "—";

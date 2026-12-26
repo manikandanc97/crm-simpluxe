@@ -1,13 +1,3 @@
-import type React from "react";
-import {
-  Building2,
-  Crown,
-  ShieldCheck,
-  Ticket,
-  UserSquare2,
-  Users,
-} from "lucide-react";
-
 // Re-export everything from modular files
 export * from "./rbac/roles";
 export * from "./rbac/permissions";
@@ -16,8 +6,7 @@ export * from "./rbac/menu-config";
 export * from "./rbac/route-guards";
 
 import { CRM_ROLES, type RoleKey } from "./rbac/roles";
-import { roleMenuConfig, navLibrary } from "./rbac/menu-config";
-import type { RoleAccess, NavItem, NavGroup } from "./rbac/types";
+import type { RoleAccess } from "./rbac/types";
 
 /**
  * Resolves whether a navigation item is active given the current pathname and URL,
@@ -208,118 +197,5 @@ export function hasModuleAccess(itemTitle: string, permissions?: string[], role?
     const normalized = normalizeToModuleTitle(p);
     return normalized === itemTitle;
   });
-}
-
-export function getRoleMenu(role?: string, permissions?: string[]) {
-  const roleKey = normalizeRole(role);
-  const baseMenu = roleMenuConfig[roleKey] || roleMenuConfig[CRM_ROLES.EMPLOYEE];
-  
-  // SUPER_ADMIN and ADMIN roles always get full base menu
-  if (roleKey === CRM_ROLES.SUPER_ADMIN || roleKey === CRM_ROLES.ADMIN) {
-    return baseMenu;
-  }
-  
-  if (!permissions || permissions.length === 0) {
-    return baseMenu;
-  }
-  
-  const resultGroups: NavGroup[] = [];
-  const handledTitles = new Set<string>();
-  
-  // 1. Filter base menu using permissions
-  for (const group of baseMenu) {
-    const filteredItems: NavItem[] = [];
-    for (const item of group.items) {
-      const hasPerm = hasModuleAccess(item.title, permissions, role);
-      if (hasPerm) {
-        handledTitles.add(item.title);
-        if (item.children && item.children.length > 0) {
-          const filteredChildren = item.children.filter((child) => {
-            if (child.isAuthorized) {
-              return child.isAuthorized({ role: role || "", permissions: permissions || [] });
-            }
-            if (child.permission) {
-              return permissions?.includes(child.permission) || permissions?.includes("settings.manage") || permissions?.includes("Settings");
-            }
-            return true;
-          });
-          if (filteredChildren.length > 0) {
-            filteredItems.push({
-              ...item,
-              children: filteredChildren,
-            });
-          }
-        } else {
-          filteredItems.push(item);
-        }
-      }
-    }
-    
-    if (filteredItems.length > 0) {
-      resultGroups.push({
-        label: group.label,
-        items: filteredItems,
-      });
-    }
-  }
-  
-  // 2. Add items that are in permissions but not in base menu
-  const missingItems: NavItem[] = [];
-  for (const perm of permissions) {
-    if (perm === "Help Center" || perm.toLowerCase() === "help") continue;
-    const title = normalizeToModuleTitle(perm);
-    if (title && !handledTitles.has(title)) {
-      const navItem = Object.values(navLibrary).find(n => n.title === title);
-      if (navItem && !handledTitles.has(navItem.title)) {
-        handledTitles.add(navItem.title);
-        missingItems.push(navItem);
-      }
-    }
-  }
-  
-  if (missingItems.length > 0) {
-    if (resultGroups.length > 0) {
-      // Append to the first group (e.g. Workspace / Daily Tasks)
-      resultGroups[0].items.push(...missingItems);
-    } else {
-      resultGroups.push({
-        label: "Modules",
-        items: missingItems,
-      });
-    }
-  }
-  
-  return resultGroups;
-}
-
-export const roleAccent: Record<RoleKey, string> = {
-  [CRM_ROLES.SUPER_ADMIN]: "from-amber-500 to-indigo-600",
-  [CRM_ROLES.ADMIN]: "from-violet-500 to-purple-600",
-  [CRM_ROLES.MANAGER]: "from-emerald-500 to-green-600",
-  [CRM_ROLES.SALES]: "from-blue-500 to-cyan-600",
-  [CRM_ROLES.SUPPORT]: "from-orange-500 to-amber-600",
-  [CRM_ROLES.EMPLOYEE]: "from-rose-500 to-pink-600",
-};
-
-export const roleIcon: Record<RoleKey, React.ComponentType<{ className?: string }>> = {
-  [CRM_ROLES.SUPER_ADMIN]: Crown,
-  [CRM_ROLES.ADMIN]: ShieldCheck,
-  [CRM_ROLES.MANAGER]: Building2,
-  [CRM_ROLES.SALES]: Users,
-  [CRM_ROLES.SUPPORT]: Ticket,
-  [CRM_ROLES.EMPLOYEE]: UserSquare2,
-};
-
-export function getRoleBadge(role?: string) {
-  const roleKey = normalizeRole(role);
-  return {
-    roleKey,
-    style: {
-      badge: "bg-primary/10 text-primary border-primary/20",
-      text: "text-primary",
-      bg: "bg-primary/10",
-    },
-    Icon: roleIcon[roleKey] || roleIcon[CRM_ROLES.EMPLOYEE],
-  };
 }
 

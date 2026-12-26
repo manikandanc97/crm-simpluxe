@@ -1,13 +1,10 @@
 "use client";
 
-import { FolderKanban, Layers, Plus } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRMDeleteDialog } from "@/shared/components/crm/CRMDeleteDialog";
-import { FormInput, FormTextarea } from "@/shared/components/form-fields";
 import { QuoteFormSkeleton } from "@/shared/components/skeletons";
 import { UnsavedWarning } from "@/shared/components/unsaved-warning";
 import { useQuotationSettings } from "@/shared/hooks/crm/use-quotation-settings";
@@ -21,11 +18,7 @@ import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
 import { useUnsavedChangesGuard } from "@/shared/hooks/use-unsaved-changes-guard";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import type { QuotationType } from "@/shared/types/quotation";
-import { Badge } from "@/shared/ui/badge";
-import { Button } from "@/shared/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/shared/ui/form";
-import { Skeleton } from "@/shared/ui/skeleton";
-import { Switch } from "@/shared/ui/switch";
+import { Form } from "@/shared/ui/form";
 import { formatQuotationMoney, quotationProjectTotals } from "@/shared/validations/quotation";
 import {
   buildDefaultQuoteValues,
@@ -43,35 +36,8 @@ import {
 import { QuoteFormActionBar } from "./quote-form/QuoteFormActionBar";
 import { QuoteInfoSection } from "./quote-form/QuoteInfoSection";
 import { QuotePricingSidebar } from "./quote-form/QuotePricingSidebar";
-
-const ProjectEditorBlock = dynamic(
-  () => import("./quote-form/ProjectEditorBlock").then((mod) => ({ default: mod.ProjectEditorBlock })),
-  {
-    loading: () => (
-      <div className="space-y-4 rounded-lg border border-border bg-muted/15 p-4" aria-busy="true">
-        <span role="status" className="sr-only">Loading project editor</span>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-full" />
-        </div>
-        <Skeleton className="h-20 w-full" />
-      </div>
-    ),
-  }
-);
-
-const ScopeSectionBlock = dynamic(
-  () => import("./quote-form/ScopeSectionBlock").then((mod) => ({ default: mod.ScopeSectionBlock })),
-  {
-    loading: () => (
-      <div className="space-y-3 rounded-lg border border-border bg-muted/15 p-4" aria-busy="true">
-        <span role="status" className="sr-only">Loading scope section</span>
-        <Skeleton className="h-9 w-2/3" />
-        <Skeleton className="h-16 w-full" />
-      </div>
-    ),
-  }
-);
+import { QuoteProjectsSection } from "./quote-form/QuoteProjectsSection";
+import { QuoteScopeSection } from "./quote-form/QuoteScopeSection";
 
 export function QuoteForm({
   initialData,
@@ -473,146 +439,29 @@ export function QuoteForm({
               }}
             />
 
-            {/* B. Projects & Services */}
-            <section hidden={step !== 1} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="projects-heading">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
-                    <FolderKanban className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h2 id="projects-heading" tabIndex={-1} className="scroll-mt-8 text-sm font-semibold text-foreground sm:text-base">
-                        {isMultiProject ? "Projects & services" : "Project & services"}
-                      </h2>
-                      {isMultiProject && (
-                        <Badge variant="secondary" className="h-5 px-2 text-[10px] font-semibold tabular-nums">
-                          {projectCountLabel}
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate">
-                      Enter pricing at the project level and list deliverables cleanly.
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <QuoteProjectsSection
+              hidden={step !== 1}
+              active={step === 1}
+              isMultiProject={isMultiProject}
+              projectCountLabel={projectCountLabel}
+              projectFields={projectFields}
+              watchedProjects={watchedProjects}
+              projectsError={form.formState.errors.projects}
+              onRequestRemoveProject={handleRequestRemoveProject}
+              onAddProject={() => appendProject(makeProject())}
+            />
 
-              <div className="space-y-4 p-4 sm:p-6">
-                {isMultiProject && (
-                  <div className="space-y-4">
-                    <FormInput
-                      name="projectTitle"
-                      label="Quotation title"
-                      placeholder="Enter quotation title"
-                      required
-                    />
-                    <FormTextarea
-                      name="projectDescription"
-                      label="Quotation description (optional)"
-                      placeholder="Brief overview covering the included projects"
-                    />
-                  </div>
-                )}
-                {step === 1 && projectFields.map((projectField, projectIndex) => {
-                  const stage = watchedProjects[projectIndex]?.dealStage;
-                  const isLocked = Boolean(stage && LOCKED_STAGES.has(stage));
-                  return (
-                    <ProjectEditorBlock
-                      key={projectField.id}
-                      index={projectIndex}
-                      isMultiProject={isMultiProject}
-                      isLocked={isLocked}
-                      dealStage={stage ?? undefined}
-                      canRemove={projectFields.length > 1 && !isLocked}
-                      onRemove={() => handleRequestRemoveProject(projectIndex)}
-                    />
-                  );
-                })}
-                {(form.formState.errors.projects?.message || form.formState.errors.projects?.root?.message) && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {form.formState.errors.projects.message || form.formState.errors.projects.root?.message}
-                  </p>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full border-dashed border-border bg-muted/15 text-foreground hover:border-foreground/30 hover:bg-muted/40"
-                  disabled={projectFields.length >= 25}
-                  onClick={() => appendProject(makeProject())}
-                >
-                  <Plus className="size-3.5" />
-                  Add project
-                </Button>
-              </div>
-            </section>
-
-            {/* C. Additional Scope / Common Scope */}
-            <section hidden={step !== 2} className="rounded-xl border border-border bg-card shadow-xs" aria-labelledby="common-scope-heading">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6 sm:py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
-                    <Layers className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h2 id="common-scope-heading" tabIndex={-1} className="scroll-mt-8 text-sm font-semibold text-foreground sm:text-base">
-                      Additional Scope
-                    </h2>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {isMultiProject
-                        ? "Applies to all included projects."
-                        : "Shared delivery and handover details."}
-                    </p>
-                  </div>
-                </div>
-                <FormField
-                  control={form.control}
-                  name="commonScope.enabled"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center gap-2 space-y-0">
-                      <FormLabel className="text-xs font-medium text-muted-foreground cursor-pointer">
-                        {field.value ? "Included" : "Excluded"}
-                      </FormLabel>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={(checked) => {
-                            field.onChange(checked);
-                            if (checked && scopeSectionFields.length === 0) {
-                              appendScopeSection(makeDefaultScopeSection());
-                            }
-                          }}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {step === 2 && watchedScopeEnabled && (
-                <div className="space-y-4 p-4 sm:p-6">
-                  {scopeSectionFields.map((sectionField, sectionIndex) => (
-                    <ScopeSectionBlock
-                      key={sectionField.id}
-                      sectionIndex={sectionIndex}
-                      onRemove={() => removeScopeSection(sectionIndex)}
-                    />
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full border-dashed border-border bg-muted/15 text-foreground hover:border-foreground/30 hover:bg-muted/40"
-                    disabled={scopeSectionFields.length >= 30}
-                    onClick={() => appendScopeSection(makeScopeSection())}
-                  >
-                    <Plus className="size-3.5" />
-                    Add section
-                  </Button>
-                </div>
-              )}
-            </section>
+            <QuoteScopeSection
+              hidden={step !== 2}
+              active={step === 2}
+              control={form.control}
+              isMultiProject={isMultiProject}
+              scopeEnabled={watchedScopeEnabled}
+              scopeSectionFields={scopeSectionFields}
+              onEnableDefaultSection={() => appendScopeSection(makeDefaultScopeSection())}
+              onAddSection={() => appendScopeSection(makeScopeSection())}
+              onRemoveSection={removeScopeSection}
+            />
           </div>
 
           <QuotePricingSidebar

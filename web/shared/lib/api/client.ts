@@ -107,10 +107,6 @@ export function clearCachedAccessToken(): void {
   }
 }
 
-export function getCachedAccessToken(): string | null {
-  return cachedAccessToken;
-}
-
 function extractTokenFromCookie(): string | null {
   if (typeof document === "undefined") return null;
   try {
@@ -409,7 +405,9 @@ client.interceptors.response.use(
           try {
             const supabase = createClient();
             await supabase.auth.signOut();
-          } catch {}
+          } catch {
+            // Proceed to login redirect even if client sign-out fails
+          }
           if (!sessionStorage.getItem(STORAGE_KEYS.sessionRedirected)) {
             sessionStorage.setItem(STORAGE_KEYS.sessionRedirected, "true");
             setTimeout(() => {

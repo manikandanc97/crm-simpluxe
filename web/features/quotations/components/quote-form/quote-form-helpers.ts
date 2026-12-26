@@ -11,7 +11,7 @@ import {
 export type QuoteValues = z.infer<typeof quotationFormSchema>;
 
 export const QUOTE_CURRENCY = "INR";
-export const LOCKED_STAGES = new Set(["WON", "LOST"]);
+export { LOCKED_STAGES } from "@/features/quotations/utils/quotation-status";
 
 export const quotationSteps = [
   {

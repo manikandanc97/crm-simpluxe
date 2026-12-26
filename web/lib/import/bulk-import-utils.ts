@@ -9,7 +9,6 @@ import {
   loadExcelReader,
   loadPapaParse,
   parseSpreadsheetBytes,
-  resetParserLoaders,
 } from "./spreadsheet-parser";
 import type {
   SpreadsheetWorkerRequest,
@@ -101,11 +100,6 @@ export async function loadExcelWriter(): Promise<typeof WriteExcelType> {
     );
   }
   return excelWriterPromise;
-}
-
-export function resetSpreadsheetLoadersForTest(): void {
-  resetParserLoaders();
-  excelWriterPromise = null;
 }
 
 function triggerCsvDownload(csvContent: string, filename: string): void {

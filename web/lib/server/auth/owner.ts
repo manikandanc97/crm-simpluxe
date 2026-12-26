@@ -61,35 +61,6 @@ export function getConfiguredDemoIdentity(): {
 }
 
 /**
- * Resolves a demo username or email identifier server-side to the internal
- * Supabase Auth demo email identity. Returns null for any non-demo identifier.
- */
-export function resolveDemoLoginEmail(identifier: string | null | undefined): string | null {
-  const normalized = normalizeEmail(identifier);
-  if (!normalized) return null;
-
-  const ownerEmail = getConfiguredOwnerEmail();
-  if (ownerEmail && normalized === ownerEmail) {
-    return null;
-  }
-
-  const demo = getConfiguredDemoIdentity();
-  if (!demo.email) {
-    return null;
-  }
-
-  if (demo.username && normalized === demo.username) {
-    return demo.email;
-  }
-
-  if (normalized === demo.email) {
-    return demo.email;
-  }
-
-  return null;
-}
-
-/**
  * Checks whether a Supabase or DB user identity matches the controlled demo account.
  * Never grants owner privileges even if misconfigured.
  */
@@ -112,16 +83,6 @@ export function isDemoAccountIdentity(user: {
   }
 
   return false;
-}
-
-/**
- * Checks whether the given email matches the configured demo account email.
- */
-export function isConfiguredDemoEmail(email: string | null | undefined): boolean {
-  const normalized = normalizeEmail(email);
-  if (!normalized) return false;
-  const demo = getConfiguredDemoIdentity();
-  return Boolean(demo.email && normalized === demo.email);
 }
 
 /**

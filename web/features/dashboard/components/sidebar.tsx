@@ -9,7 +9,7 @@ import {
   normalizeRole,
   roleRouteConfig,
 } from "@/shared/lib/auth/rbac";
-import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/BaseSidebar";
+import { BaseSidebar } from "@/shared/components/sidebar/BaseSidebar";
 import { SimpluxeIcon } from "@/shared/ui/logo";
 import { useSidebar } from "./SidebarContext";
 
@@ -52,21 +52,6 @@ function useSidebarHeader() {
     title: companyName,
     logo: logoElement,
   };
-}
-
-export function SidebarContent({ isMobile = false }: { isMobile?: boolean }) {
-  const header = useSidebarHeader();
-  const groups = useRbacNavigationGroups();
-
-  return (
-    <BaseSidebarContent
-      groups={groups}
-      header={header}
-      isMobile={isMobile}
-      variant="primary"
-      activeLayoutIdPrefix="crm"
-    />
-  );
 }
 
 export default function Sidebar() {

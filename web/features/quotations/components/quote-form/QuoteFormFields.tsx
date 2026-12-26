@@ -1,95 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
-import { FieldIcon } from "@/shared/components/form-fields";
-import {
-  INDUSTRY_OPTIONS,
-  OTHER_INDUSTRY_OPTION,
-  isPresetIndustry,
-} from "@/shared/constants/industries";
+import { useFormContext } from "react-hook-form";
 import { cn } from "@/shared/lib/utils";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import type { QuoteValues } from "./quote-form-helpers";
-
-export function IndustryField() {
-  const { control, setValue } = useFormContext<QuoteValues>();
-  const industryValue = useWatch({ control, name: "industry" }) ?? "";
-  const [manualOther, setManualOther] = useState(false);
-
-  const trimmedIndustry = industryValue.trim();
-  const isCustomValue = Boolean(trimmedIndustry) && !isPresetIndustry(trimmedIndustry);
-  const isCustom = manualOther || isCustomValue;
-
-  const selectValue = isCustom
-    ? OTHER_INDUSTRY_OPTION
-    : isPresetIndustry(trimmedIndustry)
-      ? trimmedIndustry
-      : "";
-
-  return (
-    <FormField
-      control={control}
-      name="industry"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>Industry (optional)</FormLabel>
-          <Select
-            value={selectValue}
-            onValueChange={(next) => {
-              if (next === OTHER_INDUSTRY_OPTION) {
-                setManualOther(true);
-                if (isPresetIndustry(field.value)) {
-                  setValue("industry", "", { shouldDirty: true, shouldValidate: true });
-                }
-              } else {
-                setManualOther(false);
-                field.onChange(next);
-              }
-            }}
-          >
-            <div className="relative flex items-center w-full group">
-              <FieldIcon iconName="industry" />
-              <FormControl>
-                <SelectTrigger
-                  className="w-full bg-background pl-9"
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                >
-                  <SelectValue placeholder="Select industry" />
-                </SelectTrigger>
-              </FormControl>
-            </div>
-            <SelectContent className="max-h-72">
-              {INDUSTRY_OPTIONS.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {isCustom && (
-            <div className="mt-2">
-              <Input
-                value={field.value ?? ""}
-                onChange={(event) => field.onChange(event.target.value)}
-                onBlur={field.onBlur}
-                placeholder="Type custom industry"
-                aria-label="Custom industry"
-                className="bg-background"
-                maxLength={150}
-                autoFocus
-              />
-            </div>
-          )}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
 
 export function MoneyField({
   name,

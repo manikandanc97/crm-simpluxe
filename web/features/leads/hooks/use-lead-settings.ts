@@ -111,7 +111,9 @@ export function saveStoredContactSettings(settings: ContactSettingsConfig): void
   try {
     localStorage.setItem(CONTACT_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     window.dispatchEvent(new CustomEvent(CONTACT_SETTINGS_UPDATED_EVENT, { detail: settings }));
-  } catch {}
+  } catch {
+    // Ignore localStorage quota or privacy-mode errors
+  }
 }
 
 let cachedRaw: string | null = null;
@@ -165,41 +167,4 @@ export function useContactSettings() {
   }, []);
 
   return { settings, isLoaded: isClient, updateSettings };
-}
-
-/**
- * Enterprise duplicate detection helper against active contacts list
- */
-export function findDuplicateContact(
-  existingContacts: Array<{ id: string; email?: string; phone?: string; name?: string }>,
-  target: { email?: string; phone?: string; currentId?: string },
-  settings: ContactSettingsConfig
-): { matchType: "email" | "phone"; contact: { id: string; name?: string; email?: string; phone?: string } } | null {
-  if (!existingContacts || existingContacts.length === 0) return null;
-
-  const targetEmail = target.email?.trim();
-  const targetPhone = target.phone?.replace(/[^0-9]/g, "");
-
-  for (const contact of existingContacts) {
-    if (target.currentId && contact.id === target.currentId) continue;
-
-    // 1. Email check
-    if (settings.matchEmail && targetEmail && contact.email) {
-      const emailA = settings.normalizeEmail ? targetEmail.toLowerCase() : targetEmail;
-      const emailB = settings.normalizeEmail ? contact.email.trim().toLowerCase() : contact.email.trim();
-      if (emailA && emailA === emailB) {
-        return { matchType: "email", contact };
-      }
-    }
-
-    // 2. Phone check
-    if (settings.matchPhone && targetPhone && contact.phone) {
-      const phoneB = contact.phone.replace(/[^0-9]/g, "");
-      if (phoneB && phoneB.length >= 7 && (phoneB.endsWith(targetPhone) || targetPhone.endsWith(phoneB))) {
-        return { matchType: "phone", contact };
-      }
-    }
-  }
-
-  return null;
 }

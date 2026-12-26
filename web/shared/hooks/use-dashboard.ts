@@ -6,7 +6,6 @@ import {
   fetchHotLeads, 
   fetchMeetings, 
   fetchNotifications, 
-  fetchRevenueGrowth,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   SearchService,
@@ -27,18 +26,6 @@ export function useDashboardData(timeframeProp?: string, enabled = true) {
     retry: 1,
     refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
-  });
-}
-
-export function useRevenueGrowth(filter: string = "Year") {
-  const { isAuthenticated, isHydrated, user } = useAuth();
-  return useQuery({
-    queryKey: ["revenueGrowth", user?.tenantId ?? "anon", user?.id ?? "anon", filter],
-    queryFn: () => fetchRevenueGrowth(filter),
-    enabled: isHydrated && isAuthenticated,
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
 }
 
@@ -132,32 +119,6 @@ export function useCreateTestNotification() {
 // ─── Entity Hooks (canonical implementations in ./use-crm) ───────────────────
 
 export { useLeads, useTasks, usePipeline, useCustomers } from "./use-crm";
-
-/**
- * Hook to manage core dashboard data initialization.
- * Only fetches primary dashboard summary data while allowing individual
- * widgets to own their respective server state cleanly.
- */
-export function useDashboardInitializer(timeframeProp?: string) {
-  const storeTimeframe = useCRMStore((state) => state.activeTimeframe);
-  const timeframe = timeframeProp || storeTimeframe;
-  const { isAuthenticated, isHydrated, isInitializing: isAuthInitializing } = useAuth();
-  
-  // Primary dashboard data
-  const dashboard = useDashboardData(timeframe);
-
-  const isInitializing =
-    !isHydrated ||
-    isAuthInitializing ||
-    (isAuthenticated && (dashboard.isLoading || dashboard.isPending) && !dashboard.data);
-
-  return {
-    isAuthenticated,
-    isAuthInitializing,
-    isInitializing,
-    dashboard,
-  };
-}
 
 export function useGlobalSearch(query: string) {
   const { isAuthenticated, isHydrated, user } = useAuth();

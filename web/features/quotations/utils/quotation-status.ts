@@ -2,7 +2,7 @@ import type { StatusVariant } from "@/shared/components/StatusBadge";
 
 /**
  * Canonical quotation-status → StatusBadge variant mapping.
- * Single source of truth used by both QuotationsDataTable and QuotationPreview.
+ * Single source of truth used by quotation tables and views.
  */
 export const QUOTATION_STATUS_VARIANT = {
   ACCEPTED: "success",
@@ -12,6 +12,8 @@ export const QUOTATION_STATUS_VARIANT = {
   REJECTED: "destructive",
   EXPIRED:  "warning",
 } as const satisfies Record<string, StatusVariant>;
+
+export const LOCKED_STAGES = new Set(["WON", "LOST"]);
 
 export const QUOTATION_STATUS_LABEL = {
   ACCEPTED: "Accepted",

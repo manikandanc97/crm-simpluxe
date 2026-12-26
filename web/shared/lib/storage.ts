@@ -42,16 +42,6 @@ export function readSessionStorageWithFallback(
   return readStorageWithFallback(window.sessionStorage, newKey, legacyKey);
 }
 
-export function removeStorageKeys(storage: Storage, ...keys: string[]): void {
-  for (const key of keys) {
-    try {
-      storage.removeItem(key);
-    } catch {
-      // Ignore storage removal errors
-    }
-  }
-}
-
 export const STORAGE_KEYS = {
   rememberMe: "simpluxe_remember_me",
   legacyRememberMe: "clixpro_remember_me",

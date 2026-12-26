@@ -23,7 +23,6 @@ import {
 } from "@/shared/ui/select";
 import { toast } from "sonner";
 import { PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
-import { cn } from "@/shared/lib/utils";
 
 interface DealDrawerProps {
   item: PipelineLeadType | null;

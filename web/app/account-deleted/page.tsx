@@ -26,12 +26,16 @@ export default function AccountDeletedPage() {
         sessionStorage.clear();
         document.body.style.removeProperty("pointer-events");
         document.body.style.removeProperty("overflow");
-      } catch {}
+      } catch {
+        // Ignore storage cleanup failures in restricted browser contexts
+      }
 
       try {
         const supabase = createClient();
         supabase.auth.signOut().catch(() => {});
-      } catch {}
+      } catch {
+        // Ignore sign-out errors after account deletion
+      }
     }
   }, []);
 

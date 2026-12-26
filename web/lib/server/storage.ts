@@ -7,7 +7,7 @@ import { detectRequestDbMode } from "./db-context";
 const BUCKET_NAME = "workspace-logos";
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
-export function getSupabaseAdminClient(mode: SupabaseTargetMode = "prod") {
+function getSupabaseAdminClient(mode: SupabaseTargetMode = "prod") {
   const {
     url: supabaseUrl,
     serviceRoleKey: supabaseKey,

@@ -233,24 +233,38 @@ export function ProjectDetailClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {canViewFinancials && canManagePayments && !isClosed && <Button size="sm" onClick={() => setOpenPaymentForm(true)}><CircleDollarSign className="mr-1.5 size-3.5" />Record Payment</Button>}
+        <div className="flex w-full items-center gap-2 sm:w-auto lg:shrink-0">
+          {canViewFinancials && canManagePayments && !isClosed && (
+            <Button
+              size="sm"
+              className="flex-1 gap-1.5 font-semibold sm:flex-none"
+              onClick={() => setOpenPaymentForm(true)}
+            >
+              <CircleDollarSign className="size-3.5" aria-hidden="true" />
+              <span>Record Payment</span>
+            </Button>
+          )}
           {canEdit && !isClosed && (
             <Button
               variant="outline"
               size="sm"
-              className="font-semibold"
+              className="flex-1 gap-1.5 font-semibold sm:flex-none"
               onClick={() => setEditOpen(true)}
             >
-              <Pencil className="size-3.5 mr-1.5" />
-              Edit Project
+              <Pencil className="size-3.5" aria-hidden="true" />
+              <span>Edit Project</span>
             </Button>
           )}
           {hasMenuActions && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon-sm" variant="outline" aria-label="More project actions">
-                  <MoreHorizontal className="size-4" />
+                <Button
+                  size="icon-sm"
+                  variant="outline"
+                  className="shrink-0"
+                  aria-label="More project actions"
+                >
+                  <MoreHorizontal className="size-4" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">

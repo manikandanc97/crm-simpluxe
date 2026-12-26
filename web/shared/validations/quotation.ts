@@ -366,31 +366,3 @@ export const quotationFormSchema = quotationStructuredFields.superRefine((data, 
     });
   }
 });
-
-/**
- * Legacy schema retained for existing flat-item quotation callers and regression tests.
- */
-export const legacyQuotationFormSchema = quotationFields.superRefine((data, ctx) => {
-  if (data.validTill && data.validTill < data.quotationDate) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["validTill"],
-      message: "Choose a date on or after the quotation date.",
-    });
-  }
-  const { subtotal, total } = quotationTotals(data.items, data.discount, data.tax);
-  if (scaled(data.discount) > subtotal) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["discount"],
-      message: "Discount cannot exceed the subtotal.",
-    });
-  }
-  if (subtotal > BigInt(999999999999) || total > BigInt(999999999999)) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["items"],
-      message: "Quotation exceeds the maximum supported amount.",
-    });
-  }
-});

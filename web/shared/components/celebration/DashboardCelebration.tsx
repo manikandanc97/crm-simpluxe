@@ -89,7 +89,9 @@ export function DashboardCelebration() {
         } catch {
           try {
             confetti(opts);
-          } catch {}
+          } catch {
+            // Non-critical visual celebration failure
+          }
         }
       };
 

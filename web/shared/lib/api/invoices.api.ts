@@ -134,11 +134,6 @@ export async function sendInvoiceEmail(id: string, payload?: SendInvoicePayload)
   return res.data;
 }
 
-export async function fetchInvoicePdfHtml(id: string) {
-  const res = await client.get(`/crm/invoices/${id}/pdf`, { responseType: "text" });
-  return res.data;
-}
-
 export async function fetchPayments(params?: {
   page?: number;
   limit?: number;

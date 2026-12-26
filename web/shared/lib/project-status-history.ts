@@ -298,7 +298,6 @@ export function computeProjectStatusHistory(
 }
 
 const HOUR_MS = 3_600_000;
-const DAY_MS = 86_400_000;
 
 /**
  * Formats a duration in milliseconds as a concise, human-readable string.
@@ -319,14 +318,4 @@ export function formatStatusDuration(ms: number): string {
     return days === 1 ? "1 day" : `${days} days`;
   }
   return `${days}d ${hours}h`;
-}
-
-/**
- * Returns fractional days rounded to 1 decimal place (e.g., 2.5) for tooltips or exports.
- */
-export function formatStatusDays(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return "0d";
-  const days = ms / DAY_MS;
-  if (days < 0.1) return "< 0.1d";
-  return `${days.toFixed(1).replace(/\.0$/, "")}d`;
 }

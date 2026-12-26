@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -45,6 +45,8 @@ export function RecordPaymentModal({
   const { mutateAsync: recordPaymentMutate, isPending } = useRecordPayment();
 
   const balanceDue = Math.max(0, Number(invoice?.balanceAmount ?? 0));
+  const resetKey = isOpen && invoice ? `${invoice.id}:${balanceDue}` : null;
+  const [prevResetKey, setPrevResetKey] = useState<string | null>(resetKey);
   const [amount, setAmount] = useState(balanceDue > 0 ? balanceDue.toFixed(2) : "");
   const [paymentMethod, setPaymentMethod] = useState<string>("BANK_TRANSFER");
   const [paymentDate, setPaymentDate] = useState(() =>
@@ -53,16 +55,16 @@ export function RecordPaymentModal({
   const [referenceNumber, setReferenceNumber] = useState("");
   const [notes, setNotes] = useState("");
 
-  useEffect(() => {
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
     if (isOpen && invoice) {
-      const nextBalance = Math.max(0, Number(invoice.balanceAmount ?? 0));
-      setAmount(nextBalance > 0 ? nextBalance.toFixed(2) : "");
+      setAmount(balanceDue > 0 ? balanceDue.toFixed(2) : "");
       setPaymentMethod("BANK_TRANSFER");
       setPaymentDate(new Date().toISOString().split("T")[0]);
       setReferenceNumber("");
       setNotes("");
     }
-  }, [isOpen, invoice]);
+  }
 
   if (!invoice) return null;
 

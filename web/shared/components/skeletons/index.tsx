@@ -537,33 +537,3 @@ export function CardSkeleton({ className }: { className?: string } = {}) {
 }
 
 
-
-export function CalendarSkeleton() {
-  return (
-    <CRMCard className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <Skeleton className="h-8 w-48 rounded-xl" />
-        <div className="flex gap-2">
-          <Skeleton className="h-9 w-9 rounded-xl" />
-          <Skeleton className="h-9 w-9 rounded-xl" />
-        </div>
-      </div>
-      <div className="grid grid-cols-7 gap-px bg-border/60 rounded-2xl overflow-hidden border border-border/60">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div key={`header-${i}`} className="bg-muted/40 p-3 text-center border-b border-border/50">
-            <Skeleton className="h-3.5 w-8 mx-auto" />
-          </div>
-        ))}
-        {Array.from({ length: 35 }).map((_, i) => (
-          <div key={`day-${i}`} className="bg-card min-h-[110px] p-2.5 space-y-2">
-            <Skeleton className="h-3.5 w-5 ml-auto" />
-            {i % 4 === 0 && <Skeleton className="h-5 w-full rounded-md" />}
-            {i % 7 === 0 && <Skeleton className="h-5 w-full rounded-md" />}
-          </div>
-        ))}
-      </div>
-    </CRMCard>
-  );
-}
-
-

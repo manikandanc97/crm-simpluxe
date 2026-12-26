@@ -57,13 +57,6 @@ export interface InvoiceCalculationResult {
   balanceAmount: number;
 }
 
-export function roundTo2(value: number): number {
-  if (isNaN(value) || !isFinite(value)) return 0;
-  return new Decimal(value.toString())
-    .toDecimalPlaces(2, Decimal.ROUND_HALF_UP)
-    .toNumber();
-}
-
 function toDecimal(
   value: number | string | DecimalValue | null | undefined,
   fallback = 0
@@ -77,23 +70,6 @@ function toDecimal(
 
 function roundMoney(value: DecimalValue): DecimalValue {
   return value.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-}
-
-export function toSafeNumber(val: unknown, fallback = 0): number {
-  if (val === null || val === undefined) return fallback;
-  if (typeof val === "number") return isNaN(val) ? fallback : val;
-  if (typeof val === "string") {
-    const parsed = parseFloat(val);
-    return isNaN(parsed) ? fallback : parsed;
-  }
-  if (typeof val === "object" && val !== null && "toNumber" in val) {
-    const decimalLike = val as { toNumber?: unknown };
-    if (typeof decimalLike.toNumber === "function") {
-      return (decimalLike.toNumber as () => number)();
-    }
-  }
-  const num = Number(val);
-  return isNaN(num) ? fallback : num;
 }
 
 export function calculateInvoiceTotals(
