@@ -10,6 +10,7 @@ import {
 import { formatCurrency, toNumber } from "@/lib/server/crm/formatters";
 import { syncCustomerRevenue } from "@/lib/server/crm/customer-revenue";
 import { assertProjectNotClosedForFinancialMutation } from "@/lib/server/crm/projects";
+import { refreshInvoiceLedger } from "@/lib/server/finance/invoice-ledger";
 import { ApiError, handleApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
@@ -175,19 +176,12 @@ export async function POST(
       let newStatus = invoice.status;
 
       if (payment.status === "SUCCESS") {
-        newPaid = currentPaid.plus(paymentAmount).toDecimalPlaces(2);
-        newBalance = Prisma.Decimal.max(0, invoiceTotal.minus(newPaid));
-        newStatus = newBalance.lte(0) ? "PAID" : "PARTIALLY_PAID";
-
-        await tx.invoice.update({
-          where: { id: invoiceId, tenantId: ctx.tenantId },
-          data: {
-            paidAmount: newPaid,
-            balanceAmount: newBalance,
-            status: newStatus,
-            ...(newStatus === "PAID" ? { paidAt: new Date() } : {}),
-          },
-        });
+        const refreshed = await refreshInvoiceLedger(tx, ctx.tenantId, invoiceId);
+        if (refreshed) {
+          newPaid = refreshed.paidAmount;
+          newBalance = refreshed.balanceAmount;
+          newStatus = refreshed.status;
+        }
       }
 
       if (payment.status === "SUCCESS") {
@@ -251,6 +245,9 @@ export async function POST(
       data: result,
     });
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      return handleApiError(new ApiError(409, "Invoice payment state changed concurrently. Please try again."));
+    }
     return handleApiError(error);
   }
 }

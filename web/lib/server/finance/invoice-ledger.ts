@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { ApiError } from "@/lib/server/http";
 
 const ZERO = new Prisma.Decimal(0);
 
@@ -22,11 +23,28 @@ export async function refreshInvoiceLedger(
     }),
   ]);
 
-  const paidAmount = (direct._sum.amount ?? ZERO).plus(allocated._sum.amount ?? ZERO);
-  const total = invoice.totalAmount.gt(0) ? invoice.totalAmount : invoice.amount;
-  const balanceAmount = Prisma.Decimal.max(ZERO, total.minus(paidAmount));
+  const paidAmount = (direct._sum.amount ?? ZERO)
+    .plus(allocated._sum.amount ?? ZERO)
+    .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const total = (invoice.totalAmount.gt(0) ? invoice.totalAmount : invoice.amount)
+    .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const isTerminalNonCollectible = ["CANCELLED", "VOID", "REFUNDED"].includes(invoice.status);
+
+  if (!isTerminalNonCollectible && total.gt(0) && paidAmount.gt(total)) {
+    throw new ApiError(
+      409,
+      `Paid amount (${paidAmount.toFixed(2)}) exceeds invoice total (${total.toFixed(2)}).`
+    );
+  }
+
+  const balanceAmount = isTerminalNonCollectible
+    ? ZERO
+    : Prisma.Decimal.max(ZERO, total.minus(paidAmount)).toDecimalPlaces(
+        2,
+        Prisma.Decimal.ROUND_HALF_UP
+      );
   let status = invoice.status;
-  if (!["CANCELLED", "VOID", "REFUNDED"].includes(status)) {
+  if (!isTerminalNonCollectible) {
     status = balanceAmount.eq(0) && total.gt(0)
       ? "PAID"
       : paidAmount.gt(0)
@@ -43,6 +61,6 @@ export async function refreshInvoiceLedger(
       status,
       paidAt: status === "PAID" ? invoice.paidAt ?? new Date() : null,
     },
-    select: { balanceAmount: true, status: true },
+    select: { paidAmount: true, balanceAmount: true, status: true },
   });
 }

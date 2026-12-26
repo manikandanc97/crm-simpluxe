@@ -347,6 +347,12 @@ export async function PATCH(
           isInterState,
           paidAmount: currentPaid,
         });
+        if (new Prisma.Decimal(calc.totalAmount).lt(currentPaid)) {
+          throw new ApiError(
+            409,
+            `Invoice total (${new Prisma.Decimal(calc.totalAmount).toFixed(2)}) cannot be less than already paid amount (${new Prisma.Decimal(currentPaid).toFixed(2)}).`
+          );
+        }
 
         await tx.invoiceItem.deleteMany({ where: { invoiceId: id } });
 
@@ -385,6 +391,45 @@ export async function PATCH(
         };
       }
 
+      let nextStatusUpdate: Prisma.InvoiceUncheckedUpdateInput = {};
+      if (body.status) {
+        const upper = body.status.toUpperCase();
+        if (!VALID_INVOICE_STATUSES.includes(upper)) {
+          throw new ApiError(
+            400,
+            `Invalid invoice status '${body.status}'. Must be one of: ${VALID_INVOICE_STATUSES.join(", ")}`
+          );
+        }
+        if (upper !== existingStatus) {
+          if (PAYMENT_MANAGED_STATUSES.has(upper)) {
+            throw new ApiError(
+              400,
+              `Cannot manually set invoice status to ${upper}. Payment statuses are managed automatically through the Payment Ledger.`
+            );
+          }
+          const allowed = ALLOWED_STATUS_TRANSITIONS[existingStatus] ?? [];
+          if (!allowed.includes(upper)) {
+            throw new ApiError(
+              400,
+              `Invalid invoice status transition from ${existingStatus} to ${upper}.`
+            );
+          }
+          nextStatusUpdate = {
+            status: upper,
+            ...(upper === "SENT"
+              ? {
+                  sentAt: new Date(),
+                  ...(!existing.issuedAt ? { issuedAt: new Date() } : {}),
+                }
+              : {}),
+            ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
+            ...(upper === "CANCELLED" || upper === "VOID"
+              ? { cancelledAt: new Date(), balanceAmount: 0 }
+              : {}),
+          };
+        }
+      }
+
       return tx.invoice.update({
         where: { id, tenantId: ctx.tenantId },
         data: {
@@ -416,7 +461,7 @@ export async function PATCH(
           ...(body.paymentTerms !== undefined
             ? { paymentTerms: body.paymentTerms }
             : {}),
-          ...(body.status ? { status: body.status.toUpperCase() } : {}),
+          ...nextStatusUpdate,
           ...(body.notes !== undefined ? { notes: body.notes } : {}),
           ...(body.termsAndConditions !== undefined
             ? { termsAndConditions: body.termsAndConditions }
