@@ -9,6 +9,7 @@ import {
   createProject,
   deleteProject,
   fetchProjectActivity,
+  updateProjectActivityEvent,
   fetchProjectById,
   fetchProjectPayments,
   reverseProjectReceipt,
@@ -121,6 +122,28 @@ export function useProjectActivity(
     queryFn: () => fetchProjectActivity(id!),
     enabled: isAuthenticated && Boolean(id) && enabled,
     staleTime: 15 * 1000,
+  });
+}
+
+export function useUpdateProjectActivityEvent(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      eventId,
+      payload,
+    }: {
+      eventId: string;
+      payload: { effectiveDate: string; reason?: string | null };
+    }) => updateProjectActivityEvent(projectId, eventId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.activity(projectId) });
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.detail(projectId) });
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.lists() });
+      toast.success("Activity entry updated");
+    },
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, "Unable to update activity entry"));
+    },
   });
 }
 

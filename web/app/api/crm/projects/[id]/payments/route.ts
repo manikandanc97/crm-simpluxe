@@ -32,7 +32,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       success: true,
       payments: payments.map((payment) => ({
         ...payment,
-        canEdit: canCorrectPayments && payment.projectId === id && !payment.invoiceId &&
+        canEdit: canCorrectPayments && payment.projectId === id &&
           payment.status === "SUCCESS" && !payment.reversedAt,
       })),
     });

@@ -61,12 +61,15 @@ export async function PATCH(
         include: { allocations: { where: { tenantId }, select: { id: true }, take: 1 } },
       });
       if (!payment) throw new ApiError(404, "Payment record not found.");
-      if (payment.invoiceId || payment.status !== "SUCCESS" || payment.reversedAt) {
+      if (payment.status !== "SUCCESS" || payment.reversedAt) {
         throw new ApiError(409, "Only active receipts recorded on this project can be edited.");
       }
 
       const paymentType = input.paymentType ?? payment.paymentType;
       const amountChanged = !payment.amount.equals(amount);
+      if (amountChanged && payment.invoiceId) {
+        throw new ApiError(409, "The amount cannot change on an invoice-linked payment. You can update the payment type and date.");
+      }
       if (amountChanged && payment.allocations.length > 0) {
         throw new ApiError(409, "The amount cannot change while this payment has allocations.");
       }

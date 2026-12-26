@@ -913,6 +913,7 @@ async function main() {
               tenantId,
               invoiceId: created.id,
               projectId: inv.projectKey ? projectsByKey[inv.projectKey].id : null,
+              paymentType: inv.payment.mode === "FULL" ? "FINAL" : "ADVANCE",
               paymentNumber,
               amount: initialPaid,
               currency: tenant.currency || "INR",

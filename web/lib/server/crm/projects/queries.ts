@@ -36,7 +36,14 @@ export async function getProjectByIdForTenant(ctx: AuthContext, projectId: strin
   const project = await prisma.project.findFirst({
     where: { id: projectId, tenantId: ctx.tenantId, deletedAt: null },
     include: {
-      deal: { select: { id: true, name: true, stage: true } },
+      deal: {
+        select: {
+          id: true,
+          name: true,
+          stage: true,
+          lead: { select: { id: true, serviceRequired: true } },
+        },
+      },
       company: { select: { id: true, name: true } },
       customer: { select: { id: true, name: true, email: true } },
       owner: { select: { id: true, name: true, email: true } },
@@ -215,7 +222,14 @@ export async function listProjectsForTenant(
   const projects = await prisma.project.findMany({
     where,
     include: {
-      deal: { select: { id: true, name: true, stage: true } },
+      deal: {
+        select: {
+          id: true,
+          name: true,
+          stage: true,
+          lead: { select: { id: true, serviceRequired: true } },
+        },
+      },
       company: { select: { id: true, name: true } },
       customer: { select: { id: true, name: true, email: true } },
       owner: { select: { id: true, name: true, email: true } },

@@ -85,7 +85,7 @@ export function ProjectPaymentsTab({
   const updatePayment = useUpdateProjectPayment(project.id);
   const reverse = useReverseProjectReceipt(project.id);
   const isSavingReceipt = createPayment.isPending || updatePayment.isPending;
-  const amountLocked = Boolean(editingPayment?.allocations?.length);
+  const amountLocked = Boolean(editingPayment?.allocations?.length || editingPayment?.invoiceId);
 
   const receiptForm = useForm<ReceiptValues>({
     resolver: zodResolver(receiptSchema),
@@ -319,7 +319,9 @@ export function ProjectPaymentsTab({
             />
             {amountLocked && (
               <p id="allocated-payment-amount-help" className="text-xs text-muted-foreground">
-                This payment has allocations, so its amount is locked. You can update the payment type and date.
+                {editingPayment?.invoiceId
+                  ? "This payment is linked to an invoice, so its amount is locked. You can update the payment type and date."
+                  : "This payment has allocations, so its amount is locked. You can update the payment type and date."}
               </p>
             )}
           </Field>

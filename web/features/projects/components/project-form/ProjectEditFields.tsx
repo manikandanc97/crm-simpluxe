@@ -36,7 +36,15 @@ export function ProjectEditFields({
 }) {
   const form = useFormContext<ProjectFormValues>();
   const { currencySymbol } = useCurrency();
-  const existingWork = project.description;
+  const leadWorkType = project.deal?.lead?.serviceRequired?.trim() || "";
+  const existingWork = project.description?.trim() || leadWorkType || "";
+  const customWorkOptions = Array.from(
+    new Set(
+      [existingWork, leadWorkType].filter(
+        (work) => work && !PROJECT_WORK_TYPES.some((preset) => preset === work)
+      )
+    )
+  );
 
   return (
     <>
@@ -63,11 +71,11 @@ export function ProjectEditFields({
                 </div>
                 <SelectContent position="popper" className="w-(--radix-select-trigger-width)">
                   <SelectItem value={NONE_VALUE}>Not set</SelectItem>
-                  {existingWork && !PROJECT_WORK_TYPES.some((work) => work === existingWork) && (
-                    <SelectItem value={existingWork} className="whitespace-pre-wrap wrap-anywhere">
-                      {existingWork}
+                  {customWorkOptions.map((work) => (
+                    <SelectItem key={work} value={work} className="whitespace-pre-wrap wrap-anywhere">
+                      {work}
                     </SelectItem>
-                  )}
+                  ))}
                   {PROJECT_WORK_TYPES.map((work) => (
                     <SelectItem key={work} value={work}>
                       {work}

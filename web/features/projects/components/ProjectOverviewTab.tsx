@@ -14,7 +14,6 @@ import {
 import { useUpdateProject } from "@/shared/hooks/use-projects";
 import type { ProjectRecord, ProjectTaxBasis } from "@/shared/types/project";
 import { formatShortDate } from "../utils/project-display";
-import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
 
 interface ProjectOverviewTabProps {
   project: ProjectRecord;
@@ -53,7 +52,10 @@ export function ProjectOverviewTab({
     updateMutation.mutate({ taxBasis: nextBasis });
   };
 
-  const workType = PROJECT_WORK_TYPES.find((work) => work === project.description) || "Not set";
+  const workType =
+    project.description?.trim() ||
+    project.deal?.lead?.serviceRequired?.trim() ||
+    "Not set";
   const clientName = project.company?.name || project.customer?.name || "—";
   const ownerName = project.owner?.name || project.owner?.email || "Unassigned";
 

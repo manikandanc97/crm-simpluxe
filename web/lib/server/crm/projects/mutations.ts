@@ -145,6 +145,14 @@ export async function ensureProjectForWonDeal(
     ? (matchedStructuredProject.finalAmount ?? matchedStructuredProject.amount)
     : finalQuotation?.amount;
 
+  const dealForLead = !input.description
+    ? await tx.deal.findFirst({
+        where: { id: input.dealId, tenantId: input.tenantId },
+        select: { lead: { select: { serviceRequired: true } } },
+      })
+    : null;
+  const fallbackLeadWorkType = dealForLead?.lead?.serviceRequired?.trim() || null;
+
   const contractValue = finalQuotation && quotationAuthoritativeAmount !== undefined && input.preferQuotationAmount
     ? asMoney(quotationAuthoritativeAmount)
     : asMoney(input.contractValue);
@@ -157,8 +165,8 @@ export async function ensureProjectForWonDeal(
         isMultiProject ? "Common Scope" : "Additional Scope"
       )
     : finalQuotation
-      ? formatProjectDescriptionFromQuotation(decryptedDesc, snapshotItems, input.description)
-      : (input.description ?? null);
+      ? formatProjectDescriptionFromQuotation(decryptedDesc, snapshotItems, input.description ?? fallbackLeadWorkType)
+      : (input.description?.trim() || fallbackLeadWorkType || null);
   const customerId = input.customerId ?? finalQuotation?.customerId ?? null;
   const candidateId = crypto.randomUUID();
 

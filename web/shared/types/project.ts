@@ -137,7 +137,12 @@ export interface ProjectRecord {
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  deal?: { id: string; name: string; stage: string } | null;
+  deal?: {
+    id: string;
+    name: string;
+    stage: string;
+    lead?: { id: string; serviceRequired?: string | null } | null;
+  } | null;
   company?: { id: string; name: string } | null;
   customer?: { id: string; name: string; email?: string | null } | null;
   owner?: { id: string; name: string | null; email?: string | null } | null;

@@ -95,7 +95,10 @@ export function ProjectForm({
           companyId: project.companyId || NONE_VALUE,
           customerId: project.customerId || NONE_VALUE,
           ownerId: project.ownerId || NONE_VALUE,
-          description: project.description || "",
+          description:
+            project.description?.trim() ||
+            project.deal?.lead?.serviceRequired?.trim() ||
+            "",
           contractValue: project.contractValue ?? "",
           taxBasis: project.taxBasis,
           status: project.status,
@@ -123,7 +126,10 @@ export function ProjectForm({
       companyId: project.companyId || NONE_VALUE,
       customerId: project.customerId || NONE_VALUE,
       ownerId: project.ownerId || NONE_VALUE,
-      description: project.description || "",
+      description:
+        project.description?.trim() ||
+        project.deal?.lead?.serviceRequired?.trim() ||
+        "",
       contractValue: project.contractValue ?? "",
       taxBasis: project.taxBasis,
       status: project.status,

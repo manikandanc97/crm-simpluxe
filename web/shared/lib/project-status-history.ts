@@ -36,6 +36,7 @@ export interface ProjectStatusHistoryEntry {
   exitedAt: string | null;
   durationMs: number;
   isCurrent: boolean;
+  isEditable: boolean;
   reason: string | null;
 }
 
@@ -185,6 +186,7 @@ export function computeProjectStatusHistory(
       exitedAt: null,
       durationMs: Math.max(0, nowMs - startMs),
       isCurrent: true,
+      isEditable: false,
       reason: null,
     });
   } else {
@@ -207,6 +209,7 @@ export function computeProjectStatusHistory(
         exitedAt: first.effectiveAt,
         durationMs: Math.max(0, first.timeMs - createdMs),
         isCurrent: false,
+        isEditable: false,
         reason: null,
       });
     }
@@ -234,11 +237,30 @@ export function computeProjectStatusHistory(
         exitedAt: next ? next.effectiveAt : null,
         durationMs: Math.max(0, endMs - enteredMs),
         isCurrent: !next,
+        isEditable: true,
         reason: current.parsed.reason,
       });
     }
 
-    // Recompute exitedAt/durationMs accurately in case duplicates were collapsed
+    // Keep Active stage strictly aligned with the current project status
+    const latestEntry = rawEntries[rawEntries.length - 1];
+    if (latestEntry && latestEntry.status !== project.status) {
+      const lastEnteredMs = new Date(latestEntry.enteredAt).getTime();
+      const syncMs = Math.max(Number.isNaN(lastEnteredMs) ? nowMs : lastEnteredMs, nowMs);
+      rawEntries.push({
+        id: `status-sync-${project.status}`,
+        status: project.status,
+        fromStatus: latestEntry.status,
+        enteredAt: new Date(syncMs).toISOString(),
+        exitedAt: null,
+        durationMs: 0,
+        isCurrent: true,
+        isEditable: false,
+        reason: null,
+      });
+    }
+
+    // Recompute exitedAt/durationMs accurately in case duplicates were collapsed or synced
     for (let i = 0; i < rawEntries.length; i += 1) {
       const entry = rawEntries[i];
       const next = rawEntries[i + 1];
@@ -279,8 +301,8 @@ export function computeProjectStatusHistory(
     }
   }
 
-  const firstMs = new Date(rawEntries[0].enteredAt).getTime();
-  const totalTrackedMs = Number.isNaN(firstMs) ? 0 : Math.max(0, nowMs - firstMs);
+  // Exact sum of stage intervals so Total time ALWAYS matches summary & timeline rows
+  const totalTrackedMs = rawEntries.reduce((sum, entry) => sum + entry.durationMs, 0);
 
   return {
     entries: [...rawEntries].reverse(),

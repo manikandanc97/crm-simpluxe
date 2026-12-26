@@ -81,6 +81,18 @@ export async function fetchProjectActivity(
   return res.data.data;
 }
 
+export async function updateProjectActivityEvent(
+  projectId: string,
+  eventId: string,
+  payload: { effectiveDate: string; reason?: string | null }
+): Promise<ProjectActivityEvent> {
+  const res = await client.patch<{
+    success: boolean;
+    data: ProjectActivityEvent;
+  }>(`/crm/projects/${projectId}/activity/${eventId}`, payload);
+  return res.data.data;
+}
+
 export async function fetchProjectPayments(projectId: string): Promise<ProjectReceipt[]> {
   const res = await client.get<{ success: boolean; payments: ProjectReceipt[] }>(`/crm/projects/${projectId}/payments`);
   return res.data.payments;

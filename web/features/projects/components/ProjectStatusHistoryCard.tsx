@@ -1,14 +1,31 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Pencil, RefreshCw } from "lucide-react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { useProjectActivity } from "@/shared/hooks/use-projects";
+import { Textarea } from "@/shared/ui/textarea";
+import {
+  useProjectActivity,
+  useUpdateProjectActivityEvent,
+} from "@/shared/hooks/use-projects";
 import {
   computeProjectStatusHistory,
   formatStatusDuration,
+  type ProjectStatusHistoryEntry,
   type ProjectStatusStageSummary,
 } from "@/shared/lib/project-status-history";
 import { cn } from "@/shared/lib/utils";
@@ -16,6 +33,7 @@ import type { ProjectRecord, ProjectStatus } from "@/shared/types/project";
 import { formatShortDate, PROJECT_STATUS_META } from "../utils/project-display";
 
 const DEFAULT_VISIBLE_ENTRIES = 4;
+const PRIMARY_SUMMARY_STATUSES: ProjectStatus[] = ["IN_PROGRESS", "CLIENT_REVIEW"];
 
 function formatDateTimeShort(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -29,6 +47,19 @@ function formatDateTimeShort(iso: string | null | undefined): string {
     minute: "2-digit",
     hour12: true,
   });
+}
+
+function toDateInputValue(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getTodayDateInputValue(): string {
+  return toDateInputValue(new Date().toISOString());
 }
 
 function getStatusDotStyles(status: ProjectStatus): { dot: string; halo: string } {
@@ -118,8 +149,20 @@ export function ProjectStatusHistoryCard({
 }: {
   project: ProjectRecord;
 }) {
+  const { hasPermission } = useAuth();
   const { data: events, isPending, isError, refetch } = useProjectActivity(project.id);
+  const updateMutation = useUpdateProjectActivityEvent(project.id);
   const [expanded, setExpanded] = useState(false);
+
+  const [editingEntry, setEditingEntry] = useState<ProjectStatusHistoryEntry | null>(null);
+  const [editDate, setEditDate] = useState("");
+  const [editReason, setEditReason] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const canEditActivity =
+    project.status !== "CLOSED" &&
+    (hasPermission(PERMISSIONS.PROJECTS_TRANSITION) ||
+      hasPermission(PERMISSIONS.PROJECTS_UPDATE));
 
   const history = useMemo(() => {
     if (!events) return null;
@@ -129,162 +172,302 @@ export function ProjectStatusHistoryCard({
     });
   }, [events, project.status, project.createdAt]);
 
+  // Always show In Progress & Client Review first, plus any other visited stages
+  // so summary rows never hide time included in Total time.
+  const summaryStatuses = useMemo(() => {
+    if (!history) return PRIMARY_SUMMARY_STATUSES;
+    const extras = (Object.keys(history.byStatus) as ProjectStatus[]).filter(
+      (s) => !PRIMARY_SUMMARY_STATUSES.includes(s) && (history.byStatus[s]?.visitCount ?? 0) > 0
+    );
+    return [...PRIMARY_SUMMARY_STATUSES, ...extras];
+  }, [history]);
+
   const entries = history?.entries ?? [];
   const hasMore = entries.length > DEFAULT_VISIBLE_ENTRIES;
   const visibleEntries = expanded ? entries : entries.slice(0, DEFAULT_VISIBLE_ENTRIES);
 
+  function openEditDialog(entry: ProjectStatusHistoryEntry) {
+    setEditingEntry(entry);
+    setEditDate(toDateInputValue(entry.enteredAt));
+    setEditReason(entry.reason ?? "");
+    setEditError(null);
+  }
+
+  function closeEditDialog() {
+    if (updateMutation.isPending) return;
+    setEditingEntry(null);
+    setEditError(null);
+  }
+
+  function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingEntry) return;
+    if (!editDate.trim()) {
+      setEditError("Please select a date.");
+      return;
+    }
+    const today = getTodayDateInputValue();
+    if (today && editDate > today) {
+      setEditError("Activity date cannot be in the future.");
+      return;
+    }
+    setEditError(null);
+    updateMutation.mutate(
+      {
+        eventId: editingEntry.id,
+        payload: {
+          effectiveDate: editDate,
+          reason: editReason.trim() || null,
+        },
+      },
+      {
+        onSuccess: () => {
+          setEditingEntry(null);
+        },
+      }
+    );
+  }
+
   return (
-    <Card className="h-full overflow-hidden shadow-xs flex flex-col">
-      <CardHeader className="px-5 sm:px-6 pt-5 pb-3 flex flex-row flex-wrap items-baseline justify-between gap-2 space-y-0">
-        <CardTitle className="text-base font-semibold tracking-tight text-foreground">
-          Project activity
-        </CardTitle>
+    <>
+      <Card className="h-full overflow-hidden shadow-xs flex flex-col">
+        <CardHeader className="px-5 sm:px-6 pt-5 pb-3 flex flex-row flex-wrap items-baseline justify-between gap-2 space-y-0">
+          <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+            Project activity
+          </CardTitle>
 
-        {history && (
-          <div className="flex items-center gap-2.5 text-xs text-muted-foreground tabular-nums">
-            <span>
-              Status history ·{" "}
-              <span className="font-semibold text-foreground">{entries.length}</span>
-            </span>
-            <span className="text-border">|</span>
-            <span>
-              Total time{" "}
-              <span className="font-semibold text-foreground">
-                {formatStatusDuration(history.totalTrackedMs)}
+          {history && (
+            <div className="flex items-center gap-2.5 text-xs text-muted-foreground tabular-nums">
+              <span>
+                Status history ·{" "}
+                <span className="font-semibold text-foreground">{entries.length}</span>
               </span>
-            </span>
-          </div>
-        )}
-      </CardHeader>
-
-      <CardContent className="px-5 sm:px-6 pb-5 pt-1 flex-1 flex flex-col gap-4">
-        {isPending && (
-          <div className="space-y-3" aria-label="Loading project activity">
-            <Skeleton className="h-9 w-full rounded-md" />
-            <Skeleton className="h-9 w-full rounded-md" />
-            <div className="border-t border-border/60 pt-3 space-y-2.5">
-              <Skeleton className="h-10 w-full rounded-md" />
-              <Skeleton className="h-10 w-full rounded-md" />
+              <span className="text-border">|</span>
+              <span>
+                Total time{" "}
+                <span className="font-semibold text-foreground">
+                  {formatStatusDuration(history.totalTrackedMs)}
+                </span>
+              </span>
             </div>
-          </div>
-        )}
+          )}
+        </CardHeader>
 
-        {isError && !isPending && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3.5 flex items-center justify-between gap-3 text-xs">
-            <p className="font-medium text-destructive">
-              Unable to load project activity.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs shrink-0"
-              onClick={() => refetch()}
-            >
-              <RefreshCw className="size-3 mr-1" />
-              Retry
-            </Button>
-          </div>
-        )}
-
-        {!isPending && !isError && history && (
-          <>
-            {/* Key Stage Summary Rows: In Progress & Client Review */}
-            <div className="divide-y divide-border/50 border-b border-border/60 pb-1">
-              <StageSummaryRow
-                status="IN_PROGRESS"
-                summary={history.byStatus.IN_PROGRESS}
-              />
-              <StageSummaryRow
-                status="CLIENT_REVIEW"
-                summary={history.byStatus.CLIENT_REVIEW}
-              />
+        <CardContent className="px-5 sm:px-6 pb-5 pt-1 flex-1 flex flex-col gap-4">
+          {isPending && (
+            <div className="space-y-3" aria-label="Loading project activity">
+              <Skeleton className="h-9 w-full rounded-md" />
+              <Skeleton className="h-9 w-full rounded-md" />
+              <div className="border-t border-border/60 pt-3 space-y-2.5">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
             </div>
+          )}
 
-            {/* Activity Timeline Rows */}
-            <div className="space-y-2 flex-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                Activity timeline
+          {isError && !isPending && (
+            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3.5 flex items-center justify-between gap-3 text-xs">
+              <p className="font-medium text-destructive">
+                Unable to load project activity.
               </p>
-
-              <ul className="divide-y divide-border/40">
-                {visibleEntries.map((entry) => {
-                  const meta = PROJECT_STATUS_META[entry.status];
-                  return (
-                    <li
-                      key={entry.id}
-                      className="grid grid-cols-[minmax(115px,1.2fr)_1fr_auto] items-center gap-3 py-2.5 first:pt-1"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <StatusDot status={entry.status} />
-                        <span className="text-sm font-semibold text-foreground truncate">
-                          {meta.label}
-                        </span>
-                      </div>
-
-                      <div className="min-w-0 text-xs text-muted-foreground leading-snug">
-                        <p className="truncate">
-                          <span title={formatDateTimeShort(entry.enteredAt)}>
-                            {formatShortDate(entry.enteredAt)}
-                          </span>
-                          {" → "}
-                          {entry.isCurrent ? (
-                            <span className="font-semibold text-foreground">Now</span>
-                          ) : (
-                            <span title={formatDateTimeShort(entry.exitedAt)}>
-                              {formatShortDate(entry.exitedAt)}
-                            </span>
-                          )}
-                        </p>
-                        {entry.reason && (
-                          <p className="truncate text-[11px] italic">
-                            &ldquo;{entry.reason}&rdquo;
-                          </p>
-                        )}
-                      </div>
-
-                      <span
-                        className="text-xs font-bold text-foreground tabular-nums text-right shrink-0"
-                        title={
-                          entry.isCurrent
-                            ? "Elapsed time in current stage"
-                            : "Time spent in this stage"
-                        }
-                      >
-                        {formatStatusDuration(entry.durationMs)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {hasMore && (
-                <div className="pt-1 border-t border-border/50">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-full h-8 text-xs font-medium text-muted-foreground hover:text-foreground"
-                    onClick={() => setExpanded((prev) => !prev)}
-                  >
-                    {expanded ? (
-                      <>
-                        <ChevronUp className="size-3.5 mr-1" />
-                        Show less
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="size-3.5 mr-1" />
-                        Show all {entries.length} entries
-                      </>
-                    )}
-                  </Button>
-                </div>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs shrink-0"
+                onClick={() => refetch()}
+              >
+                <RefreshCw className="size-3 mr-1" />
+                Retry
+              </Button>
             </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+          )}
+
+          {!isPending && !isError && history && (
+            <>
+              {/* Stage Summary Rows */}
+              <div className="divide-y divide-border/50 border-b border-border/60 pb-1">
+                {summaryStatuses.map((status) => (
+                  <StageSummaryRow
+                    key={status}
+                    status={status}
+                    summary={history.byStatus[status]}
+                  />
+                ))}
+              </div>
+
+              {/* Activity Timeline Rows */}
+              <div className="space-y-2 flex-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Activity timeline
+                </p>
+
+                <ul className="divide-y divide-border/40">
+                  {visibleEntries.map((entry) => {
+                    const meta = PROJECT_STATUS_META[entry.status];
+                    return (
+                      <li
+                        key={entry.id}
+                        className="group grid grid-cols-[minmax(115px,1.2fr)_1fr_auto] items-center gap-3 py-2.5 first:pt-1"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <StatusDot status={entry.status} />
+                          <span className="text-sm font-semibold text-foreground truncate">
+                            {meta.label}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0 text-xs text-muted-foreground leading-snug">
+                          <p className="truncate">
+                            <span title={formatDateTimeShort(entry.enteredAt)}>
+                              {formatShortDate(entry.enteredAt)}
+                            </span>
+                            {" → "}
+                            {entry.isCurrent ? (
+                              <span className="font-semibold text-foreground">Now</span>
+                            ) : (
+                              <span title={formatDateTimeShort(entry.exitedAt)}>
+                                {formatShortDate(entry.exitedAt)}
+                              </span>
+                            )}
+                          </p>
+                          {entry.reason && (
+                            <p className="truncate text-[11px] italic">
+                              &ldquo;{entry.reason}&rdquo;
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 justify-end shrink-0">
+                          <span
+                            className="text-xs font-bold text-foreground tabular-nums text-right"
+                            title={
+                              entry.isCurrent
+                                ? "Elapsed time in current stage"
+                                : "Time spent in this stage"
+                            }
+                          >
+                            {formatStatusDuration(entry.durationMs)}
+                          </span>
+
+                          {canEditActivity && entry.isEditable && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-6 text-muted-foreground hover:text-foreground"
+                              aria-label={`Edit ${meta.label} entry`}
+                              title="Edit date or note"
+                              onClick={() => openEditDialog(entry)}
+                            >
+                              <Pencil className="size-3" />
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {hasMore && (
+                  <div className="pt-1 border-t border-border/50">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="w-full h-8 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      onClick={() => setExpanded((prev) => !prev)}
+                    >
+                      {expanded ? (
+                        <>
+                          <ChevronUp className="size-3.5 mr-1" />
+                          Show less
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="size-3.5 mr-1" />
+                          Show all {entries.length} entries
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={Boolean(editingEntry)} onOpenChange={(open) => !open && closeEditDialog()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit activity entry</DialogTitle>
+            <DialogDescription>
+              Adjust the start date or note for this stage. Timeline durations and totals recalculate automatically.
+            </DialogDescription>
+          </DialogHeader>
+
+          {editingEntry && (
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
+                <StatusDot status={editingEntry.status} />
+                <span className="text-sm font-semibold text-foreground">
+                  {PROJECT_STATUS_META[editingEntry.status].label}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="activity-effective-date">Stage start date</Label>
+                <Input
+                  id="activity-effective-date"
+                  type="date"
+                  value={editDate}
+                  max={getTodayDateInputValue()}
+                  onChange={(e) => {
+                    setEditDate(e.target.value);
+                    if (editError) setEditError(null);
+                  }}
+                  required
+                />
+                {editError && (
+                  <p className="text-xs text-destructive" role="alert">
+                    {editError}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="activity-reason">Note (optional)</Label>
+                <Textarea
+                  id="activity-reason"
+                  rows={3}
+                  maxLength={500}
+                  value={editReason}
+                  onChange={(e) => setEditReason(e.target.value)}
+                  placeholder="Add context for this status change..."
+                />
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeEditDialog}
+                  disabled={updateMutation.isPending}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending && (
+                    <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                  )}
+                  Save Changes
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
