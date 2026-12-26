@@ -49,8 +49,8 @@ const PipelineColumn = ({
       className={cn(
         "flex flex-col rounded-xl h-full border border-border transition-colors overflow-hidden",
         compactGrid
-          ? "min-w-[260px] lg:min-w-0 shrink-0 lg:shrink"
-          : "w-[290px] min-w-[290px] shrink-0",
+          ? "w-72 min-w-72 max-w-72 lg:w-full lg:min-w-0 lg:max-w-none shrink-0 lg:shrink"
+          : "w-72 min-w-72 max-w-72 shrink-0",
         colors.surface,
         isOver && cn("ring-2", colors.ring)
       )}
@@ -96,13 +96,13 @@ const PipelineColumn = ({
       </div>
 
       {/* Cards Area */}
-      <div className="flex-1 min-h-0 px-3 py-3 overflow-y-auto kanban-board-scroll">
+      <div className="flex-1 min-h-0 min-w-0 px-3 py-3 overflow-y-auto kanban-board-scroll">
         <SortableContext
           items={items.map((i) => i.id)}
           strategy={verticalListSortingStrategy}
         >
           {items.length > 0 ? (
-            <div className="flex flex-col gap-3 min-h-[50px]">
+            <div className="flex min-w-0 w-full flex-col gap-3 min-h-[50px]">
               {items.map((item) => (
                 <PipelineCard
                   key={item.id}

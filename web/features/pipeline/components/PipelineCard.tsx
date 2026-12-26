@@ -77,7 +77,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
       <div
         ref={setNodeRef}
         style={style}
-        className="h-32 w-full rounded-xl border border-dashed border-primary/35 bg-primary/5"
+        className="h-37 w-full rounded-xl border border-dashed border-primary/35 bg-primary/5"
       />
     );
   }
@@ -87,7 +87,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group relative flex flex-col gap-3 rounded-xl border border-border/80 bg-card p-3.5 text-card-foreground shadow-[var(--shadow-card)] transition-all duration-200 motion-reduce:transition-none cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        "group relative flex h-37 w-full shrink-0 flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 text-card-foreground shadow-[var(--shadow-card)] transition-all duration-200 motion-reduce:transition-none cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 overflow-hidden",
         isDragging && "opacity-40 ring-2 ring-primary/50 ring-offset-2",
         isOverlay && "opacity-100 scale-[1.02] rotate-1 border-primary/40 ring-2 ring-primary/30 shadow-xl cursor-grabbing",
         !isDragging &&
@@ -100,7 +100,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
       aria-label={`Deal: ${item.name}`}
     >
       {/* Header: Priority, Stuck Alert & Actions */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <StatusBadge
             status={item.priority || "Low"}
@@ -156,29 +156,31 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
       </div>
 
       {/* Title & Company */}
-      <div className="flex flex-col gap-1 min-w-0">
+      <div className="flex min-w-0 flex-col gap-1">
         <h3
           onClick={(e) => {
             e.stopPropagation();
             onSelect?.();
           }}
-          className="cursor-pointer truncate text-sm font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary"
+          className="h-5 cursor-pointer truncate text-sm font-semibold leading-5 tracking-tight text-foreground transition-colors group-hover:text-primary"
           title={item.name}
         >
           {item.name}
         </h3>
-        {item.company && item.company !== item.name && (
-          <div className="flex items-center gap-1.5 min-w-0 text-muted-foreground">
-            <Building2 className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
-            <p className="truncate text-xs" title={item.company}>
-              {item.company}
-            </p>
-          </div>
-        )}
+        <div className="flex h-4 min-w-0 items-center gap-1.5 text-muted-foreground">
+          {item.company && item.company !== item.name && (
+            <>
+              <Building2 className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+              <p className="truncate text-xs leading-4" title={item.company}>
+                {item.company}
+              </p>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Footer: Value & Probability Progress */}
-      <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2.5">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 pt-2.5">
         <CurrencyValue
           value={numericValue}
           className="text-base font-bold tracking-tight text-foreground tabular-nums"
