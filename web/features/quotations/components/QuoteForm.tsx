@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useAuth } from "@/features/auth/components/auth-provider";
+import { CRMDeleteDialog } from "@/shared/components/crm/CRMDeleteDialog";
 import { FormInput, FormTextarea } from "@/shared/components/form-fields";
 import { QuoteFormSkeleton } from "@/shared/components/skeletons";
 import { UnsavedWarning } from "@/shared/components/unsaved-warning";
 import { useQuotationSettings } from "@/shared/hooks/crm/use-quotation-settings";
 import {
   useCreateQuotation,
-  useCustomers,
+  useLeads,
   useQuotationDeals,
   useUpdateQuotation,
 } from "@/shared/hooks/use-crm";
@@ -28,6 +29,7 @@ import { Switch } from "@/shared/ui/switch";
 import { formatQuotationMoney, quotationProjectTotals } from "@/shared/validations/quotation";
 import {
   buildDefaultQuoteValues,
+  hasProjectContent,
   lastStep,
   LOCKED_STAGES,
   makeDefaultScopeSection,
@@ -74,9 +76,11 @@ const ScopeSectionBlock = dynamic(
 export function QuoteForm({
   initialData,
   dealId,
+  leadId,
 }: {
   initialData?: QuotationType;
   dealId?: string;
+  leadId?: string;
 }) {
   const router = useRouter();
   const { hasPermission, isHydrated, isInitializing } = useAuth();
@@ -106,23 +110,22 @@ export function QuoteForm({
 
   const [search, setSearch] = useState("");
   const [showDealPicker, setShowDealPicker] = useState(Boolean(dealId || initialData?.dealId));
-  const [customerMode, setCustomerMode] = useState<"new" | "existing">(
-    initialData?.customerId ? "existing" : "new"
-  );
-  const [customerSearch, setCustomerSearch] = useState("");
-  const [customerSelectionVersion, setCustomerSelectionVersion] = useState(0);
+  const [leadSearch, setLeadSearch] = useState("");
+  const [selectedLeadBudget, setSelectedLeadBudget] = useState(0);
   const deferredSearch = useDeferredValue(search);
-  const deferredCustomerSearch = useDeferredValue(customerSearch);
+  const deferredLeadSearch = useDeferredValue(leadSearch);
   const [action, setAction] = useState<"save" | "preview">("save");
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState<QuotationType | null>(null);
   const formElement = useRef<HTMLFormElement>(null);
   const focusStep = useRef(false);
   const submitting = useRef(false);
+  const [pendingRemoveProjectIndex, setPendingRemoveProjectIndex] = useState<number | null>(null);
   const appliedDeal = useRef<string | undefined>(initialData?.dealId ?? undefined);
+  const appliedLead = useRef<string | undefined>(initialData?.leadId ?? undefined);
 
   const [defaultValues] = useState<QuoteValues>(() =>
-    buildDefaultQuoteValues(initialData, dealId)
+    buildDefaultQuoteValues(initialData, dealId, leadId)
   );
 
   const form = useForm<QuoteValues>({
@@ -160,6 +163,20 @@ export function QuoteForm({
     remove: removeProject,
   } = useFieldArray({ control: form.control, name: "projects" });
 
+  const handleRequestRemoveProject = (projectIndex: number) => {
+    const project = form.getValues(`projects.${projectIndex}`);
+    if (hasProjectContent(project)) {
+      setPendingRemoveProjectIndex(projectIndex);
+    } else {
+      removeProject(projectIndex);
+    }
+  };
+
+  const pendingProjectName =
+    pendingRemoveProjectIndex !== null
+      ? form.getValues(`projects.${pendingRemoveProjectIndex}.name`)?.trim()
+      : "";
+
   const {
     fields: scopeSectionFields,
     append: appendScopeSection,
@@ -167,6 +184,7 @@ export function QuoteForm({
   } = useFieldArray({ control: form.control, name: "commonScope.sections" });
 
   const selectedDealId = useWatch({ control: form.control, name: "dealId" });
+  const selectedLeadId = useWatch({ control: form.control, name: "leadId" });
   const selectedCustomerId = useWatch({ control: form.control, name: "customerId" });
   const watchedProjectsRaw = useWatch({ control: form.control, name: "projects" });
   const watchedProjects = useMemo(() => watchedProjectsRaw ?? [], [watchedProjectsRaw]);
@@ -176,11 +194,16 @@ export function QuoteForm({
 
   const isMultiProject = projectFields.length > 1;
 
-  const { data: customerData, isFetching: isFetchingCustomers } = useCustomers(
-    { limit: 50, search: deferredCustomerSearch || undefined },
-    { enabled: customerMode === "existing" || Boolean(selectedCustomerId) }
+  const { data: leadData, isFetching: isFetchingLeads } = useLeads(
+    { limit: 50, search: deferredLeadSearch || undefined },
+    { enabled: true }
   );
-  const customerOptions = customerData?.customers ?? [];
+  const leadOptions = leadData?.leads ?? [];
+  const selectedLead = leadOptions.find((l) => l.id === selectedLeadId);
+  const activeLeadBudget =
+    selectedLead && typeof selectedLead.valueAmount === "number"
+      ? selectedLead.valueAmount
+      : selectedLeadBudget;
 
   const { data: options = [], isError, isFetching, refetch } = useQuotationDeals(
     deferredSearch,
@@ -189,6 +212,42 @@ export function QuoteForm({
     showDealPicker || Boolean(selectedDealId)
   );
   const selectedDeal = options.find((deal) => deal.id === selectedDealId);
+
+  useEffect(() => {
+    if (!selectedLead || appliedLead.current === selectedLeadId) return;
+    appliedLead.current = selectedLeadId;
+    if (selectedLead.customerId) {
+      form.setValue("customerId", selectedLead.customerId, { shouldDirty: false });
+    }
+    if (!form.getValues("customerCompany")) {
+      form.setValue("customerCompany", selectedLead.company || selectedLead.name, {
+        shouldValidate: true,
+      });
+    }
+    if (!form.getValues("client")) {
+      form.setValue("client", selectedLead.name || selectedLead.company || "");
+    }
+    if (!form.getValues("customerEmail") && selectedLead.email) {
+      form.setValue("customerEmail", selectedLead.email, { shouldValidate: true });
+    }
+    if (!form.getValues("customerPhone") && selectedLead.phone) {
+      form.setValue("customerPhone", selectedLead.phone, { shouldValidate: true });
+    }
+    if (!form.getValues("projects.0.name") && selectedLead.serviceRequired) {
+      form.setValue("projects.0.name", selectedLead.serviceRequired, {
+        shouldValidate: true,
+      });
+    }
+    if (
+      typeof selectedLead.valueAmount === "number" &&
+      selectedLead.valueAmount > 0 &&
+      !(Number(form.getValues("projects.0.amount")) > 0)
+    ) {
+      form.setValue("projects.0.amount", selectedLead.valueAmount, {
+        shouldValidate: true,
+      });
+    }
+  }, [form, selectedLeadId, selectedLead]);
 
   useEffect(() => {
     if (!selectedDeal || appliedDeal.current === selectedDealId) return;
@@ -214,6 +273,49 @@ export function QuoteForm({
       ),
     [watchedProjects, discount, tax]
   );
+
+  const zeroAmountCount = useMemo(
+    () =>
+      watchedProjects.reduce(
+        (count, project) => count + (Number(project?.amount) > 0 ? 0 : 1),
+        0
+      ),
+    [watchedProjects]
+  );
+
+  function handleSplitLeadBudget() {
+    if (!(activeLeadBudget > 0) || projectFields.length === 0) return;
+    const unlockedIndices = projectFields
+      .map((_, index) => index)
+      .filter((index) => {
+        const stage = watchedProjects[index]?.dealStage;
+        return !(stage && LOCKED_STAGES.has(stage));
+      });
+    if (unlockedIndices.length === 0) return;
+
+    const lockedPaise = projectFields.reduce((sum, _, index) => {
+      const stage = watchedProjects[index]?.dealStage;
+      if (stage && LOCKED_STAGES.has(stage)) {
+        return sum + BigInt(Math.round((Number(watchedProjects[index]?.amount) || 0) * 100));
+      }
+      return sum;
+    }, BigInt(0));
+
+    const remainingPaise = BigInt(Math.round(activeLeadBudget * 100)) - lockedPaise;
+    if (remainingPaise <= BigInt(0)) return;
+
+    const count = BigInt(unlockedIndices.length);
+    const share = remainingPaise / count;
+    const remainder = remainingPaise % count;
+
+    unlockedIndices.forEach((projectIndex, position) => {
+      const valuePaise = position === 0 ? share + remainder : share;
+      form.setValue(`projects.${projectIndex}.amount`, Number(valuePaise) / 100, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    });
+  }
 
   const pending = form.formState.isSubmitting || create.isPending || update.isPending;
   const unsavedGuard = useUnsavedChangesGuard({ isDirty: isDirty && !pending });
@@ -268,6 +370,7 @@ export function QuoteForm({
         customerPhone: data.customerPhone?.trim() || null,
         industry: data.industry?.trim() || null,
         customerId: data.customerId || undefined,
+        leadId: data.leadId || undefined,
         validTill: data.validTill || null,
         commonScope: data.commonScope.enabled
           ? data.commonScope
@@ -344,15 +447,17 @@ export function QuoteForm({
               pending={pending}
               isMultiProject={isMultiProject}
               projectCount={projectFields.length}
-              customerMode={customerMode}
-              setCustomerMode={setCustomerMode}
+              selectedLeadId={selectedLeadId}
+              leadOptions={leadOptions}
+              isFetchingLeads={isFetchingLeads}
+              leadSearch={leadSearch}
+              setLeadSearch={setLeadSearch}
+              onSelectLead={(id) => {
+                appliedLead.current = id;
+                const matched = leadOptions.find((l) => l.id === id);
+                setSelectedLeadBudget(matched?.valueAmount ?? 0);
+              }}
               selectedCustomerId={selectedCustomerId}
-              customerOptions={customerOptions}
-              isFetchingCustomers={isFetchingCustomers}
-              customerSearch={customerSearch}
-              setCustomerSearch={setCustomerSearch}
-              customerSelectionVersion={customerSelectionVersion}
-              setCustomerSelectionVersion={setCustomerSelectionVersion}
               showDealPicker={showDealPicker}
               setShowDealPicker={setShowDealPicker}
               selectedDealId={selectedDealId}
@@ -420,7 +525,7 @@ export function QuoteForm({
                       isLocked={isLocked}
                       dealStage={stage ?? undefined}
                       canRemove={projectFields.length > 1 && !isLocked}
-                      onRemove={() => removeProject(projectIndex)}
+                      onRemove={() => handleRequestRemoveProject(projectIndex)}
                     />
                   );
                 })}
@@ -519,6 +624,9 @@ export function QuoteForm({
             total={total}
             allocations={allocations}
             watchedProjects={watchedProjects}
+            leadBudget={activeLeadBudget}
+            zeroAmountCount={zeroAmountCount}
+            onSplitLeadBudget={handleSplitLeadBudget}
           />
         </fieldset>
 
@@ -545,6 +653,25 @@ export function QuoteForm({
         }}
         onConfirm={unsavedGuard.confirmLeave}
         onCancel={unsavedGuard.cancelLeave}
+      />
+      <CRMDeleteDialog
+        isOpen={pendingRemoveProjectIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemoveProjectIndex(null);
+        }}
+        title="Remove project?"
+        description={
+          pendingProjectName
+            ? `Are you sure you want to remove "${pendingProjectName}"? Its details and services will be lost.`
+            : `Project ${(pendingRemoveProjectIndex ?? 0) + 1} has entered details. Are you sure you want to remove it?`
+        }
+        confirmLabel="Remove project"
+        onConfirm={() => {
+          if (pendingRemoveProjectIndex !== null) {
+            removeProject(pendingRemoveProjectIndex);
+            setPendingRemoveProjectIndex(null);
+          }
+        }}
       />
     </Form>
   );

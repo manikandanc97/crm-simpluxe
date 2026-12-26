@@ -14,6 +14,7 @@ import { signInWithGoogle } from "@/shared/lib/api/auth";
 import { sanitizeRedirectPath } from "@/shared/lib/auth/redirect";
 import { useAuth } from "@/features/auth/components/auth-provider";
 
+import { FieldIcon } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Input } from "@/shared/ui/input";
@@ -110,6 +111,7 @@ export default function LoginPage() {
 
       const user = await login(trimmedEmail, password, staySignedIn);
       if (user) {
+        toast.success("Signed in successfully.", { id: "auth-login-success" });
         const nextPath = sanitizeRedirectPath(nextPathRef.current, "");
         if (nextPath) {
           router.replace(nextPath);
@@ -198,26 +200,30 @@ export default function LoginPage() {
             <Label htmlFor="email" className="text-xs font-medium text-foreground">
               Email
             </Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              spellCheck={false}
-              placeholder="Enter email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isSubmitting}
-              className="h-10 text-sm"
-              required
-            />
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="mail" />
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                spellCheck={false}
+                placeholder="Enter email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isSubmitting}
+                className="h-10 pl-9 text-sm"
+                required
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="password" className="text-xs font-medium text-foreground">
               Password
             </Label>
-            <div className="relative">
+            <div className="relative flex items-center w-full group">
+              <FieldIcon iconName="lock" />
               <Input
                 id="password"
                 name="password"
@@ -227,7 +233,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}
-                className="h-10 pr-10 text-sm"
+                className="h-10 pl-9 pr-10 text-sm"
                 required
               />
               <button

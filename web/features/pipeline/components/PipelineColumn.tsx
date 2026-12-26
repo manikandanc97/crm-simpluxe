@@ -54,7 +54,7 @@ const PipelineColumn = ({
       )}
     >
       {/* Column Header */}
-      <div className={cn("shrink-0 px-3.5 py-2.5 border-b", colors.header)}>
+      <div className={cn("shrink-0 px-3.5 py-3 border-b", colors.header)}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
@@ -80,7 +80,7 @@ const PipelineColumn = ({
               variant="ghost"
               size="icon-xs"
               onClick={() => onAddDeal?.(title)}
-              className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md shrink-0"
+              className="size-6 text-muted-foreground hover:text-foreground hover:bg-card/70 rounded-md shrink-0 transition-colors"
               title="Add deal to this stage"
               aria-label={`Add deal to ${displayTitle}`}
             >
@@ -88,19 +88,19 @@ const PipelineColumn = ({
             </Button>
           )}
         </div>
-        <p className="mt-1.5 text-sm font-semibold text-foreground tabular-nums leading-none">
+        <p className="mt-2 text-base font-bold tracking-tight text-foreground tabular-nums leading-none">
           <CurrencyValue value={totalValue} />
         </p>
       </div>
 
       {/* Cards Area */}
-      <div className="flex-1 min-h-0 px-2.5 py-2.5 overflow-y-auto kanban-board-scroll">
+      <div className="flex-1 min-h-0 px-3 py-3 overflow-y-auto kanban-board-scroll">
         <SortableContext
           items={items.map((i) => i.id)}
           strategy={verticalListSortingStrategy}
         >
           {items.length > 0 ? (
-            <div className="flex flex-col gap-2.5 min-h-[50px]">
+            <div className="flex flex-col gap-3 min-h-[50px]">
               {items.map((item) => (
                 <PipelineCard
                   key={item.id}

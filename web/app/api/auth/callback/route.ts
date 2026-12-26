@@ -250,6 +250,7 @@ export async function GET(request: NextRequest) {
     }
 
     const redirectUrl = new URL(nextPath, origin)
+    redirectUrl.searchParams.set('login', 'success')
     const response = NextResponse.redirect(redirectUrl)
     response.headers.set('Cache-Control', 'no-store')
 

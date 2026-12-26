@@ -169,7 +169,7 @@ export function DealFieldsSection({
                 <X className="w-3.5 h-3.5" />
                 Cancel
               </Button>
-              <Button type="submit" size="sm" className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+              <Button type="submit" size="sm" className="h-7 text-xs font-semibold">
                 <Check className="w-3.5 h-3.5" />
                 Save Field
               </Button>

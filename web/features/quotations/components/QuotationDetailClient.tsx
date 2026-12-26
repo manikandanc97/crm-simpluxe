@@ -202,7 +202,7 @@ function QuotationDetailContent({
   const formattedQuotationDate = formatDisplayDate(quote.quotationDate);
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-6">
       <CRMPageHeader
         title={primaryHeading}
         breadcrumbs={[

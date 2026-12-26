@@ -80,21 +80,23 @@ export function CalendarHeader({
   return (
     <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
       {/* Left: icon + title + nav */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="crm-icon-box text-primary shrink-0">
-          <CalendarDays className="w-4 h-4" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="crm-type-h1 text-foreground leading-none truncate">
-            {heading}
-          </h1>
-          <p className="crm-type-caption text-muted-foreground mt-0.5 hidden sm:block">
-            Scheduling Hub
-          </p>
+      <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="crm-icon-box text-primary shrink-0">
+            <CalendarDays className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="crm-type-h1 text-foreground leading-none truncate">
+              {heading}
+            </h1>
+            <p className="crm-type-caption text-muted-foreground mt-0.5 hidden sm:block">
+              Scheduling Hub
+            </p>
+          </div>
         </div>
 
         {/* Date navigation cluster */}
-        <div className="flex items-center bg-card rounded-lg p-0.5 ml-1 shrink-0 border border-border shadow-xs">
+        <div className="flex items-center bg-card rounded-lg p-0.5 sm:ml-1 shrink-0 border border-border shadow-xs">
           <Button
             variant="ghost"
             size="icon-xs"
@@ -125,7 +127,7 @@ export function CalendarHeader({
       </div>
 
       {/* Right: search + view toggle + CTA */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
         <div className="relative hidden md:block">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
           <Input
@@ -151,7 +153,7 @@ export function CalendarHeader({
         </div>
 
         {/* View toggle segment */}
-        <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
+        <div className="flex flex-1 min-w-0 sm:flex-none sm:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
           {VIEWS.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
@@ -160,13 +162,13 @@ export function CalendarHeader({
               onClick={() => onViewChange(id)}
               aria-pressed={view === id}
               className={cn(
-                "h-7 gap-1.5 px-2 sm:px-2.5 crm-type-caption font-medium rounded-md transition-colors",
+                "flex-1 sm:flex-none justify-center h-7 gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 crm-type-caption font-medium rounded-md transition-colors",
                 view === id
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <Icon className="hidden sm:block size-3.5 shrink-0" aria-hidden="true" />
               {label}
             </Button>
           ))}
@@ -176,7 +178,7 @@ export function CalendarHeader({
           onClick={onNewEvent}
           size="sm"
           aria-label="New Event"
-          className="gap-1.5 h-8 crm-type-caption font-semibold shrink-0 shadow-xs"
+          className="h-8 w-8 p-0 sm:w-auto sm:px-3 gap-1.5 crm-type-caption font-semibold shrink-0 shadow-xs"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">New Event</span>

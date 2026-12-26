@@ -75,6 +75,8 @@ export async function PATCH(
       value?: number | string;
       valueAmount?: number | string;
       expectedCloseDate?: string | null;
+      followUpAt?: string | null;
+      serviceRequired?: string | null;
       tags?: string[];
       assignedToId?: string;
       actualRevenue?: number | string;
@@ -151,7 +153,7 @@ export async function PATCH(
           finalCompanyId = company.id;
         } else {
           finalCompanyId = null;
-          finalCompanyName = "Unknown Company";
+          finalCompanyName = "";
         }
       }
 
@@ -197,21 +199,46 @@ export async function PATCH(
 
       const updateData: Prisma.LeadUncheckedUpdateInput = {};
       if (body.name) {
-        updateData.name = encryptField(body.name) ?? undefined;
+        updateData.name = encryptField(body.name.trim()) ?? undefined;
       }
       if (finalCompanyName !== undefined) {
-        updateData.company = encryptField(finalCompanyName) ?? undefined;
+        updateData.company = encryptField(finalCompanyName) ?? "";
       }
       if (finalCompanyId !== undefined) updateData.companyId = finalCompanyId;
-      if (body.email) {
-        const { encrypted, hash } = encryptWithHash(body.email);
-        if (encrypted !== null) updateData.email = encrypted;
+
+      const existingEmailPlain = decryptField(existingLead.email) || "";
+      const existingPhonePlain = decryptField(existingLead.phone) || "";
+      const nextEmailPlain =
+        body.email !== undefined ? body.email.trim() : existingEmailPlain.trim();
+      const nextPhonePlain =
+        body.phone !== undefined ? (body.phone || "").trim() : existingPhonePlain.trim();
+
+      if (body.email !== undefined || body.phone !== undefined) {
+        if (!nextEmailPlain && !nextPhonePlain) {
+          throw new ApiError(400, "Either email address or phone number is required.");
+        }
+        if (nextEmailPlain && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmailPlain)) {
+          throw new ApiError(400, "Invalid email address.");
+        }
+      }
+
+      if (body.email !== undefined) {
+        const { encrypted, hash } = encryptWithHash(nextEmailPlain);
+        updateData.email = encrypted ?? "";
         updateData.emailHash = hash;
       }
       if (body.phone !== undefined) {
-        updateData.phone = encryptField(body.phone);
+        updateData.phone = nextPhonePlain ? encryptField(nextPhonePlain) : null;
       }
-      if (body.source) updateData.source = body.source;
+      if (typeof body.source === "string" && body.source.trim()) {
+        updateData.source = body.source.trim();
+      }
+      if (body.serviceRequired !== undefined) {
+        updateData.serviceRequired =
+          typeof body.serviceRequired === "string" && body.serviceRequired.trim()
+            ? body.serviceRequired.trim()
+            : null;
+      }
       if (body.value !== undefined) updateData.value = body.value;
       if (body.valueAmount !== undefined && body.value === undefined) {
         updateData.value = body.valueAmount;
@@ -222,6 +249,17 @@ export async function PATCH(
         updateData.expectedCloseDate = body.expectedCloseDate
           ? new Date(body.expectedCloseDate)
           : null;
+      }
+      if (body.followUpAt !== undefined) {
+        if (body.followUpAt) {
+          const parsedFollowUp = new Date(body.followUpAt);
+          if (Number.isNaN(parsedFollowUp.getTime())) {
+            throw new ApiError(400, "Invalid follow-up date.");
+          }
+          updateData.followUpAt = parsedFollowUp;
+        } else {
+          updateData.followUpAt = null;
+        }
       }
       if (body.tags) updateData.tags = body.tags;
       if (body.assignedToId) updateData.assignedToId = body.assignedToId;
@@ -237,6 +275,18 @@ export async function PATCH(
         where: { id, tenantId: ctx.tenantId },
         data: updateData,
       });
+
+      if (typeof body.notes === "string" && body.notes.trim()) {
+        await tx.note.create({
+          data: {
+            tenantId: ctx.tenantId,
+            leadId: lead.id,
+            userId: ctx.user.id,
+            message: body.notes.trim(),
+            isInternal: true,
+          },
+        });
+      }
 
       if (stageChanged) {
         const dealStageMap: Record<LeadStage, DealStage> = {

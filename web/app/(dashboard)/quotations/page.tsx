@@ -200,7 +200,7 @@ export default function QuotationsPage() {
             >
               <SelectTrigger
                 aria-label="Status filter"
-                className="h-9 w-[130px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                className="w-[130px] border-border font-semibold shadow-none cursor-pointer"
               >
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>

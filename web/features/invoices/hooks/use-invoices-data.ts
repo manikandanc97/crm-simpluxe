@@ -83,15 +83,6 @@ export interface UseInvoicesDataReturn {
  */
 export function useInvoicesData(): UseInvoicesDataReturn {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
-  const { data, isLoading: loading, isPending, isError, error, refetch } = useInvoices();
-
-  const rawInvoices = useMemo(
-    () => (Array.isArray(data?.invoices) ? (data.invoices as InvoiceType[]) : []),
-    [data]
-  );
-
-  const isInitialLoading =
-    !data && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
   // Filter & search state
   const [statusFilter, setStatusFilterState] = useState("ALL");
@@ -100,6 +91,26 @@ export function useInvoicesData(): UseInvoicesDataReturn {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPageState] = useState(10);
   const [sortConfig, setSortConfig] = useState<InvoiceSortConfig | null>(null);
+
+  const queryParams = useMemo(
+    () => ({
+      page: currentPage,
+      limit: rowsPerPage,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      search: search.trim() || undefined,
+    }),
+    [currentPage, rowsPerPage, statusFilter, search]
+  );
+
+  const { data, isLoading: loading, isPending, isError, error, refetch } = useInvoices(queryParams);
+
+  const rawInvoices = useMemo(
+    () => (Array.isArray(data?.invoices) ? (data.invoices as InvoiceType[]) : []),
+    [data]
+  );
+
+  const isInitialLoading =
+    !data && (loading || isPending || !isHydrated || !isAuthenticated || isInitializing);
 
   const setSearch = useCallback((val: string) => {
     setSearchState(val);
@@ -120,28 +131,9 @@ export function useInvoicesData(): UseInvoicesDataReturn {
     setCurrentPage(1);
   }, []);
 
-  // Filter and sort logic
+  // Sort current server-filtered page
   const filteredInvoices = useMemo(() => {
-    return rawInvoices
-      .filter((inv: InvoiceType) => {
-        const clientName =
-          inv.company?.name || inv.customer?.company || inv.customer?.name || "";
-        const projectName = inv.project?.name || "";
-        const matchSearch =
-          search.trim() === "" ||
-          (inv.invoiceNumber && inv.invoiceNumber.toLowerCase().includes(search.toLowerCase())) ||
-          clientName.toLowerCase().includes(search.toLowerCase()) ||
-          projectName.toLowerCase().includes(search.toLowerCase());
-
-        const matchStatus =
-          statusFilter === "ALL" ||
-          inv.status?.toUpperCase() === statusFilter.toUpperCase() ||
-          inv.paymentStatus?.toUpperCase() === statusFilter.toUpperCase() ||
-          inv.lifecycleStatus?.toUpperCase() === statusFilter.toUpperCase();
-
-        return matchSearch && matchStatus;
-      })
-      .sort((a: InvoiceType, b: InvoiceType) => {
+    return [...rawInvoices].sort((a: InvoiceType, b: InvoiceType) => {
         if (!sortConfig) return 0;
         const dir = sortConfig.direction === "asc" ? 1 : -1;
 
@@ -180,15 +172,11 @@ export function useInvoicesData(): UseInvoicesDataReturn {
         }
         return 0;
       });
-  }, [rawInvoices, search, statusFilter, sortConfig]);
+  }, [rawInvoices, sortConfig]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / rowsPerPage));
-  const paginatedInvoices = useMemo(() => {
-    return filteredInvoices.slice(
-      (currentPage - 1) * rowsPerPage,
-      currentPage * rowsPerPage
-    );
-  }, [filteredInvoices, currentPage, rowsPerPage]);
+  const totalInvoices = data?.pagination?.total ?? filteredInvoices.length;
+  const totalPages = Math.max(1, data?.pagination?.totalPages ?? Math.ceil(totalInvoices / rowsPerPage));
+  const paginatedInvoices = filteredInvoices;
 
   // Pagination navigation helpers
   const goToFirstPage = useCallback(() => setCurrentPage(1), []);
@@ -320,7 +308,7 @@ export function useInvoicesData(): UseInvoicesDataReturn {
     toggleSelectInvoice,
     filteredInvoices,
     paginatedInvoices,
-    totalInvoices: filteredInvoices.length,
+    totalInvoices,
     exportCSV,
     getInvoiceColor,
   };

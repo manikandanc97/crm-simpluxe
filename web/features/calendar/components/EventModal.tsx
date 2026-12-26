@@ -206,6 +206,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
                     disabled={isDeleting}
                     onClick={() => setConfirmingEventId(null)}
                   >
+                    <X className="size-3.5" aria-hidden="true" />
                     Cancel
                   </Button>
                   <Button

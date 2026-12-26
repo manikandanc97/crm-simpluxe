@@ -226,13 +226,13 @@ const ReportsPage = () => {
         description="Comprehensive breakdown of your sales performance and team efficiency."
         icon={BarChart3}
         rightContent={isWorkspaceEmpty ? undefined : (
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             {/* Period Filter Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="group font-semibold text-xs h-9 px-3 rounded-lg shadow-xs gap-1.5 cursor-pointer border-border/70 bg-background hover:bg-muted/50 text-foreground"
+                  className="group flex-1 sm:flex-none font-semibold text-xs h-9 px-3 rounded-lg shadow-xs gap-1.5 cursor-pointer border-border/70 bg-background hover:bg-muted/50 text-foreground"
                 >
                   <Calendar className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground shrink-0" />
                   <span>{PERIOD_LABELS[selectedPeriod]}</span>
@@ -253,7 +253,7 @@ const ReportsPage = () => {
             <Button
               onClick={handleDownload}
               disabled={isLoadingContent || !data}
-              className="group bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-3.5 rounded-lg shadow-xs gap-1.5 cursor-pointer transition-colors"
+              className="group flex-1 sm:flex-none bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-3.5 rounded-lg shadow-xs gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Export</span>
@@ -287,7 +287,7 @@ const ReportsPage = () => {
       ) : (
         <>
       {/* 2. Top 4 Metric Cards */}
-      <CRMMetricsGrid cols={4} className="gap-4 sm:gap-5">
+      <CRMMetricsGrid cols={4} className="grid-cols-2 gap-2.5 sm:gap-5">
         {/* Card 1: Total Leads */}
         <CRMMetricCard
           title={metricStats.totalLeads.title}

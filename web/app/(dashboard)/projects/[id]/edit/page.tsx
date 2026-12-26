@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, FolderKanban } from "lucide-react";
+import { ArrowLeft, FolderKanban, RefreshCw } from "lucide-react";
 import { CRMPageContainer, CRMPageHeader } from "@/shared/components/crm";
 import { Button } from "@/shared/ui/button";
 import { ProjectFormSkeleton } from "@/features/projects/components/ProjectSkeletons";
@@ -49,7 +49,10 @@ export default function EditProjectPage() {
               : "This project could not be found or you do not have permission to view it."}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              Try again
+            </Button>
             <Button onClick={() => router.push("/projects")}>
             <ArrowLeft className="w-4 h-4" />
               Back to Projects

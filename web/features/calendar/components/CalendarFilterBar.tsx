@@ -81,12 +81,12 @@ export function CalendarFilterBar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-card border border-border",
+        "flex flex-nowrap sm:flex-wrap items-center justify-between gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-card border border-border",
         className
       )}
     >
       {/* Left: Filter Pills / Legend */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 min-w-0 flex-1 overflow-x-auto sm:overflow-visible no-scrollbar">
         {FILTER_ITEMS.map((item) => {
           const isActive = filters[item.key];
           const count = counts?.[item.key];
@@ -100,7 +100,7 @@ export function CalendarFilterBar({
               aria-pressed={isActive}
               onClick={() => onFilterChange(item.key, !isActive)}
               className={cn(
-                "h-7 gap-1.5 px-2.5 text-xs font-medium border shadow-none transition-colors select-none",
+                "h-7 shrink-0 whitespace-nowrap gap-1.5 px-2.5 text-xs font-medium border shadow-none transition-colors select-none",
                 isActive
                   ? item.activeClass
                   : "bg-transparent text-muted-foreground border-border/60 hover:bg-muted/50 hover:text-foreground"
@@ -125,13 +125,15 @@ export function CalendarFilterBar({
         })}
       </div>
 
+      <span className="h-4 w-px shrink-0 bg-border/80 sm:hidden" aria-hidden="true" />
+
       {/* Right: Quick Toggle / Reset */}
       <Button
         type="button"
         variant="ghost"
         size="xs"
         onClick={toggleAll}
-        className="text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 ml-auto sm:ml-0 select-none"
+        className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 select-none"
       >
         {allSelected ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         {allSelected ? "Hide all" : "Show all"}

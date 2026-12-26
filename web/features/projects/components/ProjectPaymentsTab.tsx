@@ -4,22 +4,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import type React from "react";
 import { useState } from "react";
-import dynamic from "next/dynamic";
-import { useQueryClient } from "@tanstack/react-query";
-import { Check, CircleDollarSign, FileText, Loader2, Pencil, RotateCcw, X } from "lucide-react";
-import { toast } from "sonner";
-import client from "@/shared/lib/api/client";
-import { useAuth } from "@/features/auth/components/auth-provider";
-import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
-import { useInvoices } from "@/shared/hooks/use-invoices";
-
-const InvoiceDetailModal = dynamic(
-  () =>
-    import("@/features/invoices/components/InvoiceDetailModal").then((m) => ({
-      default: m.InvoiceDetailModal,
-    })),
-  { ssr: false }
-);
+import { Check, CircleDollarSign, Loader2, Pencil, RefreshCw, RotateCcw, X } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -80,56 +65,12 @@ export function ProjectPaymentsTab({
   openRecordPayment?: boolean;
   onRecordPaymentOpenChange?: (open: boolean) => void;
 }) {
-  const { hasPermission } = useAuth();
-  const queryClient = useQueryClient();
   const { formatCurrency } = useCurrency();
   const [reversalPayment, setReversalPayment] = useState("");
   const [reversalReason, setReversalReason] = useState("");
   const [mutationError, setMutationError] = useState("");
   const [receiptError, setReceiptError] = useState("");
   const [editingPayment, setEditingPayment] = useState<ProjectReceipt | null>(null);
-  const [previewInvoiceId, setPreviewInvoiceId] = useState<string | null>(null);
-  const [isOpeningInvoice, setIsOpeningInvoice] = useState(false);
-
-  const { data: invoicesData } = useInvoices(
-    { projectId: project.id, limit: 10 },
-    { enabled }
-  );
-  const activeInvoice = (invoicesData?.invoices ?? []).find(
-    (inv) => !["CANCELLED", "VOID", "REFUNDED"].includes(String(inv.status || "").toUpperCase())
-  );
-  const canCreateInvoice = hasPermission(PERMISSIONS.INVOICES_CREATE);
-
-  async function handleOpenInvoice() {
-    if (activeInvoice) {
-      setPreviewInvoiceId(activeInvoice.id);
-      return;
-    }
-    if (!canCreateInvoice) return;
-    try {
-      setIsOpeningInvoice(true);
-      const res = await client.post<{
-        success: boolean;
-        data: { invoiceId: string; invoiceNumber?: string; created: boolean };
-      }>(`/crm/projects/${project.id}/invoice`);
-      const invoiceId = res.data?.data?.invoiceId;
-      if (invoiceId) {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["crm-invoices"] }),
-          queryClient.invalidateQueries({ queryKey: ["crm-invoice-detail", invoiceId] }),
-          queryClient.invalidateQueries({ queryKey: ["projects"] }),
-        ]);
-        if (res.data.data.created) {
-          toast.success(`Invoice ${res.data.data.invoiceNumber ?? ""} generated`);
-        }
-        setPreviewInvoiceId(invoiceId);
-      }
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Unable to generate invoice."));
-    } finally {
-      setIsOpeningInvoice(false);
-    }
-  }
 
   const {
     data: paymentData,
@@ -235,26 +176,6 @@ export function ProjectPaymentsTab({
               {paymentsLoading ? <Skeleton className="h-3 w-4" /> : paymentData?.length ?? "—"}
             </Badge>
           </div>
-          {(activeInvoice || canCreateInvoice) && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isOpeningInvoice}
-              onClick={() => void handleOpenInvoice()}
-              className="h-8 gap-1.5 text-xs font-semibold shrink-0"
-            >
-              {isOpeningInvoice ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <FileText className="size-3.5" aria-hidden="true" />
-              )}
-              {isOpeningInvoice
-                ? "Generating…"
-                : activeInvoice
-                  ? "View Invoice"
-                  : "Invoice"}
-            </Button>
-          )}
         </CardHeader>
 
         <CardContent className="p-0 flex-1 flex flex-col">
@@ -262,6 +183,7 @@ export function ProjectPaymentsTab({
             <div className="space-y-3 p-5">
               <p role="alert" className="text-sm text-destructive">Payment history could not be loaded.</p>
               <Button variant="outline" size="sm" disabled={paymentsFetching} onClick={() => void refetchPayments()}>
+                <RefreshCw className="size-3.5" aria-hidden="true" />
                 Try again
               </Button>
             </div>
@@ -468,18 +390,6 @@ export function ProjectPaymentsTab({
           </form>
         </DialogContent>
       </Dialog>
-
-      {previewInvoiceId && (
-        <InvoiceDetailModal
-          invoiceId={previewInvoiceId}
-          isOpen={Boolean(previewInvoiceId)}
-          onClose={() => {
-            setPreviewInvoiceId(null);
-            queryClient.invalidateQueries({ queryKey: ["crm-invoices"] });
-            queryClient.invalidateQueries({ queryKey: ["projects"] });
-          }}
-        />
-      )}
     </div>
   );
 }

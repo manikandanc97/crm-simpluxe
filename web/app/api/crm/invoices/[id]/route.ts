@@ -35,6 +35,20 @@ const VALID_INVOICE_STATUSES = [
   "REFUNDED",
 ];
 
+const PAYMENT_MANAGED_STATUSES = new Set(["PAID", "PARTIALLY_PAID", "OVERDUE"]);
+
+const ALLOWED_STATUS_TRANSITIONS: Record<string, string[]> = {
+  DRAFT: ["SENT", "CANCELLED", "VOID"],
+  SENT: ["VIEWED", "CANCELLED", "VOID"],
+  VIEWED: ["CANCELLED", "VOID"],
+  PARTIALLY_PAID: ["CANCELLED", "VOID"],
+  OVERDUE: ["SENT", "VIEWED", "CANCELLED", "VOID"],
+  PAID: ["REFUNDED"],
+  CANCELLED: [],
+  VOID: [],
+  REFUNDED: [],
+};
+
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -118,10 +132,28 @@ export async function PATCH(
             dealId: true,
             invoiceNumber: true,
             status: true,
+            issuedAt: true,
           },
         });
         if (!existing) {
           throw new ApiError(404, "Invoice not found.");
+        }
+
+        const currentStatus = String(existing.status || "DRAFT").toUpperCase();
+        if (upper !== currentStatus) {
+          if (PAYMENT_MANAGED_STATUSES.has(upper)) {
+            throw new ApiError(
+              400,
+              `Cannot manually set invoice status to ${upper}. Payment statuses are managed automatically through the Payment Ledger.`
+            );
+          }
+          const allowed = ALLOWED_STATUS_TRANSITIONS[currentStatus] ?? [];
+          if (!allowed.includes(upper)) {
+            throw new ApiError(
+              400,
+              `Invalid invoice status transition from ${currentStatus} to ${upper}.`
+            );
+          }
         }
 
         await assertProjectNotClosedForFinancialMutation(
@@ -135,9 +167,13 @@ export async function PATCH(
           where: { id, tenantId: ctx.tenantId },
           data: {
             status: upper,
-            ...(upper === "SENT" ? { sentAt: new Date() } : {}),
+            ...(upper === "SENT"
+              ? {
+                  sentAt: new Date(),
+                  ...(!existing.issuedAt ? { issuedAt: new Date() } : {}),
+                }
+              : {}),
             ...(upper === "VIEWED" ? { viewedAt: new Date() } : {}),
-            ...(upper === "PAID" ? { paidAt: new Date() } : {}),
             ...(upper === "CANCELLED" || upper === "VOID"
               ? { cancelledAt: new Date(), balanceAmount: 0 }
               : {}),
@@ -158,6 +194,24 @@ export async function PATCH(
               projectId: existing.projectId,
               metadata: {
                 previousStatus: existing.status,
+                newStatus: upper,
+              },
+            },
+          });
+        } else if (upper === "SENT" && currentStatus === "DRAFT") {
+          await tx.timelineEvent.create({
+            data: {
+              tenantId: ctx.tenantId,
+              userId: ctx.user.id,
+              action: "INVOICE_SENT",
+              description: `Invoice ${existing.invoiceNumber || id.slice(0, 8)} marked as SENT.`,
+              invoiceId: existing.id,
+              customerId: existing.customerId,
+              companyId: existing.companyId,
+              dealId: existing.dealId,
+              projectId: existing.projectId,
+              metadata: {
+                previousStatus: currentStatus,
                 newStatus: upper,
               },
             },

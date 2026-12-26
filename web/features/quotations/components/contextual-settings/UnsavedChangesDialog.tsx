@@ -39,8 +39,9 @@ export function UnsavedChangesDialog({
             Keep Editing
           </AlertDialogCancel>
           <AlertDialogAction
+            variant="destructive"
             onClick={onDiscard}
-            className="text-xs font-semibold h-8.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+            className="text-xs font-semibold h-8.5"
           >
             <Undo2 aria-hidden="true" />
             Discard &amp; Close

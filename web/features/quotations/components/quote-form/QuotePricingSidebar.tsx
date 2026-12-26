@@ -1,7 +1,8 @@
 "use client";
 
-import { Calculator } from "lucide-react";
+import { AlertTriangle, Calculator, CheckCircle2, SplitSquareHorizontal } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import { formatQuotationMoney } from "@/shared/validations/quotation";
 import { MoneyField } from "./QuoteFormFields";
 import { QUOTE_CURRENCY } from "./quote-form-helpers";
@@ -20,6 +21,9 @@ export function QuotePricingSidebar({
   total,
   allocations,
   watchedProjects,
+  leadBudget = 0,
+  zeroAmountCount = 0,
+  onSplitLeadBudget,
 }: {
   projectCountLabel: string;
   isMultiProject: boolean;
@@ -29,9 +33,16 @@ export function QuotePricingSidebar({
   total: bigint;
   allocations: ProjectAllocation[];
   watchedProjects: Array<{ name?: string } | undefined>;
+  leadBudget?: number;
+  zeroAmountCount?: number;
+  onSplitLeadBudget?: () => void;
 }) {
   const formattedTotal = formatQuotationMoney(total, QUOTE_CURRENCY);
   const dotIndex = formattedTotal.lastIndexOf(".");
+  const leadBudgetPaise = leadBudget > 0 ? BigInt(Math.round(leadBudget * 100)) : BigInt(0);
+  const remainingPaise = leadBudgetPaise - subtotal;
+  const isBudgetMatched = leadBudgetPaise > BigInt(0) && remainingPaise === BigInt(0);
+  const isBudgetOver = leadBudgetPaise > BigInt(0) && remainingPaise < BigInt(0);
 
   return (
     <aside className="xl:col-span-4 xl:sticky xl:top-5">
@@ -62,6 +73,64 @@ export function QuotePricingSidebar({
               {formatQuotationMoney(subtotal, QUOTE_CURRENCY)}
             </span>
           </div>
+
+          {leadBudgetPaise > BigInt(0) && (
+            <div className="space-y-2 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-muted-foreground">Lead budget</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  {formatQuotationMoney(leadBudgetPaise, QUOTE_CURRENCY)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                {isBudgetMatched ? (
+                  <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                    Budget matched
+                  </span>
+                ) : (
+                  <span
+                    className={
+                      isBudgetOver
+                        ? "inline-flex items-center gap-1 font-medium text-destructive"
+                        : "inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400"
+                    }
+                  >
+                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                    {isBudgetOver
+                      ? `Over by ${formatQuotationMoney(-remainingPaise, QUOTE_CURRENCY)}`
+                      : `Remaining ${formatQuotationMoney(remainingPaise, QUOTE_CURRENCY)}`}
+                  </span>
+                )}
+                {isMultiProject && onSplitLeadBudget && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="h-6 gap-1 px-2 text-[11px]"
+                    onClick={onSplitLeadBudget}
+                  >
+                    <SplitSquareHorizontal className="size-3" aria-hidden="true" />
+                    Split evenly
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {isMultiProject && zeroAmountCount > 0 && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300"
+            >
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <p>
+                {zeroAmountCount}{" "}
+                {zeroAmountCount === 1 ? "project is" : "projects are"} set to ₹0.
+                Enter a value for each project before sending.
+              </p>
+            </div>
+          )}
 
           <div className="space-y-3.5">
             <MoneyField name="discount" label="Discount (INR, optional)" prefix="₹" />

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Pencil, Printer, Trash2, X, Ban } from "lucide-react";
+import { Loader2, Pencil, Printer, Trash2, X, Ban, Send, Banknote } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { Button } from "@/shared/ui/button";
@@ -20,17 +20,22 @@ import {
   useInvoiceDetails,
   useDeleteInvoice,
   useUpdateInvoice,
+  useSendInvoiceEmail,
 } from "@/shared/hooks/use-invoices";
 import type { InvoiceType } from "@/shared/types/invoice";
 import { InvoiceDocument } from "./InvoiceDocument";
 import { InvoiceDocumentSkeleton } from "./InvoiceDocumentSkeleton";
-import { getInvoiceStatusVariant } from "./InvoicesDataTable";
+import {
+  getInvoiceStatusLabel,
+  getInvoiceStatusVariant,
+} from "./InvoicesDataTable";
 
 interface InvoiceDetailModalProps {
   invoiceId: string | null;
   isOpen: boolean;
   onClose: () => void;
   onEdit?: (invoice: InvoiceType) => void;
+  onRecordPayment?: (invoice: InvoiceType) => void;
 }
 
 export function InvoiceDetailModal({
@@ -38,6 +43,7 @@ export function InvoiceDetailModal({
   isOpen,
   onClose,
   onEdit,
+  onRecordPayment,
 }: InvoiceDetailModalProps) {
   const { hasPermission } = useAuth();
   const { data: invoiceData, isPending, isFetching, refetch } = useInvoiceDetails(invoiceId);
@@ -45,6 +51,7 @@ export function InvoiceDetailModal({
 
   const { mutateAsync: deleteInvoiceMutate, isPending: isDeletingInvoice } = useDeleteInvoice();
   const { mutateAsync: updateInvoiceMutate, isPending: isUpdatingInvoice } = useUpdateInvoice();
+  const { mutateAsync: sendInvoiceMutate, isPending: isSendingInvoice } = useSendInvoiceEmail();
 
   const [isDeleteDraftOpen, setIsDeleteDraftOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -66,11 +73,38 @@ export function InvoiceDetailModal({
   const canDelete = hasPermission(PERMISSIONS.INVOICES_DELETE);
   const canDeleteDraft = Boolean(invoice && canDelete && isDraft && !hasPaymentsOrAllocations);
   const canCancelInvoice = Boolean(invoice && canUpdate && !isDraft && !isCancelledOrVoid && !isPaid);
-  const canEdit = Boolean(invoice && onEdit && canUpdate && !isCancelledOrVoid && !isPaid);
+  const canEdit = Boolean(invoice && onEdit && canUpdate && isDraft && !isCancelledOrVoid && !isPaid);
+  const canSendInvoice = Boolean(
+    invoice && hasPermission(PERMISSIONS.INVOICES_SEND) && isDraft && !isCancelledOrVoid
+  );
+  const canRecordPayment = Boolean(
+    invoice &&
+      onRecordPayment &&
+      hasPermission(PERMISSIONS.INVOICES_PAYMENT) &&
+      !isDraft &&
+      !isCancelledOrVoid &&
+      !isPaid &&
+      Number(invoice.balanceAmount ?? 0) > 0
+  );
 
   const handlePrint = () => {
     if (!invoice?.id) return;
-    window.open(`/invoices/${invoice.id}/pdf`, "_blank");
+    window.open(`/invoices/${invoice.id}/pdf?from=invoices`, "_blank");
+  };
+
+  const handleSendInvoice = async () => {
+    if (!invoice?.id) return;
+    try {
+      await sendInvoiceMutate({
+        id: invoice.id,
+        payload: {
+          recipientEmail: invoice.customer?.email || undefined,
+        },
+      });
+      refetch();
+    } catch {
+      // Error handled by hook toast
+    }
   };
 
   const handleConfirmDeleteDraft = async () => {
@@ -113,7 +147,7 @@ export function InvoiceDetailModal({
                   </DialogTitle>
                   {invoice && (
                     <StatusBadge
-                      status={displayStatus}
+                      status={getInvoiceStatusLabel(displayStatus)}
                       variant={getInvoiceStatusVariant(
                         invoice.status,
                         invoice.paymentStatus ?? undefined
@@ -140,6 +174,33 @@ export function InvoiceDetailModal({
                   >
                     <Pencil className="size-3.5" aria-hidden="true" />
                     Edit
+                  </Button>
+                )}
+                {canSendInvoice && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSendInvoice}
+                    disabled={isSendingInvoice}
+                    className="h-8 gap-1.5 text-xs font-semibold"
+                  >
+                    {isSendingInvoice ? (
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Send className="size-3.5" aria-hidden="true" />
+                    )}
+                    Mark Sent
+                  </Button>
+                )}
+                {canRecordPayment && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => invoice && onRecordPayment?.(invoice)}
+                    className="h-8 gap-1.5 text-xs font-semibold"
+                  >
+                    <Banknote className="size-3.5" aria-hidden="true" />
+                    Record Payment
                   </Button>
                 )}
                 <Button

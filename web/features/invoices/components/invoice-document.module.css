@@ -1,0 +1,357 @@
+.document {
+  position: relative;
+  --inv-ink: #111827;
+  --inv-muted: #4b5563;
+  --inv-border: #e5e7eb;
+  --inv-accent: var(--quotation-accent, #007bff);
+  --inv-accent-text: var(--quotation-accent-text, var(--inv-accent));
+  --inv-total-bg: var(--quotation-total-bg, var(--inv-accent));
+  --inv-total-ink: #ffffff;
+  --inv-total-divider: rgba(255, 255, 255, 0.24);
+  box-sizing: border-box;
+  width: min(100%, 210mm);
+  padding: clamp(1.25rem, 4vw, 15mm);
+  margin: 1.5rem auto 0;
+  background: #ffffff;
+  color: var(--inv-ink);
+  font-family: var(--font-geist), var(--font-sans), sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08);
+}
+
+.documentEmbedded {
+  margin: 0 auto;
+  width: 100%;
+  box-shadow: none;
+  padding: 0.25rem 0;
+}
+
+.document[data-template="classic"] .header {
+  border-bottom: 3px double var(--inv-accent);
+}
+
+.document[data-template="classic"] .totalBox {
+  border-radius: 0;
+}
+
+.document[data-template="compact"] {
+  font-size: 8.75pt;
+  line-height: 1.42;
+}
+
+.document[data-template="compact"] .heroSection {
+  margin: 1rem 0 0.85rem;
+}
+
+.document[data-template="compact"] .totalBox {
+  margin-top: 1rem;
+  padding: 0.9rem 1.15rem;
+}
+
+/* ── Header (original brand-accent rule) ────────────────── */
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--inv-accent);
+  break-inside: avoid;
+}
+
+.brandBlock {
+  min-width: 0;
+}
+
+.logo {
+  max-width: 48mm;
+  max-height: 13mm;
+  object-fit: contain;
+  display: block;
+}
+
+.brand {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--inv-ink);
+  margin: 0;
+}
+
+.companyMeta {
+  font-size: 8pt;
+  color: var(--inv-muted);
+  margin: 0.2rem 0 0;
+  max-width: 85mm;
+}
+
+.metaBlock {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.label {
+  margin: 0;
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: var(--inv-accent-text);
+  letter-spacing: 0.02em;
+}
+
+.metaNumber {
+  margin: 0.15rem 0 0;
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--inv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.metaDate {
+  margin: 0.15rem 0 0;
+  font-size: 8pt;
+  color: var(--inv-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Billed To Hero (original style, lightly polished) ──── */
+.heroSection {
+  position: relative;
+  z-index: 1;
+  margin: 1.25rem 0 1.35rem;
+  break-inside: avoid;
+}
+
+.kicker {
+  margin: 0 0 0.25rem;
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--inv-accent-text);
+  letter-spacing: 0.02em;
+}
+
+.title {
+  margin: 0;
+  font-size: 17pt;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--inv-ink);
+}
+
+.preparedFor {
+  margin: 0.25rem 0 0;
+  font-size: 9.5pt;
+  color: var(--inv-ink);
+}
+
+.metaLine {
+  margin: 0.15rem 0 0;
+  font-size: 8.25pt;
+  color: var(--inv-muted);
+}
+
+/* ── Full-Width Services Table (fixed & polished) ───────── */
+.servicesSection {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+}
+
+.servicesTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+.servicesTable thead tr {
+  border-top: 1px solid var(--inv-border);
+  border-bottom: 1px solid var(--inv-border);
+  background: #f8fafc;
+}
+
+.servicesTable th {
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  font-size: 7.75pt;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--inv-ink);
+  white-space: nowrap;
+}
+
+.servicesTable th.numHeader {
+  text-align: right;
+}
+
+.servicesTable td {
+  padding: 0.85rem 0.85rem;
+  vertical-align: top;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--inv-muted);
+}
+
+.servicesTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.serviceName {
+  font-weight: 600;
+  color: var(--inv-ink) !important;
+}
+
+.serviceDesc {
+  color: var(--inv-muted);
+  white-space: pre-line;
+  line-height: 1.48;
+}
+
+.numCell {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.amountCell {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--inv-ink) !important;
+}
+
+/* ── Full-Width Brand-Color Total Box (original style) ──── */
+.totalBox {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.35rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--inv-total-bg);
+  color: var(--inv-total-ink);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+
+.breakdown {
+  margin: 0 0 0.65rem;
+  padding: 0 0 0.6rem;
+  border-bottom: 1px solid var(--inv-total-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 8.5pt;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.breakdownRow dt {
+  margin: 0;
+}
+
+.breakdownRow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.totalLabel {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.totalValue {
+  font-size: 17pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.paymentLedger {
+  margin: 0.7rem 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px solid var(--inv-total-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.balanceRow dt,
+.balanceRow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.notesSection {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--inv-border);
+  break-inside: avoid;
+}
+
+.notesText {
+  margin: 0.2rem 0 0;
+  font-size: 8.25pt;
+  color: var(--inv-muted);
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .metaBlock {
+    text-align: left;
+  }
+
+  .totalValue {
+    font-size: 14pt;
+  }
+}
+
+@media print {
+  .document {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .totalBox {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

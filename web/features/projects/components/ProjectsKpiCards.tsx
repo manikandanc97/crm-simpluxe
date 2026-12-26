@@ -71,21 +71,21 @@ function SummaryItem({
 
   return (
     <div
-      className={`flex min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-background/80 px-3.5 py-2 shadow-2xs transition-colors ${styles.surface}`}
+      className={`flex min-w-0 items-center gap-2 rounded-xl border border-border/60 bg-background/80 px-2.5 py-2 shadow-2xs transition-colors sm:gap-3 sm:px-3.5 ${styles.surface}`}
     >
       <div
-        className={`flex size-8 shrink-0 items-center justify-center rounded-lg border ${styles.iconBox}`}
+        className={`flex size-7 shrink-0 items-center justify-center rounded-lg border sm:size-8 ${styles.iconBox}`}
         aria-hidden="true"
       >
-        <Icon className="size-4" />
+        <Icon className="size-3.5 sm:size-4" />
       </div>
       <div className="min-w-0 flex-1 leading-tight">
         <dt className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {label}
         </dt>
-        <dd className="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
+        <dd className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-nowrap sm:whitespace-nowrap">
           {loading ? (
-            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-16 sm:w-20" />
           ) : (
             <>
               <span
@@ -126,8 +126,8 @@ export function ProjectsSummaryFooter({
       <dl
         className={
           canViewFinancials
-            ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4"
-            : "grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+            ? "grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4"
+            : "grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1"
         }
       >
         {canViewFinancials ? (

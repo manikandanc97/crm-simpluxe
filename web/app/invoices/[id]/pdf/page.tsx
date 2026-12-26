@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Download, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -13,8 +13,22 @@ import styles from "@/features/quotations/components/quotation-document.module.c
 
 export default function InvoicePdfPage() {
   const { id } = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const from = searchParams.get("from");
   const { data, isPending, refetch } = useInvoiceDetails(id);
   const invoice = data?.data;
+  const backHref =
+    from === "invoices"
+      ? "/invoices"
+      : invoice?.projectId
+        ? `/projects/${invoice.projectId}`
+        : "/invoices";
+  const backLabel =
+    from === "invoices"
+      ? "Back to invoices"
+      : invoice?.projectId
+        ? "Back to project"
+        : "Back to invoices";
   const filename = invoice
     ? `Invoice-${invoice.invoiceNumber ?? invoice.id}.pdf`
     : "";
@@ -32,9 +46,9 @@ export default function InvoicePdfPage() {
     <main className={styles.preview}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-4 py-3 print:hidden">
         <Button asChild variant="ghost">
-          <Link href={invoice?.projectId ? `/projects/${invoice.projectId}` : "/projects"}>
+          <Link href={backHref}>
             <ArrowLeft aria-hidden="true" />
-            {invoice?.projectId ? "Back to project" : "Back to projects"}
+            {backLabel}
           </Link>
         </Button>
         {isPending ? (

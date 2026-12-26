@@ -332,7 +332,7 @@ export async function allocateInvoiceNumber(
   `;
 
   const seq = result[0]?.current || 1;
-  return `${prefix}-${year}-${String(seq).padStart(6, "0")}`;
+  return `${prefix}-${year}-${seq}`;
 }
 
 export const INVOICE_LIST_SELECT = {

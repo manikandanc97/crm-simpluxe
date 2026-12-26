@@ -132,18 +132,19 @@ export const CORE_NAVIGATION_GROUPS: NavGroup[] = [
     items: [navLibrary.dashboard],
   },
   {
-    label: "CRM",
+    label: "Sales",
     items: [navLibrary.contacts, navLibrary.deals],
   },
   {
-    label: "Work Management",
+    label: "Delivery",
     items: [navLibrary.projects, navLibrary.tasks, navLibrary.calendar],
   },
   {
-    label: "Finance",
-    items: [navLibrary.quotations],
+    label: "Billing",
+    items: [navLibrary.quotations, navLibrary.invoices],
   },
   {
+    label: "Insights",
     items: [navLibrary.reports, navLibrary.settings],
   },
 ];

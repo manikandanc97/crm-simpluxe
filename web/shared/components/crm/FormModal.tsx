@@ -124,9 +124,9 @@ export const FormModal = ({
       <Dialog open={effectiveOpen} onOpenChange={handleOpenChange}>
         <DialogContent
           {...(!description ? { "aria-describedby": undefined } : {})}
-          className={cn("overflow-hidden p-0", sizeClasses[size])}
+          className={cn("flex max-h-[90vh] flex-col overflow-hidden p-0", sizeClasses[size])}
         >
-          <DialogHeader className="p-6 pb-0">
+          <DialogHeader className="shrink-0 p-6 pb-4">
             <DialogTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground">{title}</DialogTitle>
             {description && (
               <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
@@ -134,11 +134,11 @@ export const FormModal = ({
               </DialogDescription>
             )}
           </DialogHeader>
-          <div className={cn("p-6 overflow-y-auto max-h-[80vh] custom-scrollbar", contentClassName)}>
+          <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6 custom-scrollbar", contentClassName)}>
             {children}
           </div>
           {footer && (
-            <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 border-t border-border bg-muted/50">
+            <div className="shrink-0 flex items-center justify-end gap-2.5 p-4 sm:px-6 border-t border-border bg-muted/50">
               {footer}
             </div>
           )}

@@ -29,8 +29,13 @@ import {
   CRMPagination,
   CRMDeleteDialog,
 } from "@/shared/components/crm";
+import { InvoicesSummaryFooter } from "@/features/invoices/components/InvoicesSummaryFooter";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
-import { useDeleteInvoice, useUpdateInvoice } from "@/shared/hooks/use-invoices";
+import {
+  useDeleteInvoice,
+  useUpdateInvoice,
+  useSendInvoiceEmail,
+} from "@/shared/hooks/use-invoices";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { InvoicesDataTable } from "@/features/invoices/components/InvoicesDataTable";
 import { useInvoicesUrlState } from "@/features/invoices/hooks/use-invoices-url-state";
@@ -46,6 +51,11 @@ const InvoiceDetailModal = dynamic(
   { ssr: false }
 );
 
+const RecordPaymentModal = dynamic(
+  () => import("@/features/invoices/components/RecordPaymentModal").then((mod) => mod.RecordPaymentModal),
+  { ssr: false }
+);
+
 export default function InvoicesPage() {
   const { hasPermission } = useAuth();
   const { formatCurrency } = useCurrency();
@@ -53,6 +63,7 @@ export default function InvoicesPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [invoiceToPay, setInvoiceToPay] = useState<InvoiceType | null>(null);
 
   const [invoiceToDelete, setInvoiceToDelete] = useState<InvoiceType | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -90,11 +101,13 @@ export default function InvoicesPage() {
     toggleSelectInvoice,
     filteredInvoices,
     paginatedInvoices,
+    totalInvoices,
     exportCSV,
   } = useInvoicesData();
 
   const { mutateAsync: deleteInvoiceMutate } = useDeleteInvoice();
   const { mutateAsync: updateInvoiceMutate } = useUpdateInvoice();
+  const { mutateAsync: sendInvoiceMutate } = useSendInvoiceEmail();
 
   const handleOpenDetail = (id: string) => {
     setSelectedInvoiceId(id);
@@ -102,7 +115,19 @@ export default function InvoicesPage() {
   };
 
   const handlePrintPdf = (id: string) => {
-    window.open(`/invoices/${id}/pdf`, "_blank");
+    window.open(`/invoices/${id}/pdf?from=invoices`, "_blank");
+  };
+
+  const handleSendInvoice = async (inv: InvoiceType) => {
+    try {
+      await sendInvoiceMutate({
+        id: inv.id,
+        payload: { recipientEmail: inv.customer?.email || undefined },
+      });
+      refetch();
+    } catch {
+      // Handled by mutation toast
+    }
   };
 
   const handleDeleteDraft = async () => {
@@ -171,10 +196,19 @@ export default function InvoicesPage() {
     );
   }
 
-  const isEmpty = Boolean(!isInitialLoading && Array.isArray(data?.invoices) && data.invoices.length === 0);
+  const isEmpty = Boolean(
+    !isInitialLoading &&
+      !hasActiveFilters &&
+      Array.isArray(data?.invoices) &&
+      data.invoices.length === 0 &&
+      (data?.stats?.totalCount ?? 0) === 0
+  );
+  const stats = data?.stats;
   const createAction = hasPermission(PERMISSIONS.INVOICES_CREATE)
     ? { label: "Create Invoice", icon: Plus, onClick: () => setIsCreateModalOpen(true) }
     : undefined;
+  const canRecordPayments = hasPermission(PERMISSIONS.INVOICES_PAYMENT);
+  const canSendInvoices = hasPermission(PERMISSIONS.INVOICES_SEND);
 
   return (
     <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
@@ -292,14 +326,22 @@ export default function InvoicesPage() {
             formatCurrency={formatCurrency}
             onOpenDetail={handleOpenDetail}
             onPrintPdf={handlePrintPdf}
+            onSendInvoice={canSendInvoices ? handleSendInvoice : undefined}
+            onRecordPayment={canRecordPayments ? (inv) => setInvoiceToPay(inv) : undefined}
             onDeleteDraft={(inv) => setInvoiceToDelete(inv)}
             onCancelInvoice={(inv) => setInvoiceToCancel(inv)}
+          />
+
+          <InvoicesSummaryFooter
+            stats={stats}
+            currency={data?.invoices?.[0]?.currency || "INR"}
+            loading={isInitialLoading}
           />
 
           <CRMPagination
             currentPage={currentPage}
             totalPages={totalPages}
-            totalItems={filteredInvoices.length}
+            totalItems={totalInvoices}
             rowsPerPage={rowsPerPage}
             onPageChange={setCurrentPage}
             onRowsPerPageChange={(rows) => {
@@ -326,9 +368,27 @@ export default function InvoicesPage() {
         <InvoiceDetailModal
           invoiceId={selectedInvoiceId}
           isOpen
+          onRecordPayment={
+            canRecordPayments
+              ? (inv) => {
+                  setInvoiceToPay(inv);
+                }
+              : undefined
+          }
           onClose={() => {
             setIsDetailModalOpen(false);
             setSelectedInvoiceId(null);
+            refetch();
+          }}
+        />
+      )}
+
+      {invoiceToPay && (
+        <RecordPaymentModal
+          invoice={invoiceToPay}
+          isOpen
+          onClose={() => setInvoiceToPay(null)}
+          onSuccess={() => {
             refetch();
           }}
         />

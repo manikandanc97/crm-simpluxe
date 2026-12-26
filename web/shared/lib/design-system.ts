@@ -48,8 +48,8 @@ export const crmSpacing = {
   pageTop: "pt-4 sm:pt-5",
   /** Page vertical flow rhythm: 16px mobile, 20px desktop */
   pageGap: "gap-4 sm:gap-5",
-  /** Page terminal bottom padding: 96px mobile (clears bottom nav), 24px desktop */
-  pageBottom: "pb-24 md:pb-6",
+  /** Page terminal bottom padding: 16px mobile, 20px sm, 24px desktop (nav offset owned by DashboardShell) */
+  pageBottom: "pb-4 sm:pb-5 md:pb-6",
   /** Standard CRM card padding: 16px mobile, 20px desktop */
   cardPadding: "p-4 sm:p-5",
   /** Toolbar / filter bar padding: 12px mobile, 14px desktop */
@@ -69,7 +69,7 @@ export const crmSpacing = {
 // ---------------------------------------------------------------------------
 export const crmLayout = {
   /** Canonical PageShell base class */
-  pageShell: "mx-auto w-full flex flex-col gap-4 sm:gap-5 px-4 sm:px-6 pt-4 sm:pt-5 pb-24 md:pb-6 relative",
+  pageShell: "mx-auto w-full flex flex-col gap-4 sm:gap-5 px-4 sm:px-6 pt-4 sm:pt-5 pb-4 sm:pb-5 md:pb-6 relative",
   /** Canonical data table card container */
   tableContainer: "bg-card border border-border rounded-xl overflow-hidden flex flex-col flex-1 min-h-0",
   /** Page header flex container */

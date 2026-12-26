@@ -19,6 +19,7 @@ function invalidateQuotationLifecycle(queryClient: ReturnType<typeof useQueryCli
   queryClient.invalidateQueries({ queryKey: ["quotation-deals"] });
   queryClient.invalidateQueries({ queryKey: ["deals"] });
   queryClient.invalidateQueries({ queryKey: ["pipeline"] });
+  queryClient.invalidateQueries({ queryKey: ["leads"] });
   queryClient.invalidateQueries({ queryKey: ["customers"] });
   queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
   queryClient.invalidateQueries({ queryKey: ["reports"] });

@@ -180,16 +180,26 @@ export function QuotationsDataTable({
         sortable: true,
         sortDirection: sortDirection("client"),
         onSort: (dir) => setSort("client", dir),
-        cell: (quote) => (
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-6 w-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0 uppercase">
-              {quote.client ? quote.client.charAt(0) : "C"}
+        cell: (quote) => {
+          const color = getOrgAvatarColor(quote.client || "C");
+          return (
+            <div className="flex items-center gap-2 min-w-0">
+              <div
+                className={cn(
+                  "h-6 w-6 rounded-full border flex items-center justify-center text-[10px] font-bold shrink-0 uppercase",
+                  color.bg,
+                  color.text,
+                  color.border
+                )}
+              >
+                {quote.client ? quote.client.charAt(0) : "C"}
+              </div>
+              <span className="text-xs font-semibold text-foreground truncate">
+                {quote.client || "Untitled Client"}
+              </span>
             </div>
-            <span className="text-xs font-semibold text-foreground truncate">
-              {quote.client || "Untitled Client"}
-            </span>
-          </div>
-        ),
+          );
+        },
         className: "px-4 py-3.5",
       },
 

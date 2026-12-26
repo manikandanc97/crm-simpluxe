@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import React from "react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { FieldIcon } from "@/shared/components/form-fields";
 import { cn } from "@/shared/lib/utils";
@@ -35,6 +36,9 @@ export function TaskGeneralTab({
   onSelectRecord: (record: RelatedRecord | null) => void;
 }) {
   const form = useFormContext<TaskFormValues>();
+  const [showMoreDetails, setShowMoreDetails] = React.useState(() =>
+    Boolean(isEditMode || relatedRecord || form.getValues("description"))
+  );
 
   return (
     <div className="space-y-4">
@@ -62,33 +66,6 @@ export function TaskGeneralTab({
               </FormControl>
             </div>
             <FormMessage className="text-xs" />
-          </FormItem>
-        )}
-      />
-
-      {/* Description */}
-      <FormField
-        control={form.control}
-        name="description"
-        render={({ field }) => (
-          <FormItem className="space-y-1.5">
-            <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
-              Description
-            </Label>
-            <div className="relative flex w-full group">
-              <FieldIcon iconName="alignLeft" align="top" />
-              <FormControl>
-                <Textarea
-                  placeholder={
-                    isEditMode
-                      ? "Enter task description or context..."
-                      : "Enter task notes or context..."
-                  }
-                  className="resize-none min-h-18 pl-9 text-sm"
-                  {...field}
-                />
-              </FormControl>
-            </div>
           </FormItem>
         )}
       />
@@ -215,11 +192,59 @@ export function TaskGeneralTab({
         )}
       />
 
-      {/* Related Record */}
-      <TaskRelatedRecordPicker
-        relatedRecord={relatedRecord}
-        onSelectRecord={onSelectRecord}
-      />
+      <button
+        type="button"
+        onClick={() => setShowMoreDetails((prev) => !prev)}
+        aria-expanded={showMoreDetails}
+        className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+      >
+        <span>
+          {showMoreDetails ? "Hide extra details" : "More details (description & linked record)"}
+        </span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 transition-transform",
+            showMoreDetails && "rotate-180"
+          )}
+        />
+      </button>
+
+      {showMoreDetails && (
+        <div className="space-y-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+          {/* Description */}
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem className="space-y-1.5">
+                <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
+                  Description
+                </Label>
+                <div className="relative flex w-full group">
+                  <FieldIcon iconName="alignLeft" align="top" />
+                  <FormControl>
+                    <Textarea
+                      placeholder={
+                        isEditMode
+                          ? "Enter task description or context..."
+                          : "Enter task notes or context..."
+                      }
+                      className="resize-none min-h-18 pl-9 text-sm"
+                      {...field}
+                    />
+                  </FormControl>
+                </div>
+              </FormItem>
+            )}
+          />
+
+          {/* Related Record */}
+          <TaskRelatedRecordPicker
+            relatedRecord={relatedRecord}
+            onSelectRecord={onSelectRecord}
+          />
+        </div>
+      )}
     </div>
   );
 }

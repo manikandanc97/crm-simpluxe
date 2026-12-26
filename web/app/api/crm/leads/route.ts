@@ -64,6 +64,8 @@ export async function GET(request: NextRequest) {
         assignedToId: true,
         value: true,
         expectedCloseDate: true,
+        followUpAt: true,
+        serviceRequired: true,
         tags: true,
         isConverted: true,
         convertedAt: true,
@@ -117,6 +119,9 @@ export async function GET(request: NextRequest) {
             value: formatCurrency(lead.value, currency),
             valueAmount: toNumber(lead.value),
             expectedCloseDate: lead.expectedCloseDate,
+            followUpAt: lead.followUpAt ? lead.followUpAt.toISOString() : null,
+            followUp: lead.followUpAt ? lead.followUpAt.toISOString() : "",
+            serviceRequired: lead.serviceRequired || null,
             tags: lead.tags,
             lastActivityAt: lead.lastActivityAt,
             createdAt: lead.createdAt,
@@ -161,13 +166,43 @@ export async function POST(request: NextRequest) {
       value?: number | string;
       valueAmount?: number | string;
       expectedCloseDate?: string | null;
+      followUpAt?: string | null;
+      serviceRequired?: string | null;
+      notes?: string | null;
       tags?: string[];
       assignedToId?: string;
     };
 
     if (!body.name || typeof body.name !== "string" || !body.name.trim()) {
-      throw new ApiError(400, "Lead name is required.");
+      throw new ApiError(400, "Full name is required.");
     }
+
+    const emailValue = typeof body.email === "string" ? body.email.trim() : "";
+    const phoneValue = typeof body.phone === "string" ? body.phone.trim() : "";
+    if (!emailValue && !phoneValue) {
+      throw new ApiError(400, "Either email address or phone number is required.");
+    }
+    if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      throw new ApiError(400, "Invalid email address.");
+    }
+
+    let parsedFollowUpAt: Date | null = null;
+    if (body.followUpAt) {
+      const dateVal = new Date(body.followUpAt);
+      if (Number.isNaN(dateVal.getTime())) {
+        throw new ApiError(400, "Invalid follow-up date.");
+      }
+      parsedFollowUpAt = dateVal;
+    }
+
+    const serviceRequired =
+      typeof body.serviceRequired === "string" && body.serviceRequired.trim()
+        ? body.serviceRequired.trim()
+        : null;
+    const initialNote =
+      typeof body.notes === "string" && body.notes.trim()
+        ? body.notes.trim()
+        : null;
 
     const createdLead = await prisma.$transaction(async (tx) => {
       if (body.assignedToId && body.assignedToId !== ctx.user.id) {
@@ -216,9 +251,7 @@ export async function POST(request: NextRequest) {
         companyId = company.id;
       }
 
-      const { encrypted: encEmail, hash: emailHash } = encryptWithHash(
-        body.email || ""
-      );
+      const { encrypted: encEmail, hash: emailHash } = encryptWithHash(emailValue);
 
       const customer = isWon
         ? await tx.customer.create({
@@ -227,7 +260,7 @@ export async function POST(request: NextRequest) {
               name: encryptField(body.name!.trim())!,
               email: encEmail,
               emailHash,
-              company: encryptField(companyName || "Unknown Company")!,
+              company: encryptField(companyName || "")!,
               companyId,
               status: "ACTIVE",
             },
@@ -239,18 +272,20 @@ export async function POST(request: NextRequest) {
         data: {
           tenantId: ctx.tenantId,
           name: encryptField(body.name!.trim())!,
-          company: encryptField(companyName || "Unknown Company")!,
+          company: encryptField(companyName || "")!,
           companyId,
           email: encEmail || "",
           emailHash,
-          phone: encryptField(body.phone),
-          source: body.source || "Direct",
+          phone: phoneValue ? encryptField(phoneValue) : null,
+          source: (typeof body.source === "string" && body.source.trim()) || "Direct",
           stage,
           priority: body.priority || LeadPriority.MEDIUM,
           value: body.valueAmount ?? body.value ?? 0,
           expectedCloseDate: body.expectedCloseDate
             ? new Date(body.expectedCloseDate)
             : null,
+          followUpAt: parsedFollowUpAt,
+          serviceRequired,
           tags: Array.isArray(body.tags) ? body.tags : [],
           assignedToId: body.assignedToId || ctx.user.id,
           createdById: ctx.user.id,
@@ -260,12 +295,24 @@ export async function POST(request: NextRequest) {
         },
       });
 
+      if (initialNote) {
+        await tx.note.create({
+          data: {
+            tenantId: ctx.tenantId,
+            leadId: lead.id,
+            userId: ctx.user.id,
+            message: initialNote,
+            isInternal: true,
+          },
+        });
+      }
+
       await tx.timelineEvent.create({
         data: {
           tenantId: ctx.tenantId,
           leadId: lead.id,
           action: "Lead Created",
-          description: `Created lead for ${companyName || "Unknown Company"}`,
+          description: `Created lead for ${companyName || body.name!.trim()}`,
           userId: ctx.user.id,
         },
       });

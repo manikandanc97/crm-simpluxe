@@ -33,29 +33,29 @@ export function InvoiceDatesSection({
   setCurrency,
 }: InvoiceDatesSectionProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="min-w-0">
         <Label htmlFor="invoice-date" className="text-xs font-semibold text-foreground mb-1.5">Invoice Date</Label>
         <DateInput
           id="invoice-date"
           value={invoiceDate}
           onChange={setInvoiceDate}
-          className="h-9 text-xs"
+          className="h-9 w-full text-xs"
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="invoice-due-date" className="text-xs font-semibold text-foreground mb-1.5">Due Date</Label>
         <DateInput
           id="invoice-due-date"
           value={dueDate}
           onChange={setDueDate}
-          className="h-9 text-xs"
+          className="h-9 w-full text-xs"
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <Label className="text-xs font-semibold text-foreground mb-1.5">Payment Terms</Label>
         <Select value={paymentTerms} onValueChange={setPaymentTerms}>
-          <SelectTrigger className="h-9 text-xs">
+          <SelectTrigger className="h-9 w-full min-w-0 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -66,10 +66,10 @@ export function InvoiceDatesSection({
           </SelectContent>
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label className="text-xs font-semibold text-foreground mb-1.5">Currency</Label>
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger className="h-9 text-xs">
+          <SelectTrigger className="h-9 w-full min-w-0 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

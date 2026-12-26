@@ -21,7 +21,7 @@ export function ReportsContentSkeleton() {
     <>
       <span role="status" className="sr-only">Loading reports</span>
       {/* 4 Metric Cards */}
-      <CRMMetricsGrid cols={4} className="gap-4">
+      <CRMMetricsGrid cols={4} className="grid-cols-2 gap-2.5 sm:gap-4">
         <MetricCardSkeleton />
         <MetricCardSkeleton />
         <MetricCardSkeleton />

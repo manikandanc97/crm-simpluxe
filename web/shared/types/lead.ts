@@ -8,6 +8,18 @@ export enum LeadStatus {
   LOST = "LOST",
 }
 
+export const LEAD_SOURCE_OPTIONS = [
+  "Direct",
+  "Referral",
+  "Website",
+  "Google",
+  "WhatsApp",
+  "Facebook",
+  "Instagram",
+  "Paid Ads",
+  "Other",
+] as const;
+
 export interface LeadType {
   id: string;
   name: string;
@@ -19,6 +31,7 @@ export interface LeadType {
   valueAmount: number;
   followUp: string;
   followUpAt: string | null;
+  serviceRequired?: string | null;
   createdAt: string;
   updatedAt?: string;
   phone?: string;

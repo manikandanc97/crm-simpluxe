@@ -186,6 +186,8 @@ model Lead {
   phone             String?
   createdById       String?
   expectedCloseDate DateTime?
+  followUpAt        DateTime?
+  serviceRequired   String?
   lastActivityAt    DateTime        @default(now())
   source            String          @default("Direct")
   stage             LeadStage       @default(NEW)
@@ -221,6 +223,7 @@ model Lead {
   @@index([customerId])
   @@index([createdAt])
   @@index([tenantId, emailHash])
+  @@index([tenantId, followUpAt])
   @@index([tenantId, teamId])
 }
 

@@ -58,28 +58,31 @@ export function CRMPagination({
       role="navigation"
       aria-label="Pagination"
       className={cn(
-        "px-4 py-2.5 min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-border text-xs font-medium text-muted-foreground bg-card shrink-0",
+        "px-3.5 py-2.5 sm:px-4 min-h-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 border-t border-border text-xs font-medium text-muted-foreground bg-card shrink-0",
         className
       )}
     >
-      {/* Showing item range */}
-      <div className="w-full sm:w-auto text-center sm:text-left">
-        Showing{" "}
-        <span className="font-semibold text-foreground">
-          {startItem}
-        </span>
-        -
-        <span className="font-semibold text-foreground">
-          {endItem}
-        </span>{" "}
-        of <span className="font-semibold text-foreground">{safeTotalItems}</span> {itemName}
-      </div>
+      {/* Top row on mobile: range + rows selector (left group on desktop) */}
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+        <div className="whitespace-nowrap">
+          Showing{" "}
+          <span className="font-semibold text-foreground tabular-nums">
+            {startItem}
+          </span>
+          -
+          <span className="font-semibold text-foreground tabular-nums">
+            {endItem}
+          </span>{" "}
+          of{" "}
+          <span className="font-semibold text-foreground tabular-nums">
+            {safeTotalItems}
+          </span>
+          <span className="hidden sm:inline"> {itemName}</span>
+        </div>
 
-      {/* Controls */}
-      <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end w-full sm:w-auto">
-        {/* Rows per page selector */}
-        <div className="flex items-center gap-2">
-          <span>Rows per page:</span>
+        {/* Mobile rows per page selector */}
+        <div className="flex items-center gap-1.5 sm:hidden">
+          <span className="whitespace-nowrap">Rows:</span>
           <Select
             value={String(rowsPerPage)}
             onValueChange={(val) => {
@@ -88,6 +91,37 @@ export function CRMPagination({
             }}
           >
             <SelectTrigger
+              size="sm"
+              aria-label="Rows per page"
+              className="h-8 w-[64px] px-2 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
+            >
+              <SelectValue placeholder={String(rowsPerPage)} />
+            </SelectTrigger>
+            <SelectContent side="top" align="end">
+              {pageSizeOptions.map((size) => (
+                <SelectItem key={size} value={String(size)} className="text-xs font-medium cursor-pointer">
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Bottom row on mobile / Right group on desktop */}
+      <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
+        {/* Desktop rows per page selector */}
+        <div className="hidden sm:flex items-center gap-2">
+          <span className="whitespace-nowrap">Rows per page:</span>
+          <Select
+            value={String(rowsPerPage)}
+            onValueChange={(val) => {
+              onRowsPerPageChange(Number(val));
+              onPageChange(1);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
               aria-label="Rows per page"
               className="h-8 w-[72px] px-2.5 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
             >
@@ -104,10 +138,10 @@ export function CRMPagination({
         </div>
 
         {/* Page indicator & navigation buttons */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-end sm:gap-3">
           <span className="whitespace-nowrap">
-            Page <strong className="text-foreground">{safeCurrentPage}</strong> of{" "}
-            <strong className="text-foreground">{safeTotalPages}</strong>
+            Page <strong className="text-foreground tabular-nums">{safeCurrentPage}</strong> of{" "}
+            <strong className="text-foreground tabular-nums">{safeTotalPages}</strong>
           </span>
 
           <div className="flex items-center gap-1">

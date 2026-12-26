@@ -49,7 +49,7 @@ export function InvoiceLineItemsTable({
       </div>
 
       <div className="border border-border/80 rounded-xl overflow-x-auto overflow-y-hidden shadow-xs">
-        <table className="w-full text-xs">
+        <table className="w-full min-w-[680px] text-xs">
           <thead className="bg-muted border-b border-border text-foreground font-bold">
             <tr className="h-10">
               <th className="py-2 px-3 text-left w-[36%] border-r border-border/60 bg-muted">Item & Description</th>
@@ -128,7 +128,7 @@ export function InvoiceLineItemsTable({
                       value={String(item.taxRate)}
                       onValueChange={(val) => onUpdateItem(idx, "taxRate", Number(val))}
                     >
-                      <SelectTrigger className="h-8 text-xs text-right" aria-label={`Tax rate, row ${idx + 1}`}>
+                      <SelectTrigger className="h-8 w-full min-w-[68px] text-xs text-right" aria-label={`Tax rate, row ${idx + 1}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

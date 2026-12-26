@@ -43,7 +43,8 @@ export function useLeads(
 export function useCreateLead() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createLead,
+    mutationFn: (data: Omit<Partial<LeadType>, "notes"> & { notes?: string | unknown[] }) =>
+      createLead(data as Partial<LeadType>),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });

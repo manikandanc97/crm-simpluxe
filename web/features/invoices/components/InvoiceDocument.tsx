@@ -8,7 +8,7 @@ import {
   DocumentVerificationFooter,
   DocumentWatermark,
 } from "@/shared/components/documents/DocumentSecurityElements";
-import styles from "@/features/quotations/components/quotation-document.module.css";
+import styles from "./invoice-document.module.css";
 
 function dateLabel(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
@@ -77,9 +77,7 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
   const projectName = invoice.project?.name || null;
 
   const items: InvoiceItemType[] = invoice.items ?? [];
-  // Show Qty/Unit/Rate only when the billing structure actually uses multi-unit quantities.
   const showQtyRate = items.some((it) => Number(it.quantity ?? 1) !== 1);
-  // Show Tax column only when any line item carries a non-zero tax rate.
   const showTaxCol = items.some((it) => Number(it.taxRate ?? 0) > 0);
 
   const subtotal = Number(invoice.subtotal ?? 0);
@@ -98,26 +96,17 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
 
   return (
     <article
-      className={styles.document}
+      className={`${styles.document} ${embedded ? styles.documentEmbedded : ""}`}
       data-template={template}
       aria-label="Invoice document"
-      style={{
-        ...themeStyle,
-        ...(embedded
-          ? {
-              margin: "0 auto",
-              width: "100%",
-              boxShadow: "none",
-              padding: "0.25rem 0",
-            }
-          : {}),
-      }}
+      style={themeStyle}
     >
       <DocumentWatermark logoUrl={branding?.logo} />
-      {/* Brand Header — matches QuotationDocument exactly */}
+
+      {/* Brand Header */}
       <header className={styles.header}>
         <div className={styles.brandBlock}>
-          {showLogo && branding?.logo && (
+          {showLogo && branding?.logo ? (
             // Workspace branding may use the tenant's uploaded asset.
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -125,8 +114,7 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
               alt={branding.name || "Simpluxe"}
               className={styles.logo}
             />
-          )}
-          {(!showLogo || !branding?.logo) && (
+          ) : (
             <p className={styles.brand}>{branding?.name || "Simpluxe"}</p>
           )}
           {showAddress && branding?.address && (
@@ -138,11 +126,9 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
         </div>
 
         <div className={styles.metaBlock}>
-          <p className={styles.label}>Invoice</p>
+          <p className={styles.label}>{hasTax ? "Tax Invoice" : "Invoice"}</p>
           {invoice.invoiceNumber && (
-            <p className={styles.metaNumber}>
-              <strong>{invoice.invoiceNumber}</strong>
-            </p>
+            <p className={styles.metaNumber}>{invoice.invoiceNumber}</p>
           )}
           {invoice.invoiceDate && (
             <p className={styles.metaDate}>{dateLabel(invoice.invoiceDate)}</p>
@@ -153,174 +139,138 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
         </div>
       </header>
 
-      {/* Customer & Project Information */}
+      {/* Customer & Project Hero */}
       <section className={styles.heroSection}>
         <p className={styles.kicker}>Billed To</p>
-        {projectName ? (
-          <>
-            <h1 className={styles.title}>{projectName}</h1>
-            {primaryClient && (
-              <p className={styles.preparedFor}>
-                <strong>{primaryClient}</strong>
-              </p>
-            )}
-          </>
-        ) : (
-          primaryClient && <h1 className={styles.title}>{primaryClient}</h1>
+        {primaryClient && <h1 className={styles.title}>{primaryClient}</h1>}
+        {projectName && (
+          <p className={styles.preparedFor}>
+            Project: <strong>{projectName}</strong>
+          </p>
         )}
         {secondaryAttn && (
-          <p className={styles.validTill}>Attn: {secondaryAttn}</p>
+          <p className={styles.metaLine}>Attn: {secondaryAttn}</p>
         )}
-        {billingEmail && <p className={styles.validTill}>{billingEmail}</p>}
+        {billingEmail && <p className={styles.metaLine}>{billingEmail}</p>}
         {billingAddressLine && (
-          <p className={styles.validTill}>{billingAddressLine}</p>
+          <p className={styles.metaLine}>{billingAddressLine}</p>
         )}
         {billingGstin && (
-          <p className={styles.validTill}>GSTIN: {billingGstin}</p>
+          <p className={styles.metaLine}>GSTIN: {billingGstin}</p>
         )}
       </section>
 
-      {/* Services Table — minimal columns, shows Qty/Rate/Tax only when needed */}
+      {/* Full-Width Services Table */}
       {items.length > 0 && (
-        <section className={styles.servicesSection}>
-          <div className={styles.servicesTableWrap}>
-            <table className={styles.servicesTable}>
-              <thead>
-                <tr>
-                  <th scope="col" style={{ width: showQtyRate || showTaxCol ? "28%" : "28%" }}>
-                    Service
-                  </th>
-                  <th scope="col">Description</th>
-                  {showQtyRate && (
-                    <>
-                      <th scope="col" style={{ width: "10%", textAlign: "right" }}>
-                        Qty
-                      </th>
-                      <th scope="col" style={{ width: "14%", textAlign: "right" }}>
-                        Rate
-                      </th>
-                    </>
-                  )}
-                  {showTaxCol && (
-                    <th scope="col" style={{ width: "9%", textAlign: "right" }}>
-                      Tax
+        <section className={styles.servicesSection} aria-label="Line items">
+          <table className={styles.servicesTable}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: showQtyRate || showTaxCol ? "24%" : "26%" }}>
+                  Service
+                </th>
+                <th scope="col">Description</th>
+                {showQtyRate && (
+                  <>
+                    <th scope="col" className={styles.numHeader} style={{ width: "10%" }}>
+                      Qty
                     </th>
-                  )}
-                  <th scope="col" style={{ width: "17%", textAlign: "right" }}>
-                    Amount
+                    <th scope="col" className={styles.numHeader} style={{ width: "14%" }}>
+                      Rate
+                    </th>
+                  </>
+                )}
+                {showTaxCol && (
+                  <th scope="col" className={styles.numHeader} style={{ width: "9%" }}>
+                    Tax
                   </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item, idx) => {
-                  const qty = Number(item.quantity ?? 1);
-                  const rate = Number(item.unitPrice ?? 0);
-                  const lineAmount =
-                    item.lineTotal !== undefined && item.lineTotal !== null
-                      ? Number(item.lineTotal)
-                      : qty * rate;
-                  return (
-                    <tr key={item.id || idx}>
-                      <td className={styles.serviceName}>{item.name}</td>
-                      <td className={styles.serviceDesc}>
-                        {item.description?.trim() || "—"}
-                      </td>
-                      {showQtyRate && (
-                        <>
-                          <td
-                            style={{
-                              textAlign: "right",
-                              whiteSpace: "nowrap",
-                              fontVariantNumeric: "tabular-nums",
-                            }}
-                          >
-                            {qty}
-                            {item.unit && item.unit !== "unit" ? ` ${item.unit}` : ""}
-                          </td>
-                          <td
-                            style={{
-                              textAlign: "right",
-                              whiteSpace: "nowrap",
-                              fontVariantNumeric: "tabular-nums",
-                            }}
-                          >
-                            {moneyLabel(rate, currency)}
-                          </td>
-                        </>
-                      )}
-                      {showTaxCol && (
-                        <td
-                          style={{
-                            textAlign: "right",
-                            whiteSpace: "nowrap",
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          {Number(item.taxRate ?? 0) > 0 ? `${item.taxRate}%` : "—"}
+                )}
+                <th scope="col" className={styles.numHeader} style={{ width: "18%" }}>
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, idx) => {
+                const qty = Number(item.quantity ?? 1);
+                const rate = Number(item.unitPrice ?? 0);
+                const lineAmount =
+                  item.lineTotal !== undefined && item.lineTotal !== null
+                    ? Number(item.lineTotal)
+                    : qty * rate;
+                return (
+                  <tr key={item.id || idx}>
+                    <td className={styles.serviceName}>{item.name}</td>
+                    <td className={styles.serviceDesc}>
+                      {item.description?.trim() || "—"}
+                    </td>
+                    {showQtyRate && (
+                      <>
+                        <td className={styles.numCell}>
+                          {qty}
+                          {item.unit && item.unit !== "unit" ? ` ${item.unit}` : ""}
                         </td>
-                      )}
-                      <td
-                        style={{
-                          textAlign: "right",
-                          whiteSpace: "nowrap",
-                          fontWeight: 600,
-                          fontVariantNumeric: "tabular-nums",
-                          color: "var(--quotation-ink)",
-                        }}
-                      >
-                        {moneyLabel(lineAmount, currency)}
+                        <td className={styles.numCell}>
+                          {moneyLabel(rate, currency)}
+                        </td>
+                      </>
+                    )}
+                    {showTaxCol && (
+                      <td className={styles.numCell}>
+                        {Number(item.taxRate ?? 0) > 0 ? `${item.taxRate}%` : "—"}
                       </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    )}
+                    <td className={styles.amountCell}>
+                      {moneyLabel(lineAmount, currency)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </section>
       )}
 
-      {/* Financial Summary — matches Quotation totalBox */}
+      {/* Full-Width Brand-Color Total Box */}
       <section className={styles.totalBox} aria-label="Invoice summary">
-        {(hasBreakdown || paidAmount > 0) && (
+        {hasBreakdown && (
           <dl className={styles.breakdown}>
-            {hasBreakdown && (
-              <div>
-                <dt>Subtotal</dt>
-                <dd>{moneyLabel(subtotal, currency)}</dd>
-              </div>
-            )}
+            <div className={styles.breakdownRow}>
+              <dt>Subtotal</dt>
+              <dd>{moneyLabel(subtotal, currency)}</dd>
+            </div>
             {discount > 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>Discount</dt>
                 <dd>−{moneyLabel(discount, currency)}</dd>
               </div>
             )}
             {cgst > 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>CGST</dt>
                 <dd>{moneyLabel(cgst, currency)}</dd>
               </div>
             )}
             {sgst > 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>SGST</dt>
                 <dd>{moneyLabel(sgst, currency)}</dd>
               </div>
             )}
             {igst > 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>IGST</dt>
                 <dd>{moneyLabel(igst, currency)}</dd>
               </div>
             )}
             {otherTax > 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>Tax</dt>
                 <dd>{moneyLabel(otherTax, currency)}</dd>
               </div>
             )}
             {roundOff !== 0 && (
-              <div>
+              <div className={styles.breakdownRow}>
                 <dt>Round Off</dt>
                 <dd>
                   {roundOff > 0 ? "+" : ""}
@@ -339,32 +289,25 @@ export function InvoiceDocument({ invoice, embedded = false }: InvoiceDocumentPr
         </div>
 
         {paidAmount > 0 && (
-          <dl
-            className={styles.breakdown}
-            style={{
-              marginTop: "0.65rem",
-              marginBottom: 0,
-              paddingTop: "0.55rem",
-              paddingBottom: 0,
-              borderTop: "1px solid var(--quotation-total-divider)",
-              borderBottom: "none",
-            }}
-          >
-            <div>
+          <dl className={styles.paymentLedger}>
+            <div className={styles.breakdownRow}>
               <dt>Amount Received</dt>
               <dd>{moneyLabel(paidAmount, currency)}</dd>
             </div>
-            <div>
-              <dt>
-                <strong>Balance Due</strong>
-              </dt>
-              <dd>
-                <strong>{moneyLabel(balanceAmount, currency)}</strong>
-              </dd>
+            <div className={styles.balanceRow}>
+              <dt>Balance Due</dt>
+              <dd>{moneyLabel(balanceAmount, currency)}</dd>
             </div>
           </dl>
         )}
       </section>
+
+      {invoice.notes && (
+        <section className={styles.notesSection} aria-label="Notes">
+          <p className={styles.kicker}>Notes</p>
+          <p className={styles.notesText}>{invoice.notes}</p>
+        </section>
+      )}
 
       <DocumentVerificationFooter
         qrDataUrl={invoice.verificationQrUrl}

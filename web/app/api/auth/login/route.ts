@@ -65,8 +65,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!identifier) {
+    await recordLoginAttemptFailureDistributed(clientIp, identifier);
+    return NextResponse.json(
+      {
+        success: false,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password.",
+      },
+      { status: 401, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   // Never allow password login for the production owner account
-  if (!identifier || identifier === ownerEmail) {
+  if (identifier === ownerEmail) {
     await recordLoginAttemptFailureDistributed(clientIp, identifier);
     return NextResponse.json(
       {
@@ -87,11 +99,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        code: "PASSWORD_LOGIN_DISABLED",
-        message:
-          "Email and password login is disabled for production accounts. Please use Continue with Google.",
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password.",
       },
-      { status: 403, headers: { "Cache-Control": "no-store" } }
+      { status: 401, headers: { "Cache-Control": "no-store" } }
     );
   }
 

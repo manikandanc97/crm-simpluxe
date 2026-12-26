@@ -418,7 +418,7 @@ export async function resetDemoWorkspaceData(params: {
           const company = companiesByKey[inv.companyKey];
           const customer = customersByKey[inv.customerKey];
           const isInterState = company.state.trim().toLowerCase() !== orgState;
-          const invoiceNumber = `${invoicePrefix}-${currentYear}-${String(inv.seq).padStart(6, "0")}`;
+          const invoiceNumber = `${invoicePrefix}-${currentYear}-${inv.seq}`;
 
           const baseCalc = calculateInvoiceTotals({ items: inv.items, isInterState, paidAmount: 0 });
           const initialPaid = inv.payment

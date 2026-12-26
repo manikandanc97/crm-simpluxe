@@ -206,7 +206,7 @@ export function ProjectsPageClient() {
           setSearchQuery={setSearchInput}
           placeholder="Search projects by name, description..."
           filters={
-            <>
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
               <Select
                 value={status}
                 onValueChange={(v) => {
@@ -216,7 +216,7 @@ export function ProjectsPageClient() {
               >
                 <SelectTrigger
                   aria-label="Filter by project status"
-                  className="h-9 w-[140px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="h-9 w-full sm:w-[140px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -260,7 +260,7 @@ export function ProjectsPageClient() {
                   >
                     <SelectTrigger
                       aria-label="Filter by payment status"
-                      className="h-9 w-[150px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                      className="h-9 w-full sm:w-[150px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
                     >
                       <SelectValue placeholder="All Payments" />
                     </SelectTrigger>
@@ -296,7 +296,7 @@ export function ProjectsPageClient() {
                   >
                     <SelectTrigger
                       aria-label="Filter by GST basis"
-                      className="h-9 w-[140px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                      className="h-9 w-full sm:w-[140px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
                     >
                       <SelectValue placeholder="All GST Bases" />
                     </SelectTrigger>
@@ -314,7 +314,7 @@ export function ProjectsPageClient() {
                   </Select>
                 </>
               )}
-            </>
+            </div>
           }
           actions={
             hasActiveFilters ? (

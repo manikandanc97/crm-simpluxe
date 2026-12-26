@@ -80,6 +80,7 @@ export const quotationCommonScopeSchema = z.object({
 
 export const quotationStructuredFields = z.object({
   dealId: z.string().min(1).optional(),
+  leadId: z.string().min(1).optional(),
   customerId: z.string().min(1).optional(),
   customerEmail: z.union([z.email("Enter a valid email address."), z.literal("")]).optional(),
   customerPhone: quotationPhoneSchema,
@@ -98,6 +99,7 @@ export const quotationStructuredFields = z.object({
 
 export const quotationFields = z.object({
   dealId: z.string().min(1).optional(),
+  leadId: z.string().min(1).optional(),
   customerId: z.string().min(1).optional(),
   customerEmail: z.union([z.email("Enter a valid email address."), z.literal("")]).optional(),
   customerPhone: quotationPhoneSchema,

@@ -1,16 +1,78 @@
 "use client";
 
-import { Lock, Plus, Trash2 } from "lucide-react";
-import { useFieldArray, useFormContext } from "react-hook-form";
-import { FormInput, FormTextarea } from "@/shared/components/form-fields";
+import { AlertTriangle, Lock, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { CRMDeleteDialog } from "@/shared/components/crm/CRMDeleteDialog";
+import { FieldIcon, FormTextarea } from "@/shared/components/form-fields";
+import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
 import { MoneyField } from "./QuoteFormFields";
-import { makeService, type QuoteValues } from "./quote-form-helpers";
+import { hasServiceContent, makeService, type QuoteValues } from "./quote-form-helpers";
+
+function ProjectNameSelect({
+  index,
+  disabled,
+}: {
+  index: number;
+  disabled?: boolean;
+}) {
+  const { control } = useFormContext<QuoteValues>();
+
+  return (
+    <FormField
+      control={control}
+      name={`projects.${index}.name`}
+      render={({ field }) => {
+        const currentValue = field.value || "";
+        const hasCustomValue =
+          Boolean(currentValue) &&
+          !PROJECT_WORK_TYPES.includes(currentValue as (typeof PROJECT_WORK_TYPES)[number]);
+
+        return (
+          <FormItem className="sm:col-span-8">
+            <FormLabel required>Project name</FormLabel>
+            <Select
+              value={currentValue}
+              disabled={disabled}
+              onValueChange={field.onChange}
+            >
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="modules" />
+                <FormControl>
+                  <SelectTrigger
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    className="w-full bg-background pl-9 font-normal"
+                  >
+                    <SelectValue placeholder="Select project type" />
+                  </SelectTrigger>
+                </FormControl>
+              </div>
+              <SelectContent>
+                {hasCustomValue && (
+                  <SelectItem value={currentValue}>{currentValue}</SelectItem>
+                )}
+                {PROJECT_WORK_TYPES.map((workType) => (
+                  <SelectItem key={workType} value={workType}>
+                    {workType}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
+    />
+  );
+}
 
 export function ProjectEditorBlock({
   index,
@@ -27,12 +89,29 @@ export function ProjectEditorBlock({
   canRemove: boolean;
   onRemove: () => void;
 }) {
-  const { control } = useFormContext<QuoteValues>();
+  const { control, getValues } = useFormContext<QuoteValues>();
+  const [pendingRemoveServiceIndex, setPendingRemoveServiceIndex] = useState<number | null>(null);
+  const projectAmount = useWatch({ control, name: `projects.${index}.amount` });
+  const isZeroAmount = isMultiProject && !(Number(projectAmount) > 0);
   const {
     fields: serviceFields,
     append: appendService,
     remove: removeService,
   } = useFieldArray({ control, name: `projects.${index}.services` });
+
+  const handleRequestRemoveService = (serviceIndex: number) => {
+    const service = getValues(`projects.${index}.services.${serviceIndex}`);
+    if (hasServiceContent(service)) {
+      setPendingRemoveServiceIndex(serviceIndex);
+    } else {
+      removeService(serviceIndex);
+    }
+  };
+
+  const pendingServiceName =
+    pendingRemoveServiceIndex !== null
+      ? getValues(`projects.${index}.services.${pendingRemoveServiceIndex}.name`)?.trim()
+      : "";
 
   return (
     <fieldset
@@ -76,20 +155,20 @@ export function ProjectEditorBlock({
       )}
 
       <div className="grid items-start gap-3 sm:grid-cols-12">
-        <FormInput
-          name={`projects.${index}.name`}
-          label="Project name"
-          placeholder="Enter project name"
-          required
-          className="sm:col-span-8"
-        />
-        <div className="sm:col-span-4">
+        <ProjectNameSelect index={index} disabled={isLocked} />
+        <div className="sm:col-span-4 space-y-1.5">
           <MoneyField
             name={`projects.${index}.amount`}
             label="Project total (INR)"
             prefix="₹"
             required
           />
+          {isZeroAmount && (
+            <p className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="size-3 shrink-0" aria-hidden="true" />
+              Enter a project amount
+            </p>
+          )}
         </div>
         <FormTextarea
           name={`projects.${index}.description`}
@@ -165,7 +244,7 @@ export function ProjectEditorBlock({
                   disabled={isLocked || serviceFields.length === 1}
                   aria-label={`Remove service ${serviceIndex + 1}`}
                   title="Remove service"
-                  onClick={() => removeService(serviceIndex)}
+                  onClick={() => handleRequestRemoveService(serviceIndex)}
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -186,6 +265,26 @@ export function ProjectEditorBlock({
           Add service
         </Button>
       </div>
+
+      <CRMDeleteDialog
+        isOpen={pendingRemoveServiceIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemoveServiceIndex(null);
+        }}
+        title="Remove service?"
+        description={
+          pendingServiceName
+            ? `Are you sure you want to remove "${pendingServiceName}"? Any entered details will be lost.`
+            : "This service has entered details. Are you sure you want to remove it?"
+        }
+        confirmLabel="Remove service"
+        onConfirm={() => {
+          if (pendingRemoveServiceIndex !== null) {
+            removeService(pendingRemoveServiceIndex);
+            setPendingRemoveServiceIndex(null);
+          }
+        }}
+      />
     </fieldset>
   );
 }

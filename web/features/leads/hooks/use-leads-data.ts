@@ -44,6 +44,7 @@ export type ContactItem =
 export interface UseContactsDataProps {
   typeFilter: ContactTypeFilter;
   statusFilter: string;
+  sourceFilter?: string;
   search: string;
   sortConfig: { key: string; direction: "asc" | "desc" } | null;
   currentPage: number;
@@ -53,6 +54,7 @@ export interface UseContactsDataProps {
 export function useContactsData({
   typeFilter,
   statusFilter,
+  sourceFilter = "ALL",
   search,
   sortConfig,
   currentPage,
@@ -164,32 +166,47 @@ export function useContactsData({
             .trim()
             .toUpperCase()
             .replace(/\s+/g, "_");
-          const normalizedDealStage =
+          const normalizedStage =
             rawStage === "WON"
               ? "won"
               : rawStage === "LOST"
                 ? "lost"
-                : rawStage === "CONTACTED" || rawStage === "NEGOTIATION"
-                  ? "negotiation"
-                  : "proposal";
+                : rawStage === "PROPOSAL_SENT" || rawStage === "PROPOSAL"
+                  ? "proposal_sent"
+                  : rawStage === "CONTACTED" || rawStage === "NEGOTIATION"
+                    ? "contacted"
+                    : "new";
           if (filterKey === "active") {
-            if (normalizedDealStage === "lost") return false;
-          } else if (filterKey === "contacted") {
-            if (normalizedDealStage !== "negotiation") return false;
-          } else if (normalizedDealStage !== filterKey) {
+            if (normalizedStage === "lost") return false;
+          } else if (filterKey === "proposal") {
+            if (normalizedStage !== "proposal_sent") return false;
+          } else if (filterKey === "negotiation") {
+            if (normalizedStage !== "contacted") return false;
+          } else if (normalizedStage !== filterKey) {
             return false;
           }
         }
       }
 
-      // 3. Search Filter (name, company, email, phone)
+      // 2.5 Source Filter (applies to Leads; Customers have no source column)
+      if (sourceFilter !== "ALL") {
+        if (contact.type !== "Lead") return false;
+        const leadSource = (contact.raw.source || "").trim().toLowerCase();
+        if (leadSource !== sourceFilter.trim().toLowerCase()) return false;
+      }
+
+      // 3. Search Filter (name, company, email, phone, source, serviceRequired)
       if (!search.trim()) return true;
       const q = search.toLowerCase();
       return (
         (contact.name && contact.name.toLowerCase().includes(q)) ||
         (contact.company && contact.company.toLowerCase().includes(q)) ||
         (contact.email && contact.email.toLowerCase().includes(q)) ||
-        (contact.phone && contact.phone.toLowerCase().includes(q))
+        (contact.phone && contact.phone.toLowerCase().includes(q)) ||
+        (contact.type === "Lead" && contact.raw.source && contact.raw.source.toLowerCase().includes(q)) ||
+        (contact.type === "Lead" &&
+          contact.raw.serviceRequired &&
+          contact.raw.serviceRequired.toLowerCase().includes(q))
       );
     });
 
@@ -205,6 +222,12 @@ export function useContactsData({
       } else if (sortConfig.key === "date") {
         aVal = new Date((a.createdAt as string) || (a.lastContact as string) || 0).getTime();
         bVal = new Date((b.createdAt as string) || (b.lastContact as string) || 0).getTime();
+      } else if (sortConfig.key === "followUpAt") {
+        aVal = a.type === "Lead" && a.raw.followUpAt ? new Date(a.raw.followUpAt).getTime() : 0;
+        bVal = b.type === "Lead" && b.raw.followUpAt ? new Date(b.raw.followUpAt).getTime() : 0;
+      } else if (sortConfig.key === "source") {
+        aVal = a.type === "Lead" ? a.raw.source || "" : "";
+        bVal = b.type === "Lead" ? b.raw.source || "" : "";
       } else {
         aVal = aVal ?? "";
         bVal = bVal ?? "";
@@ -220,7 +243,7 @@ export function useContactsData({
       if (strA > strB) return sortConfig.direction === "asc" ? 1 : -1;
       return 0;
     });
-  }, [combinedContacts, search, typeFilter, statusFilter, sortConfig]);
+  }, [combinedContacts, search, typeFilter, statusFilter, sourceFilter, sortConfig]);
 
   const totalPages = Math.max(1, Math.ceil(filteredContacts.length / rowsPerPage));
   const paginatedContacts = useMemo(() => {

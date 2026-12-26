@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useRef } from "react";
 import type React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { fetchCurrentUser, loginUser, logoutUser as clearSessionToken } from "@/shared/lib/api/auth";
 import { clearCachedAccessToken, setCachedAccessToken } from "@/shared/lib/api/client";
 import { createClient } from "@/lib/supabase/client";
@@ -200,6 +201,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Without this, a stale getSession() result during signOut can restore auth state.
   const isLoggingOut = useRef(false);
   const hasFetched = useRef(false);
+  const hasHandledAuthToast = useRef(false);
+
+  // Surface one-time success toasts after full-page OAuth login or logout redirects
+  useEffect(() => {
+    if (typeof window === "undefined" || hasHandledAuthToast.current) return;
+    const url = new URL(window.location.href);
+    const loginStatus = url.searchParams.get("login");
+    const logoutStatus = url.searchParams.get("logout");
+
+    if (loginStatus === "success") {
+      hasHandledAuthToast.current = true;
+      toast.success("Signed in successfully.", { id: "auth-login-success" });
+      url.searchParams.delete("login");
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    } else if (logoutStatus === "success") {
+      hasHandledAuthToast.current = true;
+      toast.success("Signed out successfully.", { id: "auth-logout-success" });
+      url.searchParams.delete("logout");
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
 
   /**
    * cleanupAuthState — clears all React auth state without calling signOut().

@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Mail, Phone, Pencil, Trash2, Users } from "lucide-react";
+import { Mail, Phone, Pencil, Trash2, Users, FileText } from "lucide-react";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { CRMActionMenu, CRMActionMenuItemConfig } from "@/shared/components/crm/CRMActionMenu";
 import { StatusBadge, type StatusVariant } from "@/shared/components/StatusBadge";
+import { LeadSourceBadge } from "@/shared/components/LeadSourceBadge";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { formatDate } from "@/shared/utils/formatters";
@@ -57,6 +60,8 @@ function ContactsDataTableInner({
   onClearFilters,
   recordLabel,
 }: ContactsDataTableProps) {
+  const { hasPermission } = useAuth();
+  const canCreateQuotation = hasPermission(PERMISSIONS.QUOTATIONS_CREATE);
   const selectedIdSet = useMemo(() => new Set(selectedContactIds), [selectedContactIds]);
   const isAllSelected =
     contacts.length > 0 && contacts.every((c) => selectedIdSet.has(c.id));
@@ -94,7 +99,7 @@ function ContactsDataTableInner({
         align: "center",
       },
 
-      // 2. Company & Contact Person Name
+      // 2. Contact Person, Company & Service
       {
         header: "Leads",
         sortable: true,
@@ -103,10 +108,13 @@ function ContactsDataTableInner({
         cell: (contact) => {
           const companyName = contact.company?.trim() || "";
           const personName = contact.name?.trim() || "";
-          const primaryLabel = companyName || personName || "Unnamed Lead";
-          const secondaryLabel = companyName
-            ? personName || "No Contact Person"
-            : "No Company";
+          const primaryLabel = personName || companyName || "Unnamed Lead";
+          const secondaryParts: string[] = [];
+          if (companyName && companyName !== primaryLabel) secondaryParts.push(companyName);
+          if (contact.type === "Lead" && contact.raw.serviceRequired) {
+            secondaryParts.push(contact.raw.serviceRequired);
+          }
+          const secondaryLabel = secondaryParts.join(" · ");
           const color = getOrgAvatarColor(primaryLabel);
           return (
             <div className="flex items-center gap-3 min-w-0">
@@ -129,9 +137,11 @@ function ContactsDataTableInner({
                 >
                   {primaryLabel}
                 </button>
-                <p className="text-xs text-muted-foreground truncate" title={secondaryLabel}>
-                  {secondaryLabel}
-                </p>
+                {secondaryLabel && (
+                  <p className="text-xs text-muted-foreground truncate" title={secondaryLabel}>
+                    {secondaryLabel}
+                  </p>
+                )}
               </div>
             </div>
           );
@@ -139,7 +149,7 @@ function ContactsDataTableInner({
         className: "min-w-[200px] max-w-[280px]",
       },
 
-      // 3. Status (synced with 4-stage Deals pipeline for Leads)
+      // 3. Status (Classic Full CRM lifecycle for Leads)
       {
         header: "Status",
         cell: (contact) => {
@@ -161,7 +171,7 @@ function ContactsDataTableInner({
               resolvedStatus = contact.status || "Active";
             }
           } else {
-            const rawStage = String(contact.stage || contact.status || "PROPOSAL_SENT")
+            const rawStage = String(contact.stage || contact.status || "NEW")
               .trim()
               .toUpperCase()
               .replace(/\s+/g, "_");
@@ -172,47 +182,44 @@ function ContactsDataTableInner({
             } else if (rawStage === "LOST") {
               statusVariant = "destructive";
               resolvedStatus = "Lost";
+            } else if (rawStage === "PROPOSAL_SENT" || rawStage === "PROPOSAL") {
+              statusVariant = "info";
+              resolvedStatus = "Proposal Sent";
             } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
               statusVariant = "warning";
-              resolvedStatus = "Negotiation";
+              resolvedStatus = "Contacted";
             } else {
-              statusVariant = "info";
-              resolvedStatus = "Proposal";
+              statusVariant = "neutral";
+              resolvedStatus = "New";
             }
           }
 
           return <StatusBadge status={resolvedStatus} variant={statusVariant} />;
         },
-        className: "w-32",
+        className: "w-36",
       },
 
-      // 5. Contact Info
+      // 4. Contact Info (Phone only)
       {
-        header: "Contact Info",
-        cell: (contact) => (
-          <div className="flex flex-col gap-1 min-w-0">
-            {contact.email ? (
-              <span className="flex items-center gap-1.5 font-medium text-foreground truncate">
-                <Mail className="w-3 h-3 text-muted-foreground shrink-0" />
-                <span className="truncate">{contact.email}</span>
-              </span>
-            ) : (
-              <span className="text-muted-foreground text-[11px]">—</span>
-            )}
-            {contactSettings.showPhone !== false && contact.phone && (
-              <span className="flex items-center gap-1.5 font-medium text-muted-foreground truncate">
-                <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
-                <span className="truncate">{contact.phone}</span>
-              </span>
-            )}
-          </div>
-        ),
-        className: "min-w-[180px]",
+        header: "Phone",
+        cell: (contact) => {
+          const hasPhone = contactSettings.showPhone !== false && Boolean(contact.phone);
+          if (!hasPhone) {
+            return <span className="text-muted-foreground text-xs">—</span>;
+          }
+          return (
+            <span className="flex items-center gap-1.5 font-medium text-foreground truncate">
+              <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
+              <span className="truncate">{contact.phone}</span>
+            </span>
+          );
+        },
+        className: "min-w-[150px]",
       },
 
-      // 6. Revenue
+      // 5. Budget / Revenue
       {
-        header: "Revenue",
+        header: "Budget",
         sortable: true,
         sortDirection: sortConfig?.key === "revenue" ? sortConfig.direction : null,
         onSort: (dir) => onSort("revenue", dir),
@@ -225,29 +232,42 @@ function ContactsDataTableInner({
               className="font-bold text-foreground"
             />
           ) : (
-            <span className="font-bold text-foreground">—</span>
+            <span className="font-medium text-muted-foreground">—</span>
           );
         },
         className: "w-32",
       },
 
-      // 7. Created Date
+      // 6. Source
       {
-        header: "Created Date",
+        header: "Source",
         sortable: true,
-        sortDirection: sortConfig?.key === "date" ? sortConfig.direction : null,
-        onSort: (dir) => onSort("date", dir),
+        sortDirection: sortConfig?.key === "source" ? sortConfig.direction : null,
+        onSort: (dir) => onSort("source", dir),
         cell: (contact) => {
-          const rawDate = (contact.createdAt as string) || (contact.lastContact as string);
+          const source = contact.type === "Lead" ? contact.raw.source?.trim() : "";
+          return <LeadSourceBadge source={source} className="whitespace-nowrap" />;
+        },
+        className: "w-32",
+      },
+
+      // 7. Next Follow-up
+      {
+        header: "Follow-up",
+        sortable: true,
+        sortDirection: sortConfig?.key === "followUpAt" ? sortConfig.direction : null,
+        onSort: (dir) => onSort("followUpAt", dir),
+        cell: (contact) => {
+          if (contact.type !== "Lead" || !contact.raw.followUpAt) {
+            return <span className="text-xs text-muted-foreground">—</span>;
+          }
           return (
-            <div>
-              <p className="text-xs font-semibold text-foreground">
-                {formatDate(rawDate, "—")}
-              </p>
-            </div>
+            <p className="text-xs font-semibold text-foreground">
+              {formatDate(contact.raw.followUpAt, "—")}
+            </p>
           );
         },
-        className: "w-36",
+        className: "w-32",
       },
 
       // 8. Actions
@@ -260,6 +280,15 @@ function ContactsDataTableInner({
               icon: Pencil,
               onClick: () => onEditContact(contact),
             },
+            ...(contact.type === "Lead" && canCreateQuotation
+              ? [
+                  {
+                    label: "Create quotation",
+                    icon: FileText,
+                    href: `/quotations/new?leadId=${encodeURIComponent(contact.id)}`,
+                  },
+                ]
+              : []),
             ...(contact.email
               ? [
                   {
@@ -302,6 +331,7 @@ function ContactsDataTableInner({
     contactSettings,
     onEditContact,
     onDeleteContact,
+    canCreateQuotation,
   ]);
 
   return (

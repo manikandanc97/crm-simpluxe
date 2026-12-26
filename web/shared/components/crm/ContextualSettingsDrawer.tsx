@@ -300,8 +300,9 @@ export function ContextualSettingsDrawer({
               Keep Editing
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={handleConfirmDiscard}
-              className="text-xs font-semibold h-8.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              className="text-xs font-semibold h-8.5"
             >
               <Undo2 aria-hidden="true" />
               Discard & Close

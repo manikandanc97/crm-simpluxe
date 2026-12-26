@@ -17,6 +17,7 @@ export const quotationSteps = [
   {
     headingId: "quotation-info",
     fields: [
+      "leadId",
       "customerId",
       "customerCompany",
       "client",
@@ -41,6 +42,27 @@ export const createId = () =>
     : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 export const makeService = () => ({ id: createId(), name: "", description: "" });
+
+export function hasServiceContent(
+  service?: { name?: string | null; description?: string | null }
+): boolean {
+  if (!service) return false;
+  return Boolean(service.name?.trim() || service.description?.trim());
+}
+
+export function hasProjectContent(
+  project?: {
+    name?: string | null;
+    description?: string | null;
+    amount?: number | string | null;
+    services?: Array<{ name?: string | null; description?: string | null }>;
+  }
+): boolean {
+  if (!project) return false;
+  if (project.name?.trim() || project.description?.trim()) return true;
+  if (Number(project.amount) > 0) return true;
+  return Boolean(project.services?.some((service) => hasServiceContent(service)));
+}
 
 export const makeProject = () => ({
   id: createId(),
@@ -84,7 +106,8 @@ export const makeDefaultScopeSection = () => ({
 
 export function buildDefaultQuoteValues(
   initialData?: QuotationType,
-  dealId?: string
+  dealId?: string,
+  leadId?: string
 ): QuoteValues {
   if (initialData) {
     const normalized = normalizeQuotationStructure(initialData);
@@ -108,6 +131,7 @@ export function buildDefaultQuoteValues(
 
     return {
       dealId: initialData.dealId ?? dealId ?? undefined,
+      leadId: initialData.leadId ?? leadId ?? undefined,
       customerId: initialData.customerId ?? undefined,
       customerEmail: initialData.customerEmail ?? "",
       customerPhone: initialData.customerPhone ?? "",
@@ -142,6 +166,7 @@ export function buildDefaultQuoteValues(
 
   return {
     dealId: dealId ?? undefined,
+    leadId: leadId ?? undefined,
     customerId: undefined,
     customerEmail: "",
     customerPhone: "",

@@ -92,7 +92,7 @@ export const loginUser = async (data: LoginPayload) => {
         (status === 429
           ? 'Too many login attempts. Please wait a few minutes before trying again.'
           : status === 401
-          ? 'Invalid demo credentials.'
+          ? 'Invalid email or password.'
           : status === 503
           ? 'Owner authentication is not configured.'
           : status === 403

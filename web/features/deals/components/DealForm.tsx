@@ -4,6 +4,7 @@ import React from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { ChevronDown } from "lucide-react";
 import { Form } from "@/shared/ui/form";
 import { FormInput, FormSelect } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
@@ -14,6 +15,14 @@ import { useCreateDeal, useUpdateDeal, useCompanies, useCustomers, useLeads } fr
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { DealStage } from "@/shared/types/pipeline";
 import { PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
+import { cn } from "@/shared/lib/utils";
+
+const STAGE_DEFAULT_PROBABILITY: Record<DealStage, string> = {
+  [DealStage.PROPOSAL]: "25",
+  [DealStage.NEGOTIATION]: "75",
+  [DealStage.WON]: "100",
+  [DealStage.LOST]: "0",
+};
 
 const dealSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -56,6 +65,14 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
   const { currencySymbol } = useCurrency();
 
   const isPending = isCreating || isUpdating;
+  const resolvedStage =
+    (initialData?.stage as DealStage | undefined) ||
+    (initialStage as DealStage | undefined) ||
+    DealStage.PROPOSAL;
+
+  const [showMoreDetails, setShowMoreDetails] = React.useState(() =>
+    Boolean(initialData?.companyId || initialData?.customerId || initialData?.leadId)
+  );
 
   const form = useForm<DealFormValues>({
     resolver: zodResolver(dealSchema),
@@ -65,8 +82,8 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
       customerId: initialData?.customerId || "none",
       leadId: initialData?.leadId || "none",
       value: initialData?.value?.toString() || "",
-      stage: (initialData?.stage as DealStage | undefined) || (initialStage as DealStage | undefined) || DealStage.PROPOSAL,
-      probability: initialData?.probability?.toString() || "0",
+      stage: resolvedStage as DealStage.PROPOSAL | DealStage.NEGOTIATION | DealStage.WON | DealStage.LOST,
+      probability: initialData?.probability?.toString() || STAGE_DEFAULT_PROBABILITY[resolvedStage] || "25",
       expectedCloseDate: initialData?.expectedCloseDate ? new Date(initialData.expectedCloseDate).toISOString().split('T')[0] : "",
     },
   });
@@ -75,6 +92,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
 
   const onSubmit: SubmitHandler<DealFormValues> = async (data) => {
     try {
+      const fallbackProb = data.stage ? STAGE_DEFAULT_PROBABILITY[data.stage] : "25";
       const payload = {
         name: data.name,
         companyId: data.companyId && data.companyId !== "none" ? data.companyId : null,
@@ -82,7 +100,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
         leadId: data.leadId && data.leadId !== "none" ? data.leadId : null,
         value: parseFloat(data.value || "0"),
         stage: data.stage,
-        probability: parseInt(data.probability || "0", 10),
+        probability: parseInt(data.probability || fallbackProb, 10),
         expectedCloseDate: data.expectedCloseDate || null,
       };
 
@@ -112,50 +130,71 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-1">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 p-1">
         <FormInput name="name" label="Deal Name" placeholder="Enter deal name" required />
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormSelect 
-            name="companyId" 
-            label="Company" 
-            placeholder="Select company"
-            options={[{ label: "Select Company (Optional)", value: "none" }, ...companyOptions]} 
-          />
-          <FormSelect 
-            name="customerId" 
-            label="Customer" 
-            placeholder="Select customer"
-            options={[{ label: "Select Customer (Optional)", value: "none" }, ...customerOptions]} 
-          />
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormSelect 
-            name="leadId" 
-            label="Lead" 
-            placeholder="Select lead"
-            options={[{ label: "Select Lead (Optional)", value: "none" }, ...leadOptions]} 
-          />
           <FormInput name="value" label={`Deal Value (${currencySymbol})`} placeholder="Enter deal value" />
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormSelect 
-            name="stage" 
-            label="Stage" 
+          <FormSelect
+            name="stage"
+            label="Stage"
             placeholder="Select stage"
             options={[
               { label: PIPELINE_STAGE_LABELS[DealStage.PROPOSAL], value: DealStage.PROPOSAL },
               { label: PIPELINE_STAGE_LABELS[DealStage.NEGOTIATION], value: DealStage.NEGOTIATION },
               { label: PIPELINE_STAGE_LABELS[DealStage.WON], value: DealStage.WON },
               { label: PIPELINE_STAGE_LABELS[DealStage.LOST], value: DealStage.LOST },
-            ]} 
+            ]}
           />
-          <FormInput name="probability" label="Probability (%)" placeholder="Enter win probability (%)" />
         </div>
 
         <FormInput type="date" name="expectedCloseDate" label="Expected Close Date" placeholder="Select expected close date" />
+
+        <button
+          type="button"
+          onClick={() => setShowMoreDetails((prev) => !prev)}
+          aria-expanded={showMoreDetails}
+          className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+        >
+          <span>
+            {showMoreDetails ? "Hide extra details" : "More details (company, lead, customer, probability)"}
+          </span>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 transition-transform",
+              showMoreDetails && "rotate-180"
+            )}
+          />
+        </button>
+
+        {showMoreDetails && (
+          <div className="space-y-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormSelect
+                name="companyId"
+                label="Company"
+                placeholder="Select company"
+                options={[{ label: "Select Company (Optional)", value: "none" }, ...companyOptions]}
+              />
+              <FormSelect
+                name="customerId"
+                label="Customer"
+                placeholder="Select customer"
+                options={[{ label: "Select Customer (Optional)", value: "none" }, ...customerOptions]}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormSelect
+                name="leadId"
+                label="Lead"
+                placeholder="Select lead"
+                options={[{ label: "Select Lead (Optional)", value: "none" }, ...leadOptions]}
+              />
+              <FormInput name="probability" label="Probability (%)" placeholder="Auto-set by stage" />
+            </div>
+          </div>
+        )}
 
         <div className="flex justify-end gap-3 pt-4 border-t border-border mt-6">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>

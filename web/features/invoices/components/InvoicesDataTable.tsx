@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ReceiptIndianRupee, Eye, Printer, Trash2, Ban } from "lucide-react";
+import { ReceiptIndianRupee, Eye, Printer, Trash2, Ban, Send, Banknote } from "lucide-react";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
 import { StatusBadge, StatusVariant } from "@/shared/components/StatusBadge";
 import { CRMActionMenu } from "@/shared/components/crm/CRMActionMenu";
@@ -9,9 +9,34 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { CurrencyValue } from "@/shared/components/CurrencyValue";
 import { cn } from "@/shared/lib/utils";
 import { formatDate } from "@/shared/utils/formatters";
+import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { InvoiceSortConfig } from "@/features/invoices/hooks/use-invoices-data";
 import type { SortDirection } from "@/shared/components/DataTableColumnHeader";
 import type { InvoiceType } from "@/shared/types/invoice";
+
+export function getInvoiceStatusLabel(status?: string): string {
+  const norm = status?.trim().toUpperCase();
+  const labels: Record<string, string> = {
+    DRAFT: "Draft",
+    SENT: "Sent",
+    VIEWED: "Viewed",
+    UNPAID: "Unpaid",
+    PARTIALLY_PAID: "Partially Paid",
+    PAID: "Paid",
+    OVERDUE: "Overdue",
+    CANCELLED: "Cancelled",
+    VOID: "Void",
+    REFUNDED: "Refunded",
+  };
+  if (!norm) return "Draft";
+  return (
+    labels[norm] ??
+    norm
+      .split("_")
+      .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
+      .join(" ")
+  );
+}
 
 export function getInvoiceStatusVariant(
   status?: string,
@@ -49,6 +74,8 @@ export interface InvoicesDataTableProps {
   formatCurrency: (amount: number, currency?: string) => string;
   onOpenDetail: (id: string) => void;
   onPrintPdf: (id: string) => void;
+  onSendInvoice?: (invoice: InvoiceType) => void;
+  onRecordPayment?: (invoice: InvoiceType) => void;
   onDeleteDraft: (invoice: InvoiceType) => void;
   onCancelInvoice: (invoice: InvoiceType) => void;
 }
@@ -69,6 +96,8 @@ export function InvoicesDataTable({
   handleClearFilters,
   onOpenDetail,
   onPrintPdf,
+  onSendInvoice,
+  onRecordPayment,
   onDeleteDraft,
   onCancelInvoice,
 }: InvoicesDataTableProps) {
@@ -147,50 +176,67 @@ export function InvoicesDataTable({
         sortable: true,
         sortDirection: sortDirection("invoiceNumber"),
         onSort: (dir) => setSort("invoiceNumber", dir),
-        cell: (inv: InvoiceType) => (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenDetail(inv.id);
-            }}
-            className="block truncate rounded-xs text-left font-mono text-sm font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            {inv.invoiceNumber}
-          </button>
-        ),
-        className: "px-4 py-3 font-medium",
-      },
-      {
-        header: "Customer",
-        sortable: true,
-        sortDirection: sortDirection("client"),
-        onSort: (dir) => setSort("client", dir),
         cell: (inv: InvoiceType) => {
           const clientName =
-            inv.company?.name || inv.customer?.company || inv.customer?.name || "—";
+            inv.company?.name || inv.customer?.company || inv.customer?.name || "";
+          const color = getOrgAvatarColor(inv.project?.name || clientName || inv.invoiceNumber);
+          return (
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={cn(
+                  "h-10 w-10 rounded-lg flex items-center justify-center font-bold text-sm shadow-xs border shrink-0",
+                  color.bg,
+                  color.text,
+                  color.border
+                )}
+              >
+                <ReceiptIndianRupee className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenDetail(inv.id);
+                  }}
+                  className="block w-full truncate rounded-xs text-left font-mono text-sm font-bold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+                >
+                  {inv.invoiceNumber}
+                </button>
+              </div>
+            </div>
+          );
+        },
+        className: "px-4 py-3.5 font-medium overflow-hidden",
+      },
+      {
+        header: "Project / Customer",
+        sortable: true,
+        sortDirection: sortDirection("project"),
+        onSort: (dir) => setSort("project", dir),
+        cell: (inv: InvoiceType) => {
+          const companyName = inv.company?.name || inv.customer?.company || "";
+          const contactName = inv.customer?.name || "";
+          const clientName = companyName || contactName || "—";
+          const projectName = inv.project?.name || "";
+          const primaryText = projectName || clientName;
+          const secondaryText = projectName
+            ? clientName !== "—"
+              ? clientName
+              : ""
+            : companyName && contactName && contactName !== companyName
+              ? contactName
+              : "";
           return (
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">{clientName}</p>
-              {inv.customer?.name && inv.company?.name && inv.customer.name !== inv.company.name && (
-                <p className="truncate text-[11px] text-muted-foreground">{inv.customer.name}</p>
+              <p className="truncate text-xs font-semibold text-foreground">{primaryText}</p>
+              {secondaryText && (
+                <p className="truncate text-[11px] text-muted-foreground">{secondaryText}</p>
               )}
             </div>
           );
         },
-        className: "px-4 py-3",
-      },
-      {
-        header: "Project",
-        sortable: true,
-        sortDirection: sortDirection("project"),
-        onSort: (dir) => setSort("project", dir),
-        cell: (inv: InvoiceType) => (
-          <span className="block truncate text-xs text-muted-foreground">
-            {inv.project?.name || "—"}
-          </span>
-        ),
-        className: "px-4 py-3",
+        className: "px-4 py-3.5",
       },
       {
         header: "Invoice Date",
@@ -261,7 +307,7 @@ export function InvoicesDataTable({
         onSort: (dir) => setSort("status", dir),
         cell: (inv: InvoiceType) => (
           <StatusBadge
-            status={inv.status || "DRAFT"}
+            status={getInvoiceStatusLabel(inv.status)}
             variant={getInvoiceStatusVariant(inv.status, inv.paymentStatus ?? undefined)}
           />
         ),
@@ -278,6 +324,8 @@ export function InvoicesDataTable({
             lifecycle === "VOID" ||
             lifecycle === "REFUNDED" ||
             lifecycle === "PAID";
+          const canRecordPayment =
+            !isDraft && !isTerminal && Number(inv.balanceAmount ?? 0) > 0;
           const hasPayments =
             Number(inv.paidAmount ?? 0) > 0 ||
             Number(inv.paymentsCount ?? 0) > 0 ||
@@ -298,6 +346,24 @@ export function InvoicesDataTable({
                     icon: Printer,
                     onClick: () => onPrintPdf(inv.id),
                   },
+                  ...(isDraft && onSendInvoice
+                    ? [
+                        {
+                          label: "Send Invoice",
+                          icon: Send,
+                          onClick: () => onSendInvoice(inv),
+                        },
+                      ]
+                    : []),
+                  ...(canRecordPayment && onRecordPayment
+                    ? [
+                        {
+                          label: "Record Payment",
+                          icon: Banknote,
+                          onClick: () => onRecordPayment(inv),
+                        },
+                      ]
+                    : []),
                   ...(isDraft && !hasPayments
                     ? [
                         {
@@ -340,6 +406,8 @@ export function InvoicesDataTable({
     setSort,
     onOpenDetail,
     onPrintPdf,
+    onSendInvoice,
+    onRecordPayment,
     onDeleteDraft,
     onCancelInvoice,
   ]);

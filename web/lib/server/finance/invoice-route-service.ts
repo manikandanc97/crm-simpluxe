@@ -60,16 +60,45 @@ export async function listInvoicesForTenant(
 ) {
   const { page, limit, skip, search } = parsePagination(sp, 20, 1000);
   const status = sp.get("status")?.trim();
+  const normalizedStatus = status?.toUpperCase();
   const customerId = sp.get("customerId")?.trim();
   const companyId = sp.get("companyId")?.trim();
   const dealId = sp.get("dealId")?.trim();
   const projectId = sp.get("projectId")?.trim();
   const dateFrom = sp.get("dateFrom")?.trim();
   const dateTo = sp.get("dateTo")?.trim();
+  const todayStart = startOfUtcDay(new Date());
+
+  const statusWhere: Prisma.InvoiceWhereInput =
+    !normalizedStatus || normalizedStatus === "ALL"
+      ? {}
+      : normalizedStatus === "OVERDUE"
+        ? {
+            OR: [
+              { status: "OVERDUE" },
+              {
+                status: {
+                  notIn: ["PAID", "CANCELLED", "VOID", "REFUNDED", "DRAFT"],
+                },
+                dueDate: { lt: todayStart },
+                balanceAmount: { gt: 0 },
+              },
+            ],
+          }
+        : normalizedStatus === "UNPAID"
+          ? {
+              status: {
+                notIn: ["PAID", "CANCELLED", "VOID", "REFUNDED", "DRAFT"],
+              },
+              paidAmount: { lte: 0 },
+              balanceAmount: { gt: 0 },
+              OR: [{ dueDate: null }, { dueDate: { gte: todayStart } }],
+            }
+          : { status: normalizedStatus };
 
   const where: Prisma.InvoiceWhereInput = {
     tenantId: ctx.tenantId,
-    ...(status && status !== "ALL" ? { status: status.toUpperCase() } : {}),
+    ...statusWhere,
     ...(customerId ? { customerId } : {}),
     ...(companyId ? { companyId } : {}),
     ...(dealId ? { dealId } : {}),
@@ -87,12 +116,12 @@ export async function listInvoicesForTenant(
           OR: [
             { invoiceNumber: { contains: search, mode: "insensitive" } },
             { notes: { contains: search, mode: "insensitive" } },
+            { project: { name: { contains: search, mode: "insensitive" } } },
           ],
         }
       : {}),
   };
 
-  const todayStart = startOfUtcDay(new Date());
   const currency = ctx.tenantUser.tenant.currency || "INR";
 
   const [invoices, total, statsRows, collectedPayments] = await Promise.all([

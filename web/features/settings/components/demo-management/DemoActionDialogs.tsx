@@ -40,6 +40,7 @@ export function DemoRevokeDialog({
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
+            variant="destructive"
             onClick={(e) => {
               e.preventDefault();
               onConfirm();
