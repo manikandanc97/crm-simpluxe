@@ -35,9 +35,6 @@ export async function GET(
           ],
         },
       },
-      include: {
-        user: { select: { id: true, name: true, email: true } },
-      },
       orderBy: { createdAt: "desc" },
       take: 100,
     });
@@ -65,7 +62,6 @@ export async function GET(
       return {
         id: ev.id,
         action: ev.action,
-        actor: ev.user ? ev.user.name : "System",
         assignedTo: assignedToId ? (userMap.get(assignedToId) ?? null) : null,
         previousAssignee: previousAssigneeId
           ? (userMap.get(previousAssigneeId) ?? null)

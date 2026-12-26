@@ -236,21 +236,9 @@ export function ProjectStatusHistoryCard({
                             </span>
                           )}
                         </p>
-                        {(entry.user?.name || entry.user?.email || entry.reason) && (
-                          <p className="truncate text-[11px]">
-                            {(entry.user?.name || entry.user?.email) && (
-                              <>
-                                Changed by{" "}
-                                <span className="font-medium text-foreground">
-                                  {entry.user.name || entry.user.email}
-                                </span>
-                              </>
-                            )}
-                            {entry.reason && (
-                              <span className="italic ml-1">
-                                &ldquo;{entry.reason}&rdquo;
-                              </span>
-                            )}
+                        {entry.reason && (
+                          <p className="truncate text-[11px] italic">
+                            &ldquo;{entry.reason}&rdquo;
                           </p>
                         )}
                       </div>

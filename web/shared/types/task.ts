@@ -49,7 +49,6 @@ export interface TaskTimelineEvent {
 export interface TaskHistoryLog {
   id: string;
   action: string;
-  actor: string;
   createdAt: string;
   assignedTo?: string;
   previousAssignee?: string;

@@ -43,7 +43,6 @@ export interface TimelineItem {
   description: string | React.ReactNode;
   time: string;
   type?: ActivityType;
-  actor?: string;
   icon?: LucideIcon | React.ElementType | React.ComponentType<{ className?: string }>;
   iconBg?: string;
   iconColor?: string;
@@ -276,11 +275,6 @@ export function ActivityTimeline({
                       <h4 className="text-xs font-bold tracking-tight text-foreground truncate">
                         {item.title}
                       </h4>
-                      {item.actor && (
-                        <span className="text-[11px] text-muted-foreground font-medium truncate">
-                          by {item.actor}
-                        </span>
-                      )}
                     </div>
                     <span className="text-[10px] font-medium text-muted-foreground shrink-0">
                       {item.time}

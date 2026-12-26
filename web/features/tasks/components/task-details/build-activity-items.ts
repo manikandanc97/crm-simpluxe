@@ -25,7 +25,7 @@ export function buildTaskActivityItems(
         activityItems.push({
           id: log.id,
           title: "Task created",
-          description: `Created by ${log.actor}.`,
+          description: "Task was created.",
           time: new Date(log.createdAt).toLocaleString(),
           type: "TASK",
           icon: Sparkles,
@@ -34,7 +34,7 @@ export function buildTaskActivityItems(
         activityItems.push({
           id: log.id,
           title: "Task assigned",
-          description: `Assigned to ${log.assignedTo || "Unknown"} by ${log.actor}.`,
+          description: `Assigned to ${log.assignedTo || "Unknown"}.`,
           time: new Date(log.createdAt).toLocaleString(),
           type: "ASSIGNMENT",
           icon: UserPlus,
@@ -43,7 +43,7 @@ export function buildTaskActivityItems(
         activityItems.push({
           id: log.id,
           title: "Task reassigned",
-          description: `Reassigned from ${log.previousAssignee || "Unknown"} to ${log.assignedTo || "Unknown"} by ${log.actor}.`,
+          description: `Reassigned from ${log.previousAssignee || "Unknown"} to ${log.assignedTo || "Unknown"}.`,
           time: new Date(log.createdAt).toLocaleString(),
           type: "ASSIGNMENT",
           icon: UserCog,
@@ -52,7 +52,7 @@ export function buildTaskActivityItems(
         activityItems.push({
           id: log.id,
           title: "Task unassigned",
-          description: `Unassigned from ${log.previousAssignee || "Unknown"} by ${log.actor}.`,
+          description: `Unassigned from ${log.previousAssignee || "Unknown"}.`,
           time: new Date(log.createdAt).toLocaleString(),
           type: "ASSIGNMENT",
           icon: UserMinus,

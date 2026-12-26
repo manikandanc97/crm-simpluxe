@@ -37,11 +37,6 @@ export interface ProjectStatusHistoryEntry {
   durationMs: number;
   isCurrent: boolean;
   reason: string | null;
-  user: {
-    id: string;
-    name: string | null;
-    email: string | null;
-  } | null;
 }
 
 export interface ProjectStatusStageSummary {
@@ -191,7 +186,6 @@ export function computeProjectStatusHistory(
       durationMs: Math.max(0, nowMs - startMs),
       isCurrent: true,
       reason: null,
-      user: null,
     });
   } else {
     // If the earliest event is a transition (not creation) and we know its fromStatus,
@@ -214,7 +208,6 @@ export function computeProjectStatusHistory(
         durationMs: Math.max(0, first.timeMs - createdMs),
         isCurrent: false,
         reason: null,
-        user: null,
       });
     }
 
@@ -242,7 +235,6 @@ export function computeProjectStatusHistory(
         durationMs: Math.max(0, endMs - enteredMs),
         isCurrent: !next,
         reason: current.parsed.reason,
-        user: current.event.user,
       });
     }
 

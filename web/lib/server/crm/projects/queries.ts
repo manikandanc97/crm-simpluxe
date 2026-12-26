@@ -15,7 +15,6 @@ import {
   type ProjectFinancialSummary,
 } from "@/lib/server/crm/project-financials";
 import { ApiError } from "@/lib/server/http";
-import { decryptField } from "@/lib/server/encryption";
 import prisma from "@/lib/server/prisma";
 import {
   compareDecimalString,
@@ -621,9 +620,6 @@ export async function listProjectActivityForTenant(
     },
     orderBy: { createdAt: "desc" },
     take: Math.max(1, Math.min(limit, 200)),
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-    },
   });
 
   const STATUS_METADATA_ACTIONS = new Set([
@@ -656,13 +652,6 @@ export async function listProjectActivityForTenant(
       description: ev.description,
       metadata: safeMetadata,
       createdAt: ev.createdAt.toISOString(),
-      user: ev.user
-        ? {
-            ...ev.user,
-            name: decryptField(ev.user.name),
-            email: decryptField(ev.user.email),
-          }
-        : null,
     };
   });
 }

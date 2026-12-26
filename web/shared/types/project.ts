@@ -75,11 +75,6 @@ export interface ProjectActivityEvent {
   description: string | null;
   metadata: Record<string, unknown> | null;
   createdAt: string;
-  user: {
-    id: string;
-    name: string | null;
-    email: string | null;
-  } | null;
 }
 
 export type ProjectPaymentStatus = "SUCCESS" | "PENDING" | "FAILED" | "REFUNDED";
