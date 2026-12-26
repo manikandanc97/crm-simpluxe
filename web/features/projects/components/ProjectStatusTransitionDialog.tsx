@@ -209,7 +209,7 @@ function TransitionFormContent({
         <Button
           type="submit"
           variant={isDestructive ? "destructive" : "default"}
-          disabled={isPending}
+          disabled={isPending || !selectedDate}
         >
           {isPending ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

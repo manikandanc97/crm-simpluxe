@@ -51,6 +51,13 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
   }
 
   const showLoading = isLoading || internalLoading;
+  const isWonValid =
+    actualRevenue.trim() !== "" &&
+    Number.isFinite(Number(actualRevenue)) &&
+    Number(actualRevenue) > 0 &&
+    Boolean(wonDate);
+  const isLostValid = Boolean(reason.trim()) && Boolean(notes.trim());
+  const isSubmitDisabled = showLoading || (type === DealStage.WON ? !isWonValid : !isLostValid);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,7 +179,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
               <X className="w-3.5 h-3.5 mr-1.5" />
               Cancel
             </Button>
-            <Button type="submit" disabled={showLoading} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto text-xs font-semibold gap-1.5 cursor-pointer">
+            <Button type="submit" disabled={isSubmitDisabled} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto text-xs font-semibold gap-1.5 cursor-pointer">
               {showLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : type === DealStage.WON ? <Star className="w-3.5 h-3.5 fill-current" /> : <XCircle className="w-3.5 h-3.5" />}
               {showLoading ? "Saving…" : "Save"}
             </Button>

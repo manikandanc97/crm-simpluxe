@@ -89,9 +89,14 @@ export function ProjectPaymentsTab({
 
   const receiptForm = useForm<ReceiptValues>({
     resolver: zodResolver(receiptSchema),
+    mode: "onChange",
     defaultValues: { amount: "", paymentType: "ADVANCE", paymentDate: dateInputValue() },
   });
   const selectedPaymentType = useWatch({ control: receiptForm.control, name: "paymentType" });
+  const isReceiptSubmitDisabled =
+    isSavingReceipt ||
+    !receiptForm.formState.isValid ||
+    (Boolean(editingPayment) && !receiptForm.formState.isDirty);
 
   function startEditing(payment: ProjectReceipt) {
     setReceiptError("");
@@ -342,16 +347,16 @@ export function ProjectPaymentsTab({
               />
             </Field>
           </div>
-          <DialogFooter className="pt-2">
+          <div className="crm-modal-actions flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button type="button" variant="outline" disabled={isSavingReceipt} onClick={closeReceipt}>
               <X className="w-4 h-4" />
               Cancel
             </Button>
-            <Button type="submit" disabled={isSavingReceipt || (Boolean(editingPayment) && !receiptForm.formState.isDirty)}>
+            <Button type="submit" disabled={isReceiptSubmitDisabled}>
               {isSavingReceipt ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               {isSavingReceipt ? "Saving…" : editingPayment ? "Save changes" : "Record payment"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </FormModal>
 
@@ -409,14 +414,7 @@ function Field({
 }) {
   return (
     <div className={`grid gap-1.5 ${className ?? ""}`}>
-      <Label>
-        {label}
-        {required && (
-          <span className="ml-0.5 text-destructive" aria-hidden="true">
-            *
-          </span>
-        )}
-      </Label>
+      <Label required={required}>{label}</Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>

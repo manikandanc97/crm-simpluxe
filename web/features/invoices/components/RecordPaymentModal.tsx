@@ -68,6 +68,14 @@ export function RecordPaymentModal({
 
   if (!invoice) return null;
 
+  const parsedAmount = Number(amount);
+  const isAmountValid =
+    amount.trim() !== "" &&
+    Number.isFinite(parsedAmount) &&
+    parsedAmount > 0 &&
+    parsedAmount <= balanceDue + 0.001;
+  const isSubmitDisabled = isPending || balanceDue <= 0 || !isAmountValid || !paymentDate;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsedAmount = Number(amount);
@@ -133,7 +141,7 @@ export function RecordPaymentModal({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="payment-amount" className="text-xs font-semibold">
+            <Label htmlFor="payment-amount" required className="text-xs font-semibold">
               Amount Received
             </Label>
             <button
@@ -159,7 +167,7 @@ export function RecordPaymentModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="payment-method" className="text-xs font-semibold">
+            <Label htmlFor="payment-method" required className="text-xs font-semibold">
               Payment Method
             </Label>
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
@@ -177,7 +185,7 @@ export function RecordPaymentModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="payment-date" className="text-xs font-semibold">
+            <Label htmlFor="payment-date" required className="text-xs font-semibold">
               Payment Date
             </Label>
             <Input
@@ -215,12 +223,12 @@ export function RecordPaymentModal({
           />
         </div>
 
-        <div className="crm-modal-actions flex items-center justify-end gap-2 pt-2">
+        <div className="crm-modal-actions flex items-center justify-end gap-3 pt-4 border-t border-border">
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
             <X className="size-3.5" aria-hidden="true" />
             Cancel
           </Button>
-          <Button type="submit" disabled={isPending || balanceDue <= 0}>
+          <Button type="submit" disabled={isSubmitDisabled}>
             {isPending ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
             ) : (
