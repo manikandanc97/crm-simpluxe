@@ -177,7 +177,7 @@ export const MeetingForm = ({
           </div>
         </Tabs>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-border">
+        <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
             <AppIcon name="close" size={15} className="mr-1.5" />
             Cancel

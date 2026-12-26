@@ -11,6 +11,7 @@ import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { X } from "lucide-react";
 import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
 import { useCreateCompany, useUpdateCompany } from "@/shared/hooks/use-crm";
+import { capitalizeWords } from "@/shared/utils/formatters";
 
 const companySchema = z.object({
   name: z.string().min(2, "Company Name must be at least 2 characters"),
@@ -60,11 +61,16 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
   const { isDirty, resetDirty } = useDirtyForm(form, form.formState.defaultValues);
 
   const onSubmit: SubmitHandler<CompanyFormValues> = async (data) => {
+    const payload: CompanyFormValues = {
+      ...data,
+      name: capitalizeWords(data.name),
+      industry: data.industry ? capitalizeWords(data.industry) : data.industry,
+    };
     try {
       if (initialData) {
-        await updateMutate({ id: initialData.id, data });
+        await updateMutate({ id: initialData.id, data: payload });
       } else {
-        await createMutate(data);
+        await createMutate(payload);
       }
       resetDirty(form.getValues());
       onSuccess?.();
@@ -98,7 +104,7 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
           ]} 
         />
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-border mt-6">
+        <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border mt-6">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
             <X className="w-3.5 h-3.5 mr-1.5 shrink-0" />
             Cancel

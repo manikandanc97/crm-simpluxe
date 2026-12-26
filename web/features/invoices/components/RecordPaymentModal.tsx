@@ -215,7 +215,7 @@ export function RecordPaymentModal({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="crm-modal-actions flex items-center justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
             <X className="size-3.5" aria-hidden="true" />
             Cancel

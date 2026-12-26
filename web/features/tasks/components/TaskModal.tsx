@@ -354,7 +354,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 </div>
               </Tabs>
 
-              <div className="shrink-0 px-6 py-4 border-t border-border bg-muted/10 flex items-center justify-between">
+              <div className="shrink-0 px-6 py-4 max-sm:px-5 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-border bg-muted/10 flex items-center justify-between">
                 <div>
                   {hasErrors && (
                     <p className="text-xs text-destructive font-semibold flex items-center gap-1">

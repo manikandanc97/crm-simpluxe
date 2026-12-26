@@ -14,7 +14,7 @@ import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
 import { useCreateDeal, useUpdateDeal, useCompanies, useCustomers, useLeads } from "@/shared/hooks/use-crm";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { DealStage } from "@/shared/types/pipeline";
-import { PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
+import { capitalizeWords, PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
 import { cn } from "@/shared/lib/utils";
 
 const STAGE_DEFAULT_PROBABILITY: Record<DealStage, string> = {
@@ -94,7 +94,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
     try {
       const fallbackProb = data.stage ? STAGE_DEFAULT_PROBABILITY[data.stage] : "25";
       const payload = {
-        name: data.name,
+        name: capitalizeWords(data.name),
         companyId: data.companyId && data.companyId !== "none" ? data.companyId : null,
         customerId: data.customerId && data.customerId !== "none" ? data.customerId : null,
         leadId: data.leadId && data.leadId !== "none" ? data.leadId : null,
@@ -196,7 +196,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-border mt-6">
+        <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border mt-6">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
             <AppIcon name="close" size={15} className="mr-1.5" />
             Cancel

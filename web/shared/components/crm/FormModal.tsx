@@ -124,7 +124,10 @@ export const FormModal = ({
       <Dialog open={effectiveOpen} onOpenChange={handleOpenChange}>
         <DialogContent
           {...(!description ? { "aria-describedby": undefined } : {})}
-          className={cn("flex max-h-[90vh] flex-col overflow-hidden p-0", sizeClasses[size])}
+          className={cn(
+            "flex max-h-[90vh] max-sm:max-h-[92dvh] flex-col gap-0 overflow-hidden p-0",
+            sizeClasses[size]
+          )}
         >
           <DialogHeader className="shrink-0 p-6 pb-4">
             <DialogTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground">{title}</DialogTitle>
@@ -138,7 +141,7 @@ export const FormModal = ({
             {children}
           </div>
           {footer && (
-            <div className="shrink-0 flex items-center justify-end gap-2.5 p-4 sm:px-6 border-t border-border bg-muted/50">
+            <div className="shrink-0 flex items-center justify-end gap-2.5 p-4 sm:px-6 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-border bg-muted/50">
               {footer}
             </div>
           )}

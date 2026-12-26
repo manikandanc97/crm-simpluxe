@@ -1,7 +1,11 @@
 import { DealStage, Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuthContext } from "@/lib/server/auth-context";
-import { assertDealRelationsBelongToTenant, parseDealAmount } from "@/lib/server/crm/deals";
+import {
+  assertDealRelationsBelongToTenant,
+  ensureCustomerForWonDeal,
+  parseDealAmount,
+} from "@/lib/server/crm/deals";
 import { parsePagination } from "@/lib/server/crm/formatters";
 import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
 import { searchPage } from "@/lib/server/crm/search-page";
@@ -174,18 +178,29 @@ export async function POST(request: NextRequest) {
       });
 
       if (created.stage === DealStage.WON) {
+        const resolvedCustomerId = await ensureCustomerForWonDeal(tx, {
+          tenantId: ctx.tenantId,
+          dealId: created.id,
+          dealName: created.name,
+          leadId: created.leadId,
+          companyId: created.companyId,
+          customerId: created.customerId,
+        });
+
         await ensureProjectForWonDeal(tx, {
           tenantId: ctx.tenantId,
           dealId: created.id,
           userId: ctx.user.id,
           companyId: created.companyId,
-          customerId: created.customerId,
+          customerId: resolvedCustomerId,
           ownerId: created.ownerId,
           name: created.name,
           description: created.description,
           contractValue: created.value,
           sourcePath: "DEAL_CREATE_WON",
         });
+
+        created.customerId = resolvedCustomerId;
       }
 
       return created;

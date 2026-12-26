@@ -10,7 +10,7 @@ import { StatusBadge, type StatusVariant } from "@/shared/components/StatusBadge
 import { LeadSourceBadge } from "@/shared/components/LeadSourceBadge";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { CurrencyValue } from "@/shared/components/CurrencyValue";
-import { formatDate } from "@/shared/utils/formatters";
+import { capitalizeWords, formatDate } from "@/shared/utils/formatters";
 import { getOrgAvatarColor } from "@/shared/utils/avatar-colors";
 import { cn } from "@/shared/lib/utils";
 import type { ContactItem } from "../hooks/use-leads-data";
@@ -108,13 +108,13 @@ function ContactsDataTableInner({
         sortDirection: sortConfig?.key === "name" ? sortConfig.direction : null,
         onSort: (dir) => onSort("name", dir),
         cell: (contact) => {
-          const companyName = contact.company?.trim() || "";
-          const personName = contact.name?.trim() || "";
+          const companyName = capitalizeWords(contact.company);
+          const personName = capitalizeWords(contact.name);
           const primaryLabel = personName || companyName || "Unnamed Lead";
           const secondaryParts: string[] = [];
           if (companyName && companyName !== primaryLabel) secondaryParts.push(companyName);
           if (contact.type === "Lead" && contact.raw.serviceRequired) {
-            secondaryParts.push(contact.raw.serviceRequired);
+            secondaryParts.push(capitalizeWords(contact.raw.serviceRequired));
           }
           const secondaryLabel = secondaryParts.join(" · ");
           const color = getOrgAvatarColor(primaryLabel);

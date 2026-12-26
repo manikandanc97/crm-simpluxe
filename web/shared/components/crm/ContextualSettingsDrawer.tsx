@@ -105,7 +105,7 @@ export function ContextualSettingsDrawer({
       <Dialog open={open} onOpenChange={handleRequestClose}>
         <DialogContent
           className={cn(
-            "w-full sm:max-w-4xl lg:max-w-5xl md:w-[860px] lg:w-[980px] h-[600px] max-h-[85vh] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none",
+            "w-full sm:max-w-4xl lg:max-w-5xl md:w-[860px] lg:w-[980px] h-[600px] max-h-[85vh] max-sm:h-[88dvh] max-sm:max-h-[92dvh] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none",
             className
           )}
           showCloseButton={false}
@@ -199,7 +199,7 @@ export function ContextualSettingsDrawer({
           </div>
 
           {/* Sticky Footer Save Bar */}
-          <div className="shrink-0 px-5 sm:px-6 py-3.5 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-3">
+          <div className="shrink-0 px-5 sm:px-6 py-3.5 max-sm:pb-[calc(0.875rem+env(safe-area-inset-bottom))] border-t border-border/60 bg-muted/20 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
               {autoSave ? (
                 autoSaveStatus === "saving" ? (

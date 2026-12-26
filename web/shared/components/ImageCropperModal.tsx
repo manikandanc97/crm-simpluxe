@@ -229,6 +229,7 @@ export function ImageCropperModal({
         <div className="px-6 space-y-4">
           {/* Visual Crop Box Area */}
           <div
+            data-no-swipe-close="true"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

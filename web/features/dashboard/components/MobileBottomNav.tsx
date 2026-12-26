@@ -227,12 +227,6 @@ export function MobileBottomNav() {
               showCloseButton={false}
               className="md:hidden gap-0 rounded-t-2xl border-t border-border/80 bg-card/98 backdrop-blur-xl px-3.5 pt-2 pb-[calc(0.875rem+env(safe-area-inset-bottom))] shadow-elevated"
             >
-              {/* Drag Handle */}
-              <div
-                aria-hidden="true"
-                className="mx-auto mb-2.5 h-1 w-8 rounded-full bg-muted-foreground/25"
-              />
-
               {/* Header */}
               <div className="mb-3 flex items-center justify-between gap-2 px-0.5">
                 <div className="min-w-0">

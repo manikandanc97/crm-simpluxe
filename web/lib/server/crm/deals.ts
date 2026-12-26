@@ -1,8 +1,10 @@
 import { DealStage, LeadStage, Prisma } from "@prisma/client";
 import { ensureProjectForWonDeal } from "@/lib/server/crm/projects";
+import { decryptField, encryptField, hashField } from "@/lib/server/encryption";
 import { ApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
+import { capitalizeWords } from "@/shared/utils/formatters";
 
 export interface UpdateDealPayload {
   name?: string;
@@ -65,6 +67,101 @@ export function parseDealAmount(value: number | string, label: string): Prisma.D
     // Report malformed numbers and out-of-range values with the same validation error.
   }
   throw new ApiError(400, `${label} must be a non-negative amount up to 9999999999.99.`);
+}
+
+export async function ensureCustomerForWonDeal(
+  tx: Prisma.TransactionClient,
+  input: {
+    tenantId: string;
+    dealId: string;
+    dealName: string;
+    leadId: string | null;
+    companyId: string | null;
+    customerId: string | null;
+  }
+): Promise<string> {
+  if (input.customerId) {
+    return input.customerId;
+  }
+
+  let leadRecord: {
+    id: string;
+    customerId: string | null;
+    name: string;
+    email: string | null;
+    company: string | null;
+    companyId: string | null;
+  } | null = null;
+
+  if (input.leadId) {
+    leadRecord = await tx.lead.findFirst({
+      where: { id: input.leadId, tenantId: input.tenantId },
+      select: {
+        id: true,
+        customerId: true,
+        name: true,
+        email: true,
+        company: true,
+        companyId: true,
+      },
+    });
+    if (leadRecord?.customerId) {
+      await tx.deal.update({
+        where: { id: input.dealId },
+        data: { customerId: leadRecord.customerId },
+      });
+      return leadRecord.customerId;
+    }
+  }
+
+  const companyRecord = input.companyId
+    ? await tx.company.findFirst({
+        where: { id: input.companyId, tenantId: input.tenantId },
+        select: { id: true, name: true, email: true },
+      })
+    : null;
+
+  const plainName =
+    capitalizeWords(leadRecord ? decryptField(leadRecord.name) : "") ||
+    capitalizeWords(companyRecord ? decryptField(companyRecord.name) : "") ||
+    capitalizeWords(input.dealName) ||
+    "Customer";
+
+  const plainEmail =
+    (leadRecord ? decryptField(leadRecord.email) : null) ||
+    (companyRecord ? decryptField(companyRecord.email) : null) ||
+    "";
+
+  const plainCompany =
+    capitalizeWords(leadRecord ? decryptField(leadRecord.company) : "") ||
+    capitalizeWords(companyRecord ? decryptField(companyRecord.name) : "") ||
+    "";
+
+  const customer = await tx.customer.create({
+    data: {
+      tenantId: input.tenantId,
+      name: encryptField(plainName)!,
+      email: encryptField(plainEmail),
+      emailHash: hashField(plainEmail),
+      company: encryptField(plainCompany)!,
+      companyId: input.companyId ?? leadRecord?.companyId ?? null,
+      status: "ACTIVE",
+    },
+  });
+
+  await tx.deal.update({
+    where: { id: input.dealId },
+    data: { customerId: customer.id },
+  });
+
+  if (leadRecord) {
+    await tx.lead.updateMany({
+      where: { id: leadRecord.id, tenantId: input.tenantId },
+      data: { customerId: customer.id },
+    });
+  }
+
+  return customer.id;
 }
 
 export async function updateDealForTenant(
@@ -232,6 +329,15 @@ export async function updateDealForTenant(
     }
 
     if (cleanData.stage === DealStage.WON && oldDeal.stage !== DealStage.WON) {
+      const resolvedCustomerId = await ensureCustomerForWonDeal(tx, {
+        tenantId,
+        dealId: updated.id,
+        dealName: updated.name,
+        leadId: updated.leadId,
+        companyId: updated.companyId,
+        customerId: updated.customerId,
+      });
+
       await tx.timelineEvent.create({
         data: {
           tenantId,
@@ -248,7 +354,7 @@ export async function updateDealForTenant(
         dealId: updated.id,
         userId,
         companyId: updated.companyId,
-        customerId: updated.customerId,
+        customerId: resolvedCustomerId,
         ownerId: updated.ownerId,
         name: updated.name,
         description: projectWorkType || updated.description,
@@ -257,6 +363,8 @@ export async function updateDealForTenant(
         preferQuotationAmount: actualRevenue === undefined || actualRevenue === null,
         sourcePath: "DEAL_UPDATE_WON",
       });
+
+      updated.customerId = resolvedCustomerId;
     } else if (
       cleanData.stage === DealStage.LOST &&
       oldDeal.stage !== DealStage.LOST

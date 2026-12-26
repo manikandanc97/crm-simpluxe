@@ -156,6 +156,15 @@ export function formatCurrency(
   }
 }
 
+export function capitalizeWords(value?: string | null): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  return trimmed.replace(/(^|[\s\-/(&])(\p{Ll})/gu, (_, sep: string, ch: string) => {
+    return sep + ch.toLocaleUpperCase();
+  });
+}
+
 export function getInitials(name?: string | null, fallback = "CR"): string {
   if (!name || typeof name !== "string") return fallback;
   const trimmed = name.trim();

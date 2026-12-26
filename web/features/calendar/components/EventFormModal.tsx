@@ -313,7 +313,7 @@ export function EventFormModal({
             className="[&_textarea]:min-h-20"
           />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-border">
+          <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"

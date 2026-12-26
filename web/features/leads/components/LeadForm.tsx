@@ -4,7 +4,7 @@ import React from "react";
 import { useForm, useWatch, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ChevronDown, UserPlus, Users } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Form } from "@/shared/ui/form";
 import { FormInput, FormSelect, FormDatePicker, FormTextarea } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
@@ -20,6 +20,7 @@ import {
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { LEAD_SOURCE_OPTIONS, type LeadStatus, type LeadType } from "@/shared/types/lead";
 import type { CustomerType } from "@/shared/types/customer";
+import { capitalizeWords } from "@/shared/utils/formatters";
 import { cn } from "@/shared/lib/utils";
 
 export type ContactFormType = "lead" | "customer";
@@ -116,7 +117,6 @@ export interface ContactFormProps {
 }
 
 export const ContactForm = ({
-  defaultType = "lead",
   initialLead,
   initialCustomer,
   initialStage,
@@ -130,11 +130,7 @@ export const ContactForm = ({
   const { currencySymbol } = useCurrency();
 
   const isEditing = Boolean(initialLead || initialCustomer);
-  const resolvedInitialType: ContactFormType = initialLead
-    ? "lead"
-    : initialCustomer
-      ? "customer"
-      : defaultType;
+  const resolvedInitialType: ContactFormType = initialCustomer ? "customer" : "lead";
 
   const isPending =
     isCreatingLead || isUpdatingLead || isCreatingCustomer || isUpdatingCustomer;
@@ -201,13 +197,13 @@ export const ContactForm = ({
       if (data.contactType === "lead") {
         const trimmedNote = (data.notes || "").trim();
         const payload = {
-          name: data.name.trim(),
-          company: (data.company || "").trim(),
+          name: capitalizeWords(data.name),
+          company: capitalizeWords(data.company),
           email: (data.email || "").trim(),
           phone: formattedPhone,
           stage: data.leadStatus as LeadStatus,
           source: (data.source || "").trim() || "Direct",
-          serviceRequired: (data.serviceRequired || "").trim() || null,
+          serviceRequired: capitalizeWords(data.serviceRequired) || null,
           priority: data.priority as ReturnType<typeof JSON.parse>,
           value: data.value ? data.value.replace(/[^0-9.]/g, "") : "0",
           followUpAt: data.followUpAt ? data.followUpAt.toISOString() : null,
@@ -221,8 +217,8 @@ export const ContactForm = ({
         }
       } else {
         const payload = {
-          name: data.name.trim(),
-          company: (data.company || "").trim(),
+          name: capitalizeWords(data.name),
+          company: capitalizeWords(data.company),
           email: (data.email || "").trim(),
           status: data.customerStatus,
           revenueValue: parseFloat(data.revenue || "0") || 0,
@@ -253,43 +249,6 @@ export const ContactForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        {!isEditing && (
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground">Contact Type</p>
-            <div
-              className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60"
-              role="group"
-              aria-label="Contact type"
-            >
-              {(
-                [
-                  { value: "lead", label: "Lead", icon: UserPlus },
-                  { value: "customer", label: "Customer", icon: Users },
-                ] as const
-              ).map(({ value, label, icon: Icon }) => {
-                const isSelected = activeType === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => form.setValue("contactType", value, { shouldDirty: false })}
-                    className={cn(
-                      "flex items-center justify-center gap-2 h-9 rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                      isSelected
-                        ? "bg-background text-foreground shadow-xs border border-border/60"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
             name="name"
@@ -445,7 +404,7 @@ export const ContactForm = ({
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-border">
+        <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border">
           <Button
             type="button"
             variant="outline"

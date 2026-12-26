@@ -8,6 +8,11 @@ import { X } from "lucide-react"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { AppIcon } from "@/shared/components/icons/app-icon"
+import {
+  MobileSheetHandle,
+  mergeRefs,
+  useMobileSheetDrag,
+} from "@/shared/ui/use-mobile-sheet-drag"
 
 function Dialog({
   ...props
@@ -53,27 +58,36 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  swipeToClose = true,
+  ref,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  swipeToClose?: boolean
 }) {
+  const { contentRef } = useMobileSheetDrag<HTMLDivElement>({
+    enabled: swipeToClose,
+  })
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={mergeRefs(contentRef, ref)}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl bg-popover p-6 text-sm text-popover-foreground shadow-elevated ring-1 ring-border duration-150 outline-none overscroll-contain sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+          "fixed z-50 grid w-full overflow-y-auto gap-4 bg-popover p-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-sm text-popover-foreground shadow-elevated ring-1 ring-border duration-200 outline-none overscroll-contain max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:left-0 max-sm:max-w-none max-sm:max-h-[92dvh] max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:max-h-[calc(100dvh-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 max-sm:data-open:slide-in-from-bottom-full max-sm:data-closed:slide-out-to-bottom-full sm:data-open:zoom-in-98 sm:data-closed:zoom-out-98",
           className
         )}
         {...props}
       >
+        {swipeToClose && <MobileSheetHandle />}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2"
+              className="absolute top-2.5 right-2.5 sm:top-2 sm:right-2"
               size="icon-sm"
             >
               <AppIcon icon={X} name="close" size={16} />
@@ -108,7 +122,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-6 -mb-6 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-muted/50 p-6 sm:flex-row sm:justify-end",
+        "-mx-6 -mb-6 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-muted/50 p-6 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-5 max-sm:-mb-5 max-sm:rounded-b-none max-sm:bg-popover/95 max-sm:p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:backdrop-blur-md sm:flex-row sm:justify-end",
         className
       )}
       {...props}

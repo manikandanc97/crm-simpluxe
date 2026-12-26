@@ -16,6 +16,7 @@ import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import type { ProjectRecord, ProjectStatus, ProjectTaxBasis } from "@/shared/types/project";
 import { Button } from "@/shared/ui/button";
 import { Form } from "@/shared/ui/form";
+import { capitalizeWords } from "@/shared/utils/formatters";
 import { toDateInputValue } from "../utils/project-display";
 import { ProjectCreateSections } from "./project-form/ProjectCreateSections";
 import { ProjectEditFields } from "./project-form/ProjectEditFields";
@@ -194,7 +195,7 @@ export function ProjectForm({
       } else {
         const created = await createMutation.mutateAsync({
           dealId: values.dealId!.trim(),
-          name: values.name.trim(),
+          name: capitalizeWords(values.name),
           description: values.description?.trim() || null,
           companyId,
           customerId,
@@ -241,7 +242,7 @@ export function ProjectForm({
           onDealSelect={handleDealSelect}
         />
 
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-5 border-t border-border">
+        <div className="crm-modal-actions flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-5 border-t border-border">
           {onCancel && (
             <Button
               type="button"
