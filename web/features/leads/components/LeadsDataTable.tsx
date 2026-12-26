@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Mail, Phone, Pencil, Trash2, Users, FileText } from "lucide-react";
+import { Phone, Pencil, Trash2, Users, FileText } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
 import { CRMDataTable, CRMDataTableColumn } from "@/shared/components/crm/CRMDataTable";
@@ -113,7 +113,7 @@ function ContactsDataTableInner({
           const primaryLabel = personName || companyName || "Unnamed Lead";
           const secondaryParts: string[] = [];
           if (companyName && companyName !== primaryLabel) secondaryParts.push(companyName);
-          if (contact.type === "Lead" && contact.raw.serviceRequired) {
+          if (contact.raw.serviceRequired) {
             secondaryParts.push(capitalizeWords(contact.raw.serviceRequired));
           }
           const secondaryLabel = secondaryParts.join(" · ");
@@ -151,49 +151,30 @@ function ContactsDataTableInner({
         className: "min-w-[200px] max-w-[280px]",
       },
 
-      // 3. Status (Classic Full CRM lifecycle for Leads)
+      // 3. Status (Won = converted customer)
       {
         header: "Status",
         cell: (contact) => {
           let statusVariant: StatusVariant = "neutral";
-          let resolvedStatus = "";
+          let resolvedStatus = "New";
 
-          if (contact.type === "Customer") {
-            const customerStatus = (contact.status || "ACTIVE").toUpperCase();
-            if (customerStatus === "ACTIVE") {
-              statusVariant = "success";
-              resolvedStatus = "Active";
-            } else if (customerStatus === "PREMIUM") {
-              statusVariant = "info";
-              resolvedStatus = "Premium";
-            } else if (customerStatus === "INACTIVE") {
-              statusVariant = "neutral";
-              resolvedStatus = "Inactive";
-            } else {
-              resolvedStatus = contact.status || "Active";
-            }
-          } else {
-            const rawStage = String(contact.stage || contact.status || "NEW")
-              .trim()
-              .toUpperCase()
-              .replace(/\s+/g, "_");
+          const rawStage = String(contact.stage || contact.status || "NEW")
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, "_");
 
-            if (rawStage === "WON") {
-              statusVariant = "success";
-              resolvedStatus = "Won";
-            } else if (rawStage === "LOST") {
-              statusVariant = "destructive";
-              resolvedStatus = "Lost";
-            } else if (rawStage === "PROPOSAL_SENT" || rawStage === "PROPOSAL") {
-              statusVariant = "info";
-              resolvedStatus = "Proposal Sent";
-            } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
-              statusVariant = "warning";
-              resolvedStatus = "Contacted";
-            } else {
-              statusVariant = "neutral";
-              resolvedStatus = "New";
-            }
+          if (rawStage === "WON") {
+            statusVariant = "success";
+            resolvedStatus = "Won";
+          } else if (rawStage === "LOST") {
+            statusVariant = "destructive";
+            resolvedStatus = "Lost";
+          } else if (rawStage === "PROPOSAL_SENT" || rawStage === "PROPOSAL") {
+            statusVariant = "info";
+            resolvedStatus = "Proposal Sent";
+          } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
+            statusVariant = "warning";
+            resolvedStatus = "Contacted";
           }
 
           return <StatusBadge status={resolvedStatus} variant={statusVariant} />;
@@ -247,7 +228,7 @@ function ContactsDataTableInner({
         sortDirection: sortConfig?.key === "source" ? sortConfig.direction : null,
         onSort: (dir) => onSort("source", dir),
         cell: (contact) => {
-          const source = contact.type === "Lead" ? contact.raw.source?.trim() : "";
+          const source = contact.raw.source?.trim() || "";
           return <LeadSourceBadge source={source} className="whitespace-nowrap" />;
         },
         className: "w-32",
@@ -260,7 +241,7 @@ function ContactsDataTableInner({
         sortDirection: sortConfig?.key === "followUpAt" ? sortConfig.direction : null,
         onSort: (dir) => onSort("followUpAt", dir),
         cell: (contact) => {
-          if (contact.type !== "Lead" || !contact.raw.followUpAt) {
+          if (!contact.raw.followUpAt) {
             return <span className="text-xs text-muted-foreground">—</span>;
           }
           return (
@@ -278,11 +259,11 @@ function ContactsDataTableInner({
         cell: (contact) => {
           const actionItems: CRMActionMenuItemConfig[] = [
             {
-              label: `Edit ${contact.type}`,
+              label: "Edit Lead",
               icon: Pencil,
               onClick: () => onEditContact(contact),
             },
-            ...(contact.type === "Lead" && canCreateQuotation
+            ...(canCreateQuotation
               ? [
                   {
                     label: "Create quotation",
@@ -291,17 +272,8 @@ function ContactsDataTableInner({
                   },
                 ]
               : []),
-            ...(contact.email
-              ? [
-                  {
-                    label: "Send Email",
-                    icon: Mail,
-                    onClick: () => window.open(`mailto:${contact.email}`),
-                  },
-                ]
-              : []),
             {
-              label: `Delete ${contact.type}`,
+              label: "Delete Lead",
               icon: Trash2,
               variant: "destructive" as const,
               separatorBefore: true,

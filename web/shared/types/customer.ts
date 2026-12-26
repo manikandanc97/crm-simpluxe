@@ -11,7 +11,7 @@ export interface CustomerType {
   phone?: string | null;
   industry?: string | null;
   status: "PREMIUM" | "ACTIVE" | "INACTIVE";
-  revenue: string;
+  revenue: string | number;
   revenueValue: number;
   lastContact: string;
   lastContactAt: string | null;

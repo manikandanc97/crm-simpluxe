@@ -25,14 +25,13 @@ import {
 import { useCurrency } from "@/shared/hooks/use-currency";
 import {
   useDeleteLead,
-  useDeleteCustomer,
   useBulkDeleteLeads,
 } from "@/shared/hooks/use-crm";
 import { FormModal } from "@/shared/components/crm/FormModal";
 import { FormSkeleton } from "@/shared/components/skeletons";
 import { CompaniesSkeleton } from "@/features/companies/components/CompaniesSkeleton";
 import { useContactSettings } from "@/features/leads/hooks/use-lead-settings";
-import { useContactsUrlState, type ContactTypeFilter } from "@/features/leads/hooks/use-leads-url-state";
+import { useContactsUrlState } from "@/features/leads/hooks/use-leads-url-state";
 import {
   useContactsData,
   type ContactItem,
@@ -86,10 +85,7 @@ export default function LeadsPage() {
 
   // Modals & Drawers State
   const [isContactModalOpen, setIsContactModalOpen] = useState(() =>
-    Boolean(newParam && (typeFilter === "lead" || typeFilter === "customer"))
-  );
-  const [contactModalDefaultType, setContactModalDefaultType] = useState<"lead" | "customer">(
-    () => (typeFilter === "customer" ? "customer" : "lead")
+    Boolean(newParam && typeFilter !== "companies")
   );
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] = useState(false);
   const [selectedContact, setSelectedContact] = useState<ContactItem | null>(null);
@@ -98,11 +94,6 @@ export default function LeadsPage() {
   );
   const isCompaniesView = typeFilter === "companies";
   const canCreateLead = hasPermission(PERMISSIONS.LEADS_CREATE);
-  const canCreateCustomer = hasPermission(PERMISSIONS.CUSTOMERS_CREATE);
-  const newContactType = typeFilter === "customer" || (typeFilter === "ALL" && !canCreateLead)
-    ? "customer"
-    : "lead";
-  const canCreateContact = newContactType === "customer" ? canCreateCustomer : canCreateLead;
 
   // Deletion State
   const [contactToDelete, setContactToDelete] = useState<ContactItem | null>(null);
@@ -112,7 +103,6 @@ export default function LeadsPage() {
 
   // Mutations
   const { mutateAsync: deleteLeadMutate } = useDeleteLead();
-  const { mutateAsync: deleteCustomerMutate } = useDeleteCustomer();
   const { mutateAsync: bulkDeleteLeadsMutate } = useBulkDeleteLeads();
 
   // Contacts Data Orchestration
@@ -134,18 +124,6 @@ export default function LeadsPage() {
     currentPage,
     rowsPerPage,
   });
-
-  const handleTypeChange = useCallback(
-    (newType: string) => {
-      const next = newType as ContactTypeFilter;
-      setTypeFilter(next);
-      if (next === "customer") {
-        setSourceFilter("ALL");
-      }
-      setCurrentPage(1);
-    },
-    [setTypeFilter]
-  );
 
   const handleSourceChange = useCallback((newSource: string) => {
     setSourceFilter(newSource);
@@ -201,17 +179,13 @@ export default function LeadsPage() {
     );
   }, []);
 
-  // Single Contact Delete
+  // Single Lead Delete
   const handleDeleteContact = async () => {
     if (!contactToDelete) return;
     try {
       setIsDeletingContact(true);
-      if (contactToDelete.type === "Lead") {
-        await deleteLeadMutate(contactToDelete.id);
-      } else {
-        await deleteCustomerMutate(contactToDelete.id);
-      }
-      toast.success(`${contactToDelete.type} "${contactToDelete.name}" deleted successfully.`);
+      await deleteLeadMutate(contactToDelete.id);
+      toast.success(`Lead "${contactToDelete.name}" deleted successfully.`);
       setSelectedContactIds((prev) => prev.filter((id) => id !== contactToDelete.id));
       setContactToDelete(null);
     } catch {
@@ -221,27 +195,13 @@ export default function LeadsPage() {
     }
   };
 
-  // Bulk Delete Contacts
+  // Bulk Delete Leads
   const handleBulkDelete = async () => {
     if (selectedContactIds.length === 0) return;
     try {
       setIsBulkDeleting(true);
-      const selectedContacts = combinedContacts.filter((c) =>
-        selectedContactIds.includes(c.id)
-      );
-      const leadIds = selectedContacts.filter((c) => c.type === "Lead").map((c) => c.id);
-      const customerIds = selectedContacts.filter((c) => c.type === "Customer").map((c) => c.id);
-
-      const promises: Promise<unknown>[] = [];
-      if (leadIds.length > 0) {
-        promises.push(bulkDeleteLeadsMutate(leadIds));
-      }
-      if (customerIds.length > 0) {
-        customerIds.forEach((id) => promises.push(deleteCustomerMutate(id)));
-      }
-
-      await Promise.all(promises);
-      toast.success(`${selectedContactIds.length} contact(s) deleted successfully.`);
+      await bulkDeleteLeadsMutate(selectedContactIds);
+      toast.success(`${selectedContactIds.length} lead(s) deleted successfully.`);
       setSelectedContactIds([]);
       setBulkDeleteModalOpen(false);
     } catch {
@@ -258,24 +218,22 @@ export default function LeadsPage() {
 
   const handleEditContact = useCallback((contact: ContactItem) => {
     setSelectedContact(contact);
-    setContactModalDefaultType(contact.type === "Lead" ? "lead" : "customer");
     setIsContactModalOpen(true);
   }, []);
 
   const handleOpenAddContact = useCallback(() => {
     setSelectedContact(null);
-    setContactModalDefaultType(newContactType);
     setIsContactModalOpen(true);
-  }, [newContactType]);
+  }, []);
 
   if (isCompaniesView) {
     return <ContactsCompaniesPanel isAddModalOpen={isCompanyModalOpen} onAddModalOpenChange={setIsCompanyModalOpen} />;
   }
 
   const isEmpty = !isError && !isLoading && typeFilter !== "inactive" && combinedContacts.length === 0;
-  const recordLabel = typeFilter === "lead" ? "leads" : typeFilter === "customer" ? "customers" : "leads";
-  const createAction = canCreateContact
-    ? { label: typeFilter === "ALL" ? "Add Lead" : newContactType === "lead" ? "Add Lead" : "Add Customer", icon: UserPlus, onClick: handleOpenAddContact }
+  const recordLabel = "leads" as const;
+  const createAction = canCreateLead
+    ? { label: "Add Lead", icon: UserPlus, onClick: handleOpenAddContact }
     : undefined;
   const importAction = canCreateLead
     ? { label: "Import Data", icon: Upload, onClick: () => setIsBulkImportModalOpen(true) }
@@ -285,7 +243,7 @@ export default function LeadsPage() {
     <CRMPageContainer twoStageScroll={!isEmpty} fillContent={isEmpty}>
       <CRMPageHeader
         title="Leads"
-        description="Manage leads, customers, and companies in one unified view."
+        description="Manage leads and track Won deals in one unified view."
         icon={Users}
         secondaryActions={isEmpty || !importAction ? undefined : [{ ...importAction, label: "Bulk Upload" }]}
         primaryAction={isEmpty ? undefined : createAction}
@@ -294,10 +252,10 @@ export default function LeadsPage() {
       {isEmpty ? (
         <PageEmptyState
           icon={Users}
-          title={`No ${recordLabel} yet`}
+          title="No leads yet"
           description="People you add to this view will appear here."
           primaryAction={createAction}
-          secondaryAction={typeFilter === "customer" ? undefined : importAction}
+          secondaryAction={importAction}
         />
       ) : (
       <CRMTableCard>
@@ -319,10 +277,8 @@ export default function LeadsPage() {
           }
           filters={
             <LeadsToolbarFilters
-              typeFilter={typeFilter}
               statusFilter={statusFilter}
               sourceFilter={sourceFilter}
-              onTypeChange={handleTypeChange}
               onStatusChange={handleStatusChange}
               onSourceChange={handleSourceChange}
               onExport={exportCSV}
@@ -435,21 +391,13 @@ export default function LeadsPage() {
         isDeleting={isBulkDeleting}
       />
 
-      {/* 7. Unified Contact Form Modal */}
+      {/* 7. Lead Form Modal */}
       <FormModal
-        title={
-          selectedContact
-            ? selectedContact.type === "Lead"
-              ? "Edit Lead"
-              : "Edit Customer"
-            : "Add Lead"
-        }
+        title={selectedContact ? "Edit Lead" : "Add Lead"}
         description={
-          selectedContact
-            ? `Update ${selectedContact.type.toLowerCase()} details.`
-            : "Add a new lead or customer in one unified form."
+          selectedContact ? "Update lead details." : "Add a new lead."
         }
-        isOpen={isContactModalOpen && (Boolean(selectedContact) || canCreateContact)}
+        isOpen={isContactModalOpen && (Boolean(selectedContact) || canCreateLead)}
         onOpenChange={(open) => {
           setIsContactModalOpen(open);
           if (!open) setSelectedContact(null);
@@ -457,9 +405,8 @@ export default function LeadsPage() {
         size="lg"
       >
         <ContactForm
-          defaultType={contactModalDefaultType}
-          initialLead={selectedContact?.type === "Lead" ? selectedContact.raw : undefined}
-          initialCustomer={selectedContact?.type === "Customer" ? selectedContact.raw : undefined}
+          defaultType="lead"
+          initialLead={selectedContact?.raw}
           onSuccess={() => {
             setIsContactModalOpen(false);
             setSelectedContact(null);

@@ -5,7 +5,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form } from "@/shared/ui/form";
-import { FormInput, FormSelect } from "@/shared/components/form-fields";
+import { FormInput, FormSelect, FormTextarea } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { X } from "lucide-react";
@@ -19,6 +19,8 @@ const companySchema = z.object({
   website: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   phone: z.string().optional(),
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
+  address: z.string().optional(),
+  notes: z.string().optional(),
   status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 });
 
@@ -31,6 +33,8 @@ interface CompanyFormInitialData {
   website?: string | null;
   phone?: string | null;
   email?: string | null;
+  address?: string | null;
+  notes?: string | null;
   status?: string | null;
 }
 
@@ -54,6 +58,8 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
       website: initialData?.website || "",
       phone: initialData?.phone || "",
       email: initialData?.email || "",
+      address: initialData?.address || "",
+      notes: initialData?.notes || "",
       status: initialData?.status === "INACTIVE" ? "INACTIVE" : "ACTIVE",
     },
   });
@@ -102,6 +108,18 @@ export const CompanyForm = ({ initialData, onSuccess, onCancel }: CompanyFormPro
             { label: "Active", value: "ACTIVE" },
             { label: "Inactive", value: "INACTIVE" },
           ]} 
+        />
+
+        <FormInput
+          name="address"
+          label="Address"
+          placeholder="Enter company address (optional)"
+        />
+
+        <FormTextarea
+          name="notes"
+          label="Notes"
+          placeholder="Add notes about this company (optional)"
         />
 
         <div className="crm-modal-actions flex justify-end gap-3 pt-4 border-t border-border mt-6">

@@ -4,9 +4,10 @@ import React from "react";
 import { useForm, useWatch, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ChevronDown } from "lucide-react";
-import { Form } from "@/shared/ui/form";
-import { FormInput, FormSelect, FormDatePicker, FormTextarea } from "@/shared/components/form-fields";
+import { Briefcase } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
+import { FieldIcon, FormInput, FormSelect, FormDatePicker } from "@/shared/components/form-fields";
+import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
@@ -21,7 +22,6 @@ import { useCurrency } from "@/shared/hooks/use-currency";
 import { LEAD_SOURCE_OPTIONS, type LeadStatus, type LeadType } from "@/shared/types/lead";
 import type { CustomerType } from "@/shared/types/customer";
 import { capitalizeWords } from "@/shared/utils/formatters";
-import { cn } from "@/shared/lib/utils";
 
 export type ContactFormType = "lead" | "customer";
 
@@ -56,6 +56,7 @@ const contactSchema = z
     serviceRequired: z.string().optional().or(z.literal("")),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
     value: z.string().optional(),
+    expectedCloseDate: z.date().optional(),
     followUpAt: z.date().optional(),
     notes: z.string().optional().or(z.literal("")),
     // Customer fields
@@ -117,6 +118,7 @@ export interface ContactFormProps {
 }
 
 export const ContactForm = ({
+  defaultType = "lead",
   initialLead,
   initialCustomer,
   initialStage,
@@ -130,7 +132,11 @@ export const ContactForm = ({
   const { currencySymbol } = useCurrency();
 
   const isEditing = Boolean(initialLead || initialCustomer);
-  const resolvedInitialType: ContactFormType = initialCustomer ? "customer" : "lead";
+  const resolvedInitialType: ContactFormType = initialCustomer
+    ? "customer"
+    : initialLead
+      ? "lead"
+      : defaultType;
 
   const isPending =
     isCreatingLead || isUpdatingLead || isCreatingCustomer || isUpdatingCustomer;
@@ -168,6 +174,9 @@ export const ContactForm = ({
         ? (initialLead.priority.toUpperCase() as "LOW" | "MEDIUM" | "HIGH")
         : "MEDIUM",
       value: initialLead?.value?.replace(/[^0-9.]/g, "") || "",
+      expectedCloseDate: initialLead?.expectedCloseDate
+        ? new Date(initialLead.expectedCloseDate)
+        : undefined,
       followUpAt: initialLead?.followUpAt ? new Date(initialLead.followUpAt) : undefined,
       notes: "",
       customerStatus:
@@ -179,13 +188,6 @@ export const ContactForm = ({
 
   const activeType = useWatch({ control: form.control, name: "contactType" });
   const { isDirty, resetDirty } = useDirtyForm(form, form.formState.defaultValues);
-  const [showMoreLeadFields, setShowMoreLeadFields] = React.useState(() =>
-    Boolean(
-      initialLead?.serviceRequired ||
-        initialLead?.followUpAt ||
-        (initialLead?.priority && initialLead.priority.toUpperCase() !== "MEDIUM")
-    )
-  );
 
   const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
     try {
@@ -206,6 +208,7 @@ export const ContactForm = ({
           serviceRequired: capitalizeWords(data.serviceRequired) || null,
           priority: data.priority as ReturnType<typeof JSON.parse>,
           value: data.value ? data.value.replace(/[^0-9.]/g, "") : "0",
+          expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.toISOString() : null,
           followUpAt: data.followUpAt ? data.followUpAt.toISOString() : null,
           ...(trimmedNote ? { notes: trimmedNote } : {}),
         };
@@ -216,12 +219,14 @@ export const ContactForm = ({
           await createLead(payload);
         }
       } else {
+        const revenueNum = parseFloat(data.revenue || "0") || 0;
         const payload = {
           name: capitalizeWords(data.name),
           company: capitalizeWords(data.company),
           email: (data.email || "").trim(),
+          phone: formattedPhone || null,
           status: data.customerStatus,
-          revenueValue: parseFloat(data.revenue || "0") || 0,
+          revenue: revenueNum,
         };
 
         if (initialCustomer) {
@@ -248,7 +253,7 @@ export const ContactForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
             name="name"
@@ -266,7 +271,7 @@ export const ContactForm = ({
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {activeType === "lead" ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -283,17 +288,25 @@ export const ContactForm = ({
                   placeholder="Enter email address"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Provide at least one contact method (phone number or email address).
+              <p className="text-[11px] text-muted-foreground">
+                Provide at least one contact method (phone or email).
               </p>
             </>
           ) : (
-            <FormInput
-              name="email"
-              label="Email Address"
-              type="email"
-              placeholder="Enter email address (optional)"
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormInput
+                name="phone"
+                label="Phone Number"
+                type="tel"
+                placeholder="Enter phone number (optional)"
+              />
+              <FormInput
+                name="email"
+                label="Email Address"
+                type="email"
+                placeholder="Enter email address (optional)"
+              />
+            </div>
           )}
         </div>
 
@@ -321,67 +334,68 @@ export const ContactForm = ({
               />
             </div>
 
-            <FormInput
-              name="value"
-              label={`Estimated Budget (${currencySymbol})`}
-              placeholder="Enter estimated budget (optional)"
-            />
-
-            <button
-              type="button"
-              onClick={() => setShowMoreLeadFields((prev) => !prev)}
-              aria-expanded={showMoreLeadFields}
-              className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
-            >
-              <span>
-                {showMoreLeadFields ? "Hide extra details" : "More details (priority, follow-up, notes)"}
-              </span>
-              <ChevronDown
-                className={cn(
-                  "h-4 w-4 shrink-0 transition-transform",
-                  showMoreLeadFields && "rotate-180"
-                )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormInput
+                name="value"
+                label={`Estimated Budget (${currencySymbol})`}
+                placeholder="Enter estimated budget (optional)"
               />
-            </button>
+              <FormInput
+                name="serviceRequired"
+                label="Service Required"
+                placeholder="e.g., Website design, CRM setup"
+                icon={Briefcase}
+              />
+            </div>
 
-            {showMoreLeadFields && (
-              <div className="space-y-4 rounded-lg border border-border/60 bg-muted/20 p-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormInput
-                    name="serviceRequired"
-                    label="Service Required"
-                    placeholder="e.g., Website design, CRM setup"
-                  />
-                  <FormSelect
-                    name="priority"
-                    label="Priority"
-                    placeholder="Select priority"
-                    required
-                    options={[
-                      { label: "Low", value: "LOW" },
-                      { label: "Medium", value: "MEDIUM" },
-                      { label: "High", value: "HIGH" },
-                    ]}
-                  />
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <FormSelect
+                name="priority"
+                label="Priority"
+                placeholder="Select priority"
+                required
+                options={[
+                  { label: "Low", value: "LOW" },
+                  { label: "Medium", value: "MEDIUM" },
+                  { label: "High", value: "HIGH" },
+                ]}
+              />
+              <FormDatePicker
+                name="followUpAt"
+                label="Next Follow-up Date"
+                placeholder="Select date"
+              />
+              <FormDatePicker
+                name="expectedCloseDate"
+                label="Expected Close Date"
+                placeholder="Select date"
+              />
+            </div>
 
-                <FormDatePicker
-                  name="followUpAt"
-                  label="Next Follow-up Date"
-                  placeholder="Select follow-up date"
-                />
-
-                <FormTextarea
-                  name="notes"
-                  label={initialLead ? "Add Note" : "Notes"}
-                  placeholder={
-                    initialLead
-                      ? "Add a follow-up note (optional)"
-                      : "Requirement summary or call notes (optional)"
-                  }
-                />
-              </div>
-            )}
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem className="group">
+                  <FormLabel>{initialLead ? "Add Note" : "Notes"}</FormLabel>
+                  <div className="relative flex w-full">
+                    <FieldIcon iconName="notes" align="top" />
+                    <FormControl>
+                      <Textarea
+                        placeholder={
+                          initialLead
+                            ? "Add a follow-up note (optional)"
+                            : "Requirement summary or call notes (optional)"
+                        }
+                        className="min-h-18 resize-none pl-9"
+                        {...field}
+                      />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

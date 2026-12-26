@@ -31,6 +31,7 @@ export interface LeadType {
   valueAmount: number;
   followUp: string;
   followUpAt: string | null;
+  expectedCloseDate?: string | null;
   serviceRequired?: string | null;
   createdAt: string;
   updatedAt?: string;

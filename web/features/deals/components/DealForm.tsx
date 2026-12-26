@@ -1,18 +1,19 @@
 "use client";
 
 import React from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { ChevronDown } from "lucide-react";
 import { Form } from "@/shared/ui/form";
-import { FormInput, FormSelect } from "@/shared/components/form-fields";
+import { FormInput, FormSelect, FormTextarea } from "@/shared/components/form-fields";
 import { Button } from "@/shared/ui/button";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { useDirtyForm } from "@/shared/hooks/use-dirty-form";
 import { useCreateDeal, useUpdateDeal, useCompanies, useCustomers, useLeads } from "@/shared/hooks/use-crm";
 import { useCurrency } from "@/shared/hooks/use-currency";
+import { LEAD_SOURCE_OPTIONS } from "@/shared/types/lead";
 import { DealStage } from "@/shared/types/pipeline";
 import { capitalizeWords, PIPELINE_STAGE_LABELS } from "@/shared/utils/formatters";
 import { cn } from "@/shared/lib/utils";
@@ -33,6 +34,9 @@ const dealSchema = z.object({
   stage: z.enum([DealStage.PROPOSAL, DealStage.NEGOTIATION, DealStage.WON, DealStage.LOST]).optional(),
   probability: z.string().optional(),
   expectedCloseDate: z.string().optional(),
+  source: z.string().optional(),
+  description: z.string().optional(),
+  lostReason: z.string().optional(),
 });
 
 type DealFormValues = z.infer<typeof dealSchema>;
@@ -47,6 +51,9 @@ interface DealFormInitialData {
   stage?: DealStage | string | null;
   probability?: string | number | null;
   expectedCloseDate?: string | Date | null;
+  source?: string | null;
+  description?: string | null;
+  lostReason?: string | null;
 }
 
 interface DealFormProps {
@@ -71,8 +78,17 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
     DealStage.PROPOSAL;
 
   const [showMoreDetails, setShowMoreDetails] = React.useState(() =>
-    Boolean(initialData?.companyId || initialData?.customerId || initialData?.leadId)
+    Boolean(initialData)
   );
+
+  const initialSource = initialData?.source?.trim() || "Direct";
+  const sourceOptions = React.useMemo(() => {
+    const list: string[] = [...LEAD_SOURCE_OPTIONS];
+    if (initialSource && !list.includes(initialSource)) {
+      list.unshift(initialSource);
+    }
+    return list.map((src) => ({ label: src, value: src }));
+  }, [initialSource]);
 
   const form = useForm<DealFormValues>({
     resolver: zodResolver(dealSchema),
@@ -85,9 +101,13 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
       stage: resolvedStage as DealStage.PROPOSAL | DealStage.NEGOTIATION | DealStage.WON | DealStage.LOST,
       probability: initialData?.probability?.toString() || STAGE_DEFAULT_PROBABILITY[resolvedStage] || "25",
       expectedCloseDate: initialData?.expectedCloseDate ? new Date(initialData.expectedCloseDate).toISOString().split('T')[0] : "",
+      source: initialSource,
+      description: initialData?.description || "",
+      lostReason: initialData?.lostReason || "",
     },
   });
 
+  const watchedStage = useWatch({ control: form.control, name: "stage" });
   const { isDirty, resetDirty } = useDirtyForm(form, form.formState.defaultValues);
 
   const onSubmit: SubmitHandler<DealFormValues> = async (data) => {
@@ -102,6 +122,11 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
         stage: data.stage,
         probability: parseInt(data.probability || fallbackProb, 10),
         expectedCloseDate: data.expectedCloseDate || null,
+        source: (data.source || "").trim() || "Direct",
+        description: data.description?.trim() || null,
+        ...(data.stage === DealStage.LOST
+          ? { lostReason: data.lostReason?.trim() || null }
+          : {}),
       };
 
       if (initialData) {
@@ -157,7 +182,7 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
           className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
         >
           <span>
-            {showMoreDetails ? "Hide extra details" : "More details (company, lead, customer, probability)"}
+            {showMoreDetails ? "Hide extra details" : "More details (company, lead, customer, source, probability, description)"}
           </span>
           <ChevronDown
             className={cn(
@@ -193,6 +218,28 @@ export const DealForm = ({ initialData, initialStage, onSuccess, onCancel }: Dea
               />
               <FormInput name="probability" label="Probability (%)" placeholder="Auto-set by stage" />
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormSelect
+                name="source"
+                label="Source"
+                placeholder="Select source"
+                options={sourceOptions}
+              />
+              {watchedStage === DealStage.LOST && (
+                <FormInput
+                  name="lostReason"
+                  label="Lost Reason"
+                  placeholder="Enter reason for lost deal"
+                />
+              )}
+            </div>
+
+            <FormTextarea
+              name="description"
+              label="Description"
+              placeholder="Add deal notes or scope summary (optional)"
+            />
           </div>
         )}
 
