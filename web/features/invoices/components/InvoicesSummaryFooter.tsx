@@ -91,7 +91,7 @@ function SummaryItem({
         <Icon className="size-3.5 sm:size-4" />
       </div>
       <div className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="block truncate text-[11px] font-medium text-muted-foreground">
           {label}
         </span>
         <div className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-nowrap sm:whitespace-nowrap">
