@@ -14,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { useCurrency } from "@/shared/hooks/use-currency";
+import { Input } from "@/shared/ui/input";
 import { ALLOWED_PROJECT_TRANSITIONS, PROJECT_STATUS_META } from "../../utils/project-display";
 import { NONE_VALUE, type ProjectFormValues } from "./project-form-schema";
 
@@ -33,6 +35,7 @@ export function ProjectEditFields({
   onCancel?: () => void;
 }) {
   const form = useFormContext<ProjectFormValues>();
+  const { currencySymbol } = useCurrency();
   const existingWork = project.description;
 
   return (
@@ -115,6 +118,31 @@ export function ProjectEditFields({
         {canEditFinancials && (
           <FormField
             control={form.control}
+            name="contractValue"
+            render={({ field }) => (
+              <FormItem className="sm:col-span-2 group">
+                <FormLabel>Contract Value ({currencySymbol})</FormLabel>
+                <div className="relative flex items-center w-full">
+                  <FieldIcon iconName="currency" />
+                  <FormControl>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      disabled={isClosed}
+                      className="pl-9 font-mono"
+                      {...field}
+                    />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+        {canEditFinancials && (
+          <FormField
+            control={form.control}
             name="taxBasis"
             render={({ field }) => (
               <FormItem>
@@ -143,7 +171,7 @@ export function ProjectEditFields({
           />
         )}
       </div>
-      <div className="flex justify-end gap-2 border-t pt-4">
+      <div className="crm-modal-actions flex justify-end gap-3 border-t border-border pt-4">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
           <X className="w-4 h-4" />
           Cancel

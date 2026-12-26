@@ -7,82 +7,17 @@ import {
   assertSafeDatabaseCommand,
   formatDatabaseSafetySummary,
 } from "../lib/shared/database-safety.mjs";
+import {
+  DEMO_ROLE_NAME,
+  DEMO_ROLE_PERMISSIONS,
+  DEMO_TENANT_SLUG,
+  DEMO_USER_FULL_NAME,
+} from "../lib/shared/demo-seed-dataset.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const WEB_ROOT = path.resolve(__dirname, "..");
 const ENV_LOCAL_PATH = path.join(WEB_ROOT, ".env.local");
-
-const DEMO_TENANT_SLUG = "simpluxe-demo";
-const DEMO_ROLE_NAME = "ADMIN";
-const DEMO_USER_FULL_NAME = "Demo Admin";
-
-// Core CRM module permissions matching /web/shared/lib/auth/rbac/permissions.ts
-// and /web/shared/lib/auth/rbac.ts MODULE_SYNONYMS for all kept modules:
-// Dashboard, Contacts/Customers, Companies, Leads, Deals, Pipeline, Tasks,
-// Calendar, Quotations, Invoices, Reports, Settings.
-const DEMO_ROLE_PERMISSIONS = [
-  // Dashboard
-  "dashboard.view",
-  // Contacts / Customers
-  "customers.create",
-  "customers.read",
-  "customers.update",
-  "customers.delete",
-  // Companies
-  "companies.create",
-  "companies.read",
-  "companies.update",
-  "companies.delete",
-  // Leads
-  "leads.create",
-  "leads.read",
-  "leads.read_assigned",
-  "leads.update",
-  "leads.update_assigned",
-  "leads.delete",
-  // Deals
-  "deals.create",
-  "deals.read",
-  "deals.read_assigned",
-  "deals.update",
-  "deals.update_assigned",
-  "deals.delete",
-  // Pipeline
-  "pipeline.create",
-  "pipeline.read",
-  "pipeline.update",
-  "pipeline.delete",
-  // Tasks
-  "tasks.create",
-  "tasks.read",
-  "tasks.read_assigned",
-  "tasks.update",
-  "tasks.update_assigned",
-  "tasks.delete",
-  // Calendar
-  "calendar",
-  // Quotations
-  "quotations.create",
-  "quotations.read",
-  "quotations.read_assigned",
-  "quotations.update",
-  "quotations.update_assigned",
-  "quotations.delete",
-  "quotations.approve",
-  // Invoices & Payments
-  "invoices.create",
-  "invoices.read",
-  "invoices.update",
-  "invoices.delete",
-  "invoices.send",
-  "invoices.payment",
-  // Reports & Analytics
-  "reports.read",
-  // Settings
-  "settings.read",
-  "settings.manage",
-];
 
 /**
  * Minimal .env.local parser that populates process.env ONLY for keys

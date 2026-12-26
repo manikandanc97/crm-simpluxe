@@ -8,64 +8,19 @@ import {
   writeDemoAuditLog,
 } from "@/lib/server/demo/config";
 import { resetDemoWorkspaceData, type DemoResetResult } from "@/lib/server/demo/reset";
+import {
+  DEMO_ROLE_NAME,
+  DEMO_ROLE_PERMISSIONS as RAW_DEMO_ROLE_PERMISSIONS,
+  DEMO_USER_FULL_NAME,
+  DEMO_WORKSPACE_FALLBACK_NAME,
+} from "@/lib/shared/demo-seed-dataset.mjs";
 import { ApiError } from "@/lib/server/http";
 import prisma from "@/lib/server/prisma";
 
 const DEMO_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DEMO_WORKSPACE_NAME = "Simpluxe Demo Workspace";
-const DEMO_ROLE_NAME = "ADMIN";
-const DEMO_USER_FULL_NAME = "Demo Admin";
+const DEMO_WORKSPACE_NAME = DEMO_WORKSPACE_FALLBACK_NAME;
 
-export const DEMO_ROLE_PERMISSIONS = [
-  "dashboard.view",
-  "customers.create",
-  "customers.read",
-  "customers.update",
-  "customers.delete",
-  "companies.create",
-  "companies.read",
-  "companies.update",
-  "companies.delete",
-  "leads.create",
-  "leads.read",
-  "leads.read_assigned",
-  "leads.update",
-  "leads.update_assigned",
-  "leads.delete",
-  "deals.create",
-  "deals.read",
-  "deals.read_assigned",
-  "deals.update",
-  "deals.update_assigned",
-  "deals.delete",
-  "pipeline.create",
-  "pipeline.read",
-  "pipeline.update",
-  "pipeline.delete",
-  "tasks.create",
-  "tasks.read",
-  "tasks.read_assigned",
-  "tasks.update",
-  "tasks.update_assigned",
-  "tasks.delete",
-  "calendar",
-  "quotations.create",
-  "quotations.read",
-  "quotations.read_assigned",
-  "quotations.update",
-  "quotations.update_assigned",
-  "quotations.delete",
-  "quotations.approve",
-  "invoices.create",
-  "invoices.read",
-  "invoices.update",
-  "invoices.delete",
-  "invoices.send",
-  "invoices.payment",
-  "reports.read",
-  "settings.read",
-  "settings.manage",
-] as const;
+export const DEMO_ROLE_PERMISSIONS = RAW_DEMO_ROLE_PERMISSIONS as readonly string[];
 
 export function generateSimpleDemoEmail(suffix?: string): string {
   const tag = suffix || String(crypto.randomInt(100, 999));

@@ -67,6 +67,8 @@ export function useUpdateLead() {
     mutationFn: ({ id, data }: { id: string; data: Omit<Partial<LeadType>, "notes"> & { wonReason?: string; lostReason?: string; wonDate?: string; actualRevenue?: number; competitor?: string; notes?: string | unknown[] } }) => updateLead(id, data as Partial<LeadType>),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       queryClient.invalidateQueries({ queryKey: ["pipeline"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });

@@ -6,17 +6,23 @@ import prisma from "@/lib/server/prisma";
 import {
   addDays,
   addMinutes,
+  calculateQuotationTotals,
   DEMO_COMPANY_SEEDS,
   DEMO_CUSTOMER_SEEDS,
   DEMO_DEAL_SEEDS,
+  DEMO_INVOICE_SEEDS,
   DEMO_LEAD_SEEDS,
   DEMO_MEETING_SEEDS,
   DEMO_NOTE_SEEDS,
-  DEMO_PRODUCT_SEEDS,
+  DEMO_PROJECT_SEEDS,
+  DEMO_QUOTATION_SEEDS,
+  DEMO_REVENUE_TARGET_MONTHLY,
   DEMO_TASK_SEEDS,
   DEMO_TIMELINE_SEEDS,
   DEMO_WORKSPACE_FALLBACK_NAME,
+  formatDemoInvoiceNumber,
   getCurrentMonthBounds,
+  resolveCatalogItems,
 } from "./reset/seed-data";
 
 export interface DemoResetResult {
@@ -104,7 +110,8 @@ export async function resetDemoWorkspaceData(params: {
           throw new ApiError(403, "Demo tenant verification failed inside transaction.", "DEMO_ISOLATION_VIOLATION");
         }
 
-        // Scoped delete of CRM records (strictly filtered by tenantId)
+        // Scoped delete of CRM records (strictly filtered by tenantId & FK-safe order)
+        const delAllocations = await tx.projectPaymentAllocation.deleteMany({ where: { tenantId } });
         const delPayments = await tx.payment.deleteMany({ where: { tenantId } });
         const delInvoiceItems = await tx.invoiceItem.deleteMany({ where: { invoice: { tenantId } } });
         const delTimeline = await tx.timelineEvent.deleteMany({ where: { tenantId } });
@@ -114,6 +121,9 @@ export async function resetDemoWorkspaceData(params: {
         const delTasks = await tx.task.deleteMany({ where: { tenantId } });
         const delMeetings = await tx.meeting.deleteMany({ where: { tenantId } });
         const delInvoices = await tx.invoice.deleteMany({ where: { tenantId } });
+        const delSchedules = await tx.projectPaymentSchedule.deleteMany({ where: { tenantId } });
+        const delMilestones = await tx.projectMilestone.deleteMany({ where: { tenantId } });
+        const delProjects = await tx.project.deleteMany({ where: { tenantId } });
         const delQuotations = await tx.quotation.deleteMany({ where: { tenantId } });
         const delDeals = await tx.deal.deleteMany({ where: { tenantId } });
         const delLeads = await tx.lead.deleteMany({ where: { tenantId } });
@@ -123,6 +133,7 @@ export async function resetDemoWorkspaceData(params: {
         const delInvoiceCounters = await tx.invoiceCounter.deleteMany({ where: { tenantId } });
 
         const deleted: Record<string, number> = {
+          ProjectPaymentAllocation: delAllocations.count,
           Payment: delPayments.count,
           InvoiceItem: delInvoiceItems.count,
           TimelineEvent: delTimeline.count,
@@ -132,6 +143,9 @@ export async function resetDemoWorkspaceData(params: {
           Task: delTasks.count,
           Meeting: delMeetings.count,
           Invoice: delInvoices.count,
+          ProjectPaymentSchedule: delSchedules.count,
+          ProjectMilestone: delMilestones.count,
+          Project: delProjects.count,
           Quotation: delQuotations.count,
           Deal: delDeals.count,
           Lead: delLeads.count,
@@ -210,11 +224,6 @@ export async function resetDemoWorkspaceData(params: {
           companiesByKey[c.key] = { id: created.id, plainName: c.name, state: c.state, address: c.address };
         }
 
-        const productsByKey: Record<string, { id: string | null; name: string }> = {};
-        for (const p of DEMO_PRODUCT_SEEDS) {
-          productsByKey[p.key] = { id: null, name: p.name };
-        }
-
         const customersByKey: Record<string, { id: string; plainName: string; plainEmail: string }> = {};
         for (const c of DEMO_CUSTOMER_SEEDS) {
           const company = companiesByKey[c.companyKey];
@@ -258,6 +267,8 @@ export async function resetDemoWorkspaceData(params: {
               priority: l.priority,
               value: l.value,
               expectedCloseDate: addDays(now, l.closeDays, 18, 0),
+              followUpAt: typeof l.followUpDays === "number" ? addDays(now, l.followUpDays, 11, 0) : null,
+              serviceRequired: l.serviceRequired ?? null,
               tags: l.tags,
               isConverted: Boolean(l.isConverted),
               convertedAt: l.isConverted ? addDays(now, -4, 16, 30) : null,
@@ -290,6 +301,67 @@ export async function resetDemoWorkspaceData(params: {
           dealsByKey[d.key] = { id: created.id };
         }
 
+        const projectsByKey: Record<string, { id: string }> = {};
+        let milestoneCount = 0;
+        let scheduleCount = 0;
+        for (const p of DEMO_PROJECT_SEEDS) {
+          const createdProject = await tx.project.create({
+            data: {
+              tenantId,
+              dealId: dealsByKey[p.dealKey].id,
+              companyId: companiesByKey[p.companyKey].id,
+              customerId: customersByKey[p.customerKey].id,
+              ownerId: ownerUserId,
+              name: p.name,
+              description: p.description,
+              contractValue: p.contractValue,
+              taxBasis: p.taxBasis,
+              currency: tenant.currency || "INR",
+              status: p.status,
+              startDate: addDays(now, p.startDays, 9, 0),
+              deadline: addDays(now, p.deadlineDays, 18, 0),
+            },
+          });
+          projectsByKey[p.key] = { id: createdProject.id };
+
+          const milestoneIdsByKey: Record<string, string> = {};
+          for (const ms of p.milestones) {
+            const createdMs = await tx.projectMilestone.create({
+              data: {
+                tenantId,
+                projectId: createdProject.id,
+                title: ms.title,
+                description: ms.description,
+                amount: ms.amount,
+                dueDate: addDays(now, ms.dueDays, 17, 0),
+                status: ms.status,
+                sortOrder: ms.sortOrder,
+                completedAt: ms.status === "COMPLETED" ? addDays(now, ms.dueDays, 16, 0) : null,
+              },
+            });
+            milestoneIdsByKey[ms.key] = createdMs.id;
+            milestoneCount += 1;
+          }
+
+          for (const sch of p.paymentSchedules) {
+            await tx.projectPaymentSchedule.create({
+              data: {
+                tenantId,
+                projectId: createdProject.id,
+                milestoneId: sch.milestoneKey ? milestoneIdsByKey[sch.milestoneKey] ?? null : null,
+                name: sch.name,
+                amount: sch.amount,
+                currency: tenant.currency || "INR",
+                dueDate: addDays(now, sch.dueDays, 23, 59),
+                status: "SCHEDULED",
+                notes: sch.notes,
+                createdById: ownerUserId,
+              },
+            });
+            scheduleCount += 1;
+          }
+        }
+
         for (const t of DEMO_TASK_SEEDS) {
           const isCompleted = t.status === "COMPLETED";
           await tx.task.create({
@@ -307,6 +379,7 @@ export async function resetDemoWorkspaceData(params: {
               visibility: "ORGANIZATION",
               progress: t.progress,
               relatedDealId: t.dealKey ? dealsByKey[t.dealKey].id : null,
+              projectId: t.projectKey ? projectsByKey[t.projectKey].id : null,
               relatedLeadId: t.leadKey ? leadsByKey[t.leadKey].id : null,
               relatedCustomerId: t.customerKey ? customersByKey[t.customerKey].id : null,
             },
@@ -351,20 +424,10 @@ export async function resetDemoWorkspaceData(params: {
           });
         }
 
-        const quotationSeeds = [
-          { key: "qt_0001", quoteNumber: "QT-0001", leadKey: "tiruppur_lead", customerKey: "tiruppur_cust", dealKey: "deal_tiruppur_prop", client: "Tiruppur Looms & Knits", status: "DRAFT" as const, validDays: 14, discount: 0, items: [{ name: productsByKey.crm_setup.name, quantity: 1, unitPrice: 75000, taxRate: 18 }, { name: productsByKey.whatsapp_addon.name, quantity: 1, unitPrice: 35000, taxRate: 18 }], notes: "Draft proposal prepared for buyer sample tracking workflow." },
-          { key: "qt_0002", quoteNumber: "QT-0002", leadKey: "suryagrid_lead", dealKey: "deal_suryagrid_neg", client: "SuryaGrid Renewables", status: "SENT" as const, validDays: 12, discount: 10000, items: [{ name: productsByKey.annual_sub.name, quantity: 2, unitPrice: 120000, taxRate: 18 }, { name: productsByKey.crm_setup.name, quantity: 1, unitPrice: 75000, taxRate: 18 }], notes: "Includes two regional sales branches and site-visit onboarding." },
-          { key: "qt_0003", quoteNumber: "QT-0003", leadKey: "vayucloud_lead", dealKey: "deal_vayucloud_prop", client: "VayuCloud Systems", status: "SENT" as const, validDays: -4, discount: 0, items: [{ name: productsByKey.annual_sub.name, quantity: 1, unitPrice: 120000, taxRate: 18 }, { name: productsByKey.sales_training.name, quantity: 2, unitPrice: 25000, taxRate: 18 }], notes: "Follow up to issue refreshed validity date if scope remains unchanged." },
-          { key: "qt_0004", quoteNumber: "QT-0004", leadKey: "kaveri_lead", customerKey: "kaveri_cust", dealKey: "deal_kaveri_won", client: "Kaveri Precision Components", status: "APPROVED" as const, validDays: 20, discount: 5000, items: [{ name: productsByKey.annual_sub.name, quantity: 1, unitPrice: 120000, taxRate: 18 }, { name: productsByKey.crm_setup.name, quantity: 1, unitPrice: 75000, taxRate: 18 }, { name: productsByKey.amc_retainer.name, quantity: 1, unitPrice: 45000, taxRate: 18 }], notes: "Approved by procurement team. Proceeding to kickoff and billing." },
-          { key: "qt_0005", quoteNumber: "QT-0005", leadKey: "dakshin_lost_lead", dealKey: "deal_dakshin_lost", client: "Dakshin Freight Lines", status: "REJECTED" as const, validDays: -12, discount: 0, items: [{ name: productsByKey.sales_training.name, quantity: 1, unitPrice: 25000, taxRate: 18 }], notes: "Client deferred optional add-on to next fiscal year." },
-        ];
-
         const quotationsByKey: Record<string, { id: string }> = {};
-        for (const q of quotationSeeds) {
-          const subtotal = q.items.reduce((sum, it) => sum + it.quantity * it.unitPrice, 0);
-          const taxable = Math.max(0, subtotal - q.discount);
-          const tax = Math.round(taxable * 0.18);
-          const total = taxable + tax;
+        for (const q of DEMO_QUOTATION_SEEDS) {
+          const resolvedItems = resolveCatalogItems(q.items);
+          const totals = calculateQuotationTotals(resolvedItems, q.discount);
           const created = await tx.quotation.create({
             data: {
               tenantId,
@@ -374,59 +437,47 @@ export async function resetDemoWorkspaceData(params: {
               assignedToId: ownerUserId,
               quoteNumber: q.quoteNumber,
               client: encryptField(q.client) ?? q.client,
-              amount: total,
-              discount: q.discount,
-              tax,
+              projectTitle: q.projectTitle,
+              projectDescription: q.projectDescription,
+              customerPhone: encryptField(q.customerPhone),
+              industry: q.industry,
+              quotationDate: addDays(now, q.quoteDaysAgo, 10, 0),
+              amount: totals.total,
+              discount: totals.discount,
+              tax: totals.tax,
               status: q.status,
               validTill: addDays(now, q.validDays, 23, 59),
-              items: q.items,
+              items: resolvedItems.map((it) => ({
+                name: it.name,
+                description: it.description,
+                quantity: it.quantity,
+                unit: it.unit,
+                unitPrice: it.unitPrice,
+                taxRate: it.taxRate,
+              })),
               notes: encryptField(q.notes),
             },
           });
           quotationsByKey[q.key] = { id: created.id };
         }
 
-        const invoiceSeeds = [
-          {
-            key: "inv_1", seq: 1, customerKey: "kaveri_cust", companyKey: "kaveri", dealKey: "deal_kaveri_won", quotationKey: "qt_0004", invoiceDaysAgo: -18, dueDaysOffset: -3, status: "PAID", paymentTerms: "NET_15", notes: "Full payment received via NEFT. Thank you!",
-            items: [{ productId: productsByKey.annual_sub.id, name: productsByKey.annual_sub.name, quantity: 1, unit: "license", unitPrice: 120000, taxRate: 18 }, { productId: productsByKey.crm_setup.id, name: productsByKey.crm_setup.name, quantity: 1, unit: "service", unitPrice: 75000, taxRate: 18 }],
-            payment: { paymentNumber: `PAY-${currentYear}-000001`, mode: "FULL" as const, method: "BANK_TRANSFER", daysAgo: -10, referenceNumber: `NEFT${currentYear}DEMO001`, notes: "Full settlement for Kaveri Annual CRM Rollout." },
-          },
-          {
-            key: "inv_2", seq: 2, customerKey: "dakshin_cust", companyKey: "dakshin", dealKey: "deal_dakshin_won", invoiceDaysAgo: -12, dueDaysOffset: 3, status: "PARTIALLY_PAID", paymentTerms: "NET_15", notes: "50% advance received; balance due upon final UAT sign-off.",
-            items: [{ productId: productsByKey.annual_sub.id, name: productsByKey.annual_sub.name, quantity: 1, unit: "license", unitPrice: 120000, taxRate: 18 }, { productId: productsByKey.whatsapp_addon.id, name: productsByKey.whatsapp_addon.name, quantity: 1, unit: "addon", unitPrice: 35000, taxRate: 18 }],
-            payment: { paymentNumber: `PAY-${currentYear}-000002`, mode: "HALF" as const, method: "UPI", daysAgo: -9, referenceNumber: `UPI${currentYear}DEMO002`, notes: "Advance 50% milestone payment received." },
-          },
-          {
-            key: "inv_3", seq: 3, customerKey: "tiruppur_cust", companyKey: "tiruppur", dealKey: "deal_tiruppur_prop", invoiceDaysAgo: -3, dueDaysOffset: 12, status: "SENT", paymentTerms: "NET_15", notes: "Sent to accounts payable for scheduled payout.",
-            items: [{ productId: productsByKey.crm_setup.id, name: productsByKey.crm_setup.name, quantity: 1, unit: "service", unitPrice: 75000, taxRate: 18 }],
-          },
-          {
-            key: "inv_4", seq: 4, customerKey: "malabar_cust", companyKey: "malabar", dealKey: "deal_malabar_qual", invoiceDaysAgo: -22, dueDaysOffset: -7, status: "OVERDUE", paymentTerms: "NET_15", notes: "Friendly payment reminder queued for follow-up call.",
-            items: [{ productId: productsByKey.amc_retainer.id, name: productsByKey.amc_retainer.name, quantity: 1, unit: "quarter", unitPrice: 45000, taxRate: 18 }],
-          },
-          {
-            key: "inv_5", seq: 5, customerKey: "nilgiri_cust", companyKey: "nilgiri", dealKey: "deal_nilgiri_qual", invoiceDaysAgo: 0, dueDaysOffset: 20, status: "DRAFT", paymentTerms: "NET_20", notes: "Draft invoice awaiting client GSTIN confirmation.",
-            items: [{ productId: productsByKey.sales_training.id, name: productsByKey.sales_training.name, quantity: 2, unit: "day", unitPrice: 25000, taxRate: 18 }],
-          },
-        ];
-
         const invoicesByKey: Record<string, { id: string }> = {};
         let paymentCount = 0;
 
-        for (const inv of invoiceSeeds) {
+        for (const inv of DEMO_INVOICE_SEEDS) {
           const company = companiesByKey[inv.companyKey];
           const customer = customersByKey[inv.customerKey];
+          const resolvedItems = resolveCatalogItems(inv.items);
           const isInterState = company.state.trim().toLowerCase() !== orgState;
-          const invoiceNumber = `${invoicePrefix}-${currentYear}-${inv.seq}`;
+          const invoiceNumber = formatDemoInvoiceNumber(invoicePrefix, currentYear, inv.seq);
 
-          const baseCalc = calculateInvoiceTotals({ items: inv.items, isInterState, paidAmount: 0 });
+          const baseCalc = calculateInvoiceTotals({ items: resolvedItems, isInterState, paidAmount: 0 });
           const initialPaid = inv.payment
             ? inv.payment.mode === "FULL"
               ? baseCalc.totalAmount
               : Math.round(baseCalc.totalAmount / 2)
             : 0;
-          const calc = calculateInvoiceTotals({ items: inv.items, isInterState, paidAmount: initialPaid });
+          const calc = calculateInvoiceTotals({ items: resolvedItems, isInterState, paidAmount: initialPaid });
 
           const created = await tx.invoice.create({
             data: {
@@ -434,6 +485,7 @@ export async function resetDemoWorkspaceData(params: {
               customerId: customer.id,
               companyId: company.id,
               dealId: inv.dealKey ? dealsByKey[inv.dealKey].id : null,
+              projectId: inv.projectKey ? projectsByKey[inv.projectKey].id : null,
               quotationId: inv.quotationKey ? quotationsByKey[inv.quotationKey].id : null,
               invoiceNumber,
               invoiceDate: addDays(now, inv.invoiceDaysAgo, 10, 0),
@@ -488,33 +540,35 @@ export async function resetDemoWorkspaceData(params: {
           invoicesByKey[inv.key] = { id: created.id };
 
           if (inv.payment) {
+            paymentCount += 1;
+            const paymentNumber = `PAY-${currentYear}-${String(paymentCount).padStart(6, "0")}`;
             await tx.payment.create({
               data: {
                 tenantId,
                 invoiceId: created.id,
-                paymentNumber: inv.payment.paymentNumber,
+                projectId: inv.projectKey ? projectsByKey[inv.projectKey].id : null,
+                paymentNumber,
                 amount: initialPaid,
                 currency: tenant.currency || "INR",
                 paymentMethod: inv.payment.method,
                 paymentDate: addDays(now, inv.payment.daysAgo, 14, 0),
-                referenceNumber: inv.payment.referenceNumber,
+                referenceNumber: `${inv.payment.referencePrefix}${currentYear}${inv.payment.referenceSuffix}`,
                 notes: inv.payment.notes,
                 status: "SUCCESS",
                 createdById: ownerUserId,
               },
             });
-            paymentCount += 1;
           }
         }
 
-        await tx.invoiceCounter.create({ data: { tenantId, current: invoiceSeeds.length } });
+        await tx.invoiceCounter.create({ data: { tenantId, current: DEMO_INVOICE_SEEDS.length } });
 
         const { start: monthStart, end: monthEnd } = getCurrentMonthBounds(now);
         await tx.revenueTarget.create({
           data: {
             tenantId,
             periodType: "MONTHLY",
-            value: 800000,
+            value: DEMO_REVENUE_TARGET_MONTHLY,
             currency: tenant.currency || "INR",
             startDate: monthStart,
             endDate: monthEnd,
@@ -531,6 +585,7 @@ export async function resetDemoWorkspaceData(params: {
               description: ev.description,
               leadId: ev.leadKey ? leadsByKey[ev.leadKey].id : null,
               dealId: ev.dealKey ? dealsByKey[ev.dealKey].id : null,
+              projectId: ev.projectKey ? projectsByKey[ev.projectKey].id : null,
               customerId: ev.customerKey ? customersByKey[ev.customerKey].id : null,
               companyId: ev.companyKey ? companiesByKey[ev.companyKey].id : null,
               invoiceId: ev.invoiceKey ? invoicesByKey[ev.invoiceKey].id : null,
@@ -553,11 +608,14 @@ export async function resetDemoWorkspaceData(params: {
           Customer: DEMO_CUSTOMER_SEEDS.length,
           Lead: DEMO_LEAD_SEEDS.length,
           Deal: DEMO_DEAL_SEEDS.length,
+          Project: DEMO_PROJECT_SEEDS.length,
+          ProjectMilestone: milestoneCount,
+          ProjectPaymentSchedule: scheduleCount,
           Task: DEMO_TASK_SEEDS.length,
           Meeting: DEMO_MEETING_SEEDS.length,
           Note: DEMO_NOTE_SEEDS.length,
-          Quotation: quotationSeeds.length,
-          Invoice: invoiceSeeds.length,
+          Quotation: DEMO_QUOTATION_SEEDS.length,
+          Invoice: DEMO_INVOICE_SEEDS.length,
           Payment: paymentCount,
           RevenueTarget: 1,
           TimelineEvent: DEMO_TIMELINE_SEEDS.length,

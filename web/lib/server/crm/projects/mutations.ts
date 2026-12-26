@@ -405,6 +405,27 @@ export async function updateProjectForTenant(
       data,
     });
 
+    // Keep linked Deal and Lead amounts in sync when contractValue is updated
+    if (input.contractValue !== undefined && updated.dealId) {
+      const syncedValue = asMoney(input.contractValue);
+      const linkedDeal = await tx.deal.findFirst({
+        where: { id: updated.dealId, tenantId: ctx.tenantId, deletedAt: null },
+        select: { id: true, leadId: true },
+      });
+      if (linkedDeal) {
+        await tx.deal.update({
+          where: { id: linkedDeal.id, tenantId: ctx.tenantId },
+          data: { value: syncedValue },
+        });
+        if (linkedDeal.leadId) {
+          await tx.lead.updateMany({
+            where: { id: linkedDeal.leadId, tenantId: ctx.tenantId, deletedAt: null },
+            data: { value: syncedValue },
+          });
+        }
+      }
+    }
+
     await tx.timelineEvent.create({
       data: {
         tenantId: ctx.tenantId,

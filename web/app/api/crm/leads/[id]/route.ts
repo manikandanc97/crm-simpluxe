@@ -288,6 +288,39 @@ export async function PATCH(
         });
       }
 
+      const valueUpdated = body.value !== undefined || body.valueAmount !== undefined;
+      if (valueUpdated) {
+        const syncedLeadValue = lead.value;
+        const linkedDeals = await tx.deal.findMany({
+          where: {
+            leadId: id,
+            tenantId: ctx.tenantId,
+            deletedAt: null,
+          },
+          select: { id: true },
+        });
+        if (linkedDeals.length > 0) {
+          const dealIds = linkedDeals.map((d) => d.id);
+          await tx.deal.updateMany({
+            where: {
+              id: { in: dealIds },
+              tenantId: ctx.tenantId,
+              deletedAt: null,
+            },
+            data: { value: syncedLeadValue },
+          });
+          await tx.project.updateMany({
+            where: {
+              dealId: { in: dealIds },
+              tenantId: ctx.tenantId,
+              deletedAt: null,
+              status: { not: "CLOSED" },
+            },
+            data: { contractValue: syncedLeadValue },
+          });
+        }
+      }
+
       if (stageChanged) {
         const dealStageMap: Record<LeadStage, DealStage> = {
           [LeadStage.NEW]: DealStage.PROPOSAL,

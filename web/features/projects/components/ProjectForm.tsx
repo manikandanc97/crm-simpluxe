@@ -174,15 +174,28 @@ export function ProjectForm({
 
     try {
       if (isEdit && project) {
+        const normalizedContractValue = (values.contractValue ?? "").trim();
+        const existingContractValue = (project.contractValue ?? "").trim();
+        const contractValueChanged =
+          canEditFinancials &&
+          !isClosed &&
+          normalizedContractValue !== existingContractValue &&
+          !(normalizedContractValue === "" && existingContractValue === "0.00");
         const detailsChanged =
           (values.description?.trim() || "") !== (project.description ?? "") ||
-          (canEditFinancials && values.taxBasis !== project.taxBasis);
+          (canEditFinancials && values.taxBasis !== project.taxBasis) ||
+          contractValueChanged;
         let updated = project;
         if (detailsChanged) {
           updated = await updateMutation.mutateAsync({
             description: values.description?.trim() || null,
             ...(canEditFinancials && !isClosed
-              ? { taxBasis: values.taxBasis as ProjectTaxBasis }
+              ? {
+                  taxBasis: values.taxBasis as ProjectTaxBasis,
+                  ...(contractValueChanged
+                    ? { contractValue: normalizedContractValue || "0" }
+                    : {}),
+                }
               : {}),
           });
         }

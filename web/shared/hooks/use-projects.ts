@@ -158,6 +158,12 @@ export function useUpdateProject(projectId: string) {
     mutationFn: (payload: UpdateProjectPayload) => updateProject(projectId, payload),
     onSuccess: () => {
       invalidateProjectScope(queryClient, projectId);
+      queryClient.invalidateQueries({ queryKey: ["deals"] });
+      queryClient.invalidateQueries({ queryKey: ["pipeline"] });
+      queryClient.invalidateQueries({ queryKey: ["leads"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
       toast.success("Project updated successfully");
     },
     onError: (error: unknown) => {
