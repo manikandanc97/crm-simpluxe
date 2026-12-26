@@ -13,7 +13,7 @@ import { BaseSidebar, BaseSidebarContent } from "@/shared/components/sidebar/Bas
 import { SimpluxeIcon } from "@/shared/ui/logo";
 import { useSidebar } from "./SidebarContext";
 
-function useRbacNavigationGroups() {
+export function useRbacNavigationGroups() {
   const { user } = useAuth();
   return useMemo(() => {
     if (!user) return CORE_NAVIGATION_GROUPS;
