@@ -116,8 +116,8 @@ function initBrowserClient(mode: SupabaseTargetMode) {
 let prodClientInstance: ReturnType<typeof initBrowserClient> | null = null;
 let demoClientInstance: ReturnType<typeof initBrowserClient> | null = null;
 
-export function createClient() {
-  const mode = getEffectiveTargetMode(getBrowserDbMode());
+export function createClient(modeOverride?: SupabaseTargetMode) {
+  const mode = getEffectiveTargetMode(modeOverride ?? getBrowserDbMode());
 
   if (typeof window !== 'undefined') {
     if (mode === 'demo' && demoClientInstance) return demoClientInstance;

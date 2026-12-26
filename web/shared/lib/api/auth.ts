@@ -317,7 +317,11 @@ export const signInWithGoogle = async (
     : "/api/auth/callback";
   const callbackUrl = getAuthRedirectUrl(callbackPath);
 
-  const supabase = createClient();
+  // Owner Google OAuth always targets the primary Supabase project (matching
+  // /api/auth/callback), preventing a stale simpluxe_db_mode=demo cookie from
+  // redirecting OAuth to the demo project. Local dev remains pinned to demo by
+  // getEffectiveTargetMode().
+  const supabase = createClient("prod");
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
