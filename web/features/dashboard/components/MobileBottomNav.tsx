@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m } from "framer-motion";
-import { MoreHorizontal, X } from "lucide-react";
+import { Grip, X } from "lucide-react";
 import { MOTION_EASINGS, motionTokens } from "@/shared/lib/motion";
 import { isNavRouteActive } from "@/shared/lib/auth/rbac";
 import {
@@ -32,6 +32,70 @@ type FlatNavItem = {
   activeTextClass?: string;
   activePillClass?: string;
 };
+
+function PrimaryTabLink({
+  item,
+  isActive,
+}: {
+  item: FlatNavItem;
+  isActive: boolean;
+}) {
+  const Icon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      aria-current={isActive ? "page" : undefined}
+      className="group relative flex h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors duration-150 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:transform-none"
+    >
+      {isActive && (
+        <m.span
+          layoutId="mobile-nav-active-pill"
+          className={`absolute -top-2 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full ${item.activePillClass || "bg-primary"}`}
+          initial={false}
+          transition={MOTION_EASINGS.springGlider}
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 ${
+          item.iconColorClass || ""
+        } ${
+          item.iconBgClass
+            ? `${item.iconBgClass} ${isActive ? "ring-1 ring-current/20" : "group-hover:scale-105"}`
+            : ""
+        }`}
+      >
+        {isActive && (
+          <m.span
+            layoutId="mobile-nav-indicator"
+            className={`absolute inset-0 rounded-xl ${item.activeBgClass || "bg-primary/10"}`}
+            initial={false}
+            transition={MOTION_EASINGS.springGlider}
+          />
+        )}
+        <Icon
+          className={`relative z-10 h-[18px] w-[18px] transition-colors duration-150 ${
+            item.iconColorClass
+              ? item.iconColorClass
+              : isActive
+                ? "text-primary"
+                : "text-muted-foreground group-hover:text-foreground"
+          } ${isActive ? "stroke-[2.15]" : "stroke-[1.75]"}`}
+        />
+      </span>
+      <span
+        className={`relative z-10 max-w-full truncate text-[11px] leading-none tracking-tight transition-colors duration-150 ${
+          isActive
+            ? `${item.activeTextClass || "text-primary"} font-semibold`
+            : "font-medium text-muted-foreground group-hover:text-foreground"
+        }`}
+      >
+        {item.label}
+      </span>
+    </Link>
+  );
+}
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -81,6 +145,9 @@ export function MobileBottomNav() {
   const hasMoreItems = moreItems.length > 0;
   const isMoreTabActive = isMoreOpen || Boolean(activeMoreItem);
 
+  const leftItems = hasMoreItems ? primaryItems.slice(0, 2) : primaryItems;
+  const rightItems = hasMoreItems ? primaryItems.slice(2, PRIMARY_BOTTOM_TAB_COUNT) : [];
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMoreOpen(false);
@@ -91,137 +158,69 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)] shadow-soft"
+      className="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     >
-      <div className={`grid ${gridColsClass} items-center px-1.5 py-2`}>
-        {primaryItems.map((item) => {
-          const Icon = item.icon;
+      <div
+        className={`pointer-events-auto relative grid ${gridColsClass} h-16 items-center rounded-2xl border border-border/80 bg-card/95 px-1.5 backdrop-blur-xl shadow-elevated`}
+      >
+        {leftItems.map((item) => {
           const isActive =
             !isMoreOpen &&
             isNavRouteActive(item.href, pathname, allHrefs, item.exact);
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className="group relative flex flex-col items-center justify-center gap-1 min-h-11 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:opacity-80"
-            >
-              {isActive && (
-                <m.span
-                  layoutId="mobile-nav-active-pill"
-                  className={`absolute -top-2 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full ${item.activePillClass || "bg-primary"}`}
-                  initial={false}
-                  transition={MOTION_EASINGS.springGlider}
-                />
-              )}
-              <span
-                aria-hidden="true"
-                className={`relative flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-150 ${
-                  item.iconColorClass || ""
-                } ${
-                  item.iconBgClass
-                    ? `${item.iconBgClass} ${isActive ? "ring-1 ring-current/20" : "group-hover:scale-105"}`
-                    : ""
-                }`}
-              >
-                {isActive && (
-                  <m.span
-                    layoutId="mobile-nav-indicator"
-                    className={`absolute inset-0 rounded-xl ${item.activeBgClass || "bg-primary/10"}`}
-                    initial={false}
-                    transition={MOTION_EASINGS.springGlider}
-                  />
-                )}
-                <Icon
-                  className={`relative z-10 h-5 w-5 transition-colors duration-150 ${
-                    item.iconColorClass
-                      ? item.iconColorClass
-                      : isActive
-                        ? "text-primary"
-                        : "text-muted-foreground group-hover:text-foreground"
-                  } ${isActive ? "stroke-[2.1]" : "stroke-[1.75]"}`}
-                />
-              </span>
-              <span
-                className={`text-[11px] leading-none tracking-normal truncate max-w-full px-0.5 transition-colors duration-150 ${
-                  isActive
-                    ? `${item.activeTextClass || "text-primary"} font-semibold`
-                    : "text-muted-foreground font-medium group-hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </span>
-            </Link>
+            <PrimaryTabLink key={item.href} item={item} isActive={isActive} />
           );
         })}
 
         {hasMoreItems && (
           <Sheet open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-            <SheetTrigger asChild>
-              <button
-                type="button"
-                aria-label="More navigation menu"
-                aria-expanded={isMoreOpen}
-                aria-haspopup="dialog"
-                className="group relative flex flex-col items-center justify-center gap-1 min-h-11 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:opacity-80 cursor-pointer"
+            <div className="relative flex flex-col items-center justify-center">
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={isMoreOpen ? "Close navigation menu" : "More navigation menu"}
+                  aria-expanded={isMoreOpen}
+                  aria-haspopup="dialog"
+                  className={`group relative -mt-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 shadow-elevated ring-4 ring-background transition-all duration-150 ease-out hover:brightness-95 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:transform-none cursor-pointer ${
+                    activeMoreItem
+                      ? `${activeMoreItem.activePillClass || "bg-primary"} text-white`
+                      : "bg-primary text-primary-foreground"
+                  }`}
+                >
+                  {isMoreOpen ? (
+                    <X
+                      aria-hidden="true"
+                      className="h-5 w-5 stroke-[2.25] transition-transform duration-150"
+                    />
+                  ) : activeMoreItem ? (
+                    (() => {
+                      const ActiveIcon = activeMoreItem.icon;
+                      return (
+                        <ActiveIcon
+                          aria-hidden="true"
+                          className="h-[21px] w-[21px] stroke-[2.1] transition-transform duration-150 group-hover:scale-105"
+                        />
+                      );
+                    })()
+                  ) : (
+                    <Grip
+                      aria-hidden="true"
+                      className="h-[22px] w-[22px] stroke-[2.3] transition-transform duration-150 group-hover:scale-105"
+                    />
+                  )}
+                </button>
+              </SheetTrigger>
+              <span
+                className={`mt-1 max-w-full truncate px-0.5 text-[11px] leading-none tracking-tight transition-colors duration-150 ${
+                  isMoreTabActive
+                    ? `${activeMoreItem?.activeTextClass || "text-primary"} font-semibold`
+                    : "font-medium text-muted-foreground"
+                }`}
               >
-                {isMoreTabActive && (
-                  <m.span
-                    layoutId="mobile-nav-active-pill"
-                    className={`absolute -top-2 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full ${
-                      activeMoreItem?.activePillClass || "bg-primary"
-                    }`}
-                    initial={false}
-                    transition={MOTION_EASINGS.springGlider}
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className={`relative flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-150 ${
-                    activeMoreItem?.iconBgClass || "bg-muted/70"
-                  } ${
-                    isMoreTabActive
-                      ? `ring-1 ring-current/20 ${activeMoreItem?.iconColorClass || "text-primary"}`
-                      : "text-muted-foreground group-hover:scale-105 group-hover:text-foreground"
-                  }`}
-                >
-                  {isMoreTabActive && (
-                    <m.span
-                      layoutId="mobile-nav-indicator"
-                      className={`absolute inset-0 rounded-xl ${
-                        activeMoreItem?.activeBgClass || "bg-primary/10"
-                      }`}
-                      initial={false}
-                      transition={MOTION_EASINGS.springGlider}
-                    />
-                  )}
-                  <MoreHorizontal
-                    className={`relative z-10 h-5 w-5 transition-colors duration-150 ${
-                      isMoreTabActive
-                        ? `${activeMoreItem?.iconColorClass || "text-primary"} stroke-[2.2]`
-                        : "text-muted-foreground group-hover:text-foreground stroke-[1.85]"
-                    }`}
-                  />
-                  {activeMoreItem && !isMoreOpen && (
-                    <span
-                      className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-card ${
-                        activeMoreItem.activePillClass || "bg-primary"
-                      }`}
-                    />
-                  )}
-                </span>
-                <span
-                  className={`text-[11px] leading-none tracking-normal truncate max-w-full px-0.5 transition-colors duration-150 ${
-                    isMoreTabActive
-                      ? `${activeMoreItem?.activeTextClass || "text-primary"} font-semibold`
-                      : "text-muted-foreground font-medium group-hover:text-foreground"
-                  }`}
-                >
-                  {activeMoreItem ? activeMoreItem.label : "More"}
-                </span>
-              </button>
-            </SheetTrigger>
+                {isMoreOpen ? "Close" : activeMoreItem ? activeMoreItem.label : "More"}
+              </span>
+            </div>
 
             <SheetContent
               side="bottom"
@@ -235,7 +234,7 @@ export function MobileBottomNav() {
               />
 
               {/* Header */}
-              <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+              <div className="mb-3 flex items-center justify-between gap-2 px-0.5">
                 <div className="min-w-0">
                   <SheetTitle className="text-sm font-bold leading-tight text-foreground">
                     More Modules
@@ -248,10 +247,10 @@ export function MobileBottomNav() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 shrink-0 rounded-full bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40"
+                    className="h-8 w-8 shrink-0 rounded-full bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
                     aria-label="Close more menu"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" />
                   </Button>
                 </SheetClose>
               </div>
@@ -282,7 +281,7 @@ export function MobileBottomNav() {
                         href={item.href}
                         onClick={() => setIsMoreOpen(false)}
                         aria-current={isActive ? "page" : undefined}
-                        className={`group relative flex h-full min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+                        className={`group relative flex h-full min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:transform-none ${
                           isActive
                             ? `${item.activeBgClass || "bg-primary/10"} border-current/20 shadow-xs ${item.iconColorClass || "text-primary"}`
                             : "bg-muted/35 border-border/60 hover:bg-muted/65 hover:border-border"
@@ -327,6 +326,16 @@ export function MobileBottomNav() {
             </SheetContent>
           </Sheet>
         )}
+
+        {rightItems.map((item) => {
+          const isActive =
+            !isMoreOpen &&
+            isNavRouteActive(item.href, pathname, allHrefs, item.exact);
+
+          return (
+            <PrimaryTabLink key={item.href} item={item} isActive={isActive} />
+          );
+        })}
       </div>
     </nav>
   );

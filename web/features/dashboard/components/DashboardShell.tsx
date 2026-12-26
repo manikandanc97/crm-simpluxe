@@ -28,8 +28,8 @@ export default function DashboardShell({
           <Topbar />
         </div>
 
-        {/* Scrollable page content — clears fixed MobileBottomNav (68px + safe area) */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 flex flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0 kanban-board-scroll">
+        {/* Scrollable page content — clears floating MobileBottomNav + safe area */}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 flex flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 kanban-board-scroll">
           <div
             className="w-full min-h-full shrink-0 flex flex-col animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none"
           >
