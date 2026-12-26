@@ -160,6 +160,7 @@ export async function POST(request: NextRequest) {
       company?: string;
       email?: string;
       phone?: string | null;
+      customerId?: string | null;
       source?: string;
       stage?: LeadStage;
       priority?: LeadPriority;
@@ -251,10 +252,43 @@ export async function POST(request: NextRequest) {
         companyId = company.id;
       }
 
+      let resolvedCustomerId: string | null = null;
+      if (typeof body.customerId === "string" && body.customerId.trim()) {
+        const existingCustomer = await tx.customer.findFirst({
+          where: {
+            id: body.customerId.trim(),
+            tenantId: ctx.tenantId,
+            deletedAt: null,
+          },
+          select: { id: true, companyId: true },
+        });
+        if (!existingCustomer) {
+          throw new ApiError(400, "Selected existing client was not found.");
+        }
+        resolvedCustomerId = existingCustomer.id;
+        if (!companyId && existingCustomer.companyId) {
+          companyId = existingCustomer.companyId;
+        }
+      }
+
       const { encrypted: encEmail, hash: emailHash } = encryptWithHash(emailValue);
 
-      const customer = isWon
-        ? await tx.customer.create({
+      if (!resolvedCustomerId && isWon) {
+        const matchedCustomer = emailHash
+          ? await tx.customer.findFirst({
+              where: {
+                tenantId: ctx.tenantId,
+                emailHash,
+                deletedAt: null,
+              },
+              select: { id: true },
+            })
+          : null;
+
+        if (matchedCustomer) {
+          resolvedCustomerId = matchedCustomer.id;
+        } else {
+          const createdCustomer = await tx.customer.create({
             data: {
               tenantId: ctx.tenantId,
               name: encryptField(body.name!.trim())!,
@@ -265,8 +299,10 @@ export async function POST(request: NextRequest) {
               status: "ACTIVE",
             },
             select: { id: true },
-          })
-        : null;
+          });
+          resolvedCustomerId = createdCustomer.id;
+        }
+      }
 
       const lead = await tx.lead.create({
         data: {
@@ -289,7 +325,7 @@ export async function POST(request: NextRequest) {
           tags: Array.isArray(body.tags) ? body.tags : [],
           assignedToId: body.assignedToId || ctx.user.id,
           createdById: ctx.user.id,
-          customerId: customer?.id ?? null,
+          customerId: resolvedCustomerId,
           isConverted: isWon,
           convertedAt: isWon ? new Date() : null,
         },
@@ -332,7 +368,7 @@ export async function POST(request: NextRequest) {
           tenantId: ctx.tenantId,
           name: dealDisplayName,
           companyId: companyId || null,
-          customerId: customer?.id ?? null,
+          customerId: resolvedCustomerId,
           leadId: lead.id,
           value: body.valueAmount ?? body.value ?? 0,
           stage: dealStage,
@@ -350,7 +386,7 @@ export async function POST(request: NextRequest) {
           customerId: deal.customerId,
           ownerId: deal.ownerId,
           name: deal.name,
-          description: deal.description,
+          description: serviceRequired || deal.description,
           contractValue: deal.value,
           sourcePath: "LEAD_CREATE_WON",
         });

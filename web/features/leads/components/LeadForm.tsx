@@ -17,7 +17,10 @@ import {
   useUpdateLead,
   useCreateCustomer,
   useUpdateCustomer,
+  useCustomers,
 } from "@/shared/hooks/use-crm";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { cn } from "@/shared/lib/utils";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { LEAD_SOURCE_OPTIONS, type LeadStatus, type LeadType } from "@/shared/types/lead";
 import type { CustomerType } from "@/shared/types/customer";
@@ -51,6 +54,7 @@ const contactSchema = z
     email: z.string().optional().or(z.literal("")),
     phone: z.string().optional().or(z.literal("")),
     // Lead fields
+    customerId: z.string().optional().or(z.literal("")),
     leadStatus: z.enum(["NEW", "CONTACTED", "PROPOSAL_SENT", "WON", "LOST"]),
     source: z.string().optional().or(z.literal("")),
     serviceRequired: z.string().optional().or(z.literal("")),
@@ -137,6 +141,15 @@ export const ContactForm = ({
     : initialLead
       ? "lead"
       : defaultType;
+  const [clientMode, setClientMode] = React.useState<"new" | "existing">("new");
+  const { data: customersData, isLoading: isLoadingCustomers } = useCustomers(
+    { limit: 100 },
+    { enabled: resolvedInitialType === "lead" && !isEditing }
+  );
+  const existingCustomers = React.useMemo(
+    () => (customersData?.customers ?? []) as CustomerType[],
+    [customersData]
+  );
 
   const isPending =
     isCreatingLead || isUpdatingLead || isCreatingCustomer || isUpdatingCustomer;
@@ -168,6 +181,7 @@ export const ContactForm = ({
       email: initialLead?.email || initialCustomer?.email || "",
       phone: initialLead?.phone || initialCustomer?.phone || "",
       leadStatus: resolvedLeadStatus,
+      customerId: initialLead?.customerId || "",
       source: initialSource,
       serviceRequired: initialLead?.serviceRequired || "",
       priority: initialLead?.priority
@@ -187,7 +201,29 @@ export const ContactForm = ({
   });
 
   const activeType = useWatch({ control: form.control, name: "contactType" });
+  const selectedCustomerId = useWatch({ control: form.control, name: "customerId" });
   const { isDirty, resetDirty } = useDirtyForm(form, form.formState.defaultValues);
+
+  const handleClientModeChange = (mode: "new" | "existing") => {
+    setClientMode(mode);
+    if (mode === "new") {
+      form.setValue("customerId", "", { shouldDirty: false });
+      form.setValue("name", "", { shouldDirty: false, shouldValidate: false });
+      form.setValue("company", "", { shouldDirty: false, shouldValidate: false });
+      form.setValue("phone", "", { shouldDirty: false, shouldValidate: false });
+      form.setValue("email", "", { shouldDirty: false, shouldValidate: false });
+    }
+  };
+
+  const handleSelectExistingCustomer = (customerId: string) => {
+    form.setValue("customerId", customerId, { shouldDirty: true, shouldValidate: true });
+    const match = existingCustomers.find((c) => c.id === customerId);
+    if (!match) return;
+    form.setValue("name", match.name || "", { shouldDirty: true, shouldValidate: true });
+    form.setValue("company", match.company || "", { shouldDirty: true, shouldValidate: true });
+    form.setValue("phone", match.phone || "", { shouldDirty: true, shouldValidate: true });
+    form.setValue("email", match.email || "", { shouldDirty: true, shouldValidate: true });
+  };
 
   const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
     try {
@@ -203,6 +239,7 @@ export const ContactForm = ({
           company: capitalizeWords(data.company),
           email: (data.email || "").trim(),
           phone: formattedPhone,
+          ...(data.customerId ? { customerId: data.customerId } : {}),
           stage: data.leadStatus as LeadStatus,
           source: (data.source || "").trim() || "Direct",
           serviceRequired: parseServiceList(data.serviceRequired).join(", ") || null,
@@ -254,6 +291,74 @@ export const ContactForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        {activeType === "lead" && !isEditing && (
+          <div className="space-y-3">
+            <div
+              role="radiogroup"
+              aria-label="Client type"
+              className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1"
+            >
+              {(["new", "existing"] as const).map((mode) => {
+                const active = clientMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleClientModeChange(mode)}
+                    className={cn(
+                      "rounded-md px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+                      active
+                        ? "bg-background text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {mode === "new" ? "New Client" : "Existing Client"}
+                  </button>
+                );
+              })}
+            </div>
+
+            {clientMode === "existing" && (
+              <FormItem className="group">
+                <FormLabel required>Existing Client</FormLabel>
+                <Select
+                  value={selectedCustomerId || ""}
+                  onValueChange={handleSelectExistingCustomer}
+                >
+                  <div className="relative flex items-center w-full">
+                    <FieldIcon iconName="user" />
+                    <FormControl>
+                      <SelectTrigger className="w-full pl-9">
+                        <SelectValue
+                          placeholder={
+                            isLoadingCustomers ? "Loading clients…" : "Select an existing client"
+                          }
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                  </div>
+                  <SelectContent>
+                    {existingCustomers.length === 0 ? (
+                      <div className="px-3 py-2 text-xs text-muted-foreground">
+                        {isLoadingCustomers ? "Loading clients…" : "No existing clients found."}
+                      </div>
+                    ) : (
+                      existingCustomers.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.name}
+                          {client.company ? ` · ${client.company}` : ""}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
             name="name"
@@ -445,6 +550,7 @@ export const ContactForm = ({
             iconName={isEditing ? "check" : "plus"}
             isDirty={isDirty}
             isPending={isPending}
+            disabled={activeType === "lead" && !isEditing && clientMode === "existing" && !selectedCustomerId}
             loadingText={isEditing ? "Updating…" : "Creating…"}
           >
             {submitLabel}

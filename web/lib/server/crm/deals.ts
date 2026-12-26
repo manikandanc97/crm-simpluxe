@@ -137,17 +137,28 @@ export async function ensureCustomerForWonDeal(
     capitalizeWords(companyRecord ? decryptField(companyRecord.name) : "") ||
     "";
 
-  const customer = await tx.customer.create({
-    data: {
-      tenantId: input.tenantId,
-      name: encryptField(plainName)!,
-      email: encryptField(plainEmail),
-      emailHash: hashField(plainEmail),
-      company: encryptField(plainCompany)!,
-      companyId: input.companyId ?? leadRecord?.companyId ?? null,
-      status: "ACTIVE",
-    },
-  });
+  const emailHash = hashField(plainEmail);
+  const existingCustomer = emailHash
+    ? await tx.customer.findFirst({
+        where: { tenantId: input.tenantId, emailHash, deletedAt: null },
+        select: { id: true },
+      })
+    : null;
+
+  const customer =
+    existingCustomer ??
+    (await tx.customer.create({
+      data: {
+        tenantId: input.tenantId,
+        name: encryptField(plainName)!,
+        email: encryptField(plainEmail),
+        emailHash,
+        company: encryptField(plainCompany)!,
+        companyId: input.companyId ?? leadRecord?.companyId ?? null,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    }));
 
   await tx.deal.update({
     where: { id: input.dealId },
