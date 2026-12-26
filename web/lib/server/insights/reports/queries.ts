@@ -283,7 +283,7 @@ export async function fetchReportQueries({
     prisma.customer.findMany({
       where: { tenantId, deletedAt: null },
       orderBy: { revenue: "desc" },
-      take: 5,
+      take: 100,
       select: { id: true, name: true, company: true, revenue: true },
     }),
     prisma.timelineEvent.findMany({

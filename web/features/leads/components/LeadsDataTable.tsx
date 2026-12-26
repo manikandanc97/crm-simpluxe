@@ -114,7 +114,7 @@ function ContactsDataTableInner({
           const secondaryParts: string[] = [];
           if (companyName && companyName !== primaryLabel) secondaryParts.push(companyName);
           if (contact.raw.serviceRequired) {
-            secondaryParts.push(capitalizeWords(contact.raw.serviceRequired));
+            secondaryParts.push(contact.raw.serviceRequired);
           }
           const secondaryLabel = secondaryParts.join(" · ");
           const color = getOrgAvatarColor(primaryLabel);

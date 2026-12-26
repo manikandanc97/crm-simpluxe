@@ -8,8 +8,6 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Trophy, XCircle, Loader2, X, Star } from "lucide-react";
 import { useCurrency } from "@/shared/hooks/use-currency";
-import { PROJECT_WORK_TYPES } from "@/shared/constants/project-work-types";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 
 export interface WonLostSubmitData {
   reason: string;
@@ -37,7 +35,6 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
   const [actualRevenue, setActualRevenue] = useState("");
   const [wonDate, setWonDate] = useState("");
   const [notes, setNotes] = useState("");
-  const [projectWorkType, setProjectWorkType] = useState("");
   const [prevKey, setPrevKey] = useState<string>("");
 
   const modalKey = `${isOpen ? "open" : "closed"}:${deal?.id ?? ""}:${deal?.valueAmount ?? ""}:${type ?? ""}`;
@@ -47,7 +44,6 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
       setReason("");
       setCompetitor("");
       setNotes("");
-      setProjectWorkType("");
       setActualRevenue(deal?.valueAmount?.toString() || "");
       setWonDate(new Date().toISOString().split("T")[0]);
     }
@@ -58,14 +54,12 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (type === DealStage.WON && !projectWorkType) return;
     setInternalLoading(true);
     onSubmit({ 
       reason, 
       competitor: type === DealStage.LOST ? competitor : undefined,
       actualRevenue: type === DealStage.WON ? Number(actualRevenue) : undefined,
       wonDate: type === DealStage.WON ? wonDate : undefined,
-      projectWorkType: type === DealStage.WON ? projectWorkType : undefined,
       notes
     });
   };
@@ -101,16 +95,6 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {type === DealStage.WON && (
-            <div className="space-y-1.5">
-              <Label required className="text-xs font-semibold text-muted-foreground">Type of work</Label>
-              <Select value={projectWorkType} onValueChange={setProjectWorkType}>
-                <SelectTrigger className="h-9 bg-card"><SelectValue placeholder="Select the work to deliver" /></SelectTrigger>
-                <SelectContent>{PROJECT_WORK_TYPES.map((work) => <SelectItem key={work} value={work}>{work}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          )}
-
           {type === DealStage.WON && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -188,7 +172,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
               <X className="w-3.5 h-3.5 mr-1.5" />
               Cancel
             </Button>
-            <Button type="submit" disabled={showLoading || (type === DealStage.WON && !projectWorkType)} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto text-xs font-semibold gap-1.5 cursor-pointer">
+            <Button type="submit" disabled={showLoading} variant={type === DealStage.WON ? "default" : "destructive"} className="w-full sm:w-auto text-xs font-semibold gap-1.5 cursor-pointer">
               {showLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : type === DealStage.WON ? <Star className="w-3.5 h-3.5 fill-current" /> : <XCircle className="w-3.5 h-3.5" />}
               {showLoading ? "Saving…" : "Save"}
             </Button>

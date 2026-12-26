@@ -349,6 +349,15 @@ export async function updateDealForTenant(
         },
       });
 
+      let resolvedProjectDescription = projectWorkType || updated.description;
+      if (!resolvedProjectDescription && updated.leadId) {
+        const linkedLead = await tx.lead.findFirst({
+          where: { id: updated.leadId, tenantId },
+          select: { serviceRequired: true },
+        });
+        resolvedProjectDescription = linkedLead?.serviceRequired || null;
+      }
+
       await ensureProjectForWonDeal(tx, {
         tenantId,
         dealId: updated.id,
@@ -357,7 +366,7 @@ export async function updateDealForTenant(
         customerId: resolvedCustomerId,
         ownerId: updated.ownerId,
         name: updated.name,
-        description: projectWorkType || updated.description,
+        description: resolvedProjectDescription,
         contractValue: actualRevenue ?? updated.value,
         quotationId: quotationId ?? null,
         preferQuotationAmount: actualRevenue === undefined || actualRevenue === null,

@@ -216,12 +216,26 @@ export async function getReportsData(
     })
     .sort((a, b) => b.revenueValue - a.revenueValue);
 
-  const topCustomers = topCustomersData.map((c) => ({
-    id: c.id,
-    name: decryptField(c.name) || c.name,
-    company: decryptField(c.company) || c.company,
-    revenue: toNumber(c.revenue),
-  }));
+  const topCustomersMap = new Map<
+    string,
+    { id: string; name: string; company: string; revenue: number }
+  >();
+  for (const c of topCustomersData) {
+    const name = (decryptField(c.name) || c.name || "").trim();
+    const company = (decryptField(c.company) || c.company || "").trim();
+    const revenue = toNumber(c.revenue);
+    const key = (name || company).toLowerCase().replace(/\s+/g, " ") || c.id;
+
+    const existing = topCustomersMap.get(key);
+    if (existing) {
+      existing.revenue += revenue;
+    } else {
+      topCustomersMap.set(key, { id: c.id, name, company, revenue });
+    }
+  }
+  const topCustomers = Array.from(topCustomersMap.values())
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5);
 
   const recentActivities = recentActivitiesData.map((a) => ({
     id: a.id,

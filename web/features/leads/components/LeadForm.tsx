@@ -4,9 +4,9 @@ import React from "react";
 import { useForm, useWatch, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Briefcase } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { FieldIcon, FormInput, FormSelect, FormDatePicker } from "@/shared/components/form-fields";
+import { ServiceMultiSelect, parseServiceList } from "./ServiceMultiSelect";
 import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import { FormSubmitButton } from "@/shared/components/form-submit-button";
@@ -205,7 +205,7 @@ export const ContactForm = ({
           phone: formattedPhone,
           stage: data.leadStatus as LeadStatus,
           source: (data.source || "").trim() || "Direct",
-          serviceRequired: capitalizeWords(data.serviceRequired) || null,
+          serviceRequired: parseServiceList(data.serviceRequired).join(", ") || null,
           priority: data.priority as ReturnType<typeof JSON.parse>,
           value: data.value ? data.value.replace(/[^0-9.]/g, "") : "0",
           expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.toISOString() : null,
@@ -340,11 +340,23 @@ export const ContactForm = ({
                 label={`Estimated Budget (${currencySymbol})`}
                 placeholder="Enter estimated budget (optional)"
               />
-              <FormInput
+              <FormField
+                control={form.control}
                 name="serviceRequired"
-                label="Service Required"
-                placeholder="e.g., Website design, CRM setup"
-                icon={Briefcase}
+                render={({ field }) => (
+                  <FormItem className="group">
+                    <FormLabel>Service Required</FormLabel>
+                    <FormControl>
+                      <ServiceMultiSelect
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        placeholder="Select services"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </div>
 
