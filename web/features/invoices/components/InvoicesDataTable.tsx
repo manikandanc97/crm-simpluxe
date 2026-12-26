@@ -120,6 +120,7 @@ export function InvoicesDataTable({
   const columns = useMemo<CRMDataTableColumn<InvoiceType>[]>(() => {
     return [
       {
+        loadingVariant: "checkbox",
         header: (
           <div className="flex items-center justify-center">
             <Checkbox
@@ -172,6 +173,7 @@ export function InvoicesDataTable({
         align: "center",
       },
       {
+        loadingVariant: "avatar",
         header: "Invoice Number",
         sortable: true,
         sortDirection: sortDirection("invoiceNumber"),

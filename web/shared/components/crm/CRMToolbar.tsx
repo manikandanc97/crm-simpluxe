@@ -5,6 +5,7 @@ import { Search, Filter, X } from "lucide-react";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
+import { crmLayout } from "@/shared/lib/design-system";
 import { ViewToggle, ViewOption } from "./ViewToggle";
 import { AppIcon } from "@/shared/components/icons/app-icon";
 
@@ -85,7 +86,7 @@ export const CRMToolbar = ({
     >
       {/* ── SEARCH (Full width row on mobile, inline left on sm+) ── */}
       {hasSearch && (
-        <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm sm:min-w-[200px]">
+        <div className={crmLayout.toolbarSearch}>
           <div className="relative flex-1 min-w-0 group">
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none">
               <AppIcon icon={Search} name="search" size={15} />
@@ -119,9 +120,9 @@ export const CRMToolbar = ({
 
       {/* ── CONTROLS ROW: Filters left + Bulk / Actions right (same row on mobile & desktop) ── */}
       {(hasFilterControls || (selectedCount > 0 && bulkActions) || hasRightControls) && (
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-1">
+        <div className={crmLayout.toolbarControls}>
           {hasFilterControls && (
-            <div className="flex flex-1 min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-none has-[>.w-full]:w-full has-[>.w-full]:flex-none sm:has-[>.w-full]:w-auto">
+            <div className={crmLayout.toolbarFilters}>
               {onFilterClick && (
                 <Button
                   variant="outline"

@@ -1,28 +1,33 @@
 import React from "react";
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { cn } from "@/shared/lib/utils";
 
 export function CalendarSkeleton() {
   return (
     <CRMPageContainer fullHeight>
       {/* ── HEADER SKELETON ── */}
       <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-        <div className="flex items-center gap-3">
-          <Skeleton className="w-8 h-8 rounded-lg" />
-          <div>
-            <Skeleton className="h-5 w-32 mb-1" />
-            <Skeleton className="h-3 w-24 hidden sm:block" />
+        <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <Skeleton className="size-9 shrink-0 rounded-lg" />
+            <div className="min-w-0">
+              <Skeleton className="h-5 w-32 max-w-full" />
+              <Skeleton className="mt-0.5 hidden h-3 w-24 max-w-full sm:block" />
+            </div>
           </div>
-          <div className="flex items-center gap-1 ml-2">
-            <Skeleton className="w-7 h-7 rounded-md" />
-            <Skeleton className="w-12 h-7 rounded-md" />
-            <Skeleton className="w-7 h-7 rounded-md" />
+          <div className="flex shrink-0 items-center rounded-lg border border-border bg-card p-0.5 sm:ml-1">
+            <Skeleton className="size-7" />
+            <Skeleton className="h-7 w-12" />
+            <Skeleton className="size-7" />
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="w-44 h-8 rounded-md hidden md:block" />
-          <Skeleton className="w-40 h-8 rounded-md" />
-          <Skeleton className="w-24 h-8 rounded-md" />
+          <Skeleton className="hidden h-8 w-48 md:block" />
+          <div className="flex h-8 min-w-0 flex-1 items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5 sm:flex-none">
+            {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-full flex-1 sm:w-16 sm:flex-none" />)}
+          </div>
+          <Skeleton className="size-8 shrink-0 sm:w-24" />
         </div>
       </div>
 
@@ -42,15 +47,14 @@ export function CalendarSkeleton() {
         {/* Main: Filter Bar + Grid */}
         <div className="flex flex-1 flex-col min-w-0 min-h-0 w-full gap-3.5">
           {/* Filter Bar Skeleton */}
-          <div className="p-2 rounded-xl bg-card border border-border/60 flex items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Skeleton className="h-7 w-20 rounded-lg" />
-              <Skeleton className="h-7 w-28 rounded-lg" />
-              <Skeleton className="h-7 w-32 rounded-lg" />
-              <Skeleton className="h-7 w-24 rounded-lg" />
-              <Skeleton className="h-7 w-32 rounded-lg" />
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-2.5 py-2 sm:flex-wrap sm:px-3">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden sm:flex-wrap">
+              {["w-24", "w-36", "w-24", "w-32"].map((width, index) => (
+                <Skeleton key={index} className={cn("h-7 shrink-0", width)} />
+              ))}
             </div>
-            <Skeleton className="h-6 w-16 rounded-md hidden sm:block" />
+            <div className="h-4 w-px shrink-0 bg-border/80 sm:hidden" aria-hidden="true" />
+            <Skeleton className="h-7 w-20 shrink-0" />
           </div>
 
           {/* Calendar Grid Skeleton */}
@@ -67,29 +71,56 @@ export function CalendarGridSkeleton({ view = "month", weeks = 5 }: {
 }) {
   const showGrid = view === "week" || view === "month";
   return (
-    <div className="flex-1 min-h-0 overflow-hidden rounded-xl border border-border bg-card" aria-busy="true">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card">
       <span role="status" className="sr-only">Loading calendar events</span>
       {showGrid ? (
-        <div className="flex h-full min-w-[680px] flex-col">
-          <div className="grid grid-cols-7 bg-muted/95">
-            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-              <div key={day} className="border-b border-r border-border/50 py-2.5 text-center crm-type-overline text-muted-foreground">{day}</div>
-            ))}
+        <div className="min-h-0 flex-1 overflow-auto" aria-hidden="true">
+          <div className={cn("flex min-h-full flex-col", view === "week" ? "min-w-[760px]" : "min-w-[680px]")}>
+            <div className="sticky top-0 grid grid-cols-7 bg-muted/95">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                <div key={day} className="border-b border-r border-border/50 py-2.5 text-center crm-type-overline text-muted-foreground">{day}</div>
+              ))}
+            </div>
+            <div className={cn("grid flex-1 grid-cols-7", view === "week" ? "min-h-[420px]" : "auto-rows-[minmax(100px,1fr)]")}>
+              {Array.from({ length: view === "month" ? weeks * 7 : 7 }, (_, index) => (
+                <div key={index} className="space-y-2 border-b border-r border-border/50 p-2">
+                  {view === "month" && <Skeleton className="size-5" />}
+                  {index % 4 === 0 && <Skeleton className="h-5 w-full" />}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid flex-1 grid-cols-7 auto-rows-[minmax(100px,1fr)]">
-            {Array.from({ length: view === "month" ? weeks * 7 : 21 }, (_, index) => (
-              <div key={index} className="space-y-2 border-b border-r border-border/50 p-2">
-                {view === "month" && <Skeleton className="size-5" />}
-                {index % 4 === 0 && <Skeleton className="h-5 w-full" />}
+        </div>
+      ) : view === "day" ? (
+        <>
+          <div className="flex shrink-0 items-center gap-3 border-b border-border bg-muted/30 px-5 py-3.5">
+            <Skeleton className="size-10 shrink-0 rounded-xl" />
+            <div className="min-w-0 space-y-1.5">
+              <Skeleton className="h-4 w-36 max-w-full" />
+              <Skeleton className="h-3 w-24 max-w-full" />
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="flex items-start gap-4 rounded-xl border border-border p-3.5">
+                <div className="w-28 shrink-0"><Skeleton className="h-3 w-20" /></div>
+                <Skeleton className="mt-1 size-2.5 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-16 max-w-full" />
+                  <Skeleton className="h-4 w-32 max-w-full" />
+                </div>
               </div>
             ))}
           </div>
-        </div>
+        </>
       ) : (
-        <div className="space-y-3 p-4">
+        <div className="mx-auto w-full max-w-3xl space-y-6 px-5 py-6">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="flex gap-4">
-              <Skeleton className="h-8 w-14 shrink-0" />
+            <div key={index} className="flex gap-5">
+              <div className="w-14 shrink-0 space-y-1">
+                <Skeleton className="ml-auto size-5" />
+                <Skeleton className="ml-auto h-3 w-8" />
+              </div>
               <div className="flex-1 space-y-2 rounded-xl border border-border p-3.5">
                 <Skeleton className="h-3 w-20" />
                 <Skeleton className="h-4 w-1/2" />

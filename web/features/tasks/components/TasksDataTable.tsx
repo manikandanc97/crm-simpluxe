@@ -7,7 +7,6 @@ import {
   CheckSquare,
   Pencil,
   Eye,
-  Link2,
   RotateCcw,
   Trash2,
 } from "lucide-react";
@@ -23,6 +22,41 @@ import { TaskType } from "@/shared/types/task";
 import { TaskSortConfig } from "@/features/tasks/hooks/use-tasks-data";
 
 // ─── Status & Priority Variant Mapping ───────────────────────────────────────
+const TASK_STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pending",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
+  BLOCKED: "Blocked",
+  OVERDUE: "Overdue",
+  CANCELLED: "Cancelled",
+};
+
+const TASK_PRIORITY_LABELS: Record<string, string> = {
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+  URGENT: "Urgent",
+};
+
+function formatEnumLabel(value: string): string {
+  return value
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+export function getTaskStatusLabel(status?: string): string {
+  const key = status?.toUpperCase() || "PENDING";
+  return TASK_STATUS_LABELS[key] ?? formatEnumLabel(key);
+}
+
+export function getPriorityLabel(priority?: string): string {
+  const key = priority?.toUpperCase() || "MEDIUM";
+  return TASK_PRIORITY_LABELS[key] ?? formatEnumLabel(key);
+}
+
 export function getTaskStatusVariant(status?: string): StatusVariant {
   switch (status?.toUpperCase()) {
     case "COMPLETED":
@@ -131,6 +165,7 @@ export function TasksDataTable({
     return [
       // 1. Master Checkbox
       {
+        loadingVariant: "checkbox",
         header: (
           <div className="flex items-center justify-center">
             <Checkbox
@@ -179,6 +214,7 @@ export function TasksDataTable({
 
       // 2. Task Name & Avatar
       {
+        loadingVariant: "avatar",
         header: "Task",
         sortable: true,
         sortDirection: sortDirection("title"),
@@ -233,7 +269,7 @@ export function TasksDataTable({
         onSort: (dir) => setSort("status", dir),
         cell: (task) => (
           <StatusBadge
-            status={task.status || "PENDING"}
+            status={getTaskStatusLabel(task.status)}
             variant={getTaskStatusVariant(task.status)}
           />
         ),
@@ -248,7 +284,7 @@ export function TasksDataTable({
         onSort: (dir) => setSort("priority", dir),
         cell: (task) => (
           <StatusBadge
-            status={task.priority || "MEDIUM"}
+            status={getPriorityLabel(task.priority)}
             variant={getPriorityVariant(task.priority)}
           />
         ),
@@ -293,49 +329,7 @@ export function TasksDataTable({
         className: cn("w-36 px-4", cellPy),
       },
 
-      // 6. Related Record
-      {
-        header: "Related Record",
-        cell: (task) => {
-          const relatedName =
-            task.relatedLead?.name ||
-            task.relatedCustomer?.name ||
-            task.relatedQuotation?.title ||
-            null;
-          return relatedName ? (
-            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-border/60 bg-muted/40 text-muted-foreground max-w-[150px] truncate">
-              <Link2 className="h-3 w-3 text-primary shrink-0" />
-              <span className="text-xs font-semibold text-foreground truncate">
-                {relatedName}
-              </span>
-            </div>
-          ) : (
-            <span className="text-xs text-muted-foreground/50">—</span>
-          );
-        },
-        className: cn("min-w-[160px] px-4", cellPy),
-      },
-
-      // 7. Assignee
-      {
-        header: "Assignee",
-        sortable: true,
-        sortDirection: sortDirection("assignedTo"),
-        onSort: (dir) => setSort("assignedTo", dir),
-        cell: (task) => (
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-6 w-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0 uppercase">
-              {task.assignedTo?.name ? task.assignedTo.name.charAt(0) : "U"}
-            </div>
-            <span className="text-xs font-semibold text-foreground truncate">
-              {task.assignedTo?.name || "Unassigned"}
-            </span>
-          </div>
-        ),
-        className: cn("w-36 px-4", cellPy),
-      },
-
-      // 8. Actions
+      // 6. Actions
       {
         header: <span className="sr-only">Actions</span>,
         align: "right",

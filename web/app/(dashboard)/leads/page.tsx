@@ -38,7 +38,8 @@ import {
   useBulkDeleteLeads,
 } from "@/shared/hooks/use-crm";
 import { FormModal } from "@/shared/components/crm/FormModal";
-import { FormSkeleton, TableSkeleton } from "@/shared/components/skeletons";
+import { FormSkeleton } from "@/shared/components/skeletons";
+import { CompaniesSkeleton } from "@/features/companies/components/CompaniesSkeleton";
 import { useContactSettings } from "@/features/leads/hooks/use-lead-settings";
 import { useContactsUrlState, type ContactTypeFilter } from "@/features/leads/hooks/use-leads-url-state";
 import { LEAD_SOURCE_OPTIONS } from "@/shared/types/lead";
@@ -55,7 +56,7 @@ const ContactsCompaniesPanel = dynamic(
     import("@/features/leads/components/LeadsCompaniesPanel").then((mod) => ({
       default: mod.ContactsCompaniesPanel,
     })),
-  { loading: () => <TableSkeleton rows={6} cols={5} /> }
+  { loading: () => <CompaniesSkeleton /> }
 );
 
 const BulkImportModal = dynamic(
@@ -512,6 +513,7 @@ export default function LeadsPage() {
 
         {/* 5. Pagination */}
         <CRMPagination
+          loading={isLoading}
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={totalCount}

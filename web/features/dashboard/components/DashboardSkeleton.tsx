@@ -36,7 +36,7 @@ export function DashboardSkeleton() {
         <DashboardToolbar
           timeframe={
             <>
-              <Skeleton className="h-9 w-36 rounded-md sm:hidden" aria-hidden="true" />
+              <Skeleton className="h-9 w-34 rounded-md sm:hidden" />
               <div className="hidden sm:block">
                 <div className="crm-segment h-auto! w-fit max-w-full flex-wrap" aria-hidden="true">
                   {["w-20 sm:w-24", "w-24 sm:w-28", "w-[4.5rem] sm:w-20", "w-12 sm:w-14"].map((width) => (

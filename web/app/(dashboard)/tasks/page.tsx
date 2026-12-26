@@ -366,6 +366,7 @@ export default function TasksPage() {
 
         {/* Pagination */}
         <CRMPagination
+          loading={isInitialLoading}
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={data?.pagination?.total ?? filteredTasks.length}

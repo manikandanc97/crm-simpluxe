@@ -16,7 +16,9 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { cn } from "@/shared/lib/utils";
+import { crmLayout } from "@/shared/lib/design-system";
 import { AppIcon } from "@/shared/components/icons/app-icon";
+import { PaginationSkeleton } from "@/shared/components/skeletons";
 
 export interface CRMPaginationProps {
   currentPage: number;
@@ -29,6 +31,7 @@ export interface CRMPaginationProps {
   pageSizeOptions?: number[];
   className?: string;
   alwaysShow?: boolean;
+  loading?: boolean;
 }
 
 export function CRMPagination({
@@ -42,7 +45,9 @@ export function CRMPagination({
   pageSizeOptions = [10, 20, 50, 100],
   className,
   alwaysShow = true,
+  loading = false,
 }: CRMPaginationProps) {
+  if (loading) return <PaginationSkeleton className={className} />;
   if (!alwaysShow && totalItems <= rowsPerPage) return null;
 
   const safeTotalItems = Math.max(0, totalItems);
@@ -54,16 +59,10 @@ export function CRMPagination({
     safeTotalItems === 0 ? 0 : Math.min(safeCurrentPage * rowsPerPage, safeTotalItems);
 
   return (
-    <nav
-      role="navigation"
-      aria-label="Pagination"
-      className={cn(
-        "px-3.5 py-2.5 sm:px-4 min-h-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 border-t border-border text-xs font-medium text-muted-foreground bg-card shrink-0",
-        className
-      )}
-    >
+    <nav className="@container shrink-0" aria-label="Pagination">
+      <div className={cn(crmLayout.pagination, "text-xs font-medium text-muted-foreground", className)}>
       {/* Top row on mobile: range + rows selector (left group on desktop) */}
-      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+      <div className={crmLayout.paginationRange}>
         <div className="whitespace-nowrap">
           Showing{" "}
           <span className="font-semibold text-foreground tabular-nums">
@@ -77,11 +76,11 @@ export function CRMPagination({
           <span className="font-semibold text-foreground tabular-nums">
             {safeTotalItems}
           </span>
-          <span className="hidden sm:inline"> {itemName}</span>
+          <span className="hidden @min-[40rem]:inline"> {itemName}</span>
         </div>
 
         {/* Mobile rows per page selector */}
-        <div className="flex items-center gap-1.5 sm:hidden">
+        <div className="flex items-center gap-1.5 @min-[40rem]:hidden">
           <span className="whitespace-nowrap">Rows:</span>
           <Select
             value={String(rowsPerPage)}
@@ -109,9 +108,9 @@ export function CRMPagination({
       </div>
 
       {/* Bottom row on mobile / Right group on desktop */}
-      <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
+      <div className={crmLayout.paginationControls}>
         {/* Desktop rows per page selector */}
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="hidden items-center gap-2 @min-[40rem]:flex">
           <span className="whitespace-nowrap">Rows per page:</span>
           <Select
             value={String(rowsPerPage)}
@@ -138,7 +137,7 @@ export function CRMPagination({
         </div>
 
         {/* Page indicator & navigation buttons */}
-        <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-end sm:gap-3">
+        <div className={crmLayout.paginationPages}>
           <span className="whitespace-nowrap">
             Page <strong className="text-foreground tabular-nums">{safeCurrentPage}</strong> of{" "}
             <strong className="text-foreground tabular-nums">{safeTotalPages}</strong>
@@ -198,6 +197,7 @@ export function CRMPagination({
             </Button>
           </div>
         </div>
+      </div>
       </div>
     </nav>
   );

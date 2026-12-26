@@ -63,6 +63,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
     return [
       // 1. Row Selection Checkbox
       {
+        loadingVariant: "checkbox",
         header: (
           <div className="flex items-center justify-center">
             <Checkbox
@@ -93,6 +94,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
 
       // 2. Company Name & Avatar
       {
+        loadingVariant: "avatar",
         header: "Company",
         sortable: true,
         sortDirection: sortConfig?.key === "name" ? sortConfig.direction : null,

@@ -78,6 +78,13 @@ export const crmLayout = {
   actionGroup: "flex items-center gap-2",
   /** Filter group flex container */
   filterGroup: "flex flex-wrap items-center gap-2 sm:gap-2.5",
+  toolbarSearch: "flex w-full items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm sm:min-w-[200px]",
+  toolbarControls: "flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-1",
+  toolbarFilters: "flex flex-1 min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-none has-[>.w-full]:w-full has-[>.w-full]:flex-none sm:has-[>.w-full]:w-auto",
+  pagination: "px-3.5 py-2.5 min-h-12 flex flex-col items-stretch justify-between gap-2.5 border-t border-border bg-card @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-4 @min-[40rem]:px-4",
+  paginationRange: "flex w-full items-center justify-between gap-2 @min-[40rem]:w-auto @min-[40rem]:justify-start",
+  paginationControls: "flex w-full items-center justify-between gap-3 @min-[40rem]:w-auto @min-[40rem]:justify-end @min-[40rem]:gap-4",
+  paginationPages: "flex w-full items-center justify-between gap-2.5 @min-[40rem]:w-auto @min-[40rem]:justify-end @min-[40rem]:gap-3",
 } as const;
 
 // ---------------------------------------------------------------------------

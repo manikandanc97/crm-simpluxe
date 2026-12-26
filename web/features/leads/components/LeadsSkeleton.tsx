@@ -23,9 +23,10 @@ export function LeadsSkeleton() {
         onClick: () => {},
         disabled: true,
       }}
-      rows={10}
       cols={8}
-      hasAvatar={true}
+      selectable
+      primaryColumnClassName="min-w-50"
+      toolbar={{ filterRows: [["sm:w-[135px]", "sm:w-[140px]"], ["sm:w-[150px]"]], mobileExport: "filters", desktopActionClassName: "sm:w-20" }}
     />
   );
 }

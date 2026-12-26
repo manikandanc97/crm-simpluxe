@@ -1,37 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { Bell } from "lucide-react";
-import { AppIcon } from "@/shared/components/icons/app-icon";
-import { Button } from "@/shared/ui/button";
 import GlobalSearch from "./GlobalSearch";
+import NotificationPanel from "./NotificationPanel";
+import ProfileMenu from "./ProfileMenu";
 import { getInitials } from "@/shared/utils/formatters";
-
-const NotificationPanel = dynamic(() => import("./NotificationPanel"), {
-  ssr: false,
-  loading: () => (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="relative flex items-center justify-center size-9 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-600 shadow-xs"
-      aria-label="Notifications"
-      disabled
-    >
-      <AppIcon icon={Bell} name="notifications" size={17} />
-    </Button>
-  ),
-});
-
-const ProfileMenu = dynamic(() => import("./ProfileMenu"), {
-  ssr: false,
-  loading: () => (
-    <div className="p-0.5 rounded-lg" aria-hidden="true">
-      <div className="size-8 rounded-lg bg-muted/60 animate-pulse border border-border/50" />
-    </div>
-  ),
-});
 
 export default function Topbar() {
   const { user } = useAuth();

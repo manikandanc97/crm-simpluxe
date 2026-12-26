@@ -12,7 +12,7 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { EmptyState, type EmptyStateAction } from "@/shared/components/EmptyState";
 import { DataTableColumnHeader, SortDirection } from "@/shared/components/DataTableColumnHeader";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { TableCellSkeleton } from "@/shared/components/skeletons";
 import { FilterX, AlertCircle, RefreshCw, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 
@@ -32,6 +32,7 @@ export interface CRMDataTableColumn<T> {
   sortDirection?: SortDirection;
   /** Called when user clicks sort on this column */
   onSort?: (direction: SortDirection) => void;
+  loadingVariant?: "checkbox" | "avatar" | "actions";
 }
 
 export type DataTableColumn<T> = CRMDataTableColumn<T>;
@@ -180,22 +181,13 @@ export function CRMDataTable<T = unknown>({
               return (
               <TableRow key={`skeleton-row-${rIdx}`} className={cn(skeletonRowHeight, "hover:bg-transparent")}>
                 {columns.map((column, cIdx) => (
-                  <TableCell key={`skeleton-col-${cIdx}`} className={column.className}>
-                    {cIdx === 0 ? (
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-10 w-10 rounded-lg shrink-0" />
-                        <div className="space-y-1.5 flex-1">
-                          <Skeleton className="h-3.5 w-28 max-w-[80%]" />
-                          <Skeleton className="h-2.5 w-20 max-w-[60%]" />
-                        </div>
-                      </div>
-                    ) : cIdx === columns.length - 1 ? (
-                      <div className="flex items-center justify-end gap-1.5 ml-auto">
-                        <Skeleton className="h-8 w-16 rounded-lg" />
-                      </div>
-                    ) : (
-                      <Skeleton className="h-3.5 w-24 max-w-full" />
-                    )}
+                  <TableCell
+                    key={`skeleton-col-${cIdx}`}
+                    className={cn(column.className, column.loadingVariant === "checkbox" && "pr-0")}
+                  >
+                    <TableCellSkeleton variant={column.loadingVariant ?? (
+                      cIdx === 0 ? "avatar" : cIdx === columns.length - 1 ? "actions" : undefined
+                    )} />
                   </TableCell>
                 ))}
               </TableRow>

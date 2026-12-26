@@ -245,7 +245,10 @@ export function ProjectStatusTransitionDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        {...(!(open && targetStatus) ? { "aria-describedby": undefined } : {})}
+        className="sm:max-w-md"
+      >
         {open && targetStatus && (
           <TransitionFormContent
             key={targetStatus}

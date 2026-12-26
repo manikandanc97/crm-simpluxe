@@ -293,6 +293,7 @@ export default function QuotationsPage() {
 
         {/* Canonical Pagination */}
         <CRMPagination
+          loading={isInitialLoading}
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={filteredQuotations.length}

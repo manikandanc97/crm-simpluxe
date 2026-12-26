@@ -14,9 +14,10 @@ export function TasksSkeleton() {
         onClick: () => {},
         disabled: true,
       }}
-      rows={10}
       cols={6}
-      hasAvatar={true}
+      selectable
+      primaryColumnClassName="min-w-60"
+      toolbar={{ filterRows: [["sm:w-[140px]", "sm:w-[150px]"]], mobileExport: "filters" }}
     />
   );
 }

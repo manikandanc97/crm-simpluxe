@@ -5,7 +5,7 @@ import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 export function CompaniesSkeleton() {
   return (
     <PageLoadingState
-      title="Companies"
+      title="Contacts"
       description="Manage B2B accounts, track pipeline value, and view customer health at the company level."
       icon={Building2}
       primaryAction={{
@@ -14,9 +14,10 @@ export function CompaniesSkeleton() {
         onClick: () => {},
         disabled: true,
       }}
-      rows={10}
-      cols={7}
-      hasAvatar={true}
+      cols={6}
+      selectable
+      primaryColumnClassName="min-w-60"
+      toolbar={{ filterRows: [["sm:w-[130px]", "sm:w-[150px]"]], mobileExport: "filters" }}
     />
   );
 }

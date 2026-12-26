@@ -90,6 +90,7 @@ export function QuotationsDataTable({
     return [
       // 1. Master Checkbox
       {
+        loadingVariant: "checkbox",
         header: (
           <div className="flex items-center justify-center">
             <Checkbox
@@ -138,6 +139,7 @@ export function QuotationsDataTable({
 
       // 2. Quote # & Icon
       {
+        loadingVariant: "avatar",
         header: "Quote #",
         sortable: true,
         sortDirection: sortDirection("quoteId"),

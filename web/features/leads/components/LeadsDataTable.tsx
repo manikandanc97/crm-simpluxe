@@ -70,6 +70,7 @@ function ContactsDataTableInner({
     return [
       // 1. Row Selection
       {
+        loadingVariant: "checkbox",
         header: (
           <div className="flex items-center justify-center">
             <Checkbox
@@ -101,6 +102,7 @@ function ContactsDataTableInner({
 
       // 2. Contact Person, Company & Service
       {
+        loadingVariant: "avatar",
         header: "Leads",
         sortable: true,
         sortDirection: sortConfig?.key === "name" ? sortConfig.direction : null,

@@ -359,6 +359,7 @@ export default function InvoicesPage() {
           />
 
           <CRMPagination
+            loading={isInitialLoading}
             currentPage={currentPage}
             totalPages={totalPages}
             totalItems={totalInvoices}

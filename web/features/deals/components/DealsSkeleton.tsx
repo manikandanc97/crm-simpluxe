@@ -1,7 +1,7 @@
 import { CRMPageContainer } from "@/shared/components/crm/CRMPageContainer";
 import { CRMPageHeader } from "@/shared/components/crm/CRMPageHeader";
 import { KanbanSkeleton } from "@/shared/components/skeletons";
-import { Handshake, Plus } from "lucide-react";
+import { Handshake, Plus, SlidersHorizontal } from "lucide-react";
 
 export function DealsSkeleton() {
   return (
@@ -10,6 +10,12 @@ export function DealsSkeleton() {
         title="Deals & Pipeline"
         description="Track sales opportunities, manage stages, and forecast revenue."
         icon={Handshake}
+        secondaryActions={[{
+          label: "Customize",
+          icon: SlidersHorizontal,
+          disabled: true,
+          onClick: () => {},
+        }]}
         primaryAction={{
           label: "Create Deal",
           icon: Plus,

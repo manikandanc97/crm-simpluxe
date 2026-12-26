@@ -10,6 +10,7 @@ import {
   MetricCardSkeleton,
   ToolbarSkeleton,
   TableSkeleton,
+  type ToolbarSkeletonProps,
 } from "@/shared/components/skeletons";
 
 import { CRMPageContainer } from "./CRMPageContainer";
@@ -29,12 +30,15 @@ export interface LoadingStateProps {
   /** Explicitly enable metric card skeletons (Allowed only for Dashboard & Analytics) */
   showMetrics?: boolean;
   className?: string;
-  /** Number of table skeleton rows (default: 8) */
+  /** Number of table skeleton rows (default: 5) */
   rows?: number;
   /** Number of table skeleton columns (default: 6) */
   cols?: number;
   /** Whether the first column displays an avatar (default: true) */
   hasAvatar?: boolean;
+  selectable?: boolean;
+  primaryColumnClassName?: string;
+  toolbar?: ToolbarSkeletonProps;
   /** Whether pagination controls are shown below the table (default: true) */
   showPagination?: boolean;
   /** Enable twoStageScroll layout on CRMPageContainer (default: true) */
@@ -71,9 +75,12 @@ export function PageLoadingState({
   variant = "skeleton",
   showMetrics = false,
   className,
-  rows = 8,
+  rows = 5,
   cols = 6,
   hasAvatar = true,
+  selectable = false,
+  primaryColumnClassName,
+  toolbar,
   showPagination = true,
   twoStageScroll = true,
   title,
@@ -125,17 +132,15 @@ export function PageLoadingState({
 
       {/* Canonical Data Card Container with Toolbar and Table Skeletons */}
       <CRMTableCard>
-        <div className="shrink-0">
-          <ToolbarSkeleton />
-        </div>
-        <div className="flex-1 min-h-0 flex flex-col">
-          <TableSkeleton
-            rows={rows}
-            cols={cols}
-            showPagination={showPagination}
-            hasAvatar={hasAvatar}
-          />
-        </div>
+        <ToolbarSkeleton {...toolbar} />
+        <TableSkeleton
+          rows={rows}
+          cols={cols}
+          showPagination={showPagination}
+          hasAvatar={hasAvatar}
+          selectable={selectable}
+          primaryColumnClassName={primaryColumnClassName}
+        />
       </CRMTableCard>
     </CRMPageContainer>
   );

@@ -358,6 +358,7 @@ export function ProjectsPageClient() {
         />
 
         <CRMPagination
+          loading={isPending}
           currentPage={data?.pagination.page ?? page}
           totalPages={data?.pagination.totalPages ?? 1}
           totalItems={data?.pagination.total ?? 0}

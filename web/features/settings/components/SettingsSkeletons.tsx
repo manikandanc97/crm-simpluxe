@@ -20,12 +20,12 @@ export function WorkspaceSettingsSkeleton() {
       </CRMCard>
 
       <CRMCard hoverable={false} className="p-4 sm:p-5 space-y-4">
-        <div className="flex items-center justify-between pb-4 border-b border-border">
-          <div className="space-y-1.5">
-            <Skeleton className="h-4 w-44" />
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-44 max-w-full" />
             <Skeleton className="h-3 w-64 max-w-full" />
           </div>
-          <Skeleton className="h-8 w-24 rounded-md" />
+          <Skeleton className="h-8 w-24 shrink-0" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

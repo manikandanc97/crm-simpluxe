@@ -321,6 +321,7 @@ export function ContactsCompaniesPanel({
         />
 
         <CRMPagination
+          loading={isLoading}
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={totalItems}

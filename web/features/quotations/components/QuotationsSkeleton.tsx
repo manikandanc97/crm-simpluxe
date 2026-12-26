@@ -1,22 +1,28 @@
 import React from "react";
-import { FileText, Plus } from "lucide-react";
+import { FileText, Palette, Plus } from "lucide-react";
 import { PageLoadingState } from "@/shared/components/crm/PageFeedbackStates";
 
 export function QuotationsSkeleton() {
   return (
     <PageLoadingState
       title="Quotations"
-      description="Generate and manage sales quotes with real-time tracking and conversion status."
+      description="Manage quotations and track their status."
       icon={FileText}
+      secondaryActions={[{
+        label: "Customize",
+        icon: Palette,
+        onClick: () => {},
+        disabled: true,
+      }]}
       primaryAction={{
         label: "Create Quote",
         icon: Plus,
         onClick: () => {},
         disabled: true,
       }}
-      rows={10}
-      cols={6}
-      hasAvatar={false}
+      cols={7}
+      selectable
+      toolbar={{ filterRows: [["sm:w-[130px]"]], mobileExport: "search" }}
     />
   );
 }

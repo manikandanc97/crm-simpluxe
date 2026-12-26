@@ -3,6 +3,7 @@ import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { CardContent, CardHeader } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
+import { crmLayout } from "@/shared/lib/design-system";
 
 /* -------------------------------------------------------------------------- */
 /*                                DASHBOARD & WIDGETS                         */
@@ -21,11 +22,11 @@ export function DashboardWidgetSkeleton({
     <CRMCard noPadding className={cn("h-full flex flex-col min-h-[260px]", className)}>
       {showHeader && (
         <CardHeader className="flex flex-row items-center justify-between p-5 border-b border-border/40">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
-            <div className="space-y-1.5">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-2.5 w-16" />
+            <div className="min-w-0 space-y-1.5">
+              <Skeleton className="h-4 w-28 max-w-full" />
+              <Skeleton className="h-2.5 w-16 max-w-full" />
             </div>
           </div>
           <Skeleton className="h-7 w-16 rounded-lg shrink-0" />
@@ -57,16 +58,16 @@ export function MetricCardSkeleton({ className }: { className?: string } = {}) {
     >
       {/* Top Row: Icon on left + Trend on right */}
       <div className="flex items-center justify-between gap-3">
-        <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
+        <Skeleton className="size-6 shrink-0 rounded-lg sm:size-10" />
         <Skeleton className="h-5 w-14 rounded-full shrink-0" />
       </div>
       {/* Bottom Row: Title + Hero Value on left, Sparkline on right */}
-      <div className="flex items-end justify-between gap-2 mt-4">
-        <div className="space-y-1.5 flex-1">
-          <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-7 w-28 rounded-md" />
+      <div className="mt-3 flex items-end justify-between gap-2 sm:mt-4">
+        <div className="min-w-0 space-y-1.5 flex-1">
+          <Skeleton className="h-3.5 w-24 max-w-full" />
+          <Skeleton className="h-6 w-16 max-w-full sm:h-7 sm:w-28" />
         </div>
-        <Skeleton className="h-6 w-16 rounded-md shrink-0 mb-0.5" />
+        <Skeleton className="mb-0.5 hidden h-6 w-16 shrink-0 rounded-md sm:block" />
       </div>
     </div>
   );
@@ -188,44 +189,48 @@ export function ChartSkeleton({
 /*                               TABLES & LISTS                               */
 /* -------------------------------------------------------------------------- */
 
-export function TableRowSkeleton({
-  cols = 5,
-  hasAvatar = false,
-  hasActions = true,
+export function TableCellSkeleton({ variant }: {
+  variant?: "checkbox" | "avatar" | "actions";
+}) {
+  switch (variant) {
+    case "checkbox":
+      return <Skeleton className="mx-auto size-4 rounded-xs" />;
+    case "avatar":
+      return (
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-28 max-w-full" />
+            <Skeleton className="h-2.5 w-20 max-w-full" />
+          </div>
+        </div>
+      );
+    case "actions":
+      return <Skeleton className="ml-auto size-8 rounded-lg" />;
+    default:
+      return <Skeleton className="h-3.5 w-24 max-w-full" />;
+  }
+}
+
+function TableRowSkeleton({
+  cols,
+  hasAvatar,
+  selectable,
+  primaryColumnClassName,
 }: {
-  cols?: number;
-  hasAvatar?: boolean;
-  hasActions?: boolean;
+  cols: number;
+  hasAvatar: boolean;
+  selectable: boolean;
+  primaryColumnClassName: string;
 }) {
   return (
-    <tr className="h-14 border-b border-border/40">
+    <tr className="h-13 border-b border-border/40 sm:h-14">
       {Array.from({ length: cols }).map((_, i) => {
-        if (i === 0 && hasAvatar) {
-          return (
-            <td key={i} className="px-4 py-3.5">
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-lg shrink-0" />
-                <div className="space-y-1.5">
-                  <Skeleton className="h-3.5 w-28" />
-                  <Skeleton className="h-2.5 w-20" />
-                </div>
-              </div>
-            </td>
-          );
-        }
-        if (i === cols - 1 && hasActions) {
-          return (
-            <td key={i} className="px-4 py-3.5 text-right">
-              <div className="flex items-center justify-end gap-1.5 ml-auto">
-                <Skeleton className="h-8 w-16 rounded-lg" />
-                <Skeleton className="h-8 w-8 rounded-lg" />
-              </div>
-            </td>
-          );
-        }
+        const checkbox = selectable && i === 0;
+        const avatar = hasAvatar && i === Number(selectable);
         return (
-          <td key={i} className="px-4 py-3.5">
-            <Skeleton className="h-3.5 w-24 max-w-full" />
+          <td key={i} className={cn("px-4 py-1.5 sm:py-2", checkbox && "w-12 pl-3 pr-0", avatar && primaryColumnClassName)}>
+            <TableCellSkeleton variant={checkbox ? "checkbox" : avatar ? "avatar" : i === cols - 1 ? "actions" : undefined} />
           </td>
         );
       })}
@@ -235,26 +240,25 @@ export function TableRowSkeleton({
 
 export function PaginationSkeleton({ className }: { className?: string } = {}) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "px-4 py-2.5 min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-border bg-card shrink-0",
-        className
-      )}
-    >
-      <Skeleton className="h-3.5 w-40" />
-      <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end w-full sm:w-auto">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-8 w-[72px] rounded-md" />
+    <div className="@container shrink-0" aria-hidden="true">
+      <div className={cn(crmLayout.pagination, className)}>
+        <div className={crmLayout.paginationRange}>
+          <Skeleton className="h-3 w-24 @min-[40rem]:w-40" />
+          <div className="flex items-center gap-1.5 @min-[40rem]:hidden">
+            <Skeleton className="h-3 w-8" />
+            <Skeleton className="h-8 w-16" />
+          </div>
         </div>
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <Skeleton className="h-3.5 w-20" />
-          <div className="flex items-center gap-1">
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
+        <div className={crmLayout.paginationControls}>
+          <div className="hidden items-center gap-2 @min-[40rem]:flex">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-8 w-18" />
+          </div>
+          <div className={crmLayout.paginationPages}>
+            <Skeleton className="h-3 w-16" />
+            <div className="flex items-center gap-1">
+              {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="size-8" />)}
+            </div>
           </div>
         </div>
       </div>
@@ -263,40 +267,50 @@ export function PaginationSkeleton({ className }: { className?: string } = {}) {
 }
 
 export function TableSkeleton({
-  rows = 8,
+  rows = 5,
   cols = 6,
   showPagination = true,
   hasAvatar = true,
+  selectable = false,
+  primaryColumnClassName = "min-w-48",
   bordered = false,
 }: {
   rows?: number;
   cols?: number;
   showPagination?: boolean;
   hasAvatar?: boolean;
+  selectable?: boolean;
+  primaryColumnClassName?: string;
   bordered?: boolean;
 }) {
   return (
     <div
       aria-busy="true"
       className={cn(
-        "flex flex-1 min-h-0 flex-col w-full",
+        "flex w-full min-h-0 min-w-0 flex-1 flex-col",
         bordered && "overflow-hidden rounded-xl border border-border bg-card"
       )}
     >
-      <div className="w-full flex-1 min-h-0 overflow-x-auto overflow-y-auto">
-        <table className="w-full min-w-full border-collapse">
-          <thead>
+      <div className="w-full flex-1 min-h-0 overflow-auto">
+        <table className="w-full min-w-full border-collapse" aria-hidden="true">
+          <thead className="sticky top-0">
             <tr className="h-10 border-b border-border bg-muted">
               {Array.from({ length: cols }).map((_, i) => (
-                <th key={i} className="px-4 py-2 text-left whitespace-nowrap">
-                  <Skeleton className="h-3 w-20" />
+                <th key={i} className={cn("px-4 py-2 text-left whitespace-nowrap", selectable && i === 0 && "pl-3 pr-0")}>
+                  {selectable && i === 0 ? <TableCellSkeleton variant="checkbox" /> : <Skeleton className="h-3 w-20" />}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-border/40 text-xs">
             {Array.from({ length: rows }).map((_, i) => (
-              <TableRowSkeleton key={i} cols={cols} hasAvatar={hasAvatar} />
+              <TableRowSkeleton
+                key={i}
+                cols={cols}
+                hasAvatar={hasAvatar}
+                selectable={selectable}
+                primaryColumnClassName={primaryColumnClassName}
+              />
             ))}
           </tbody>
         </table>
@@ -314,29 +328,56 @@ export function TableSkeleton({
 export function PageHeaderSkeleton() {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-7 w-48 sm:w-64" />
-          <Skeleton className="h-5 w-20 rounded-md" />
+      <div className="min-w-0 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Skeleton className="h-7 w-48 max-w-full sm:w-64" />
+          <Skeleton className="h-5 w-16 rounded-md sm:w-20" />
         </div>
-        <Skeleton className="h-3.5 w-60 sm:w-96" />
+        <Skeleton className="h-3.5 w-60 max-w-full sm:w-96" />
       </div>
       <div className="flex items-center gap-2.5">
-        <Skeleton className="h-9 w-24 rounded-md" />
-        <Skeleton className="h-9 w-32 rounded-md" />
+        <Skeleton className="h-9 flex-1 sm:w-24 sm:flex-none" />
+        <Skeleton className="h-9 flex-1 sm:w-32 sm:flex-none" />
       </div>
     </div>
   );
 }
 
-export function ToolbarSkeleton() {
+export type ToolbarSkeletonProps = {
+  filterRows?: readonly (readonly string[])[];
+  mobileExport?: "search" | "filters";
+  desktopActionClassName?: string;
+};
+
+export function ToolbarSkeleton({
+  filterRows = [["sm:w-32", "sm:w-36"]],
+  mobileExport,
+  desktopActionClassName,
+}: ToolbarSkeletonProps = {}) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 border-b border-border">
-      <Skeleton className="h-9 w-full sm:w-80 rounded-md" />
-      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-        <Skeleton className="h-9 w-24 rounded-md" />
-        <Skeleton className="h-9 w-24 rounded-md" />
-        <Skeleton className="h-9 w-16 rounded-md" />
+    <div className="crm-toolbar shrink-0" aria-hidden="true">
+      <div className={crmLayout.toolbarSearch}>
+        <Skeleton className="h-9 min-w-0 flex-1" />
+        {mobileExport === "search" && <Skeleton className="size-9 shrink-0 sm:hidden" />}
+      </div>
+      <div className={crmLayout.toolbarControls}>
+        <div className={crmLayout.toolbarFilters}>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            {filterRows.map((filters, rowIndex) => (
+              <div key={rowIndex} className="flex items-center gap-2 sm:contents">
+                {filters.map((width, index) => (
+                  <Skeleton key={index} className={cn("h-9 min-w-0 flex-1 sm:flex-none", width)} />
+                ))}
+                {mobileExport === "filters" && rowIndex === filterRows.length - 1 && (
+                  <Skeleton className="size-9 shrink-0 sm:hidden" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+        {(mobileExport || desktopActionClassName) && (
+          <Skeleton className={cn("ml-auto hidden h-9 w-9 shrink-0 sm:block", desktopActionClassName)} />
+        )}
       </div>
     </div>
   );
@@ -432,22 +473,26 @@ function QuotationFormSectionSkeleton({ children }: { children: React.ReactNode 
 
 export function KanbanSkeleton() {
   return (
-    <div className="flex flex-1 min-h-0 gap-3.5 overflow-hidden pb-2 lg:grid lg:grid-cols-4" aria-busy="true">
+    <div className="kanban-board-scroll flex min-h-0 min-w-0 flex-1 items-stretch gap-3.5 overflow-x-auto overflow-y-hidden pb-2 lg:grid lg:grid-cols-4">
       <span role="status" className="sr-only">Loading deals</span>
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="min-w-[260px] shrink-0 flex flex-col gap-3 bg-muted/40 p-3 rounded-xl border border-border h-full lg:min-w-0"
+          className="flex h-full min-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-muted/40 lg:min-w-0"
         >
-          <div className="flex justify-between items-center pb-2 border-b border-border/40 shrink-0">
-            <div className="flex items-center gap-2">
-              <Skeleton className="w-2.5 h-2.5 rounded-full" />
-              <Skeleton className="h-4 w-24" />
+          <div className="shrink-0 border-b border-border/40 px-3.5 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="size-2 rounded-full" />
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-5 w-7 rounded-full" />
+              </div>
+              <Skeleton className="size-6" />
             </div>
-            <Skeleton className="h-5 w-7 rounded-full" />
+            <Skeleton className="mt-2 h-4 w-20" />
           </div>
 
-          <div className="flex-1 min-h-0 space-y-3 overflow-hidden">
+          <div className="min-h-0 flex-1 space-y-3 overflow-hidden p-3">
             {Array.from({ length: 3 }).map((_, j) => (
               <CRMCard key={j} className="p-3 space-y-3 border-border/60">
                 <Skeleton className="h-4 w-3/4" />

@@ -14,9 +14,9 @@ export function InvoicesSkeleton() {
         onClick: () => {},
         disabled: true,
       }}
-      rows={8}
-      cols={10}
-      hasAvatar={false}
+      cols={9}
+      selectable
+      toolbar={{ filterRows: [["sm:w-[150px]"]], mobileExport: "search" }}
     />
   );
 }

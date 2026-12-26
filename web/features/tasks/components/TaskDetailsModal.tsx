@@ -47,7 +47,12 @@ import { Progress } from "@/shared/ui/progress";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { buildTaskActivityItems } from "./task-details/build-activity-items";
 import { TaskCompletionOverlay } from "./task-details/TaskCompletionOverlay";
-import { getPriorityVariant, getTaskStatusVariant } from "./TasksDataTable";
+import {
+  getPriorityLabel,
+  getPriorityVariant,
+  getTaskStatusLabel,
+  getTaskStatusVariant,
+} from "./TasksDataTable";
 
 interface TaskDetailsModalProps {
   task: TaskType | null;
@@ -111,7 +116,7 @@ const TaskDetailsModal = ({
           avatarInitials={task.title ? task.title.slice(0, 2).toUpperCase() : "TK"}
           status={
             <StatusBadge
-              status={task.status || "PENDING"}
+              status={getTaskStatusLabel(task.status)}
               variant={getTaskStatusVariant(task.status)}
             />
           }
@@ -134,7 +139,7 @@ const TaskDetailsModal = ({
               label: "Priority",
               value: (
                 <StatusBadge
-                  status={task.priority || "MEDIUM"}
+                  status={getPriorityLabel(task.priority)}
                   variant={getPriorityVariant(task.priority)}
                 />
               ),
