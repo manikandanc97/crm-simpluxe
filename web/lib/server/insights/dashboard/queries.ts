@@ -349,7 +349,7 @@ export async function fetchDashboardQueries({
         COALESCE((SELECT SUM("balanceAmount") FROM "Invoice" WHERE "tenantId" = ${tenantId} AND "status" NOT IN ('PAID','CANCELLED','VOID','REFUNDED','DRAFT') AND "balanceAmount" > 0),0)::float AS outstanding,
         COALESCE((SELECT SUM(GREATEST(p."contractValue" - CASE WHEN p."taxBasis" = 'INCLUSIVE_OF_TAX'::"ProjectTaxBasis" THEN COALESCE(i.total,0) ELSE COALESCE(i.taxable,0) END, 0)) FROM "Project" p LEFT JOIN active_invoices i ON i."projectId" = p."id" WHERE p."tenantId" = ${tenantId} AND p."deletedAt" IS NULL AND p."taxBasis" <> 'UNSPECIFIED'::"ProjectTaxBasis"),0)::float AS unbilled,
         (SELECT COUNT(*)::int FROM "Project" WHERE "tenantId" = ${tenantId} AND "deletedAt" IS NULL AND "taxBasis" = 'UNSPECIFIED'::"ProjectTaxBasis") AS ambiguous,
-        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" >= ${todayStart}),0)::float AS upcoming_collections,
+        COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" >= ${todayStart} OR "dueDate" IS NULL),0)::float AS upcoming_collections,
         COALESCE((SELECT SUM(remaining) FROM schedule_remaining WHERE "dueDate" < ${todayStart}),0)::float AS overdue_collections
     `,
 
