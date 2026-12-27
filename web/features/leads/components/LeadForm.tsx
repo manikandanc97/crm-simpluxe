@@ -28,10 +28,10 @@ import { capitalizeWords } from "@/shared/utils/formatters";
 
 export type ContactFormType = "lead" | "customer";
 
-const stageToStatus: Record<string, "NEW" | "CONTACTED" | "PROPOSAL_SENT" | "WON" | "LOST"> = {
-  New: "NEW",
-  "New Lead": "NEW",
-  NEW: "NEW",
+const stageToStatus: Record<string, "PROPOSAL_SENT" | "CONTACTED" | "WON" | "LOST"> = {
+  New: "PROPOSAL_SENT",
+  "New Lead": "PROPOSAL_SENT",
+  NEW: "PROPOSAL_SENT",
   Contacted: "CONTACTED",
   Negotiation: "CONTACTED",
   NEGOTIATION: "CONTACTED",
@@ -161,7 +161,7 @@ export const ContactForm = ({
     "";
   const resolvedLeadStatus =
     (initialLeadStageKey && stageToStatus[initialLeadStageKey]) ||
-    "NEW";
+    "PROPOSAL_SENT";
 
   const initialSource = initialLead?.source?.trim() || "Direct";
   const sourceOptions = React.useMemo(() => {
@@ -424,9 +424,8 @@ export const ContactForm = ({
                 placeholder="Select status"
                 required
                 options={[
-                  { label: "New", value: "NEW" },
-                  { label: "Contacted", value: "CONTACTED" },
-                  { label: "Proposal Sent", value: "PROPOSAL_SENT" },
+                  { label: "Proposal", value: "PROPOSAL_SENT" },
+                  { label: "Negotiation", value: "CONTACTED" },
                   { label: "Won", value: "WON" },
                   { label: "Lost", value: "LOST" },
                 ]}

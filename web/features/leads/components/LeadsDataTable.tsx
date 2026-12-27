@@ -155,10 +155,10 @@ function ContactsDataTableInner({
       {
         header: "Status",
         cell: (contact) => {
-          let statusVariant: StatusVariant = "neutral";
-          let resolvedStatus = "New";
+          let statusVariant: StatusVariant = "info";
+          let resolvedStatus = "Proposal";
 
-          const rawStage = String(contact.stage || contact.status || "NEW")
+          const rawStage = String(contact.stage || contact.status || "PROPOSAL_SENT")
             .trim()
             .toUpperCase()
             .replace(/\s+/g, "_");
@@ -169,12 +169,9 @@ function ContactsDataTableInner({
           } else if (rawStage === "LOST") {
             statusVariant = "destructive";
             resolvedStatus = "Lost";
-          } else if (rawStage === "PROPOSAL_SENT" || rawStage === "PROPOSAL") {
-            statusVariant = "info";
-            resolvedStatus = "Proposal Sent";
           } else if (rawStage === "CONTACTED" || rawStage === "NEGOTIATION") {
             statusVariant = "warning";
-            resolvedStatus = "Contacted";
+            resolvedStatus = "Negotiation";
           }
 
           return <StatusBadge status={resolvedStatus} variant={statusVariant} />;

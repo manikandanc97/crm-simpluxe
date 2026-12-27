@@ -39,10 +39,9 @@ export function LeadsToolbarFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">All Status</SelectItem>
-          <SelectItem value="new">New</SelectItem>
-          <SelectItem value="contacted">Contacted</SelectItem>
-          <SelectItem value="proposal_sent">Proposal Sent</SelectItem>
-          <SelectItem value="won">Won (Customer)</SelectItem>
+          <SelectItem value="proposal_sent">Proposal</SelectItem>
+          <SelectItem value="contacted">Negotiation</SelectItem>
+          <SelectItem value="won">Won</SelectItem>
           <SelectItem value="lost">Lost</SelectItem>
         </SelectContent>
       </Select>

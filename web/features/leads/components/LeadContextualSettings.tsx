@@ -41,11 +41,10 @@ const DEFAULT_SOURCES: LeadSource[] = [
 ];
 
 const DEFAULT_STATUSES: LeadStatusDef[] = [
-  { id: "1", name: "New Lead", key: "NEW", color: "bg-blue-500", slaDays: 1, isDefault: true },
-  { id: "2", name: "Contacted", key: "CONTACTED", color: "bg-indigo-500", slaDays: 3 },
-  { id: "3", name: "Proposal Sent", key: "PROPOSAL_SENT", color: "bg-amber-500", slaDays: 5 },
-  { id: "4", name: "Qualified Won", key: "WON", color: "bg-emerald-500", slaDays: 0 },
-  { id: "5", name: "Disqualified / Lost", key: "LOST", color: "bg-rose-500", slaDays: 0 },
+  { id: "1", name: "Proposal", key: "PROPOSAL_SENT", color: "bg-sky-500", slaDays: 5, isDefault: true },
+  { id: "2", name: "Negotiation", key: "CONTACTED", color: "bg-amber-500", slaDays: 3 },
+  { id: "3", name: "Won", key: "WON", color: "bg-emerald-500", slaDays: 0 },
+  { id: "4", name: "Lost", key: "LOST", color: "bg-rose-500", slaDays: 0 },
 ];
 
 // ─── Component Props ─────────────────────────────────────────────────────────

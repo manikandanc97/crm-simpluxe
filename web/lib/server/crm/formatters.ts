@@ -12,9 +12,9 @@ export {
 } from "@/shared/utils/formatters";
 
 export const LEAD_STATUS_LABELS: Record<string, string> = {
-  NEW: "New",
-  CONTACTED: "Contacted",
-  PROPOSAL_SENT: "Proposal Sent",
+  NEW: "Proposal",
+  PROPOSAL_SENT: "Proposal",
+  CONTACTED: "Negotiation",
   WON: "Won",
   LOST: "Lost",
 };
