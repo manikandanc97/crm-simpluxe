@@ -13,7 +13,26 @@ import {
 } from "@/shared/lib/notifications/sound-chime";
 import { toast } from "sonner";
 
-const REMINDER_CHECK_INTERVAL_MS = 60_000;
+const REMINDER_CHECK_INTERVAL_MS = 120_000;
+const REMINDER_LOCK_TTL_MS = 90_000;
+const REMINDER_LOCK_KEY_PREFIX = "simpluxe:reminder-dispatch-lock:";
+
+function tryAcquireReminderDispatchLock(tenantId: string, userId: string): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const key = `${REMINDER_LOCK_KEY_PREFIX}${tenantId}:${userId}`;
+    const now = Date.now();
+    const raw = window.localStorage.getItem(key);
+    const lastRun = raw ? Number(raw) : 0;
+    if (Number.isFinite(lastRun) && now - lastRun < REMINDER_LOCK_TTL_MS) {
+      return false;
+    }
+    window.localStorage.setItem(key, String(now));
+    return true;
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Hook providing instant Supabase Realtime subscriptions for user notifications,
@@ -139,6 +158,7 @@ export function useRealtimeNotifications() {
 
     const dispatchDueReminders = async () => {
       if (cancelled || inFlight) return;
+      if (!tryAcquireReminderDispatchLock(user.tenantId!, user.id)) return;
       inFlight = true;
       try {
         const timeZone =

@@ -20,6 +20,11 @@ export async function GET(request: NextRequest) {
       ? new Date(endDate)
       : new Date(new Date().setMonth(new Date().getMonth() + 1));
 
+    const rawLimit = Number(request.nextUrl.searchParams.get("limit") || 500);
+    const takeLimit = Number.isFinite(rawLimit)
+      ? Math.min(500, Math.max(1, Math.floor(rawLimit)))
+      : 500;
+
     const [meetings, tasks] = await Promise.all([
       prisma.meeting.findMany({
         where: {
@@ -28,7 +33,7 @@ export async function GET(request: NextRequest) {
           endTime: { lte: end },
         },
         orderBy: { startTime: "asc" },
-        take: 500,
+        take: takeLimit,
         select: {
           id: true,
           title: true,
@@ -49,7 +54,7 @@ export async function GET(request: NextRequest) {
           dueDate: { gte: start, lte: end },
           deletedAt: null,
         },
-        take: 500,
+        take: takeLimit,
         select: {
           id: true,
           title: true,

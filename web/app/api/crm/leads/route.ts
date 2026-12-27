@@ -46,50 +46,71 @@ export async function GET(request: NextRequest) {
       where.stage = stageQuery as LeadStage;
     }
 
+    const leadSelect = {
+      id: true,
+      name: true,
+      company: true,
+      email: true,
+      phone: true,
+      source: true,
+      stage: true,
+      priority: true,
+      assignedToId: true,
+      value: true,
+      expectedCloseDate: true,
+      followUpAt: true,
+      serviceRequired: true,
+      tags: true,
+      isConverted: true,
+      convertedAt: true,
+      customerId: true,
+      lastActivityAt: true,
+      createdAt: true,
+      updatedAt: true,
+      _count: { select: { notes: true, meetings: true } },
+      meetings: {
+        where: { startTime: { gte: new Date() } },
+        orderBy: { startTime: "asc" as const },
+        take: 1,
+        select: { startTime: true, title: true },
+      },
+    };
     const fetchRows = (take: number, offset: number, after?: string) => prisma.lead.findMany({
       where,
       orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       cursor: after ? { id: after } : undefined,
       skip: offset,
       take,
-      select: {
-        id: true,
-        name: true,
-        company: true,
-        email: true,
-        phone: true,
-        source: true,
-        stage: true,
-        priority: true,
-        assignedToId: true,
-        value: true,
-        expectedCloseDate: true,
-        followUpAt: true,
-        serviceRequired: true,
-        tags: true,
-        isConverted: true,
-        convertedAt: true,
-        customerId: true,
-        lastActivityAt: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: { select: { notes: true, meetings: true } },
-        meetings: {
-          where: { startTime: { gte: new Date() } },
-          orderBy: { startTime: "asc" },
-          take: 1,
-          select: { startTime: true, title: true },
-        },
-      },
+      select: leadSelect,
     });
     const query = search.toLowerCase();
     const [leads, total] = query
       ? await searchPage(
-          (take, after) => fetchRows(take, after ? 1 : 0, after),
+          (take, after) => prisma.lead.findMany({
+            where,
+            orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+            ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+            take,
+            select: { id: true, name: true },
+          }),
           (row) => (decryptField(row.name) || "").toLowerCase().includes(query),
           skip,
           limit
-        ).then((result) => [result.rows, result.total] as const)
+        ).then(async (result) => {
+          const matchedIds = result.rows.map((row) => row.id);
+          if (matchedIds.length === 0) {
+            return [[], result.total] as const;
+          }
+          const detailed = await prisma.lead.findMany({
+            where: { id: { in: matchedIds }, tenantId: ctx.tenantId },
+            select: leadSelect,
+          });
+          const byId = new Map(detailed.map((row) => [row.id, row]));
+          const ordered = matchedIds
+            .map((id) => byId.get(id))
+            .filter((row): row is NonNullable<typeof row> => Boolean(row));
+          return [ordered, result.total] as const;
+        })
       : await Promise.all([fetchRows(limit, skip), prisma.lead.count({ where })]);
 
     const decryptedLeads = leads.map((lead) => ({

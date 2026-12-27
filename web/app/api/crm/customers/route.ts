@@ -179,13 +179,13 @@ export async function GET(request: NextRequest) {
       }
 
       const q = search.toLowerCase();
-      const { rows, total } = await searchPage(
+      const { rows: matchedStubs, total } = await searchPage(
         (take, after) => prisma.customer.findMany({
           where,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...(after ? { cursor: { id: after }, skip: 1 } : {}),
           take,
-          select: customerSelect,
+          select: { id: true, name: true, company: true, email: true },
         }),
         (customer) => [customer.name, customer.company, customer.email].some(
           (field) => (decryptField(field) || "").toLowerCase().includes(q)
@@ -193,6 +193,18 @@ export async function GET(request: NextRequest) {
         skip,
         limit
       );
+
+      const matchedIds = matchedStubs.map((row) => row.id);
+      const detailedRows = matchedIds.length
+        ? await prisma.customer.findMany({
+            where: { id: { in: matchedIds }, tenantId: ctx.tenantId },
+            select: customerSelect,
+          })
+        : [];
+      const rowById = new Map(detailedRows.map((row) => [row.id, row]));
+      const rows = matchedIds
+        .map((id) => rowById.get(id))
+        .filter((row): row is NonNullable<typeof row> => Boolean(row));
 
       return NextResponse.json({
         success: true,

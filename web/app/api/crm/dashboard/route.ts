@@ -11,7 +11,14 @@ export async function GET(request: NextRequest) {
     const ctx = await requireAuthContext(request);
     const timeframe = request.nextUrl.searchParams.get("timeframe") || "month";
     const data = await getDashboardData(ctx, timeframe);
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json(
+      { success: true, data },
+      {
+        headers: {
+          "Cache-Control": "private, max-age=15, stale-while-revalidate=30",
+        },
+      }
+    );
   } catch (error) {
     return handleApiError(error);
   }

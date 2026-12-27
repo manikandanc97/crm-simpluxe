@@ -158,53 +158,35 @@ export async function fetchDashboardQueries({
         outstanding_count: number;
       }>
     >`
+      WITH payment_stats AS (
+        SELECT
+          COALESCE(SUM("amount"), 0)::float AS collected_total,
+          COALESCE(SUM("amount") FILTER (WHERE "paymentDate" >= ${currentStart} AND "paymentDate" < ${nextStart}), 0)::float AS collected_period,
+          COALESCE(SUM("amount") FILTER (WHERE "paymentDate" >= ${previousStart} AND "paymentDate" < ${previousEnd}), 0)::float AS collected_prev_period
+        FROM "Payment"
+        WHERE "tenantId" = ${tenantId}
+          AND "status" = 'SUCCESS'
+          AND "reversedAt" IS NULL
+      ),
+      invoice_stats AS (
+        SELECT
+          COALESCE(SUM("balanceAmount"), 0)::float AS outstanding_balance,
+          COALESCE(SUM("balanceAmount") FILTER (WHERE "dueDate" IS NOT NULL AND "dueDate" < ${todayStart}), 0)::float AS overdue_balance,
+          COUNT(*)::int AS outstanding_count
+        FROM "Invoice"
+        WHERE "tenantId" = ${tenantId}
+          AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+          AND "balanceAmount" > 0
+      )
       SELECT
-        COALESCE((
-          SELECT SUM("amount")::float
-          FROM "Payment"
-          WHERE "tenantId" = ${tenantId} AND "status" = 'SUCCESS' AND "reversedAt" IS NULL
-        ), 0) AS collected_total,
-        COALESCE((
-          SELECT SUM("amount")::float
-          FROM "Payment"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" = 'SUCCESS'
-            AND "reversedAt" IS NULL
-            AND "paymentDate" >= ${currentStart}
-            AND "paymentDate" < ${nextStart}
-        ), 0) AS collected_period,
-        COALESCE((
-          SELECT SUM("amount")::float
-          FROM "Payment"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" = 'SUCCESS'
-            AND "reversedAt" IS NULL
-            AND "paymentDate" >= ${previousStart}
-            AND "paymentDate" < ${previousEnd}
-        ), 0) AS collected_prev_period,
-        COALESCE((
-          SELECT SUM("balanceAmount")::float
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "balanceAmount" > 0
-        ), 0) AS outstanding_balance,
-        COALESCE((
-          SELECT SUM("balanceAmount")::float
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "dueDate" IS NOT NULL
-            AND "dueDate" < ${todayStart}
-            AND "balanceAmount" > 0
-        ), 0) AS overdue_balance,
-        COALESCE((
-          SELECT COUNT(*)::int
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "balanceAmount" > 0
-        ), 0) AS outstanding_count
+        payment_stats.collected_total,
+        payment_stats.collected_period,
+        payment_stats.collected_prev_period,
+        invoice_stats.outstanding_balance,
+        invoice_stats.overdue_balance,
+        invoice_stats.outstanding_count
+      FROM payment_stats
+      CROSS JOIN invoice_stats
     `,
 
     prisma.$queryRaw<Array<{ idx: number; total: number }>>`
@@ -326,10 +308,18 @@ export async function fetchDashboardQueries({
     prisma.project.groupBy({ by: ["status"], where: { tenantId, deletedAt: null }, _count: { _all: true } }),
 
     prisma.$queryRaw<Array<{ id: string; project_id: string; project_name: string; name: string; due_date: Date | null; remaining: number }>>`
-      WITH schedule_remaining AS (
+      WITH schedule_allocations AS (
+        SELECT a."scheduleId", SUM(a."amount") AS allocated
+        FROM "ProjectPaymentAllocation" a
+        JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId"
+        WHERE a."tenantId" = ${tenantId} AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL
+        GROUP BY a."scheduleId"
+      ), schedule_remaining AS (
         SELECT s."id", s."projectId" AS project_id, p."name" AS project_name, s."name", s."dueDate" AS due_date,
-          GREATEST(s."amount" - COALESCE((SELECT SUM(a."amount") FROM "ProjectPaymentAllocation" a JOIN "Payment" pay ON pay."id" = a."paymentId" AND pay."tenantId" = a."tenantId" WHERE a."tenantId" = s."tenantId" AND a."scheduleId" = s."id" AND pay."status" = 'SUCCESS' AND pay."reversedAt" IS NULL), 0), 0)::float AS remaining
-        FROM "ProjectPaymentSchedule" s JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+          GREATEST(s."amount" - COALESCE(a.allocated, 0), 0)::float AS remaining
+        FROM "ProjectPaymentSchedule" s
+        JOIN "Project" p ON p."id" = s."projectId" AND p."tenantId" = s."tenantId"
+        LEFT JOIN schedule_allocations a ON a."scheduleId" = s."id"
         WHERE s."tenantId" = ${tenantId} AND s."status" <> 'CANCELLED' AND p."deletedAt" IS NULL
       ), ranked AS (
         SELECT schedule_remaining.*, ROW_NUMBER() OVER (PARTITION BY CASE WHEN due_date < ${todayStart} THEN 'overdue' ELSE 'upcoming' END ORDER BY due_date ASC NULLS LAST) AS bucket_row

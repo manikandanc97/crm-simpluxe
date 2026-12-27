@@ -186,32 +186,23 @@ export async function fetchReportQueries({
         FROM filtered_payments
         GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
       )
+      open_invoices AS (
+        SELECT
+          COALESCE(SUM("balanceAmount"), 0)::double precision AS outstanding_balance,
+          COALESCE(SUM("balanceAmount") FILTER (WHERE "dueDate" IS NOT NULL AND "dueDate" < ${todayStart}), 0)::double precision AS overdue_balance,
+          COUNT(*)::int AS outstanding_count
+        FROM "Invoice"
+        WHERE "tenantId" = ${tenantId}
+          AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
+          AND "balanceAmount" > 0
+      )
       SELECT
         COALESCE((SELECT SUM("amount")::double precision FROM filtered_payments), 0) AS collected_revenue,
         (SELECT jsonb_agg(jsonb_build_object('month', mp.month, 'total', mp.total)) FROM monthly_payments mp) AS monthly_collected,
-        COALESCE((
-          SELECT SUM("balanceAmount")::double precision
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "balanceAmount" > 0
-        ), 0) AS outstanding_balance,
-        COALESCE((
-          SELECT SUM("balanceAmount")::double precision
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "dueDate" IS NOT NULL
-            AND "dueDate" < ${todayStart}
-            AND "balanceAmount" > 0
-        ), 0) AS overdue_balance,
-        COALESCE((
-          SELECT COUNT(*)::int
-          FROM "Invoice"
-          WHERE "tenantId" = ${tenantId}
-            AND "status" NOT IN ('PAID', 'CANCELLED', 'VOID', 'REFUNDED', 'DRAFT')
-            AND "balanceAmount" > 0
-        ), 0) AS outstanding_count
+        open_invoices.outstanding_balance,
+        open_invoices.overdue_balance,
+        open_invoices.outstanding_count
+      FROM open_invoices
     `,
     prisma.$queryRaw<TeamPerfRow[]>`
       SELECT

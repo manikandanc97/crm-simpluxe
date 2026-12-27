@@ -25,6 +25,59 @@ export async function GET(request: NextRequest) {
     const ctx = await requireAuthContext(request);
     const currency = ctx.tenantUser.tenant.currency || "INR";
 
+    const summaryOnly = request.nextUrl.searchParams.get("summary") === "true";
+
+    if (summaryOnly) {
+      const grouped = await prisma.deal.groupBy({
+        by: ["stage"],
+        where: { tenantId: ctx.tenantId, deletedAt: null },
+        _count: { id: true },
+        _sum: { value: true },
+      });
+
+      const stages = grouped.map((row) => ({
+        stage:
+          row.stage === DealStage.NEW || row.stage === DealStage.QUALIFIED
+            ? DealStage.PROPOSAL
+            : row.stage,
+        count: row._count.id,
+        value: toNumber(row._sum.value),
+      }));
+
+      const merged = new Map<DealStage, { count: number; value: number }>();
+      for (const s of stages) {
+        const prev = merged.get(s.stage) || { count: 0, value: 0 };
+        merged.set(s.stage, {
+          count: prev.count + s.count,
+          value: prev.value + s.value,
+        });
+      }
+
+      const stageSummary = Array.from(merged.entries()).map(([stage, stats]) => ({
+        stage,
+        count: stats.count,
+        value: stats.value,
+      }));
+      const totalDeals = stageSummary.reduce((sum, s) => sum + s.count, 0);
+      const totalValue = stageSummary.reduce((sum, s) => sum + s.value, 0);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            totalDeals,
+            totalValue,
+            stages: stageSummary,
+          },
+        },
+        {
+          headers: {
+            "Cache-Control": "private, max-age=15, stale-while-revalidate=30",
+          },
+        }
+      );
+    }
+
     const deals = await prisma.deal.findMany({
       where: { tenantId: ctx.tenantId, deletedAt: null },
       orderBy: [{ stage: "asc" }, { updatedAt: "desc" }],

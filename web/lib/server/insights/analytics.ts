@@ -265,79 +265,116 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
       : "month";
 
   const [
-    currentPayments,
+    paymentBucketsRaw,
     previousPaymentsAgg,
-    currentWonDeals,
+    wonDealBucketsRaw,
     previousWonAgg,
     currentLostCount,
     previousLostCount,
   ] = await Promise.all([
-      prisma.payment.findMany({
-        where: {
-          tenantId,
-          status: "SUCCESS",
-          reversedAt: null,
-          paymentDate: { gte: startDate, lt: endDate },
-        },
-        select: { amount: true, paymentDate: true },
-      }),
-      prisma.payment.aggregate({
-        where: {
-          tenantId,
-          status: "SUCCESS",
-          reversedAt: null,
-          paymentDate: { gte: previousStartDate, lt: previousEndDate },
-        },
-        _sum: { amount: true },
-      }),
-      prisma.deal.findMany({
-        where: {
-          tenantId,
-          deletedAt: null,
-          stage: "WON",
-          updatedAt: { gte: startDate, lt: endDate },
-        },
-        select: { value: true, updatedAt: true },
-      }),
-      prisma.deal.aggregate({
-        where: {
-          tenantId,
-          deletedAt: null,
-          stage: "WON",
-          updatedAt: { gte: previousStartDate, lt: previousEndDate },
-        },
-        _sum: { value: true },
-        _count: { id: true },
-      }),
-      prisma.deal.count({
-        where: {
-          tenantId,
-          deletedAt: null,
-          stage: "LOST",
-          updatedAt: { gte: startDate, lt: endDate },
-        },
-      }),
-      prisma.deal.count({
-        where: {
-          tenantId,
-          deletedAt: null,
-          stage: "LOST",
-          updatedAt: { gte: previousStartDate, lt: previousEndDate },
-        },
-      }),
-    ]);
+    groupBy === "month"
+      ? prisma.$queryRaw<Array<{ bucket_key: string; total: number }>>`
+          SELECT
+            EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int::text AS bucket_key,
+            COALESCE(SUM("amount"), 0)::float AS total
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" = 'SUCCESS'
+            AND "reversedAt" IS NULL
+            AND "paymentDate" >= ${startDate}
+            AND "paymentDate" < ${endDate}
+          GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
+        `
+      : prisma.$queryRaw<Array<{ bucket_key: string; total: number }>>`
+          SELECT
+            TO_CHAR("paymentDate" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS bucket_key,
+            COALESCE(SUM("amount"), 0)::float AS total
+          FROM "Payment"
+          WHERE "tenantId" = ${tenantId}
+            AND "status" = 'SUCCESS'
+            AND "reversedAt" IS NULL
+            AND "paymentDate" >= ${startDate}
+            AND "paymentDate" < ${endDate}
+          GROUP BY TO_CHAR("paymentDate" AT TIME ZONE 'UTC', 'YYYY-MM-DD')
+        `,
+    prisma.payment.aggregate({
+      where: {
+        tenantId,
+        status: "SUCCESS",
+        reversedAt: null,
+        paymentDate: { gte: previousStartDate, lt: previousEndDate },
+      },
+      _sum: { amount: true },
+    }),
+    groupBy === "month"
+      ? prisma.$queryRaw<Array<{ bucket_key: string; deal_count: number; total_value: number }>>`
+          SELECT
+            EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int::text AS bucket_key,
+            COUNT(*)::int AS deal_count,
+            COALESCE(SUM("value"), 0)::float AS total_value
+          FROM "Deal"
+          WHERE "tenantId" = ${tenantId}
+            AND "deletedAt" IS NULL
+            AND "stage" = 'WON'::"DealStage"
+            AND "updatedAt" >= ${startDate}
+            AND "updatedAt" < ${endDate}
+          GROUP BY EXTRACT(MONTH FROM ("updatedAt" AT TIME ZONE 'UTC'))::int
+        `
+      : prisma.$queryRaw<Array<{ bucket_key: string; deal_count: number; total_value: number }>>`
+          SELECT
+            TO_CHAR("updatedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS bucket_key,
+            COUNT(*)::int AS deal_count,
+            COALESCE(SUM("value"), 0)::float AS total_value
+          FROM "Deal"
+          WHERE "tenantId" = ${tenantId}
+            AND "deletedAt" IS NULL
+            AND "stage" = 'WON'::"DealStage"
+            AND "updatedAt" >= ${startDate}
+            AND "updatedAt" < ${endDate}
+          GROUP BY TO_CHAR("updatedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD')
+        `,
+    prisma.deal.aggregate({
+      where: {
+        tenantId,
+        deletedAt: null,
+        stage: "WON",
+        updatedAt: { gte: previousStartDate, lt: previousEndDate },
+      },
+      _sum: { value: true },
+      _count: { id: true },
+    }),
+    prisma.deal.count({
+      where: {
+        tenantId,
+        deletedAt: null,
+        stage: "LOST",
+        updatedAt: { gte: startDate, lt: endDate },
+      },
+    }),
+    prisma.deal.count({
+      where: {
+        tenantId,
+        deletedAt: null,
+        stage: "LOST",
+        updatedAt: { gte: previousStartDate, lt: previousEndDate },
+      },
+    }),
+  ]);
 
-  const currentRevenue = currentPayments.reduce(
-    (sum, payment) => sum + toNumber(payment.amount),
+  const currentRevenue = paymentBucketsRaw.reduce(
+    (sum, row) => sum + Number(row.total || 0),
     0
   );
   const previousRevenue = toNumber(previousPaymentsAgg._sum.amount);
-  const currentWonValue = currentWonDeals.reduce(
-    (sum, deal) => sum + toNumber(deal.value),
+  const currentWonValue = wonDealBucketsRaw.reduce(
+    (sum, row) => sum + Number(row.total_value || 0),
     0
   );
   const previousWonValue = toNumber(previousWonAgg._sum.value);
-  const currentDeals = currentWonDeals.length;
+  const currentDeals = wonDealBucketsRaw.reduce(
+    (sum, row) => sum + Number(row.deal_count || 0),
+    0
+  );
   const previousDeals = previousWonAgg._count.id;
 
   const revenueGrowthInfo = calculatePeriodChange(currentRevenue, previousRevenue);
@@ -377,13 +414,17 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
     ];
     chartData = months.map((month) => ({ name: month, value: 0, deals: 0 }));
 
-    for (const payment of currentPayments) {
-      const monthIndex = new Date(payment.paymentDate).getUTCMonth();
-      chartData[monthIndex].value += toNumber(payment.amount);
+    for (const row of paymentBucketsRaw) {
+      const monthIndex = Number(row.bucket_key) - 1;
+      if (monthIndex >= 0 && monthIndex < 12) {
+        chartData[monthIndex].value += Number(row.total || 0);
+      }
     }
-    for (const deal of currentWonDeals) {
-      const monthIndex = new Date(deal.updatedAt).getUTCMonth();
-      chartData[monthIndex].deals += 1;
+    for (const row of wonDealBucketsRaw) {
+      const monthIndex = Number(row.bucket_key) - 1;
+      if (monthIndex >= 0 && monthIndex < 12) {
+        chartData[monthIndex].deals += Number(row.deal_count || 0);
+      }
     }
 
     if (bounds.period === "quarter") {
@@ -408,18 +449,16 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
       dayMap.set(d.toISOString().slice(0, 10), { name, value: 0, deals: 0 });
     }
 
-    for (const payment of currentPayments) {
-      const key = new Date(payment.paymentDate).toISOString().slice(0, 10);
-      const entry = dayMap.get(key);
+    for (const row of paymentBucketsRaw) {
+      const entry = dayMap.get(row.bucket_key);
       if (entry) {
-        entry.value += toNumber(payment.amount);
+        entry.value += Number(row.total || 0);
       }
     }
-    for (const deal of currentWonDeals) {
-      const key = new Date(deal.updatedAt).toISOString().slice(0, 10);
-      const entry = dayMap.get(key);
+    for (const row of wonDealBucketsRaw) {
+      const entry = dayMap.get(row.bucket_key);
       if (entry) {
-        entry.deals += 1;
+        entry.deals += Number(row.deal_count || 0);
       }
     }
 

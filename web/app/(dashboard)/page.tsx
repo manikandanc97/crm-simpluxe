@@ -3,8 +3,16 @@
 import { CalendarDays } from "lucide-react";
 import { PageErrorState } from "@/shared/components/crm/PageFeedbackStates";
 import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/features/auth/components/auth-provider";
+import {
+  fetchHotLeads,
+  fetchMeetings,
+  fetchPipelineData,
+  fetchTasksData,
+} from "@/shared/lib/api/crm";
 import {
   useDashboardData,
   useMeetings,
@@ -226,8 +234,43 @@ const TIMEFRAME_OPTIONS = [
 const DashboardPage = () => {
   const activeTimeframe = useCRMStore((state) => state.activeTimeframe);
   const setActiveTimeframe = useCRMStore((state) => state.setActiveTimeframe);
+  const queryClient = useQueryClient();
+  const { isAuthenticated, isHydrated, user } = useAuth();
 
   const dashboard = useDashboardData(activeTimeframe);
+
+  // Break the dashboard load waterfall: prefetch sibling widget queries and
+  // preload heavy chart/pipeline widget chunks while the dashboard request is in flight.
+  useEffect(() => {
+    if (!isHydrated || !isAuthenticated) return;
+    const tenantKey = user?.tenantId ?? "anon";
+    const userKey = user?.id ?? "anon";
+
+    void queryClient.prefetchQuery({
+      queryKey: ["pipeline"],
+      queryFn: fetchPipelineData,
+      staleTime: 3 * 60 * 1000,
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["meetings", tenantKey, userKey],
+      queryFn: fetchMeetings,
+      staleTime: 3 * 60 * 1000,
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["tasks"],
+      queryFn: () => fetchTasksData(),
+      staleTime: 3 * 60 * 1000,
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["hotLeads", tenantKey, userKey],
+      queryFn: fetchHotLeads,
+      staleTime: 3 * 60 * 1000,
+    });
+
+    void import("@/features/reports/components/RevenueChart");
+    void import("@/features/dashboard/components/PipelineSummaryWidget");
+  }, [isAuthenticated, isHydrated, queryClient, user?.id, user?.tenantId]);
+
   const dashboardData = dashboard.data;
   if (dashboard.isPending) {
     return <DashboardSkeleton />;

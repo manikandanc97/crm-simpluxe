@@ -86,123 +86,149 @@ export async function POST(request: NextRequest) {
       dedupeSince: Date;
     }> = [];
 
-    if (meetingAlertsEnabled) {
-      const dueMeetings = await prisma.meeting.findMany({
-        where: {
-          tenantId: ctx.tenantId,
-          status: "SCHEDULED",
-          reminderAt: { lte: now },
-          endTime: { gte: oneHourAgo },
-          OR: [
-            { assignedToId: ctx.user.id },
-            { assignedToId: null, ownerId: ctx.user.id },
-          ],
-        },
-        orderBy: { reminderAt: "asc" },
-        take: 25,
-        select: {
-          id: true,
-          title: true,
-          type: true,
-          startTime: true,
-          isAllDay: true,
-          reminderAt: true,
-        },
-      });
+    const [dueMeetings, dueTasks] = await Promise.all([
+      meetingAlertsEnabled
+        ? prisma.meeting.findMany({
+            where: {
+              tenantId: ctx.tenantId,
+              status: "SCHEDULED",
+              reminderAt: { lte: now },
+              endTime: { gte: oneHourAgo },
+              OR: [
+                { assignedToId: ctx.user.id },
+                { assignedToId: null, ownerId: ctx.user.id },
+              ],
+            },
+            orderBy: { reminderAt: "asc" },
+            take: 25,
+            select: {
+              id: true,
+              title: true,
+              type: true,
+              startTime: true,
+              isAllDay: true,
+              reminderAt: true,
+            },
+          })
+        : Promise.resolve([]),
+      taskRemindersEnabled
+        ? prisma.task.findMany({
+            where: {
+              tenantId: ctx.tenantId,
+              assignedToId: ctx.user.id,
+              deletedAt: null,
+              status: { notIn: ["COMPLETED", "CANCELLED"] },
+              reminderDate: { lte: now, gte: sevenDaysAgo },
+            },
+            orderBy: { reminderDate: "asc" },
+            take: 25,
+            select: {
+              id: true,
+              title: true,
+              dueDate: true,
+              reminderDate: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
 
-      for (const meeting of dueMeetings) {
-        if (!meeting.reminderAt) continue;
-        const typeLabel = EVENT_TYPE_LABELS[meeting.type] ?? "Event";
-        const when = formatEventTime(meeting.startTime, meeting.isAllDay, timeZone);
-        const minutesUntil = Math.round(
-          (meeting.startTime.getTime() - now.getTime()) / 60000
-        );
+    for (const meeting of dueMeetings) {
+      if (!meeting.reminderAt) continue;
+      const typeLabel = EVENT_TYPE_LABELS[meeting.type] ?? "Event";
+      const when = formatEventTime(meeting.startTime, meeting.isAllDay, timeZone);
+      const minutesUntil = Math.round(
+        (meeting.startTime.getTime() - now.getTime()) / 60000
+      );
 
-        let timingNote: string;
-        if (meeting.isAllDay) {
-          timingNote = `Scheduled for ${when}.`;
-        } else if (minutesUntil > 1) {
-          timingNote = `Starts in ${minutesUntil} min (${when}).`;
-        } else if (minutesUntil >= -5) {
-          timingNote = `Starting now (${when}).`;
-        } else {
-          timingNote = `Scheduled for ${when}.`;
-        }
-
-        notificationsToCreate.push({
-          tenantId: ctx.tenantId,
-          userId: ctx.user.id,
-          title: `${typeLabel} Reminder: ${meeting.title}`,
-          message: timingNote,
-          type: "MEETING_REMINDER",
-          dedupeSince: meeting.reminderAt,
-        });
+      let timingNote: string;
+      if (meeting.isAllDay) {
+        timingNote = `Scheduled for ${when}.`;
+      } else if (minutesUntil > 1) {
+        timingNote = `Starts in ${minutesUntil} min (${when}).`;
+      } else if (minutesUntil >= -5) {
+        timingNote = `Starting now (${when}).`;
+      } else {
+        timingNote = `Scheduled for ${when}.`;
       }
+
+      notificationsToCreate.push({
+        tenantId: ctx.tenantId,
+        userId: ctx.user.id,
+        title: `${typeLabel} Reminder: ${meeting.title}`,
+        message: timingNote,
+        type: "MEETING_REMINDER",
+        dedupeSince: meeting.reminderAt,
+      });
     }
 
-    if (taskRemindersEnabled) {
-      const dueTasks = await prisma.task.findMany({
-        where: {
-          tenantId: ctx.tenantId,
-          assignedToId: ctx.user.id,
-          deletedAt: null,
-          status: { notIn: ["COMPLETED", "CANCELLED"] },
-          reminderDate: { lte: now, gte: sevenDaysAgo },
-        },
-        orderBy: { reminderDate: "asc" },
-        take: 25,
-        select: {
-          id: true,
-          title: true,
-          dueDate: true,
-          reminderDate: true,
-        },
+    for (const task of dueTasks) {
+      if (!task.reminderDate) continue;
+      const dueLabel = task.dueDate
+        ? `Due ${formatEventTime(task.dueDate, false, timeZone)}.`
+        : "Reminder time reached.";
+
+      notificationsToCreate.push({
+        tenantId: ctx.tenantId,
+        userId: ctx.user.id,
+        title: `Task Reminder: ${task.title}`,
+        message: dueLabel,
+        type: "TASK_REMINDER",
+        dedupeSince: task.reminderDate,
       });
-
-      for (const task of dueTasks) {
-        if (!task.reminderDate) continue;
-        const dueLabel = task.dueDate
-          ? `Due ${formatEventTime(task.dueDate, false, timeZone)}.`
-          : "Reminder time reached.";
-
-        notificationsToCreate.push({
-          tenantId: ctx.tenantId,
-          userId: ctx.user.id,
-          title: `Task Reminder: ${task.title}`,
-          message: dueLabel,
-          type: "TASK_REMINDER",
-          dedupeSince: task.reminderDate,
-        });
-      }
     }
 
     let dispatched = 0;
 
-    for (const item of notificationsToCreate) {
-      const existing = await prisma.notification.findFirst({
+    if (notificationsToCreate.length > 0) {
+      const earliestDedupeSince = notificationsToCreate.reduce(
+        (min, item) => (item.dedupeSince < min ? item.dedupeSince : min),
+        notificationsToCreate[0].dedupeSince
+      );
+      const uniqueTitles = Array.from(
+        new Set(notificationsToCreate.map((item) => item.title))
+      );
+
+      const existingRows = await prisma.notification.findMany({
         where: {
-          tenantId: item.tenantId,
-          userId: item.userId,
-          type: item.type,
-          title: item.title,
-          message: item.message,
-          createdAt: { gte: item.dedupeSince },
+          tenantId: ctx.tenantId,
+          userId: ctx.user.id,
+          type: { in: ["MEETING_REMINDER", "TASK_REMINDER"] },
+          title: { in: uniqueTitles },
+          createdAt: { gte: earliestDedupeSince },
         },
-        select: { id: true },
+        select: {
+          type: true,
+          title: true,
+          message: true,
+          createdAt: true,
+        },
       });
 
-      if (!existing) {
-        await prisma.notification.create({
-          data: {
-            tenantId: item.tenantId,
-            userId: item.userId,
-            title: item.title,
-            message: item.message,
-            type: item.type,
-            isRead: false,
-          },
+      const pendingInserts = notificationsToCreate
+        .filter(
+          (item) =>
+            !existingRows.some(
+              (row) =>
+                row.type === item.type &&
+                row.title === item.title &&
+                row.message === item.message &&
+                row.createdAt >= item.dedupeSince
+            )
+        )
+        .map((item) => ({
+          tenantId: item.tenantId,
+          userId: item.userId,
+          title: item.title,
+          message: item.message,
+          type: item.type,
+          isRead: false,
+        }));
+
+      if (pendingInserts.length > 0) {
+        const created = await prisma.notification.createMany({
+          data: pendingInserts,
         });
-        dispatched += 1;
+        dispatched = created.count;
       }
     }
 
