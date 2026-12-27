@@ -278,9 +278,12 @@ export function computeProjectStatusHistory(
     }
   }
 
+  // Exclude NOT_STARTED from history counts, summaries, timeline rows, and total time.
+  const trackedEntries = rawEntries.filter((entry) => entry.status !== "NOT_STARTED");
+
   // Aggregate totals per status
   const byStatus: Partial<Record<ProjectStatus, ProjectStatusStageSummary>> = {};
-  for (const entry of rawEntries) {
+  for (const entry of trackedEntries) {
     const existing = byStatus[entry.status];
     if (!existing) {
       byStatus[entry.status] = {
@@ -302,10 +305,10 @@ export function computeProjectStatusHistory(
   }
 
   // Exact sum of stage intervals so Total time ALWAYS matches summary & timeline rows
-  const totalTrackedMs = rawEntries.reduce((sum, entry) => sum + entry.durationMs, 0);
+  const totalTrackedMs = trackedEntries.reduce((sum, entry) => sum + entry.durationMs, 0);
 
   return {
-    entries: [...rawEntries].reverse(),
+    entries: [...trackedEntries].reverse(),
     byStatus,
     totalTrackedMs,
   };

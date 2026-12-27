@@ -273,7 +273,7 @@ export function ProjectStatusHistoryCard({
               <span>
                 Total time{" "}
                 <span className="font-semibold text-foreground">
-                  {formatStatusDuration(history.totalTrackedMs)}
+                  {entries.length === 0 ? "0h" : formatStatusDuration(history.totalTrackedMs)}
                 </span>
               </span>
             </div>
@@ -329,8 +329,13 @@ export function ProjectStatusHistoryCard({
                   Activity timeline
                 </p>
 
-                <ul className="divide-y divide-border/40">
-                  {visibleEntries.map((entry) => {
+                {visibleEntries.length === 0 ? (
+                  <p className="py-3 text-xs text-muted-foreground">
+                    No activity recorded yet.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border/40">
+                    {visibleEntries.map((entry) => {
                     const meta = PROJECT_STATUS_META[entry.status];
                     return (
                       <li
@@ -407,7 +412,8 @@ export function ProjectStatusHistoryCard({
                       </li>
                     );
                   })}
-                </ul>
+                  </ul>
+                )}
 
                 {hasMore && (
                   <div className="pt-1 border-t border-border/50">
