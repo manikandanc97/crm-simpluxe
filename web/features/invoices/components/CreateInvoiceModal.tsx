@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { Info, CheckCircle2, FileText, Loader2, X, Eye, ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { FormModal } from "@/shared/components/crm/FormModal";
+import { useQuotationSettings } from "@/shared/hooks/crm/use-quotation-settings";
 import { useCreateInvoice, useInvoiceSettings } from "@/shared/hooks/use-invoices";
 import { useCustomers, useCompanies, useDeals, useQuotations } from "@/shared/hooks/use-crm";
 import { useWorkspace } from "@/shared/hooks/use-settings";
@@ -50,6 +51,7 @@ export function CreateInvoiceModal({
 }: CreateInvoiceModalProps) {
   const { data: settingsData } = useInvoiceSettings();
   const settings = settingsData?.data;
+  const { data: quotationSettings } = useQuotationSettings(isOpen);
   const { data: workspace } = useWorkspace();
   const { data: customersData } = useCustomers();
   const { data: companiesData } = useCompanies();
@@ -230,6 +232,16 @@ export function CreateInvoiceModal({
         dealId,
         quotationId,
         settings,
+        quotationBranding: quotationSettings
+          ? {
+              logo: quotationSettings.branding?.logo ?? quotationSettings.theme.logo ?? quotationSettings.workspaceLogo ?? null,
+              accent: quotationSettings.branding?.accent ?? quotationSettings.theme.accentColor ?? null,
+              template: quotationSettings.branding?.template ?? quotationSettings.theme.template ?? "modern",
+              showCompanyLogo: quotationSettings.branding?.showCompanyLogo ?? quotationSettings.theme.showCompanyLogo ?? true,
+              showCompanyAddress: quotationSettings.branding?.showCompanyAddress ?? quotationSettings.theme.showCompanyAddress ?? true,
+              showGSTIN: quotationSettings.branding?.showGSTIN ?? quotationSettings.theme.showGSTIN ?? true,
+            }
+          : null,
         workspace,
         invoiceDate,
         dueDate,
@@ -250,6 +262,7 @@ export function CreateInvoiceModal({
       dealId,
       quotationId,
       settings,
+      quotationSettings,
       workspace,
       invoiceDate,
       dueDate,

@@ -76,10 +76,8 @@ export function QuoteForm({
 
   const [search, setSearch] = useState("");
   const [showDealPicker, setShowDealPicker] = useState(Boolean(dealId || initialData?.dealId));
-  const [leadSearch, setLeadSearch] = useState("");
   const [selectedLeadBudget, setSelectedLeadBudget] = useState(0);
   const deferredSearch = useDeferredValue(search);
-  const deferredLeadSearch = useDeferredValue(leadSearch);
   const [action, setAction] = useState<"save" | "preview">("save");
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState<QuotationType | null>(null);
@@ -161,7 +159,7 @@ export function QuoteForm({
   const isMultiProject = projectFields.length > 1;
 
   const { data: leadData, isFetching: isFetchingLeads } = useLeads(
-    { limit: 50, search: deferredLeadSearch || undefined },
+    { limit: 50 },
     { enabled: true }
   );
   const leadOptions = leadData?.leads ?? [];
@@ -416,8 +414,6 @@ export function QuoteForm({
               selectedLeadId={selectedLeadId}
               leadOptions={leadOptions}
               isFetchingLeads={isFetchingLeads}
-              leadSearch={leadSearch}
-              setLeadSearch={setLeadSearch}
               onSelectLead={(id) => {
                 appliedLead.current = id;
                 const matched = leadOptions.find((l) => l.id === id);
@@ -440,8 +436,8 @@ export function QuoteForm({
             />
 
             <QuoteProjectsSection
-              hidden={step !== 1}
-              active={step === 1}
+              hidden={step !== 0}
+              active={step === 0}
               isMultiProject={isMultiProject}
               projectCountLabel={projectCountLabel}
               projectFields={projectFields}
@@ -452,8 +448,8 @@ export function QuoteForm({
             />
 
             <QuoteScopeSection
-              hidden={step !== 2}
-              active={step === 2}
+              hidden={step !== 1}
+              active={step === 1}
               control={form.control}
               isMultiProject={isMultiProject}
               scopeEnabled={watchedScopeEnabled}

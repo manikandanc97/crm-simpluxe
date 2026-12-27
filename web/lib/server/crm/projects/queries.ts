@@ -428,6 +428,7 @@ export async function listProjectsForTenant(
   let totalReceivedAmount = new Decimal(0);
   let totalOutstandingAmount = new Decimal(0);
   let totalUnbilledAmount = new Decimal(0);
+  let totalRemainingAmount = new Decimal(0);
   let taxBasisAmbiguousCount = 0;
 
   const statusCounts: Record<ProjectStatus, number> = {
@@ -461,6 +462,11 @@ export async function listProjectsForTenant(
     if (financials.unbilledAmount !== null) {
       totalUnbilledAmount = totalUnbilledAmount.plus(
         new Decimal(financials.unbilledAmount)
+      );
+    }
+    if (financials.remainingContractAmount !== null) {
+      totalRemainingAmount = totalRemainingAmount.plus(
+        new Decimal(financials.remainingContractAmount)
       );
     }
     if (financials.taxBasisAmbiguous) {
@@ -568,6 +574,7 @@ export async function listProjectsForTenant(
       totalReceivedAmount: canViewFinancials ? serializeMoney(totalReceivedAmount) : null,
       totalOutstandingAmount: canViewFinancials ? serializeMoney(totalOutstandingAmount) : null,
       totalUnbilledAmount: canViewFinancials ? serializeMoney(totalUnbilledAmount) : null,
+      totalRemainingAmount: canViewFinancials ? serializeMoney(totalRemainingAmount) : null,
       taxBasisAmbiguousCount: canViewFinancials ? taxBasisAmbiguousCount : 0,
       statusCounts,
       paymentStatusCounts: canViewFinancials ? paymentStatusCounts : null,

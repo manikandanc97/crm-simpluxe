@@ -114,8 +114,14 @@ export function ProjectsSummaryFooter({
   const currency = summary?.currency || "INR";
 
   const remainingTotal = summary
-    ? toMoneyNumber(summary.totalOutstandingAmount) +
-      toMoneyNumber(summary.totalUnbilledAmount)
+    ? summary.totalRemainingAmount !== undefined &&
+      summary.totalRemainingAmount !== null
+      ? toMoneyNumber(summary.totalRemainingAmount)
+      : Math.max(
+          0,
+          toMoneyNumber(summary.totalContractValue) -
+            toMoneyNumber(summary.totalReceivedAmount)
+        )
     : 0;
 
   return (

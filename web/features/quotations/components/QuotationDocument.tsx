@@ -35,13 +35,24 @@ function parseDeliverables(description?: string | null): string[] {
     .filter(Boolean);
 }
 
+const MAX_TWO_COL_LINE_LENGTH = 60;
+const MAX_TWO_COL_AVG_LENGTH = 48;
+
+function shouldUseTwoColumnDeliverables(lines: string[]): boolean {
+  if (lines.length < 2) return false;
+  const maxLength = Math.max(...lines.map((line) => line.length));
+  const avgLength =
+    lines.reduce((sum, line) => sum + line.length, 0) / lines.length;
+  return maxLength <= MAX_TWO_COL_LINE_LENGTH && avgLength <= MAX_TWO_COL_AVG_LENGTH;
+}
+
 function renderServiceDeliverables(description?: string | null) {
   const lines = parseDeliverables(description);
   if (lines.length === 0) return <span className={styles.serviceEmpty}>—</span>;
   if (lines.length === 1) {
     return <p className={styles.serviceSingleDesc}>{lines[0]}</p>;
   }
-  const useGrid = lines.length >= 4;
+  const useGrid = shouldUseTwoColumnDeliverables(lines);
   return (
     <ul
       className={

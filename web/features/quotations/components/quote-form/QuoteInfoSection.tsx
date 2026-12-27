@@ -43,8 +43,6 @@ export function QuoteInfoSection({
   selectedLeadId,
   leadOptions,
   isFetchingLeads,
-  leadSearch,
-  setLeadSearch,
   onSelectLead,
   selectedCustomerId: _selectedCustomerId,
   showDealPicker,
@@ -67,8 +65,6 @@ export function QuoteInfoSection({
   selectedLeadId?: string;
   leadOptions: LeadOption[];
   isFetchingLeads: boolean;
-  leadSearch: string;
-  setLeadSearch: (value: string) => void;
   onSelectLead: (leadId: string | undefined) => void;
   selectedCustomerId?: string;
   showDealPicker: boolean;
@@ -127,100 +123,85 @@ export function QuoteInfoSection({
             </span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-7">
-              <Select
-                value={selectedLeadId ?? ""}
-                onValueChange={(value) => {
-                  const matched = leadOptions.find((l) => l.id === value);
-                  onSelectLead(value);
-                  form.setValue("leadId", value, { shouldDirty: true });
-                  if (matched) {
-                    form.setValue("customerId", matched.customerId || undefined, {
-                      shouldDirty: true,
-                    });
-                    form.setValue("customerCompany", matched.company || matched.name, {
+          <div>
+            <Select
+              value={selectedLeadId ?? ""}
+              onValueChange={(value) => {
+                const matched = leadOptions.find((l) => l.id === value);
+                onSelectLead(value);
+                form.setValue("leadId", value, { shouldDirty: true });
+                if (matched) {
+                  form.setValue("customerId", matched.customerId || undefined, {
+                    shouldDirty: true,
+                  });
+                  form.setValue("customerCompany", matched.company || matched.name, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  form.setValue("client", matched.name || matched.company || "", {
+                    shouldDirty: true,
+                  });
+                  form.setValue("customerEmail", matched.email || "", {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  form.setValue("customerPhone", matched.phone || "", {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  if (!form.getValues("projects.0.name") && matched.serviceRequired) {
+                    form.setValue("projects.0.name", matched.serviceRequired, {
                       shouldValidate: true,
                       shouldDirty: true,
                     });
-                    form.setValue("client", matched.name || matched.company || "", {
-                      shouldDirty: true,
-                    });
-                    form.setValue("customerEmail", matched.email || "", {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                    form.setValue("customerPhone", matched.phone || "", {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                    if (!form.getValues("projects.0.name") && matched.serviceRequired) {
-                      form.setValue("projects.0.name", matched.serviceRequired, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      });
-                    }
-                    if (
-                      typeof matched.valueAmount === "number" &&
-                      matched.valueAmount > 0 &&
-                      (!initialData || !(Number(form.getValues("projects.0.amount")) > 0))
-                    ) {
-                      form.setValue("projects.0.amount", matched.valueAmount, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      });
-                    }
                   }
-                }}
-              >
-                <div className="relative flex items-center w-full group">
-                  <FieldIcon iconName="user" />
-                  <SelectTrigger className="w-full bg-background pl-9 font-normal">
-                    <SelectValue
-                      placeholder={isFetchingLeads ? "Loading leads…" : "Select a lead"}
-                    />
-                  </SelectTrigger>
-                </div>
-                <SelectContent>
-                  {selectedLeadId && !leadOptions.some((l) => l.id === selectedLeadId) && (
-                    <SelectItem value={selectedLeadId}>
-                      {initialData?.leadName || initialData?.client || "Selected lead"}
-                    </SelectItem>
-                  )}
-                  {leadOptions.map((l) => {
-                    const primary = l.company || l.name;
-                    const secondary =
-                      l.company && l.name && l.company !== l.name
-                        ? l.name
-                        : l.email || l.serviceRequired || "";
-                    return (
-                      <SelectItem key={l.id} value={l.id}>
-                        {primary}
-                        {secondary ? ` — ${secondary}` : ""}
-                      </SelectItem>
-                    );
-                  })}
-                  {!isFetchingLeads && leadOptions.length === 0 && (
-                    <SelectItem value="no-leads" disabled>
-                      No matching leads
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="sm:col-span-5">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  aria-label="Search leads"
-                  placeholder="Search leads"
-                  value={leadSearch}
-                  onChange={(e) => setLeadSearch(e.target.value)}
-                  className="bg-background pl-8.5"
-                />
+                  if (
+                    typeof matched.valueAmount === "number" &&
+                    matched.valueAmount > 0 &&
+                    (!initialData || !(Number(form.getValues("projects.0.amount")) > 0))
+                  ) {
+                    form.setValue("projects.0.amount", matched.valueAmount, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }
+                }
+              }}
+            >
+              <div className="relative flex items-center w-full group">
+                <FieldIcon iconName="user" />
+                <SelectTrigger className="w-full bg-background pl-9 font-normal">
+                  <SelectValue
+                    placeholder={isFetchingLeads ? "Loading leads…" : "Select a lead"}
+                  />
+                </SelectTrigger>
               </div>
-            </div>
+              <SelectContent>
+                {selectedLeadId && !leadOptions.some((l) => l.id === selectedLeadId) && (
+                  <SelectItem value={selectedLeadId}>
+                    {initialData?.leadName || initialData?.client || "Selected lead"}
+                  </SelectItem>
+                )}
+                {leadOptions.map((l) => {
+                  const primary = l.company || l.name;
+                  const secondary =
+                    l.company && l.name && l.company !== l.name
+                      ? l.name
+                      : l.email || l.serviceRequired || "";
+                  return (
+                    <SelectItem key={l.id} value={l.id}>
+                      {primary}
+                      {secondary ? ` — ${secondary}` : ""}
+                    </SelectItem>
+                  );
+                })}
+                {!isFetchingLeads && leadOptions.length === 0 && (
+                  <SelectItem value="no-leads" disabled>
+                    No leads found
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>

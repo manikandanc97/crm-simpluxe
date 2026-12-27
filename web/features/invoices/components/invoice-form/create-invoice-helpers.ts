@@ -305,6 +305,15 @@ export function calculateInvoiceDraftTotals(items: LineItemState[]): InvoiceTota
   };
 }
 
+export interface InvoicePreviewBrandingInput {
+  logo?: string | null;
+  accent?: string | null;
+  template?: string | null;
+  showCompanyLogo?: boolean;
+  showCompanyAddress?: boolean;
+  showGSTIN?: boolean;
+}
+
 export function buildPreviewInvoice(params: {
   customers: CustomerType[];
   companies: CompanyOption[];
@@ -315,6 +324,7 @@ export function buildPreviewInvoice(params: {
   dealId: string;
   quotationId: string;
   settings?: InvoiceSettingsLike | null;
+  quotationBranding?: InvoicePreviewBrandingInput | null;
   workspace?: { name?: string | null; logo?: string | null } | null;
   invoiceDate: string;
   dueDate: string;
@@ -335,6 +345,7 @@ export function buildPreviewInvoice(params: {
     dealId,
     quotationId,
     settings,
+    quotationBranding,
     workspace,
     invoiceDate,
     dueDate,
@@ -425,14 +436,18 @@ export function buildPreviewInvoice(params: {
       })),
     branding: {
       name: settings?.legalName || workspace?.name || "Simpluxe",
-      logo: workspace?.logo || null,
+      logo: quotationBranding?.logo || workspace?.logo || null,
       address: companyAddress || null,
       gstin: settings?.gstin || null,
       pan: settings?.pan || null,
-      template: "modern",
-      showCompanyLogo: true,
-      showCompanyAddress: true,
-      showGSTIN: true,
+      accent: quotationBranding?.accent || null,
+      template:
+        quotationBranding?.template === "classic" || quotationBranding?.template === "compact"
+          ? quotationBranding.template
+          : "modern",
+      showCompanyLogo: quotationBranding?.showCompanyLogo ?? true,
+      showCompanyAddress: quotationBranding?.showCompanyAddress ?? true,
+      showGSTIN: quotationBranding?.showGSTIN ?? true,
     },
   };
 }

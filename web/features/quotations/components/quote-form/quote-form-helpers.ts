@@ -27,9 +27,11 @@ export const quotationSteps = [
       "quotationDate",
       "validTill",
       "dealId",
+      "projectTitle",
+      "projectDescription",
+      "projects",
     ],
   },
-  { headingId: "projects-heading", fields: ["projectTitle", "projectDescription", "projects"] },
   { headingId: "common-scope-heading", fields: ["commonScope"] },
 ] as const satisfies readonly { headingId: string; fields: readonly FieldPath<QuoteValues>[] }[];
 

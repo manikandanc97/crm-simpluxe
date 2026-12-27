@@ -161,6 +161,7 @@ export interface ProjectsListSummary {
   totalReceivedAmount: string | null;
   totalOutstandingAmount: string | null;
   totalUnbilledAmount: string | null;
+  totalRemainingAmount?: string | null;
   taxBasisAmbiguousCount: number;
   statusCounts: Record<ProjectStatus, number>;
   paymentStatusCounts: Record<DerivedProjectPaymentStatus, number> | null;
