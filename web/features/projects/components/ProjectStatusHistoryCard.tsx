@@ -1,9 +1,19 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Pencil, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Pencil, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { PERMISSIONS } from "@/shared/lib/auth/rbac/permissions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
@@ -19,6 +29,7 @@ import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
 import {
+  useDeleteProjectActivityEvent,
   useProjectActivity,
   useUpdateProjectActivityEvent,
 } from "@/shared/hooks/use-projects";
@@ -152,12 +163,14 @@ export function ProjectStatusHistoryCard({
   const { hasPermission } = useAuth();
   const { data: events, isPending, isError, refetch } = useProjectActivity(project.id);
   const updateMutation = useUpdateProjectActivityEvent(project.id);
+  const deleteMutation = useDeleteProjectActivityEvent(project.id);
   const [expanded, setExpanded] = useState(false);
 
   const [editingEntry, setEditingEntry] = useState<ProjectStatusHistoryEntry | null>(null);
   const [editDate, setEditDate] = useState("");
   const [editReason, setEditReason] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<ProjectStatusHistoryEntry | null>(null);
 
   const canEditActivity =
     project.status !== "CLOSED" &&
@@ -197,6 +210,20 @@ export function ProjectStatusHistoryCard({
     if (updateMutation.isPending) return;
     setEditingEntry(null);
     setEditError(null);
+  }
+
+  function closeDeleteDialog() {
+    if (deleteMutation.isPending) return;
+    setDeletingEntry(null);
+  }
+
+  function handleConfirmDelete() {
+    if (!deletingEntry) return;
+    deleteMutation.mutate(deletingEntry.id, {
+      onSuccess: () => {
+        setDeletingEntry(null);
+      },
+    });
   }
 
   function handleSaveEdit(e: React.FormEvent) {
@@ -351,17 +378,30 @@ export function ProjectStatusHistoryCard({
                           </span>
 
                           {canEditActivity && entry.isEditable && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="size-6 text-muted-foreground hover:text-foreground"
-                              aria-label={`Edit ${meta.label} entry`}
-                              title="Edit date or note"
-                              onClick={() => openEditDialog(entry)}
-                            >
-                              <Pencil className="size-3" />
-                            </Button>
+                            <div className="flex items-center gap-0.5">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="size-6 text-muted-foreground hover:text-foreground"
+                                aria-label={`Edit ${meta.label} entry`}
+                                title="Edit date or note"
+                                onClick={() => openEditDialog(entry)}
+                              >
+                                <Pencil className="size-3" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="size-6 text-muted-foreground hover:text-destructive"
+                                aria-label={`Delete ${meta.label} entry`}
+                                title="Delete entry"
+                                onClick={() => setDeletingEntry(entry)}
+                              >
+                                <Trash2 className="size-3" />
+                              </Button>
+                            </div>
                           )}
                         </div>
                       </li>
@@ -454,11 +494,14 @@ export function ProjectStatusHistoryCard({
                   onClick={closeEditDialog}
                   disabled={updateMutation.isPending}
                 >
+                  <X className="size-4" aria-hidden="true" />
                   Cancel
                 </Button>
                 <Button type="submit" disabled={updateMutation.isPending}>
-                  {updateMutation.isPending && (
-                    <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                  {updateMutation.isPending ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="size-4" aria-hidden="true" />
                   )}
                   Save Changes
                 </Button>
@@ -467,6 +510,58 @@ export function ProjectStatusHistoryCard({
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={Boolean(deletingEntry)}
+        onOpenChange={(open) => !open && closeDeleteDialog()}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete activity entry?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this status history entry. Timeline durations and totals will recalculate automatically. The project&apos;s current status will not be changed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {deletingEntry && (
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <StatusDot status={deletingEntry.status} />
+                <span className="text-sm font-semibold text-foreground truncate">
+                  {PROJECT_STATUS_META[deletingEntry.status].label}
+                </span>
+              </div>
+              <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                {formatShortDate(deletingEntry.enteredAt)}
+                {" → "}
+                {deletingEntry.isCurrent ? "Now" : formatShortDate(deletingEntry.exitedAt)}
+              </span>
+            </div>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>
+              <X className="size-4" aria-hidden="true" />
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmDelete();
+              }}
+            >
+              {deleteMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
+              Delete Entry
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

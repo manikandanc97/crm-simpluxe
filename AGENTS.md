@@ -41,6 +41,7 @@ These rules are mandatory for all AI agents and human contributors. They apply t
 - Reuse shared buttons, inputs, dialogs, tables, cards, badges, and form components.
 - Follow existing layout and responsive patterns.
 - Use the existing icon registry.
+- Include a matching Lucide icon (`aria-hidden="true"`) on every action button — including dialog/modal/alert-dialog footer buttons (e.g., `X` for Cancel, `Save` or `Check` for Save/Confirm, `Trash2` for Delete, `Plus` for Create/Add, `RefreshCw` for Retry). Swap the icon for `<Loader2 className="animate-spin" aria-hidden="true" />` during pending states. Do not ship text-only action buttons.
 - Maintain consistent skeleton and empty states.
 - Do not introduce unnecessary gradients, shadows, borders, or animations.
 - Preserve accessibility and keyboard navigation.

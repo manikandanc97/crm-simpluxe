@@ -149,3 +149,63 @@ export async function PATCH(
     return handleApiError(error);
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string; eventId: string }> }
+) {
+  try {
+    const ctx = await requireAuthContext(request);
+    const { id: projectId, eventId } = await context.params;
+
+    const canTransition = hasPermission(ctx, PROJECT_MODULE, PROJECT_ACTIONS.TRANSITION);
+    const canUpdate = hasPermission(ctx, PROJECT_MODULE, PROJECT_ACTIONS.UPDATE);
+    if (!canTransition && !canUpdate) {
+      throw new ApiError(403, "You do not have permission to delete project activity.");
+    }
+
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, tenantId: ctx.tenantId, deletedAt: null },
+      select: { id: true, tenantId: true, ownerId: true, status: true },
+    });
+
+    if (!project) {
+      throw new ApiError(404, "Project not found.");
+    }
+
+    assertCanAccessProjectRecord(ctx, project);
+
+    if (project.status === ProjectStatus.CLOSED) {
+      throw new ApiError(
+        409,
+        "Closed projects cannot have their activity history deleted.",
+        "PROJECT_CLOSED"
+      );
+    }
+
+    const existingEvent = await prisma.timelineEvent.findFirst({
+      where: { id: eventId, projectId, tenantId: ctx.tenantId },
+      select: { id: true, action: true },
+    });
+
+    if (!existingEvent) {
+      throw new ApiError(404, "Project activity entry not found.");
+    }
+
+    if (!EDITABLE_ACTIVITY_ACTIONS.has(existingEvent.action)) {
+      throw new ApiError(400, "This activity entry cannot be deleted.", "VALIDATION_ERROR");
+    }
+
+    const deleted = await prisma.timelineEvent.delete({
+      where: { id: existingEvent.id, tenantId: ctx.tenantId },
+      select: { id: true },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: { id: deleted.id },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

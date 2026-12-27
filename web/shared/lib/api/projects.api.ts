@@ -93,6 +93,17 @@ export async function updateProjectActivityEvent(
   return res.data.data;
 }
 
+export async function deleteProjectActivityEvent(
+  projectId: string,
+  eventId: string
+): Promise<{ id: string }> {
+  const res = await client.delete<{
+    success: boolean;
+    data: { id: string };
+  }>(`/crm/projects/${projectId}/activity/${eventId}`);
+  return res.data.data;
+}
+
 export async function fetchProjectPayments(projectId: string): Promise<ProjectReceipt[]> {
   const res = await client.get<{ success: boolean; payments: ProjectReceipt[] }>(`/crm/projects/${projectId}/payments`);
   return res.data.payments;

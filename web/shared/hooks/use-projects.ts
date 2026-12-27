@@ -10,6 +10,7 @@ import {
   deleteProject,
   fetchProjectActivity,
   updateProjectActivityEvent,
+  deleteProjectActivityEvent,
   fetchProjectById,
   fetchProjectPayments,
   reverseProjectReceipt,
@@ -143,6 +144,22 @@ export function useUpdateProjectActivityEvent(projectId: string) {
     },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, "Unable to update activity entry"));
+    },
+  });
+}
+
+export function useDeleteProjectActivityEvent(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (eventId: string) => deleteProjectActivityEvent(projectId, eventId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.activity(projectId) });
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.detail(projectId) });
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.lists() });
+      toast.success("Activity entry deleted");
+    },
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, "Unable to delete activity entry"));
     },
   });
 }
