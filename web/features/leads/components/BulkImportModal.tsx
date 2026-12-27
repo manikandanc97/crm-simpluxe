@@ -345,16 +345,23 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
         return { ...rest, ErrorReason: _errors };
       });
 
+      const finalFailed = totalFailed + frontendFailed.length;
       setSummary({
         imported: totalImported,
         skipped: totalSkipped,
-        failed: totalFailed + frontendFailed.length,
+        failed: finalFailed,
         failedRows: [...frontendFailed, ...allFailedRows],
       });
 
       setStep(5);
       if (cancelRef.current) {
         toast.info("Import cancelled. Showing partial results.");
+      } else if (finalFailed > 0 && totalImported === 0) {
+        toast.error("Import failed. No leads were imported.");
+      } else if (finalFailed > 0) {
+        toast.warning(
+          `Import completed with ${finalFailed} failed row${finalFailed === 1 ? "" : "s"}.`,
+        );
       } else {
         toast.success("Import completed successfully!");
       }

@@ -248,12 +248,10 @@ client.interceptors.request.use(
 
       const activeTenantId = getActiveTenantId();
       const requestUrl = String(config.url || "");
-      const isPlatformEndpoint =
-        requestUrl.startsWith("/super-admin") || requestUrl.startsWith("super-admin");
       const hasExplicitTenantHeader = Boolean(
         config.headers["X-Tenant-Id"] ?? config.headers["x-tenant-id"]
       );
-      if (activeTenantId && !isPlatformEndpoint && !hasExplicitTenantHeader) {
+      if (activeTenantId && !hasExplicitTenantHeader) {
         config.headers["X-Tenant-Id"] = activeTenantId;
       }
 
@@ -439,9 +437,7 @@ client.get = function <T = unknown, R = AxiosResponse<T>, D = unknown>(
   const requestEpoch = authSessionEpoch;
   const currency = readLocalStorageWithFallback(STORAGE_KEYS.currency, STORAGE_KEYS.legacyCurrency) || "INR";
   const rawHeaders = (config?.headers ?? {}) as Record<string, unknown>;
-  const isPlatformEndpoint =
-    url.startsWith("/super-admin") || url.startsWith("super-admin");
-  const activeTenantId = !isPlatformEndpoint ? getActiveTenantId() : null;
+  const activeTenantId = getActiveTenantId();
   const explicitTenantHeader = rawHeaders["X-Tenant-Id"] ?? rawHeaders["x-tenant-id"];
   const tenantHint = String(explicitTenantHeader ?? activeTenantId ?? "");
   const effectiveConfig =

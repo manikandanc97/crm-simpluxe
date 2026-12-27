@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Users, Target, TrendingUp } from "lucide-react";
+import { Users, Target, Wallet } from "lucide-react";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { CRM_ROLES } from "@/shared/lib/auth/rbac/roles";
 import { CRMMetricsGrid } from "@/shared/components/crm/CRMMetricsGrid";
 import { useDashboardData, useLeads, usePipeline } from "@/shared/hooks/use-dashboard";
+import { useProjects } from "@/shared/hooks/use-projects";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import Link from "next/link";
 import {
@@ -49,11 +50,13 @@ export default function DashboardKPIs() {
   const dashboardQuery = useDashboardData();
   const leadsQuery = useLeads();
   const pipelineQuery = usePipeline();
+  const projectsQuery = useProjects({ limit: 1 });
   const { formatCompactCurrency, CurrencyIcon } = useCurrency();
 
   const dashboardData = dashboardQuery.data;
   const leadsData = leadsQuery.data;
   const pipelineData = pipelineQuery.data;
+  const projectsData = projectsQuery.data;
 
   const dashboardStats = dashboardData?.stats || [];
   const dashboardRevenue = dashboardStats.find((s) => s.title === "Revenue");
@@ -61,12 +64,20 @@ export default function DashboardKPIs() {
   const dashboardActiveDeals = dashboardStats.find(
     (s) => s.title === "Active Deals" || s.title === "Total Deals"
   );
-  const dashboardWinRate = dashboardStats.find(
-    (s) => s.title === "Win Rate" || s.title === "Conversion Rate"
-  );
 
   const pipelineActiveDeals = pipelineData?.stats?.find((s) => s.title === "Active Deals");
-  const pipelineWinRate = pipelineData?.stats?.find((s) => s.title === "Win Rate");
+
+  const projectsSummary = projectsData?.summary;
+  const remainingAmount = projectsSummary
+    ? projectsSummary.totalRemainingAmount !== undefined &&
+      projectsSummary.totalRemainingAmount !== null
+      ? Number(projectsSummary.totalRemainingAmount) || 0
+      : Math.max(
+          0,
+          (Number(projectsSummary.totalContractValue) || 0) -
+            (Number(projectsSummary.totalReceivedAmount) || 0)
+        )
+    : 0;
 
   const dashboardLoading = dashboardQuery.isLoading;
   const dashboardError = dashboardQuery.isError;
@@ -74,6 +85,8 @@ export default function DashboardKPIs() {
   const leadsError = leadsQuery.isError;
   const pipelineLoading = pipelineQuery.isLoading;
   const pipelineError = pipelineQuery.isError;
+  const projectsLoading = projectsQuery.isLoading;
+  const projectsError = projectsQuery.isError;
 
   const kpiConfigs = useMemo(
     () => [
@@ -138,23 +151,20 @@ export default function DashboardKPIs() {
       },
       {
         id: "winRate",
-        title: "Win Rate",
+        title: "Pending Collection",
         getValue: () => {
-          if (dashboardError && pipelineError) return "Error";
-          return dashboardWinRate?.value || pipelineWinRate?.value || "0.0%";
+          if (projectsError) return "Error";
+          return formatCompactCurrency(remainingAmount);
         },
-        getChange: () => {
-          const ch = dashboardWinRate?.change || pipelineWinRate?.change;
-          return ch && ch !== "N/A" ? ch : undefined;
-        },
-        getTrend: () => resolveTrend(dashboardWinRate || pipelineWinRate),
-        icon: TrendingUp,
+        getChange: (): string | undefined => undefined,
+        getTrend: (): "up" | "down" | "neutral" => "neutral",
+        icon: Wallet,
         color: "pink" as const,
-        sparklineData:
-          getRealSparkline(dashboardWinRate) || getRealSparkline(pipelineWinRate),
-        loading: dashboardLoading || (!dashboardWinRate && pipelineLoading),
-        href: "/reports",
-        tooltip: "Won deals divided by closed deals (Won + Lost) in the selected period.",
+        sparklineData: undefined,
+        loading: projectsLoading,
+        href: "/projects",
+        tooltip:
+          "Total remaining balance to collect across all projects (Contract Value minus payments received).",
       },
     ],
     [
@@ -163,14 +173,15 @@ export default function DashboardKPIs() {
       dashboardRevenue,
       dashboardLeads,
       dashboardActiveDeals,
-      dashboardWinRate,
       leadsLoading,
       leadsError,
       leadsData,
       pipelineLoading,
       pipelineError,
       pipelineActiveDeals,
-      pipelineWinRate,
+      projectsLoading,
+      projectsError,
+      remainingAmount,
       formatCompactCurrency,
       CurrencyIcon,
     ]

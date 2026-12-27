@@ -185,7 +185,7 @@ export async function fetchReportQueries({
           COALESCE(SUM("amount"), 0)::double precision AS total
         FROM filtered_payments
         GROUP BY EXTRACT(MONTH FROM ("paymentDate" AT TIME ZONE 'UTC'))::int
-      )
+      ),
       open_invoices AS (
         SELECT
           COALESCE(SUM("balanceAmount"), 0)::double precision AS outstanding_balance,
