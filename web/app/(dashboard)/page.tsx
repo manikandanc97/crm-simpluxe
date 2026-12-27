@@ -259,7 +259,7 @@ const DashboardPage = () => {
                   value={activeTimeframe}
                   onValueChange={(value) => setActiveTimeframe(value as typeof activeTimeframe)}
                 >
-                  <SelectTrigger className="w-fit min-w-[136px]" aria-label="Dashboard timeframe">
+                  <SelectTrigger className="w-fit min-w-34" aria-label="Dashboard timeframe">
                     <span className="flex items-center gap-2">
                       <CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />
                       <SelectValue placeholder="Select timeframe" />

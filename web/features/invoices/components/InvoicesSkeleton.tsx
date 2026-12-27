@@ -16,7 +16,7 @@ export function InvoicesSkeleton() {
       }}
       cols={9}
       selectable
-      toolbar={{ filterRows: [["sm:w-[150px]"]], mobileExport: "search" }}
+      toolbar={{ filterRows: [["sm:w-37.5"]], mobileExport: "search" }}
     />
   );
 }

@@ -255,7 +255,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by status"
-                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[140px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-35 text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -280,7 +280,7 @@ export default function TasksPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by priority"
-                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-[150px] text-xs font-semibold bg-background"
+                  className="h-9 min-w-0 flex-1 sm:flex-none sm:w-37.5 text-xs font-semibold bg-background"
                 >
                   <SelectValue placeholder="All Priorities" />
                 </SelectTrigger>

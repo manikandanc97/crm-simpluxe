@@ -134,7 +134,7 @@ export function EventModal({ event, onClose, onEdit, onDelete }: EventModalProps
     <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         {...(!event ? { "aria-describedby": undefined } : {})}
-        className="sm:max-w-[440px] p-0 overflow-hidden"
+        className="sm:max-w-110 p-0 overflow-hidden"
         showCloseButton={true}
       >
         {event && (

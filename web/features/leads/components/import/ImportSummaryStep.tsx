@@ -47,7 +47,7 @@ export function ImportSummaryStep({
             <h4 className="text-2xl font-black text-success mb-1">
               {summary.imported}
             </h4>
-            <p className="text-[10px] font-bold text-success/80 uppercase tracking-wider">
+            <p className="crm-type-overline font-bold text-success/80 uppercase tracking-wider">
               Imported
             </p>
           </div>
@@ -55,7 +55,7 @@ export function ImportSummaryStep({
             <h4 className="text-2xl font-black text-warning mb-1">
               {summary.skipped}
             </h4>
-            <p className="text-[10px] font-bold text-warning/80 uppercase tracking-wider">
+            <p className="crm-type-overline font-bold text-warning/80 uppercase tracking-wider">
               Skipped
             </p>
           </div>
@@ -63,7 +63,7 @@ export function ImportSummaryStep({
             <h4 className="text-2xl font-black text-destructive mb-1">
               {summary.failed}
             </h4>
-            <p className="text-[10px] font-bold text-destructive/80 uppercase tracking-wider">
+            <p className="crm-type-overline font-bold text-destructive/80 uppercase tracking-wider">
               Failed
             </p>
           </div>

@@ -118,7 +118,7 @@ export function CRMActionMenu({
           avoidCollisions={true}
           collisionPadding={8}
           className={cn(
-            "z-50 min-w-[168px] p-1.5 border border-border bg-popover text-popover-foreground shadow-md",
+            "z-50 min-w-42 p-1.5 border border-border bg-popover text-popover-foreground shadow-md",
             width,
             className
           )}
@@ -144,7 +144,7 @@ export function CRMActionMenu({
                           }
                         }}
                         className={cn(
-                          "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
+                          "min-h-8.5 px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
                           "transition-colors duration-150 outline-hidden select-none",
                           "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
                           isPrimary && "text-primary font-medium hover:bg-primary/10 focus:bg-primary/10",
@@ -237,7 +237,7 @@ export function CRMActionMenuItem({
         if (!disabled && onClick) onClick(e);
       }}
       className={cn(
-        "min-h-[34px] px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
+        "min-h-8.5 px-2.5 py-1.5 text-xs font-medium leading-none gap-2.5 cursor-pointer",
         "transition-colors duration-150 outline-hidden select-none",
         "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
         isPrimary && "text-primary font-medium hover:bg-primary/10 focus:bg-primary/10",

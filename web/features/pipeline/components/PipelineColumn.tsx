@@ -69,7 +69,7 @@ const PipelineColumn = ({
             <Badge
               variant="outline"
               className={cn(
-                "rounded-full h-5 px-1.5 min-w-[20px] justify-center text-[10px] font-semibold tabular-nums shrink-0",
+                "rounded-full h-5 px-1.5 min-w-5 justify-center text-[10px] font-semibold tabular-nums shrink-0",
                 colors.badge
               )}
             >
@@ -102,7 +102,7 @@ const PipelineColumn = ({
           strategy={verticalListSortingStrategy}
         >
           {items.length > 0 ? (
-            <div className="flex min-w-0 w-full flex-col gap-3 min-h-[50px]">
+            <div className="flex min-w-0 w-full flex-col gap-3 min-h-12.5">
               {items.map((item) => (
                 <PipelineCard
                   key={item.id}

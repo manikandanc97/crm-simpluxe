@@ -51,7 +51,7 @@ export default function AccountDeletedPage() {
   return (
     <div className="min-h-screen w-full bg-background flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-primary/20">
       {/* Subtle Background Glow Elements */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[350px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-87.5 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-72 h-72 bg-muted/40 rounded-full blur-2xl pointer-events-none" />
 
       {/* Main Container */}
@@ -63,7 +63,7 @@ export default function AccountDeletedPage() {
         </div>
 
         {/* Status Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/80 border border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/80 border border-border crm-type-caption font-semibold text-muted-foreground uppercase tracking-wider mb-4">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           <span>Completed Permanently</span>
         </div>
@@ -94,7 +94,7 @@ export default function AccountDeletedPage() {
         </Button>
 
         {/* Security Footer Note */}
-        <div className="mt-8 pt-6 border-t border-border/60 w-full flex items-center justify-center gap-2 text-[11px] text-muted-foreground font-medium">
+        <div className="mt-8 pt-6 border-t border-border/60 w-full flex items-center justify-center gap-2 crm-type-caption text-muted-foreground font-medium">
           <span>Simpluxe CRM · Security & Compliance</span>
         </div>
       </div>

@@ -130,7 +130,7 @@ export function CompanyMergeModal({
           {/* Side-by-Side Field Comparison Table */}
           {primaryCompany && secondaryCompany && (
             <div className="rounded-lg border border-border overflow-hidden text-xs">
-              <div className="grid grid-cols-3 bg-muted/60 p-2 font-bold text-[11px] border-b border-border">
+              <div className="grid grid-cols-3 bg-muted/60 p-2 font-bold crm-type-caption border-b border-border">
                 <span>Attribute</span>
                 <span className="text-emerald-700">Master Record</span>
                 <span className="text-rose-700">Duplicate Record</span>

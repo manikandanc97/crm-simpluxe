@@ -339,33 +339,33 @@ const ReportsPage = () => {
 
       {/* 3. Main Row 2: Revenue Trend & Goal Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch min-w-0">
-        <div className="lg:col-span-7 min-w-0 min-h-[350px] flex flex-col">
+        <div className="lg:col-span-7 min-w-0 min-h-87.5 flex flex-col">
           <RevenueChart data={data?.revenueChart || []} />
         </div>
-        <div className="lg:col-span-5 min-w-0 min-h-[350px] flex flex-col">
+        <div className="lg:col-span-5 min-w-0 min-h-87.5 flex flex-col">
           <RevenueTarget data={data?.revenueTarget ?? null} />
         </div>
       </div>
 
       {/* 4. Row 3: Lead Sources & Sales Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch min-w-0">
-        <div className="min-w-0 min-h-[296px] h-full flex flex-col">
+        <div className="min-w-0 min-h-74 h-full flex flex-col">
           <LeadSourceChart data={data?.leadSources ?? []} />
         </div>
-        <div className="min-w-0 min-h-[296px] h-full flex flex-col">
+        <div className="min-w-0 min-h-74 h-full flex flex-col">
           <SalesActivities data={data?.salesActivities ?? []} />
         </div>
       </div>
 
       {/* 5. Row 4: Top Customers, Recent Activity, Upcoming Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-        <div className="min-h-[260px] flex flex-col">
+        <div className="min-h-65 flex flex-col">
           <TopCustomers data={data?.topCustomers ?? []} />
         </div>
-        <div className="min-h-[260px] flex flex-col">
+        <div className="min-h-65 flex flex-col">
           <RecentActivities data={data?.recentActivities ?? []} />
         </div>
-        <div className="min-h-[260px] flex flex-col">
+        <div className="min-h-65 flex flex-col">
           <UpcomingFollowUps data={data?.upcomingFollowUps ?? []} />
         </div>
       </div>

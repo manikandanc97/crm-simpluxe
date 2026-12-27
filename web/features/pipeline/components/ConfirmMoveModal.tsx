@@ -80,7 +80,7 @@ export function ConfirmMoveModal({ isOpen, onClose, deal, targetStage, onSubmit,
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[440px] bg-background border-border rounded-xl">
+      <DialogContent className="sm:max-w-110 bg-background border-border rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">
             {isProposalToNegotiation ? "Move to Negotiation" : "Move Deal Stage"}
@@ -94,7 +94,7 @@ export function ConfirmMoveModal({ isOpen, onClose, deal, targetStage, onSubmit,
 
         <form onSubmit={handleLocalSubmit} className="space-y-3.5 py-2">
           <div className="p-3 bg-muted/30 rounded-lg border border-border/80">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-0.5">Opportunity</p>
+            <p className="crm-type-overline text-muted-foreground uppercase tracking-wider font-bold mb-0.5">Opportunity</p>
             <p className="font-semibold text-sm text-foreground">{deal.name}</p>
             {deal.company && deal.company !== deal.name && (
               <p className="text-xs text-muted-foreground">{deal.company}</p>
@@ -103,12 +103,12 @@ export function ConfirmMoveModal({ isOpen, onClose, deal, targetStage, onSubmit,
 
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-center">
             <div className="p-3 bg-muted/30 rounded-lg border border-border/80">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-0.5">Current Stage</p>
+              <p className="crm-type-overline text-muted-foreground uppercase tracking-wider font-bold mb-0.5">Current Stage</p>
               <p className="font-semibold text-xs text-foreground truncate">{fromLabel}</p>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
             <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
-              <p className="text-[10px] text-primary uppercase tracking-wider font-bold mb-0.5">Target Stage</p>
+              <p className="crm-type-overline text-primary uppercase tracking-wider font-bold mb-0.5">Target Stage</p>
               <p className="font-semibold text-xs text-primary truncate">{toLabel}</p>
             </div>
           </div>

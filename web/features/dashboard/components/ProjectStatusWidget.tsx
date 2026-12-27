@@ -12,13 +12,13 @@ import { PROJECT_STATUS_META } from "@/features/projects/utils/project-display";
 import { useDashboardData } from "@/shared/hooks/use-dashboard";
 
 const COLORS: Record<string, string> = {
-  NOT_STARTED: "#94a3b8",
-  IN_PROGRESS: "#3b82f6",
-  CLIENT_REVIEW: "#8b5cf6",
-  ON_HOLD: "#f59e0b",
-  COMPLETED: "#10b981",
-  CLOSED: "#047857",
-  CANCELLED: "#f43f5e",
+  NOT_STARTED: "var(--chart-neutral)",
+  IN_PROGRESS: "var(--chart-comparison)",
+  CLIENT_REVIEW: "var(--chart-forecast)",
+  ON_HOLD: "var(--chart-warning)",
+  COMPLETED: "var(--chart-positive)",
+  CLOSED: "var(--success)",
+  CANCELLED: "var(--chart-negative)",
 };
 
 export default function ProjectStatusWidget() {
@@ -87,7 +87,7 @@ export default function ProjectStatusWidget() {
                     {rows.map((row) => (
                       <Cell
                         key={row.status}
-                        fill={COLORS[row.status] ?? "#94a3b8"}
+                        fill={COLORS[row.status] ?? "var(--chart-neutral)"}
                       />
                     ))}
                   </Pie>
@@ -108,7 +108,7 @@ export default function ProjectStatusWidget() {
                   <span className="flex min-w-0 items-center gap-2 truncate text-muted-foreground font-medium">
                     <i
                       className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: COLORS[row.status] ?? "#94a3b8" }}
+                      style={{ backgroundColor: COLORS[row.status] ?? "var(--chart-neutral)" }}
                     />
                     {PROJECT_STATUS_META[
                       row.status as keyof typeof PROJECT_STATUS_META

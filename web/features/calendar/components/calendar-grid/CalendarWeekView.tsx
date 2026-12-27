@@ -40,7 +40,7 @@ export function CalendarWeekView({
       aria-label="Weekly schedule"
       tabIndex={0}
     >
-      <div className="min-w-[760px] flex-1 flex flex-col">
+      <div className="min-w-190 flex-1 flex flex-col">
         <div className="sticky top-0 z-10 grid grid-cols-7 border-b border-border bg-muted/95 backdrop-blur-xs">
           {weekDays.map((day) => {
             const isToday = isDateToday(day);
@@ -75,7 +75,7 @@ export function CalendarWeekView({
           })}
         </div>
 
-        <div className="grid grid-cols-7 flex-1 min-h-[420px]">
+        <div className="grid grid-cols-7 flex-1 min-h-105">
           {weekDays.map((day) => {
             const dateKey = format(day, "yyyy-MM-dd");
             const dayEvents = eventsByDate.get(dateKey) ?? [];
@@ -90,7 +90,7 @@ export function CalendarWeekView({
               >
                 {dayEvents.length === 0 ? (
                   <div className="flex flex-col items-center justify-center pt-6 gap-1.5">
-                    <p className="text-[11px] text-muted-foreground/50 text-center">
+                    <p className="crm-type-caption text-muted-foreground/50 text-center">
                       No events
                     </p>
                     {onAddEvent && (
@@ -101,7 +101,7 @@ export function CalendarWeekView({
                           onAddEvent(day);
                         }}
                         aria-label={`Add event on ${format(day, "MMMM d, yyyy")}`}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover/col:opacity-100 focus-visible:opacity-100"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 crm-type-caption font-medium text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover/col:opacity-100 focus-visible:opacity-100"
                       >
                         <Plus className="size-3" />
                         Add

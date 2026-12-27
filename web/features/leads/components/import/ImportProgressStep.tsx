@@ -69,25 +69,25 @@ export function ImportProgressStep({
           <span className="text-success text-lg font-black">
             {currentImported}
           </span>
-          <span className="text-muted-foreground text-[10px] uppercase tracking-wider font-bold">
+          <span className="text-muted-foreground crm-type-overline uppercase tracking-wider font-bold">
             Imported
           </span>
         </div>
-        <div className="w-[1px] bg-border/60"></div>
+        <div className="w-px bg-border/60"></div>
         <div className="flex flex-col items-center px-2">
           <span className="text-warning text-lg font-black">
             {currentSkipped}
           </span>
-          <span className="text-muted-foreground text-[10px] uppercase tracking-wider font-bold">
+          <span className="text-muted-foreground crm-type-overline uppercase tracking-wider font-bold">
             Skipped
           </span>
         </div>
-        <div className="w-[1px] bg-border/60"></div>
+        <div className="w-px bg-border/60"></div>
         <div className="flex flex-col items-center px-2">
           <span className="text-destructive text-lg font-black">
             {currentFailed}
           </span>
-          <span className="text-muted-foreground text-[10px] uppercase tracking-wider font-bold">
+          <span className="text-muted-foreground crm-type-overline uppercase tracking-wider font-bold">
             Failed
           </span>
         </div>

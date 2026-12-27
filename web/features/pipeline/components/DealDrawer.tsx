@@ -117,7 +117,7 @@ export function DealDrawer({ item, isOpen, onClose, onStageChange, onDelete }: D
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[90vh] bg-background border-border overflow-hidden rounded-xl">
+      <DialogContent className="sm:max-w-125 p-0 flex flex-col max-h-[90vh] bg-background border-border overflow-hidden rounded-xl">
         <DialogHeader className="p-6 pb-4 border-b border-border">
           <DialogTitle className="text-xl font-bold tracking-tight">Deal Details</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground mt-0.5">

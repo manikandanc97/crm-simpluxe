@@ -36,7 +36,7 @@ export function CalendarSidebar({
   const isToday = isDateToday(currentDate);
 
   return (
-    <aside className="hidden lg:flex w-[260px] xl:w-[272px] self-start lg:max-h-full lg:min-h-0 shrink-0 flex-col bg-card rounded-xl border border-border shadow-xs p-3.5 gap-3.5 overflow-hidden">
+    <aside className="hidden lg:flex w-65 xl:w-68 self-start lg:max-h-full lg:min-h-0 shrink-0 flex-col bg-card rounded-xl border border-border shadow-xs p-3.5 gap-3.5 overflow-hidden">
       {/* Mini Calendar */}
       <div className="shrink-0">
         <Calendar
@@ -82,7 +82,7 @@ export function CalendarSidebar({
           <p className="crm-type-overline text-muted-foreground">
             {isToday ? "Today's Agenda" : format(currentDate, "MMM d")}
           </p>
-          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+          <span className="crm-type-caption font-medium text-muted-foreground tabular-nums">
             {isLoading ? <Skeleton className="h-3 w-5" /> : hasError ? "—" : selectedDayEvents.length}
           </span>
         </div>
@@ -123,7 +123,7 @@ export function CalendarSidebar({
                       {ev.title}
                     </p>
                     {timeLabel && (
-                      <p className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                      <p className="flex items-center gap-1 crm-type-caption text-muted-foreground tabular-nums">
                         <Clock className="size-2.5" />
                         {timeLabel}
                       </p>
@@ -133,7 +133,7 @@ export function CalendarSidebar({
               );
             })}
             {selectedDayEvents.length > 6 && (
-              <p className="px-2 pt-0.5 text-[11px] font-medium text-muted-foreground">
+              <p className="px-2 pt-0.5 crm-type-caption font-medium text-muted-foreground">
                 +{selectedDayEvents.length - 6} more events
               </p>
             )}

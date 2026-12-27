@@ -135,7 +135,7 @@ function StageSummaryRow({
 
       <div className="w-16 flex justify-end">
         {isCurrent && (
-          <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2 py-0.5 crm-type-caption font-semibold text-emerald-700 dark:text-emerald-400">
             Active
           </span>
         )}
@@ -332,7 +332,7 @@ export function ProjectStatusHistoryCard({
                             )}
                           </p>
                           {entry.reason && (
-                            <p className="truncate text-[11px] italic">
+                            <p className="truncate crm-type-caption italic">
                               &ldquo;{entry.reason}&rdquo;
                             </p>
                           )}

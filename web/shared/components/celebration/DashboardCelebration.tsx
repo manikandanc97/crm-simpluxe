@@ -189,7 +189,7 @@ export function DashboardCelebration() {
           >
             <div className="relative overflow-hidden rounded-2xl bg-card/95 backdrop-blur-2xl border border-emerald-500/40 p-4 shadow-2xl shadow-emerald-950/30 text-foreground flex items-center gap-3.5 w-full">
               {/* Top Accent Gradient Border */}
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
 
               {/* Glowing Icon Badge */}
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-600/35 border border-emerald-300/30">
@@ -202,7 +202,7 @@ export function DashboardCelebration() {
                   <h4 className="text-sm font-bold tracking-tight text-foreground truncate">
                     Workspace Activated!
                   </h4>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
+                  <span className="inline-flex items-center gap-1 crm-type-overline font-bold uppercase tracking-wider text-emerald-700 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Live
                   </span>
                 </div>

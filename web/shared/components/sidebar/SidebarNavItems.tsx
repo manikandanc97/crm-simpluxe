@@ -51,7 +51,7 @@ function ExpandedNavLink({
             <m.div
               layoutId={`${activeLayoutIdPrefix}${layoutSuffix}Pill`}
               transition={MOTION_EASINGS.springGlider}
-              className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full z-10 ${item.activePillClass || themeClasses.activePill}`}
+              className={`absolute left-0 top-1/2 -translate-y-1/2 w-0.75 h-4 rounded-r-full z-10 ${item.activePillClass || themeClasses.activePill}`}
             />
           </>
         )}
@@ -70,7 +70,7 @@ function ExpandedNavLink({
             isHovered={isHovered}
             triggerAnimation={clickKey}
             size={15}
-            className={`w-[15px] h-[15px] transition-colors shrink-0 ${
+            className={`w-3.75 h-3.75 transition-colors shrink-0 ${
               item.iconColorClass
                 ? item.iconColorClass
                 : isActive
@@ -135,7 +135,7 @@ function ExpandableNavGroupItem({
         } rounded-lg transition-colors duration-150 text-[13.5px] leading-snug group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 cursor-pointer ${
           isAnyChildActive
             ? "text-sidebar-foreground font-semibold"
-            : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-primary/[0.06] font-medium"
+            : "text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-primary/6 font-medium"
         }`}
       >
         <NavAnimatedIcon
@@ -146,7 +146,7 @@ function ExpandableNavGroupItem({
           isHovered={isHovered}
           triggerAnimation={clickKey}
           size={18}
-          className={`w-[18px] h-[18px] transition-colors shrink-0 z-10 ${
+          className={`w-4.5 h-4.5 transition-colors shrink-0 z-10 ${
             isAnyChildActive
               ? "text-primary"
               : "text-sidebar-foreground/50 group-hover:text-primary"
@@ -281,7 +281,7 @@ function CollapsedNavLink({
               isHovered={isHovered}
               triggerAnimation={clickKey}
               size={18}
-              className={`w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 z-10 ${
+              className={`w-4.5 h-4.5 shrink-0 transition-transform duration-150 group-hover:scale-105 z-10 ${
                 item.iconColorClass
                   ? item.iconColorClass
                   : isActive

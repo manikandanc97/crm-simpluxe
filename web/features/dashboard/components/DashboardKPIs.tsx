@@ -233,7 +233,7 @@ export default function DashboardKPIs() {
               </TooltipTrigger>
               <TooltipContent
                 side="bottom"
-                className="text-xs rounded-lg px-3 py-1.5 max-w-[240px] text-center"
+                className="text-xs rounded-lg px-3 py-1.5 max-w-60 text-center"
               >
                 {kpi.tooltip}
               </TooltipContent>

@@ -104,7 +104,7 @@ export const ActivityItem = ({ activity, index, onClick }: ActivityItemProps) =>
             {categoryLabel}
           </span>
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <span className="text-[10px] font-bold text-primary uppercase tracking-tighter">View Detail</span>
+            <span className="crm-type-overline font-bold text-primary uppercase tracking-tighter">View Detail</span>
             <ArrowRight className="w-3 h-3 text-primary" />
           </div>
         </div>

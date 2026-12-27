@@ -37,7 +37,7 @@ export function DataTableFilterBar({
         className
       )}
     >
-      <div className="flex items-center gap-1.5 text-muted-foreground font-medium text-[11px] uppercase tracking-wider mr-1">
+      <div className="flex items-center gap-1.5 text-muted-foreground font-medium crm-type-caption uppercase tracking-wider mr-1">
         <Filter className="size-3" />
         <span>Active Filters ({filters.length}):</span>
       </div>

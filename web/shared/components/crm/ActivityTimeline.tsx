@@ -150,7 +150,7 @@ const TYPE_CONFIG: Record<
 export function ActivityTimelineSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="relative space-y-6">
-      <div className="absolute left-[17px] top-2 bottom-2 w-px bg-border/40" />
+      <div className="absolute left-4.25 top-2 bottom-2 w-px bg-border/40" />
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="relative flex gap-3.5 items-start">
           <Skeleton className="size-9 rounded-full shrink-0" />
@@ -192,7 +192,7 @@ export function ActivityTimeline({
       <EmptyState
         title={emptyTitle}
         description={emptyDescription}
-        className="p-6 border-none bg-transparent shadow-none min-h-[160px]"
+        className="p-6 border-none bg-transparent shadow-none min-h-40"
       />
     );
   }
@@ -237,7 +237,7 @@ export function ActivityTimeline({
       ) : (
         <div className="relative space-y-6 pt-1">
           {/* Continuous Vertical Timeline Line */}
-          <div className="absolute left-[17px] top-3 bottom-3 w-px bg-border/60" />
+          <div className="absolute left-4.25 top-3 bottom-3 w-px bg-border/60" />
 
           {filteredItems.map((item, index) => {
             const typeKey = (item.type || "").toUpperCase();

@@ -194,7 +194,7 @@ export function ImportUploadStep({
             <h4 className="text-xs font-semibold text-foreground truncate group-hover/card:text-primary transition-colors">
               Auto Column Mapping
             </h4>
-            <p className="text-[11px] text-muted-foreground truncate">
+            <p className="crm-type-caption text-muted-foreground truncate">
               Smart CRM field detection
             </p>
           </div>
@@ -215,7 +215,7 @@ export function ImportUploadStep({
             <h4 className="text-xs font-semibold text-foreground truncate group-hover/card:text-success transition-colors">
               Instant Validation
             </h4>
-            <p className="text-[11px] text-muted-foreground truncate">
+            <p className="crm-type-caption text-muted-foreground truncate">
               Email & required checks
             </p>
           </div>
@@ -236,7 +236,7 @@ export function ImportUploadStep({
             <h4 className="text-xs font-semibold text-foreground truncate group-hover/card:text-warning transition-colors">
               Duplicate Protection
             </h4>
-            <p className="text-[11px] text-muted-foreground truncate">
+            <p className="crm-type-caption text-muted-foreground truncate">
               Skip, update or append
             </p>
           </div>

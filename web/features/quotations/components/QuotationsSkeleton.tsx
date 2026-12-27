@@ -22,7 +22,7 @@ export function QuotationsSkeleton() {
       }}
       cols={7}
       selectable
-      toolbar={{ filterRows: [["sm:w-[130px]"]], mobileExport: "search" }}
+      toolbar={{ filterRows: [["sm:w-32.5"]], mobileExport: "search" }}
     />
   );
 }

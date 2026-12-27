@@ -45,7 +45,7 @@ export default function CreateNewMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" sideOffset={8}>
-        <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+        <DropdownMenuLabel className="px-2.5 py-1.5 crm-type-overline font-bold text-muted-foreground uppercase tracking-wider">
           Quick Actions
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

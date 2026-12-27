@@ -40,11 +40,11 @@ export function ReportsContentSkeleton() {
 
       {/* Row 2: Revenue Trend & Goal Progress */}
       <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7 min-h-[350px] flex flex-col crm-card p-6">
+        <div className="lg:col-span-7 min-h-87.5 flex flex-col crm-card p-6">
           <Skeleton className="h-6 w-36 mb-4" />
           <Skeleton className="flex-1 w-full rounded-xl" />
         </div>
-        <div className="lg:col-span-5 min-h-[350px] flex flex-col crm-card p-6">
+        <div className="lg:col-span-5 min-h-87.5 flex flex-col crm-card p-6">
           <Skeleton className="h-6 w-32 mb-4" />
           <div className="space-y-4 flex-1">
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -56,11 +56,11 @@ export function ReportsContentSkeleton() {
 
       {/* Row 3: Lead Sources & Sales Activities */}
       <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:gap-5 lg:grid-cols-2">
-        <div className="min-h-[296px] flex flex-col crm-card p-6">
+        <div className="min-h-74 flex flex-col crm-card p-6">
           <Skeleton className="h-6 w-32 mb-4" />
           <Skeleton className="flex-1 w-full rounded-xl" />
         </div>
-        <div className="min-h-[296px] flex flex-col crm-card p-6">
+        <div className="min-h-74 flex flex-col crm-card p-6">
           <Skeleton className="h-6 w-32 mb-4" />
           <div className="space-y-4 flex-1 justify-center flex flex-col">
             <Skeleton className="h-4 w-full rounded-full" />
@@ -72,7 +72,7 @@ export function ReportsContentSkeleton() {
 
       {/* Row 4: Top Customers, Recent Activity, Upcoming Actions */}
       <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-3">
-        <div className="min-h-[260px] flex flex-col crm-card p-6">
+        <div className="min-h-65 flex flex-col crm-card p-6">
           <Skeleton className="h-5 w-28 mb-4" />
           <div className="space-y-3">
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -80,7 +80,7 @@ export function ReportsContentSkeleton() {
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         </div>
-        <div className="min-h-[260px] flex flex-col crm-card p-6">
+        <div className="min-h-65 flex flex-col crm-card p-6">
           <Skeleton className="h-5 w-28 mb-4" />
           <div className="space-y-3">
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -88,7 +88,7 @@ export function ReportsContentSkeleton() {
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         </div>
-        <div className="min-h-[260px] flex flex-col crm-card p-6">
+        <div className="min-h-65 flex flex-col crm-card p-6">
           <Skeleton className="h-5 w-28 mb-4" />
           <div className="flex-1 flex flex-col items-center justify-center space-y-2">
             <Skeleton className="h-12 w-12 rounded-full" />

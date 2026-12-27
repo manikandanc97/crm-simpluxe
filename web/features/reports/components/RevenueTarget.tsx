@@ -133,7 +133,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                 {/* Revenue Numbers */}
                 <div className="flex items-end justify-between gap-3 min-w-0">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-primary-foreground/80 uppercase tracking-wider mb-1">
+                    <p className="crm-type-caption font-semibold text-primary-foreground/80 uppercase tracking-wider mb-1">
                       Current Revenue
                     </p>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-primary-foreground tracking-tight tabular-nums truncate">
@@ -141,7 +141,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                     </h3>
                   </div>
                   <div className="text-right min-w-0">
-                    <p className="text-[11px] font-semibold text-primary-foreground/80 uppercase tracking-wider mb-1">
+                    <p className="crm-type-caption font-semibold text-primary-foreground/80 uppercase tracking-wider mb-1">
                       Target
                     </p>
                     <h4 className="text-lg sm:text-xl font-bold text-primary-foreground/90 tracking-tight tabular-nums truncate">
@@ -176,7 +176,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
               {/* Bottom Stat Cards */}
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="p-3.5 bg-black/20 backdrop-blur-md rounded-xl border border-primary-foreground/15 space-y-0.5 min-w-0">
-                  <p className="text-[10px] font-bold text-primary-foreground/75 uppercase tracking-wider">
+                  <p className="crm-type-overline font-bold text-primary-foreground/75 uppercase tracking-wider">
                     Remaining
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-primary-foreground tabular-nums truncate">
@@ -184,7 +184,7 @@ const RevenueTarget = ({ data, onOpenSettings }: RevenueTargetProps) => {
                   </p>
                 </div>
                 <div className="p-3.5 bg-primary-foreground/15 backdrop-blur-md rounded-xl border border-primary-foreground/25 space-y-0.5 min-w-0">
-                  <p className="text-[10px] font-bold text-primary-foreground/85 uppercase tracking-wider">
+                  <p className="crm-type-overline font-bold text-primary-foreground/85 uppercase tracking-wider">
                     Attainment
                   </p>
                   <p className="text-base sm:text-lg font-extrabold text-primary-foreground tabular-nums truncate">

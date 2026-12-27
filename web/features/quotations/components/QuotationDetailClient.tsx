@@ -253,7 +253,7 @@ function QuotationDetailContent({
               >
                 <SelectTrigger
                   aria-label="Change quotation status"
-                  className="h-9 w-[136px] rounded-lg border-border/80 bg-card text-xs font-semibold shadow-xs transition-colors hover:bg-muted/40"
+                  className="h-9 w-34 rounded-lg border-border/80 bg-card text-xs font-semibold shadow-xs transition-colors hover:bg-muted/40"
                 >
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>

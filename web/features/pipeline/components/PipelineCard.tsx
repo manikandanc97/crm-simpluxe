@@ -87,12 +87,12 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group relative flex h-37 w-full shrink-0 flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 text-card-foreground shadow-[var(--shadow-card)] transition-all duration-200 motion-reduce:transition-none cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 overflow-hidden",
+        "group relative flex h-37 w-full shrink-0 flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 text-card-foreground shadow-card transition-all duration-200 motion-reduce:transition-none cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 overflow-hidden",
         isDragging && "opacity-40 ring-2 ring-primary/50 ring-offset-2",
         isOverlay && "opacity-100 scale-[1.02] rotate-1 border-primary/40 ring-2 ring-primary/30 shadow-xl cursor-grabbing",
         !isDragging &&
           !isOverlay &&
-          "hover:-translate-y-0.5 hover:border-border hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0"
+          "hover:-translate-y-0.5 hover:border-border hover:shadow-card-hover motion-reduce:hover:translate-y-0"
       )}
       {...attributes}
       {...listeners}
@@ -106,7 +106,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
             status={item.priority || "Low"}
             variant={getPriorityVariant(item.priority)}
             showDot
-            className="h-5 rounded-full px-2 text-[11px] font-medium shrink-0"
+            className="h-5 rounded-full px-2 crm-type-caption font-medium shrink-0"
           />
           {item.isStuck && (
             <TooltipProvider>
@@ -121,7 +121,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-[11px] font-medium">No activity for 10+ days</p>
+                  <p className="crm-type-caption font-medium">No activity for 10+ days</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -198,7 +198,7 @@ const PipelineCard = ({ item, isOverlay, onSelect, onDelete }: Props) => {
               style={{ width: `${probability}%` }}
             />
           </div>
-          <span className="min-w-[2.25rem] text-right text-xs font-medium text-muted-foreground tabular-nums">
+          <span className="min-w-9 text-right text-xs font-medium text-muted-foreground tabular-nums">
             {probability}%
           </span>
         </div>

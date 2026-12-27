@@ -267,7 +267,7 @@ export function QuotationContextualSettings({
     <>
       <Dialog open={open} onOpenChange={handleRequestClose}>
         <DialogContent
-          className="w-full sm:max-w-5xl lg:max-w-5xl h-[86vh] max-h-[760px] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none"
+          className="w-full sm:max-w-5xl lg:max-w-5xl h-[86vh] max-h-190 p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none"
           showCloseButton={false}
         >
           {/* Header */}
@@ -353,7 +353,7 @@ export function QuotationContextualSettings({
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Live Preview
                 </span>
-                <span className="text-[11px] text-muted-foreground">Updates instantly</span>
+                <span className="crm-type-caption text-muted-foreground">Updates instantly</span>
               </div>
 
               <div className="my-auto mx-auto w-full max-w-lg">
@@ -389,7 +389,7 @@ export function QuotationContextualSettings({
                   Unsaved changes
                 </span>
               ) : (
-                <span className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
+                <span className="text-muted-foreground flex items-center gap-1.5 crm-type-caption font-medium">
                   <Check className="size-3.5 text-primary" />
                   All settings up to date
                 </span>

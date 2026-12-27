@@ -75,7 +75,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden gap-0 bg-background border-border rounded-xl">
+      <DialogContent className="sm:max-w-112.5 p-0 overflow-hidden gap-0 bg-background border-border rounded-xl">
         <DialogHeader className="p-6 pb-4 border-b border-border bg-muted/30">
           <DialogTitle className="flex items-center gap-3 text-lg font-bold">
             {type === DealStage.WON ? (
@@ -169,7 +169,7 @@ export function WonLostModal({ isOpen, onClose, type, deal, onSubmit, isLoading 
               required={type === DealStage.LOST}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="resize-none min-h-[90px] text-sm bg-card font-medium"
+              className="resize-none min-h-22.5 text-sm bg-card font-medium"
               placeholder="Additional details..."
             />
           </div>

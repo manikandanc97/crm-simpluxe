@@ -4,6 +4,14 @@ import React from "react";
 import { m } from "framer-motion";
 import { AppIcon } from "@/shared/components/icons/icon-registry";
 import { Button } from "@/shared/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { DuplicateStrategy, slideVariants } from "./import-types";
 
 interface ImportValidationStepProps {
@@ -57,7 +65,7 @@ export function ImportValidationStep({
         {/* Valid Rows Card */}
         <div
           data-animate-target="true"
-          className="relative overflow-hidden rounded-xl border border-success/25 bg-gradient-to-br from-success/[0.06] via-card to-card p-3.5 shadow-2xs hover:shadow-xs transition-all duration-200"
+          className="relative overflow-hidden rounded-xl border border-success/25 bg-gradient-to-br from-success/6 via-card to-card p-3.5 shadow-2xs hover:shadow-xs transition-all duration-200"
         >
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-success"></div>
           <div className="flex items-center justify-between pl-1">
@@ -85,7 +93,7 @@ export function ImportValidationStep({
           data-animate-target="true"
           className={`relative overflow-hidden rounded-xl border p-3.5 shadow-2xs transition-all duration-200 ${
             hasInvalid
-              ? "border-destructive/30 bg-gradient-to-br from-destructive/[0.06] via-card to-card hover:shadow-xs"
+              ? "border-destructive/30 bg-gradient-to-br from-destructive/6 via-card to-card hover:shadow-xs"
               : "border-border/60 bg-card"
           }`}
         >
@@ -140,26 +148,26 @@ export function ImportValidationStep({
             </span>
           </div>
           <div className="max-h-36 overflow-y-auto custom-scrollbar">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-muted/40 sticky top-0 z-10 border-b border-border crm-type-caption uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-3.5 py-2 font-bold w-1/3">Error Reason</th>
-                  <th className="px-3.5 py-2 font-bold">Row Data Snippet</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+            <Table className="w-full text-xs text-left">
+              <TableHeader className="bg-muted/40 sticky top-0 z-10 border-b border-border crm-type-caption uppercase tracking-wider text-muted-foreground">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3.5 py-2 font-bold w-1/3">Error Reason</TableHead>
+                  <TableHead className="px-3.5 py-2 font-bold">Row Data Snippet</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border/60">
                 {validationResults.invalid.slice(0, 50).map((row, i) => (
-                  <tr key={i} className="hover:bg-destructive/5 transition-colors">
-                    <td className="px-3.5 py-2 text-destructive font-medium align-top">
+                  <TableRow key={i} className="hover:bg-destructive/5 transition-colors">
+                    <TableCell className="px-3.5 py-2 text-destructive font-medium align-top">
                       {row._errors}
-                    </td>
-                    <td className="px-3.5 py-2 text-muted-foreground font-mono crm-type-caption truncate max-w-[320px]">
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2 text-muted-foreground font-mono crm-type-caption truncate max-w-80">
                       {JSON.stringify(row).substring(0, 80)}...
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}
@@ -203,7 +211,7 @@ export function ImportValidationStep({
                 onClick={() => setDuplicateStrategy(strat.id as DuplicateStrategy)}
                 className={`group/strat relative p-3 rounded-xl border transition-all duration-200 cursor-pointer select-none ${
                   isSelected
-                    ? "border-primary bg-primary/[0.04] shadow-2xs ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/4 shadow-2xs ring-1 ring-primary/20"
                     : "border-border/70 hover:border-primary/40 bg-background hover:bg-muted/30"
                 }`}
               >

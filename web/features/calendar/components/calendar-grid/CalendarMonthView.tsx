@@ -49,7 +49,7 @@ export function CalendarMonthView({
       aria-label="Monthly schedule"
       tabIndex={0}
     >
-      <div className="min-w-[680px] min-h-full flex-1 flex flex-col">
+      <div className="min-w-170 min-h-full flex-1 flex flex-col">
         <div className="sticky top-0 z-10 shrink-0 grid grid-cols-7 border-b border-border bg-muted/95 backdrop-blur-xs">
           {WEEKDAY_LABELS.map((label, idx) => (
             <div
@@ -89,7 +89,7 @@ export function CalendarMonthView({
                   !inMonth && "bg-muted/25",
                   inMonth && isWeekend && "bg-muted/15",
                   inMonth && !isWeekend && "bg-card hover:bg-muted/20",
-                  isToday && "bg-primary/[0.04]",
+                  isToday && "bg-primary/4",
                   isSelected && !isToday && "ring-1 ring-inset ring-primary/35 bg-primary/[0.02]"
                 )}
               >
@@ -144,7 +144,7 @@ export function CalendarMonthView({
                         }}
                         title={`${timeText ? `${timeText} · ` : ""}${event.title}`}
                         className={cn(
-                          "w-full min-w-0 flex items-center gap-1 rounded-md border border-l-2 px-1.5 py-0.5 text-left text-[11px] leading-4 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "w-full min-w-0 flex items-center gap-1 rounded-md border border-l-2 px-1.5 py-0.5 text-left crm-type-caption leading-4 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           EVENT_CHIP_STYLES[event.type] ?? EVENT_CHIP_STYLES.MEETING
                         )}
                       >
@@ -166,7 +166,7 @@ export function CalendarMonthView({
                         onDateSelect?.(day);
                         onViewChange?.("day");
                       }}
-                      className="w-full rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                      className="w-full rounded-md px-1.5 py-0.5 text-left crm-type-caption font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
                       +{hiddenCount} more
                     </button>

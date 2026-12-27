@@ -393,7 +393,7 @@ export const ContactForm = ({
                   placeholder="Enter email address"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="crm-type-caption text-muted-foreground">
                 Provide at least one contact method (phone or email).
               </p>
             </>

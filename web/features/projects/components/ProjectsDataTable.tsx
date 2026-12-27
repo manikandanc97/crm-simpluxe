@@ -149,7 +149,7 @@ export function ProjectsDataTable({
                   {project.name}
                 </button>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="crm-type-caption text-muted-foreground truncate">
                     {project.deal?.name ? `Deal: ${project.deal.name}` : "No linked deal"}
                   </span>
                   {canViewFinancials && (
@@ -170,8 +170,8 @@ export function ProjectsDataTable({
             </div>
           );
         },
-        className: "w-[32%] min-w-[320px] px-5 py-3.5",
-        headerClassName: "w-[32%] min-w-[320px] px-5 py-3.5",
+        className: "w-[32%] min-w-80 px-5 py-3.5",
+        headerClassName: "w-[32%] min-w-80 px-5 py-3.5",
       },
     ];
 
@@ -234,13 +234,13 @@ export function ProjectsDataTable({
                     e.stopPropagation();
                     onEdit(project);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-900 hover:underline whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 crm-type-caption font-semibold text-amber-700 hover:text-amber-900 hover:underline whitespace-nowrap cursor-pointer"
                 >
                   <AlertTriangle className="size-3 shrink-0" />
                   Set GST basis
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 crm-type-caption font-semibold text-amber-700 whitespace-nowrap">
                   <AlertTriangle className="size-3 shrink-0" />
                   Set GST basis
                 </span>
@@ -268,7 +268,7 @@ export function ProjectsDataTable({
             }
             const pct = getPaymentProgressPercent(fin);
             return (
-              <div className="flex flex-col gap-1.5 min-w-[116px]">
+              <div className="flex flex-col gap-1.5 min-w-29">
                 {fin.paymentStatus !== "UNBILLED" && (
                   <StatusBadge
                     status={PAYMENT_STATUS_META[fin.paymentStatus].label}

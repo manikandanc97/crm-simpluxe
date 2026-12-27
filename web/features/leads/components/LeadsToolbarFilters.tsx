@@ -33,7 +33,7 @@ export function LeadsToolbarFilters({
       <Select value={statusFilter} onValueChange={onStatusChange}>
         <SelectTrigger
           aria-label="Filter by status"
-          className="h-9 w-full sm:w-[140px] text-xs font-semibold bg-background"
+          className="h-9 w-full sm:w-35 text-xs font-semibold bg-background"
         >
           <SelectValue placeholder="All Status" />
         </SelectTrigger>
@@ -52,7 +52,7 @@ export function LeadsToolbarFilters({
         <Select value={sourceFilter} onValueChange={onSourceChange}>
           <SelectTrigger
             aria-label="Filter by source"
-            className="h-9 min-w-0 flex-1 w-full sm:w-[150px] sm:flex-none text-xs font-semibold bg-background"
+            className="h-9 min-w-0 flex-1 w-full sm:w-37.5 sm:flex-none text-xs font-semibold bg-background"
           >
             <SelectValue placeholder="All Sources" />
           </SelectTrigger>

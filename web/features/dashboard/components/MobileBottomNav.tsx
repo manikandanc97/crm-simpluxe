@@ -51,7 +51,7 @@ function PrimaryTabLink({
       {isActive && (
         <m.span
           layoutId="mobile-nav-active-pill"
-          className={`absolute -top-2 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full ${item.activePillClass || "bg-primary"}`}
+          className={`absolute -top-2 left-1/2 -translate-x-1/2 h-0.75 w-6 rounded-b-full ${item.activePillClass || "bg-primary"}`}
           initial={false}
           transition={MOTION_EASINGS.springGlider}
         />
@@ -75,7 +75,7 @@ function PrimaryTabLink({
           />
         )}
         <Icon
-          className={`relative z-10 h-[18px] w-[18px] transition-colors duration-150 ${
+          className={`relative z-10 h-4.5 w-4.5 transition-colors duration-150 ${
             item.iconColorClass
               ? item.iconColorClass
               : isActive
@@ -85,7 +85,7 @@ function PrimaryTabLink({
         />
       </span>
       <span
-        className={`relative z-10 max-w-full truncate text-[11px] leading-none tracking-tight transition-colors duration-150 ${
+        className={`relative z-10 max-w-full truncate crm-type-caption leading-none tracking-tight transition-colors duration-150 ${
           isActive
             ? `${item.activeTextClass || "text-primary"} font-semibold`
             : "font-medium text-muted-foreground group-hover:text-foreground"
@@ -199,20 +199,20 @@ export function MobileBottomNav() {
                       return (
                         <ActiveIcon
                           aria-hidden="true"
-                          className="h-[21px] w-[21px] stroke-[2.1] transition-transform duration-150 group-hover:scale-105"
+                          className="h-5.25 w-5.25 stroke-[2.1] transition-transform duration-150 group-hover:scale-105"
                         />
                       );
                     })()
                   ) : (
                     <Grip
                       aria-hidden="true"
-                      className="h-[22px] w-[22px] stroke-[2.3] transition-transform duration-150 group-hover:scale-105"
+                      className="h-5.5 w-5.5 stroke-[2.3] transition-transform duration-150 group-hover:scale-105"
                     />
                   )}
                 </button>
               </SheetTrigger>
               <span
-                className={`mt-1 max-w-full truncate px-0.5 text-[11px] leading-none tracking-tight transition-colors duration-150 ${
+                className={`mt-1 max-w-full truncate px-0.5 crm-type-caption leading-none tracking-tight transition-colors duration-150 ${
                   isMoreTabActive
                     ? `${activeMoreItem?.activeTextClass || "text-primary"} font-semibold`
                     : "font-medium text-muted-foreground"
@@ -275,7 +275,7 @@ export function MobileBottomNav() {
                         href={item.href}
                         onClick={() => setIsMoreOpen(false)}
                         aria-current={isActive ? "page" : undefined}
-                        className={`group relative flex h-full min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:transform-none ${
+                        className={`group relative flex h-full min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:transform-none ${
                           isActive
                             ? `${item.activeBgClass || "bg-primary/10"} border-current/20 shadow-xs ${item.iconColorClass || "text-primary"}`
                             : "bg-muted/35 border-border/60 hover:bg-muted/65 hover:border-border"
@@ -298,7 +298,7 @@ export function MobileBottomNav() {
                           }`}
                         >
                           <Icon
-                            className={`h-[18px] w-[18px] ${
+                            className={`h-4.5 w-4.5 ${
                               isActive ? "stroke-[2.15]" : "stroke-[1.85]"
                             }`}
                           />

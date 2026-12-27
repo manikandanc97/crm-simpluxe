@@ -190,7 +190,7 @@ export function InvoiceNumberingSection({
         {/* Identifier Preview Card */}
         <div className="p-3.5 rounded-xl bg-muted/40 border border-border/60 text-xs flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-muted-foreground text-[11px] block font-medium">
+            <span className="text-muted-foreground crm-type-caption block font-medium">
               Generated Document Identifier Preview:
             </span>
             <span className="text-xs font-bold text-foreground">

@@ -47,7 +47,7 @@ export default function HotLeads() {
       <CRMCard
         animate={false}
         noPadding
-        className="h-full min-h-[420px] flex flex-col"
+        className="h-full min-h-105 flex flex-col"
       >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0 gap-3">
           <div className="flex items-center gap-3 min-w-0">

@@ -148,7 +148,7 @@ function ContactsDataTableInner({
             </div>
           );
         },
-        className: "min-w-[200px] max-w-[280px]",
+        className: "min-w-50 max-w-70",
       },
 
       // 3. Status (Won = converted customer)
@@ -197,7 +197,7 @@ function ContactsDataTableInner({
             </span>
           );
         },
-        className: "min-w-[150px]",
+        className: "min-w-37.5",
       },
 
       // 5. Budget / Revenue
@@ -325,7 +325,7 @@ function ContactsDataTableInner({
       rowClassName={(contact) =>
         cn(
           "transition-colors",
-          selectedIdSet.has(contact.id) && "bg-primary/[0.04]"
+          selectedIdSet.has(contact.id) && "bg-primary/4"
         )
       }
     />

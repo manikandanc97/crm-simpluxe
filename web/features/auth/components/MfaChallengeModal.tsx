@@ -5,6 +5,7 @@ import { ShieldCheck, KeyRound, AlertCircle, ArrowRight, Loader2, RefreshCw } fr
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { verifyRecoveryCode, recordMfaAuditEvent } from "@/shared/lib/api/mfa.api";
 import { getApiErrorMessage } from "@/shared/lib/api/error";
@@ -129,9 +130,9 @@ export const MfaChallengeModal: React.FC<MfaChallengeModalProps> = ({
 
         <form onSubmit={isRecoveryMode ? handleRecoveryVerify : handleTotpVerify} className="space-y-4 pt-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">
+            <Label className="text-xs font-bold text-foreground">
               {isRecoveryMode ? "Backup Recovery Code" : "6-Digit Authenticator Code"}
-            </label>
+            </Label>
             <Input
               type="text"
               inputMode={isRecoveryMode ? "text" : "numeric"}
@@ -164,20 +165,22 @@ export const MfaChallengeModal: React.FC<MfaChallengeModalProps> = ({
               )}
             </Button>
 
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setIsRecoveryMode(!isRecoveryMode);
                 setCode("");
                 setError(null);
               }}
-              className="text-[11px] text-muted-foreground hover:text-primary transition-colors font-medium text-center py-1 flex items-center justify-center gap-1"
+              className="crm-type-caption text-muted-foreground hover:text-primary hover:bg-transparent transition-colors font-medium text-center h-auto py-1 flex items-center justify-center gap-1"
             >
               <RefreshCw className="w-3 h-3" />
               {isRecoveryMode
                 ? "Back to Authenticator App Code"
                 : "Lost your authenticator device? Use a backup code"}
-            </button>
+            </Button>
           </div>
         </form>
       </DialogContent>

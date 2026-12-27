@@ -233,7 +233,7 @@ export function InvoicesDataTable({
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-foreground">{primaryText}</p>
               {secondaryText && (
-                <p className="truncate text-[11px] text-muted-foreground">{secondaryText}</p>
+                <p className="truncate crm-type-caption text-muted-foreground">{secondaryText}</p>
               )}
             </div>
           );

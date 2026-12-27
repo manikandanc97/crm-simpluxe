@@ -17,7 +17,7 @@ export function TasksSkeleton() {
       cols={6}
       selectable
       primaryColumnClassName="min-w-60"
-      toolbar={{ filterRows: [["sm:w-[140px]", "sm:w-[150px]"]], mobileExport: "filters" }}
+      toolbar={{ filterRows: [["sm:w-35", "sm:w-37.5"]], mobileExport: "filters" }}
     />
   );
 }

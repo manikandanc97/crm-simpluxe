@@ -117,7 +117,7 @@ export function ProjectOverviewTab({
               <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <p className="text-xs font-semibold">GST Basis Needed</p>
-                <p className="text-[11px] text-muted-foreground leading-snug">
+                <p className="crm-type-caption text-muted-foreground leading-snug">
                   Choose Exclusive or Inclusive of GST to confirm balances.
                 </p>
               </div>

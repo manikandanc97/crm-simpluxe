@@ -111,7 +111,7 @@ export function QuoteInfoSection({
         </div>
         <Badge
           variant="outline"
-          className="hidden shrink-0 border-border bg-muted/40 text-muted-foreground font-mono text-[11px] sm:inline-flex"
+          className="hidden shrink-0 border-border bg-muted/40 text-muted-foreground font-mono crm-type-caption sm:inline-flex"
         >
           {initialData?.quoteId ?? "AUTO-NUMBER"}
         </Badge>

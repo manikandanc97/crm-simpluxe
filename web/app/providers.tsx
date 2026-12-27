@@ -29,7 +29,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <LazyMotion features={loadMotionFeatures}>
           {children}
-          <Toaster richColors position="top-right" />
+          <Toaster
+            closeButton
+            visibleToasts={4}
+            duration={3500}
+          />
         </LazyMotion>
       </AuthProvider>
     </QueryClientProvider>

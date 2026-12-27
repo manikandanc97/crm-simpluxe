@@ -78,7 +78,7 @@ export const crmLayout = {
   actionGroup: "flex items-center gap-2",
   /** Filter group flex container */
   filterGroup: "flex flex-wrap items-center gap-2 sm:gap-2.5",
-  toolbarSearch: "flex w-full items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm sm:min-w-[200px]",
+  toolbarSearch: "flex w-full items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-xs md:max-w-sm sm:min-w-50",
   toolbarControls: "flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-1",
   toolbarFilters: "flex flex-1 min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-none has-[>.w-full]:w-full has-[>.w-full]:flex-none sm:has-[>.w-full]:w-auto",
   pagination: "px-3.5 py-2.5 min-h-12 flex flex-col items-stretch justify-between gap-2.5 border-t border-border bg-card @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-4 @min-[40rem]:px-4",
@@ -115,7 +115,7 @@ export const crmState = {
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   disabled: "disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed",
   invalid: "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
-  selected: "data-[state=selected]:bg-primary/[0.04]",
+  selected: "data-[state=selected]:bg-primary/4",
 } as const;
 
 // ---------------------------------------------------------------------------

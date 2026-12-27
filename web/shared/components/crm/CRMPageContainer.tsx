@@ -16,7 +16,7 @@ interface CRMPageContainerProps {
 export const CRMPageContainer = ({
   children,
   className,
-  maxWidth = "max-w-[1600px]",
+  maxWidth = "max-w-400",
   fullHeight = false,
   fillContent = false,
   twoStageScroll = false,
@@ -25,7 +25,7 @@ export const CRMPageContainer = ({
   const baseClass = cn(
     crmLayout.pageShell,
     isFullHeight
-      ? "flex-1 min-h-0 md:h-[calc(100dvh-var(--sa-header-h,56px))] md:min-h-[540px] md:max-h-[calc(100dvh-var(--sa-header-h,56px))]"
+      ? "flex-1 min-h-0 md:h-[calc(100dvh-var(--sa-header-h,56px))] md:min-h-135 md:max-h-[calc(100dvh-var(--sa-header-h,56px))]"
       : fillContent ? "flex-1 pb-4 sm:pb-5" : "min-h-full shrink-0",
     maxWidth,
     className

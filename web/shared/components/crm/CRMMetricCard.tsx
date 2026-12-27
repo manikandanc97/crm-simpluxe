@@ -264,7 +264,7 @@ export const CRMMetricCard = ({
           </h3>
         )}
 
-        <div className="flex items-center gap-2 min-h-[18px] min-w-0">
+        <div className="flex items-center gap-2 min-h-4.5 min-w-0">
           {loading && !hideBottomSkeletons ? (
             <Skeleton className="h-4 w-16 rounded-md" />
           ) : (

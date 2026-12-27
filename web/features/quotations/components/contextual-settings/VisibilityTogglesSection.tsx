@@ -35,7 +35,7 @@ export function VisibilityTogglesSection({
               <p className="text-xs font-semibold text-foreground leading-tight">
                 {item.label}
               </p>
-              <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+              <p className="crm-type-caption text-muted-foreground leading-tight mt-0.5">
                 {item.description}
               </p>
             </div>

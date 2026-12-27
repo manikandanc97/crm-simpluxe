@@ -113,9 +113,9 @@ export const FormModal = ({
 
   const sizeClasses = {
     sm: "sm:max-w-[425px]",
-    md: "sm:max-w-[600px]",
-    lg: "sm:max-w-[800px]",
-    xl: "sm:max-w-[1000px]",
+    md: "sm:max-w-150",
+    lg: "sm:max-w-200",
+    xl: "sm:max-w-250",
     full: "sm:max-w-[95vw]",
   };
 

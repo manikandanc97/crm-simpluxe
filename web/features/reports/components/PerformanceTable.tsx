@@ -99,7 +99,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                         </Avatar>
                         <div className="min-w-0">
                           <p className="font-bold text-foreground text-xs truncate">{item.name || "Member"}</p>
-                          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                          <p className="crm-type-overline text-muted-foreground font-semibold uppercase tracking-wider">
                             {item.role || "Team Member"}
                           </p>
                         </div>
@@ -118,7 +118,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                     </CRMTableCell>
 
                     <CRMTableCell>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full crm-type-caption font-semibold bg-emerald-500/10 text-emerald-600">
                         {item.conversionRate || "0%"}
                       </span>
                     </CRMTableCell>

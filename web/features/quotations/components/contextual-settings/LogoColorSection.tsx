@@ -89,7 +89,7 @@ export function LogoColorSection({
               <p className="text-xs font-semibold text-foreground truncate">
                 {quotationLogo ? "Custom logo" : "Quotation logo"}
               </p>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="crm-type-caption text-muted-foreground truncate">
                 PNG, JPG, WebP, SVG
               </p>
             </div>
@@ -100,7 +100,7 @@ export function LogoColorSection({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 px-2.5 text-[11px]"
+              className="h-7 px-2.5 crm-type-caption"
               disabled={!canEdit || isUploading}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -150,7 +150,7 @@ export function LogoColorSection({
               onChange={(e) => onHexChange(e.target.value)}
               onBlur={onHexBlur}
               placeholder="#059669"
-              className="h-7 w-22 font-mono text-[11px] uppercase px-2"
+              className="h-7 w-22 font-mono crm-type-caption uppercase px-2"
               maxLength={7}
             />
           </div>
@@ -160,7 +160,7 @@ export function LogoColorSection({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+              className="h-7 px-2 crm-type-caption gap-1 text-muted-foreground hover:text-foreground"
               disabled={!canEdit || isExtracting}
               onClick={onReExtract}
             >

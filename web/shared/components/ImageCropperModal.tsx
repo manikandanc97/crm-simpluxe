@@ -207,7 +207,7 @@ export function ImageCropperModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px] w-full p-0 overflow-hidden border border-border/80 bg-background shadow-2xl rounded-2xl">
+      <DialogContent className="sm:max-w-md w-full p-0 overflow-hidden border border-border/80 bg-background shadow-2xl rounded-2xl">
         {/* Header */}
         <DialogHeader className="px-6 pt-5 pb-3">
           <div className="flex items-center gap-3">
@@ -234,7 +234,7 @@ export function ImageCropperModal({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onWheel={handleWheel}
-            className="relative w-full h-[270px] rounded-xl overflow-hidden flex items-center justify-center bg-zinc-950 select-none cursor-grab active:cursor-grabbing border border-zinc-800 shadow-inner"
+            className="relative w-full h-68 rounded-xl overflow-hidden flex items-center justify-center bg-zinc-950 select-none cursor-grab active:cursor-grabbing border border-zinc-800 shadow-inner"
           >
             {/* Background Checkered pattern */}
             <div
@@ -255,14 +255,11 @@ export function ImageCropperModal({
                 crossOrigin="anonymous"
                 onLoad={() => setImageLoaded(true)}
                 draggable={false}
-                className={`pointer-events-none max-w-none transition-opacity origin-center ${
+                className={`pointer-events-none max-h-60 max-w-75 object-contain transition-opacity origin-center ${
                   imageLoaded ? "opacity-100" : "opacity-0"
                 }`}
                 style={{
                   transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotation}deg)`,
-                  maxHeight: "240px",
-                  maxWidth: "300px",
-                  objectFit: "contain",
                 }}
               />
             )}
@@ -297,7 +294,7 @@ export function ImageCropperModal({
             </div>
 
             {/* Helper Tag */}
-            <div className="absolute bottom-2.5 px-3 py-1 rounded-full bg-black/80 backdrop-blur-sm text-[11px] font-medium text-zinc-300 pointer-events-none border border-white/10 shadow-sm">
+            <div className="absolute bottom-2.5 px-3 py-1 rounded-full bg-black/80 backdrop-blur-sm crm-type-caption font-medium text-zinc-300 pointer-events-none border border-white/10 shadow-sm">
               🖐️ Drag to reposition • Scroll to zoom
             </div>
           </div>

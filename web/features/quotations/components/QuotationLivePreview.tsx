@@ -124,7 +124,7 @@ export function QuotationLivePreview({
       className="w-full rounded-xl border border-border bg-white text-slate-900 shadow-sm overflow-hidden"
     >
       <div
-        className={isCompact ? "p-4 space-y-3 text-[11px]" : "p-5 sm:p-6 space-y-4 text-xs"}
+        className={isCompact ? "p-4 space-y-3 crm-type-caption" : "p-5 sm:p-6 space-y-4 text-xs"}
       >
         {/* Header */}
         <header
@@ -162,7 +162,7 @@ export function QuotationLivePreview({
 
           <div className="text-right shrink-0 space-y-0.5">
             <p
-              className="text-[10px] font-bold uppercase tracking-wider"
+              className="crm-type-overline font-bold uppercase tracking-wider"
               style={{ color: tokens.accentText }}
             >
               Quotation
@@ -247,7 +247,7 @@ export function QuotationLivePreview({
             borderColor: isClassic ? tokens.accent : undefined,
           }}
         >
-          <span className="text-[11px] font-semibold">Total Project Investment</span>
+          <span className="crm-type-caption font-semibold">Total Project Investment</span>
           <span className="text-sm font-bold tabular-nums">₹1,25,000</span>
         </section>
 

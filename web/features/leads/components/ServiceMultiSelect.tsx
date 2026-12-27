@@ -142,7 +142,7 @@ export function ServiceMultiSelect({
                   <Badge
                     key={item}
                     variant="secondary"
-                    className="max-w-full gap-1 rounded-md border border-border/60 bg-muted/80 px-1.5 py-0 text-[11px] font-medium text-foreground"
+                    className="max-w-full gap-1 rounded-md border border-border/60 bg-muted/80 px-1.5 py-0 crm-type-caption font-medium text-foreground"
                   >
                     <span className="truncate">{item}</span>
                     {!disabled && (
@@ -253,13 +253,13 @@ export function ServiceMultiSelect({
 
           {selected.length > 0 && (
             <div className="mt-2 flex items-center justify-between px-1">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="crm-type-caption text-muted-foreground">
                 {selected.length} selected
               </span>
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="crm-type-caption font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 Clear all
               </button>

@@ -30,7 +30,7 @@ export function TaskCompletionOverlay({
           placeholder="What was done? (Optional)"
           value={completionNote}
           onChange={(e) => setCompletionNote(e.target.value)}
-          className="min-h-[80px] text-xs resize-none"
+          className="min-h-20 text-xs resize-none"
         />
         <div className="flex justify-end gap-2 pt-1">
           <Button

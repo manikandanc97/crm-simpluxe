@@ -92,7 +92,7 @@ export default function GlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-1 min-w-0 max-w-full md:max-w-[380px]">
+    <div ref={containerRef} className="relative flex flex-1 min-w-0 max-w-full md:max-w-95">
       {!isOpen ? (
         <button 
           type="button"
@@ -150,7 +150,7 @@ export default function GlobalSearch() {
 
       {/* Dropdown Results */}
       {isOpen && query.trim().length >= 2 && (
-        <div className="absolute top-[42px] left-0 w-full bg-popover border border-border shadow-md rounded-lg overflow-hidden z-50 p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute top-10.5 left-0 w-full bg-popover border border-border shadow-md rounded-lg overflow-hidden z-50 p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
           {(waitingForQuery || isPending) ? (
             <div className="space-y-1 p-2">
               <div className="h-4 w-16 bg-muted/50 rounded animate-pulse mb-2" />

@@ -58,7 +58,7 @@ const SalesActivities = ({ data }: SalesActivitiesProps) => {
       iconClassName="text-cyan-600"
       headerRight={
         <div className="text-right shrink-0">
-          <p className="text-[11px] text-muted-foreground font-medium">Total Activities</p>
+          <p className="crm-type-caption text-muted-foreground font-medium">Total Activities</p>
           <p className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">{totalActions}</p>
         </div>
       }

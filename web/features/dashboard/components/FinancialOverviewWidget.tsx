@@ -90,12 +90,12 @@ export default function FinancialOverviewWidget() {
             </div>
             <CurrencyValue
               value={row.value}
-              className="min-w-[4.5rem] text-right font-semibold text-foreground"
+              className="min-w-18 text-right font-semibold text-foreground"
             />
           </div>
         ))}
         {(summary?.unbilledAmbiguousProjects ?? 0) > 0 && (
-          <p className="text-xs text-amber-700 pt-1">
+          <p className="text-xs text-warning-foreground pt-1">
             Unbilled total excludes {summary?.unbilledAmbiguousProjects} project(s) that need a GST basis.
           </p>
         )}

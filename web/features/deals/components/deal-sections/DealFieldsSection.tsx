@@ -7,6 +7,7 @@ import {
   SettingsToggleRow,
 } from "@/shared/components/crm/ContextualSettingsComponents";
 import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
@@ -141,11 +142,11 @@ export function DealFieldsSection({
             <div className="text-xs font-bold text-foreground">New Custom Field Definition</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="space-y-1">
-                <label className="crm-type-caption font-semibold text-muted-foreground">Field Label</label>
+                <Label className="crm-type-caption font-semibold text-muted-foreground">Field Label</Label>
                 <Input placeholder="Enter field name..." value={newFieldName} onChange={(e) => setNewFieldName(e.target.value)} className="text-xs h-8" required />
               </div>
               <div className="space-y-1">
-                <label className="crm-type-caption font-semibold text-muted-foreground">Type</label>
+                <Label className="crm-type-caption font-semibold text-muted-foreground">Type</Label>
                 <Select value={newFieldType} onValueChange={(val) => setNewFieldType(val as CustomDealField["type"])}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -158,10 +159,10 @@ export function DealFieldsSection({
                 </Select>
               </div>
               <div className="flex items-end gap-2">
-                <label className="flex items-center gap-2 text-xs font-medium text-foreground pb-1.5 cursor-pointer">
+                <Label className="flex items-center gap-2 text-xs font-medium text-foreground pb-1.5 cursor-pointer">
                   <Switch checked={newFieldRequired} onCheckedChange={setNewFieldRequired} className="data-[state=checked]:bg-emerald-600 scale-75 cursor-pointer" />
                   <span>Required</span>
-                </label>
+                </Label>
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-1">

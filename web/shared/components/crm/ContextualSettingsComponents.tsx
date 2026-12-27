@@ -223,7 +223,7 @@ export function SettingsField({
       </div>
       {children}
       {description && (
-        <p className="text-[11px] text-muted-foreground leading-normal">
+        <p className="crm-type-caption text-muted-foreground leading-normal">
           {description}
         </p>
       )}

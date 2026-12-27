@@ -92,7 +92,7 @@ export function CRMPagination({
             <SelectTrigger
               size="sm"
               aria-label="Rows per page"
-              className="h-8 w-[64px] px-2 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
+              className="h-8 w-16 px-2 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
             >
               <SelectValue placeholder={String(rowsPerPage)} />
             </SelectTrigger>
@@ -122,7 +122,7 @@ export function CRMPagination({
             <SelectTrigger
               size="sm"
               aria-label="Rows per page"
-              className="h-8 w-[72px] px-2.5 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
+              className="h-8 w-18 px-2.5 border-border/60 bg-background text-xs font-semibold text-foreground cursor-pointer"
             >
               <SelectValue placeholder={String(rowsPerPage)} />
             </SelectTrigger>

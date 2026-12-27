@@ -21,7 +21,7 @@ export default function DashboardShell({
       {/* Main Content Column — offset by fixed sidebar width */}
       <div
         className={`flex flex-col flex-1 min-w-0 h-full w-full pl-0 transition-[padding] duration-200 ease-out ${
-          isCollapsed ? "md:pl-[68px]" : "md:pl-64"
+          isCollapsed ? "md:pl-17" : "md:pl-64"
         }`}
       >
         <div className="shrink-0">

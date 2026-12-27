@@ -154,7 +154,7 @@ export function TaskTypesSection({
                     </Button>
                   )}
                   <div className="flex items-center gap-1.5 pl-1 border-l border-border/50">
-                    <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                    <span className="crm-type-caption text-muted-foreground hidden sm:inline">
                       {type.active ? "Active" : "Inactive"}
                     </span>
                     <Switch

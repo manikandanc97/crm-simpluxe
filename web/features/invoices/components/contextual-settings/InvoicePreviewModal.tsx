@@ -105,16 +105,16 @@ export function InvoicePreviewModal({
               <h2 className="text-base font-extrabold text-slate-950">
                 {legalName || workspace?.name || "Your Business Name"}
               </h2>
-              <p className="text-[11px] text-slate-600 max-w-xs leading-relaxed">
+              <p className="crm-type-caption text-slate-600 max-w-xs leading-relaxed">
                 {billingAddress || "Level 4, Corporate Cyber Tower, Phase 2"}, {city || "Bengaluru"}, {state} - {postalCode || "560100"}
               </p>
               {gstin && (
-                <p className="text-[11px] font-mono text-slate-700">
+                <p className="crm-type-caption font-mono text-slate-700">
                   <strong>GSTIN:</strong> {gstin}
                 </p>
               )}
               {pan && (
-                <p className="text-[11px] font-mono text-slate-700">
+                <p className="crm-type-caption font-mono text-slate-700">
                   <strong>PAN:</strong> {pan}
                 </p>
               )}
@@ -127,7 +127,7 @@ export function InvoicePreviewModal({
               <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                 Issued
               </span>
-              <div className="pt-2 text-[11px] text-slate-600 space-y-0.5">
+              <div className="pt-2 crm-type-caption text-slate-600 space-y-0.5">
                 <p>Invoice #: <strong className="font-mono text-slate-900">{invoiceIdentifier}</strong></p>
                 <p>Invoice Date: <strong className="text-slate-900">{new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</strong></p>
                 <p>Payment Terms: <strong className="text-slate-900">{defaultPaymentTerms}</strong></p>
@@ -142,10 +142,10 @@ export function InvoicePreviewModal({
                 Billed To
               </span>
               <p className="font-bold text-slate-900 text-xs">Acme Enterprises Pvt Ltd</p>
-              <p className="text-[11px] text-slate-600">77 Residency Road, Bengaluru, Karnataka - 560025</p>
+              <p className="crm-type-caption text-slate-600">77 Residency Road, Bengaluru, Karnataka - 560025</p>
             </div>
             {showCustomerGstin && (
-              <div className="text-right text-[11px] text-slate-600">
+              <div className="text-right crm-type-caption text-slate-600">
                 <p><strong>Customer GSTIN:</strong> 29AABCA1234F1Z1</p>
                 <p><strong>State:</strong> 29 - Karnataka</p>
               </div>
@@ -155,7 +155,7 @@ export function InvoicePreviewModal({
           {/* Line Items Table */}
           <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-900 text-white text-[11px]">
+              <tr className="bg-slate-900 text-white crm-type-caption">
                 <th className="p-2 text-left rounded-l-md">#</th>
                 <th className="p-2 text-left">Item & Description</th>
                 {requireHsnSac && <th className="p-2 text-center">HSN/SAC</th>}
@@ -170,7 +170,7 @@ export function InvoicePreviewModal({
                 <td className="p-2 text-slate-500">1</td>
                 <td className="p-2">
                   <p className="font-bold text-slate-900">Enterprise Cloud CRM Subscription</p>
-                  <p className="text-[11px] text-slate-500">Annual license with SLA support</p>
+                  <p className="crm-type-caption text-slate-500">Annual license with SLA support</p>
                 </td>
                 {requireHsnSac && <td className="p-2 text-center font-mono text-slate-600">998313</td>}
                 <td className="p-2 text-center font-mono">1 yr</td>
@@ -223,7 +223,7 @@ export function InvoicePreviewModal({
                 </div>
               )}
               {enableRoundOff && (
-                <div className="flex justify-between text-slate-500 text-[11px]">
+                <div className="flex justify-between text-slate-500 crm-type-caption">
                   <span>Round-Off:</span>
                   <span className="font-mono">₹0.00</span>
                 </div>
@@ -241,7 +241,7 @@ export function InvoicePreviewModal({
               {defaultNotes && (
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 tracking-wide block">Notes:</span>
-                  <p className="text-slate-700 text-[11px] mt-0.5">{defaultNotes}</p>
+                  <p className="text-slate-700 crm-type-caption mt-0.5">{defaultNotes}</p>
                 </div>
               )}
               {defaultTerms && (
@@ -258,7 +258,7 @@ export function InvoicePreviewModal({
             <div className="flex justify-end pt-4">
               <div className="text-center w-48 border-t border-slate-400 pt-1">
                 <p className="text-[10px] text-slate-500 font-bold">Authorized Signatory</p>
-                <p className="text-[11px] text-slate-800 font-semibold">{legalName || workspace?.name}</p>
+                <p className="crm-type-caption text-slate-800 font-semibold">{legalName || workspace?.name}</p>
               </div>
             </div>
           )}

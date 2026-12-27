@@ -148,7 +148,7 @@ export function RecordPaymentModal({
             <button
               type="button"
               onClick={() => setAmount(balanceDue.toFixed(2))}
-              className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+              className="crm-type-caption font-medium text-primary hover:underline cursor-pointer"
             >
               Pay full balance
             </button>

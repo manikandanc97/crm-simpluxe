@@ -26,7 +26,7 @@ export function LeadsSkeleton() {
       cols={8}
       selectable
       primaryColumnClassName="min-w-50"
-      toolbar={{ filterRows: [["sm:w-[135px]", "sm:w-[140px]"], ["sm:w-[150px]"]], mobileExport: "filters", desktopActionClassName: "sm:w-20" }}
+      toolbar={{ filterRows: [["sm:w-33.75", "sm:w-35"], ["sm:w-37.5"]], mobileExport: "filters", desktopActionClassName: "sm:w-20" }}
     />
   );
 }

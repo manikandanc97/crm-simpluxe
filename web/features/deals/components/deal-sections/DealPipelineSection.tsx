@@ -101,7 +101,7 @@ export function DealPipelineSection({
         }
       >
         <div className="space-y-2 overflow-x-auto">
-          <div className="min-w-[540px] space-y-2">
+          <div className="min-w-135 space-y-2">
             <div className="grid grid-cols-12 px-3 py-2 crm-type-caption font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/60 rounded-lg items-center gap-2">
               <span className="col-span-6">Order, Color &amp; Stage Name</span>
               <span className="col-span-2 text-center">Prob (%)</span>

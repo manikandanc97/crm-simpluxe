@@ -40,14 +40,14 @@ export function DashboardWidgetWrapper({
   const placeholder = <DashboardWidgetPlaceholder id={id} />;
 
   return (
-    <div className="min-h-[200px] w-full min-w-0" aria-busy={isLoading || undefined}>
+    <div className="min-h-50 w-full min-w-0" aria-busy={isLoading || undefined}>
       {isLoading ? (
         placeholder
       ) : isError ? (
-        <div className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center">
+        <div className="flex h-full min-h-50 flex-col items-center justify-center rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center">
           <AlertCircle className="mb-3 size-8 text-destructive opacity-50" />
           <h4 className="mb-1 text-sm font-bold text-foreground">{title} Failed</h4>
-          <p className="mb-4 max-w-[200px] text-xs text-muted-foreground">We couldn&apos;t load this widget&apos;s data.</p>
+          <p className="mb-4 max-w-50 text-xs text-muted-foreground">We couldn&apos;t load this widget&apos;s data.</p>
           {onRetry && (
             <Button
               variant="outline"

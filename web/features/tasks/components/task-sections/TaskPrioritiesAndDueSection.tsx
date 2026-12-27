@@ -63,7 +63,7 @@ export function TaskPrioritiesSection({
                       {p.key}
                     </Badge>
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="crm-type-caption text-muted-foreground">
                     {p.key === "URGENT" && "Mission-critical touchpoints requiring expedited resolution."}
                     {p.key === "HIGH" && "High importance action items impacting sales or support commitments."}
                     {p.key === "MEDIUM" && "Standard expected turnaround for daily operational tasks."}
@@ -84,7 +84,7 @@ export function TaskPrioritiesSection({
                     onChange={(e) => onUpdatePrioritySla(p.id, parseInt(e.target.value, 10) || 1)}
                     className="w-16 h-7 text-xs text-center font-semibold disabled:opacity-50"
                   />
-                  <span className="text-muted-foreground text-[11px] font-medium">hours</span>
+                  <span className="text-muted-foreground crm-type-caption font-medium">hours</span>
                 </div>
                 <Switch
                   checked={p.active}

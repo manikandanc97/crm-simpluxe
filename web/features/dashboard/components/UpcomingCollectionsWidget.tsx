@@ -94,7 +94,7 @@ export default function UpcomingCollectionsWidget() {
                       className="block text-sm font-semibold text-foreground"
                     />
                     <span
-                      className={`text-[11px] font-medium ${
+                      className={`crm-type-caption font-medium ${
                         row.overdue ? "text-rose-600" : "text-muted-foreground"
                       }`}
                     >

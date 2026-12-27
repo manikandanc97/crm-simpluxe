@@ -356,7 +356,7 @@ export default function NotificationsPage() {
                           <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                         )}
                       </div>
-                      <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap flex items-center gap-1">
+                      <span className="crm-type-caption font-medium text-muted-foreground whitespace-nowrap flex items-center gap-1">
                         <Clock className="w-3 h-3 text-muted-foreground/70" />
                         {safeFormatDistanceToNow(n.time)}
                       </span>

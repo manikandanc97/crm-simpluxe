@@ -68,7 +68,7 @@ export function LeadStatusesSection({
 
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-muted-foreground">SLA:</span>
+                  <span className="crm-type-caption text-muted-foreground">SLA:</span>
                   <Input
                     type="number"
                     min="0"
@@ -77,7 +77,7 @@ export function LeadStatusesSection({
                     onChange={(e) => onChangeSla(status.id, parseInt(e.target.value) || 0)}
                     className="w-14 h-7 text-xs text-center"
                   />
-                  <span className="text-[11px] text-muted-foreground">days</span>
+                  <span className="crm-type-caption text-muted-foreground">days</span>
                 </div>
 
                 {!status.isDefault && (

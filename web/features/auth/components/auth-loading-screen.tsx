@@ -170,7 +170,7 @@ export default function AuthLoadingScreen({
       role="status"
       aria-live="polite"
       aria-label="Workspace initialization"
-      className="fixed inset-0 z-50 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#fafafa] select-none"
+      className="fixed inset-0 z-50 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-background select-none"
     >
       {/* Subtle enterprise ambient radial illumination */}
       <div
@@ -202,7 +202,7 @@ export default function AuthLoadingScreen({
                 variants={itemVariants}
                 className="relative mb-6 flex items-center justify-center"
               >
-                <div className="relative flex items-center justify-center p-2 rounded-2xl bg-background/80 shadow-[0_1px_3px_rgba(0,0,0,0.05),0_10px_20px_-10px_rgba(0,0,0,0.04)] border border-border/60">
+                <div className="relative flex items-center justify-center p-2 rounded-2xl bg-background/80 shadow-card border border-border/60">
                   <SimpluxeIcon size="lg" pixelSize={38} className="transition-transform" />
                 </div>
               </m.div>
@@ -228,7 +228,7 @@ export default function AuthLoadingScreen({
                 variants={itemVariants}
                 className="mt-6 w-52 sm:w-56"
               >
-                <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-muted/90">
+                <div className="relative h-0.75 w-full overflow-hidden rounded-full bg-muted/90">
                   <m.div
                     className="h-full rounded-full bg-gradient-to-r from-primary/80 via-primary to-primary/90"
                     initial={{ width: "15%" }}
@@ -295,7 +295,7 @@ export default function AuthLoadingScreen({
               </h2>
 
               {/* Error Description */}
-              <p className="mt-1.5 text-xs text-muted-foreground max-w-[260px] leading-relaxed">
+              <p className="mt-1.5 text-xs text-muted-foreground max-w-64 leading-relaxed">
                 We couldn&apos;t prepare your workspace. Please check your connection and try again.
               </p>
 
@@ -326,7 +326,7 @@ export default function AuthLoadingScreen({
 
       {/* Subtle brand attribution at bottom for high-trust enterprise feel */}
       <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center pointer-events-none opacity-40">
-        <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
+        <span className="crm-type-caption font-medium tracking-wider uppercase text-muted-foreground">
           Simpluxe CRM
         </span>
       </div>

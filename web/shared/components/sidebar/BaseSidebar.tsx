@@ -81,11 +81,11 @@ export function BaseSidebarContent({
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-foreground font-semibold text-sm tracking-[-0.01em] leading-tight truncate">
+              <p className="text-foreground font-semibold text-sm tracking-tight leading-tight truncate">
                 {header.title}
               </p>
               {header.subtitle && (
-                <p className="text-muted-foreground text-[11px] font-medium leading-tight truncate">
+                <p className="text-muted-foreground crm-type-caption font-medium leading-tight truncate">
                   {header.subtitle}
                 </p>
               )}
@@ -118,7 +118,7 @@ export function BaseSidebarContent({
                 >
                   {group.label && !collapsed && (
                     <div className="px-2.5 mb-2">
-                      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.06em] leading-none">
+                      <p className="crm-type-caption font-medium text-muted-foreground uppercase tracking-[0.06em] leading-none">
                         {group.label}
                       </p>
                     </div>
@@ -248,7 +248,7 @@ export function BaseSidebarContent({
 }
 
 export function BaseSidebar(props: BaseSidebarProps) {
-  const widthClass = props.isCollapsed ? "w-[68px]" : "w-64";
+  const widthClass = props.isCollapsed ? "w-17" : "w-64";
   return (
     <aside
       className={`hidden md:flex flex-col fixed top-0 left-0 bottom-0 h-dvh ${widthClass} z-40 bg-sidebar text-sidebar-foreground border-r border-sidebar-border/70 overflow-hidden select-none transition-[width] duration-200 ease-out ${

@@ -415,7 +415,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                     )}
                   </div>
                   <span
-                    className={`text-[11px] mt-1.5 font-medium tracking-tight transition-colors duration-200 ${isActive ? "text-primary font-semibold" : isCompleted ? "text-foreground" : "text-muted-foreground group-hover/step:text-foreground"}`}
+                    className={`crm-type-caption mt-1.5 font-medium tracking-tight transition-colors duration-200 ${isActive ? "text-primary font-semibold" : isCompleted ? "text-foreground" : "text-muted-foreground group-hover/step:text-foreground"}`}
                   >
                     {s.label}
                   </span>

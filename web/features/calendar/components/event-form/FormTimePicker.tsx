@@ -99,9 +99,9 @@ export function FormTimePicker({
                 sideOffset={4}
                 onWheel={(e) => e.stopPropagation()}
                 onTouchMove={(e) => e.stopPropagation()}
-                className="pointer-events-auto w-[216px] rounded-xl border border-border bg-popover p-2 shadow-elevated"
+                className="pointer-events-auto w-54 rounded-xl border border-border bg-popover p-2 shadow-elevated"
               >
-                <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5 pb-1.5 border-b border-border/60 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground text-center">
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5 pb-1.5 border-b border-border/60 crm-type-overline font-semibold uppercase tracking-wide text-muted-foreground text-center">
                   <span>Hr</span>
                   <span>Min</span>
                   <span className="w-11">Mer</span>

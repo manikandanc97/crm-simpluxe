@@ -57,7 +57,7 @@ export function LeadSourcesSection({
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">{source.name}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="crm-type-caption text-muted-foreground">
                     {source.category} • {source.totalLeads} leads tracked
                   </p>
                 </div>
@@ -65,7 +65,7 @@ export function LeadSourcesSection({
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="crm-type-caption text-muted-foreground">
                     {source.active ? "Active" : "Disabled"}
                   </span>
                   <Switch

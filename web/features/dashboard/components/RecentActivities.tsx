@@ -47,7 +47,7 @@ const RecentActivities = () => {
     <CRMCard
       animate={false}
       noPadding
-      className="flex flex-col h-full min-h-[420px]"
+      className="flex flex-col h-full min-h-105"
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -83,7 +83,7 @@ const RecentActivities = () => {
             key={cat}
             onClick={() => setFilter(cat)}
             aria-pressed={filter === cat}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors border cursor-pointer shrink-0 ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg crm-type-overline font-bold uppercase tracking-wider transition-colors border cursor-pointer shrink-0 ${
               filter === cat
                 ? "bg-primary/10 text-primary border-primary/20 shadow-xs"
                 : "bg-transparent text-muted-foreground border-transparent hover:bg-muted"
@@ -95,7 +95,7 @@ const RecentActivities = () => {
         ))}
       </div>
 
-      <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto max-h-[500px] custom-scrollbar">
+      <CardContent className="px-6 pb-6 pt-0 flex-1 min-h-0 flex flex-col overflow-y-auto max-h-125 custom-scrollbar">
         {filteredActivities.length > 0 ? (
           <div className="space-y-3 relative py-1">
             <AnimatePresence mode="popLayout">
@@ -113,7 +113,7 @@ const RecentActivities = () => {
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex-1 min-h-[260px] flex flex-col"
+            className="flex-1 min-h-65 flex flex-col"
           >
             <EmptyState
               size="sm"

@@ -34,7 +34,7 @@ export function CalendarSkeleton() {
       {/* ── MAIN: Sidebar + Grid SKELETON ── */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0 gap-5 items-stretch">
         {/* Sidebar */}
-        <div className="hidden lg:flex w-[260px] xl:w-[272px] flex-shrink-0 flex-col bg-card rounded-xl border border-border p-3.5 gap-3.5">
+        <div className="hidden lg:flex w-65 xl:w-68 flex-shrink-0 flex-col bg-card rounded-xl border border-border p-3.5 gap-3.5">
           <Skeleton className="w-full h-56 rounded-xl" />
           <div className="space-y-4">
             <Skeleton className="h-3 w-24" />
@@ -75,13 +75,13 @@ export function CalendarGridSkeleton({ view = "month", weeks = 5 }: {
       <span role="status" className="sr-only">Loading calendar events</span>
       {showGrid ? (
         <div className="min-h-0 flex-1 overflow-auto" aria-hidden="true">
-          <div className={cn("flex min-h-full flex-col", view === "week" ? "min-w-[760px]" : "min-w-[680px]")}>
+          <div className={cn("flex min-h-full flex-col", view === "week" ? "min-w-190" : "min-w-170")}>
             <div className="sticky top-0 grid grid-cols-7 bg-muted/95">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
                 <div key={day} className="border-b border-r border-border/50 py-2.5 text-center crm-type-overline text-muted-foreground">{day}</div>
               ))}
             </div>
-            <div className={cn("grid flex-1 grid-cols-7", view === "week" ? "min-h-[420px]" : "auto-rows-[minmax(100px,1fr)]")}>
+            <div className={cn("grid flex-1 grid-cols-7", view === "week" ? "min-h-105" : "auto-rows-[minmax(100px,1fr)]")}>
               {Array.from({ length: view === "month" ? weeks * 7 : 7 }, (_, index) => (
                 <div key={index} className="space-y-2 border-b border-r border-border/50 p-2">
                   {view === "month" && <Skeleton className="size-5" />}

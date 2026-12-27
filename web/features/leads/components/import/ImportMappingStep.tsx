@@ -12,6 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { CRM_FIELDS, CRMField, slideVariants } from "./import-types";
 
 interface ImportMappingStepProps {
@@ -226,7 +234,7 @@ export function ImportMappingStep({
 
             <div className="flex flex-col md:flex-row gap-3.5 flex-1 min-h-0">
               {/* Mapping Table Area */}
-              <div className="flex-1 flex flex-col min-h-0 bg-card border border-border/70 rounded-xl shadow-2xs overflow-hidden max-h-[310px]">
+              <div className="flex-1 flex flex-col min-h-0 bg-card border border-border/70 rounded-xl shadow-2xs overflow-hidden max-h-78">
                 {(() => {
                   const unmappedBasic = getUnmappedFields(
                     CRM_FIELDS.filter((f) => !f.advanced),
@@ -267,25 +275,25 @@ export function ImportMappingStep({
 
                   // Show the table
                   return (
-                    <div className="flex-1 overflow-y-auto custom-scrollbar max-h-[290px]">
-                      <table className="w-full text-xs text-left">
-                        <thead className="bg-primary/[0.06] sticky top-0 z-10 border-b border-primary/20 shadow-xs backdrop-blur-xs text-xs text-foreground font-bold">
-                          <tr className="h-10">
-                            <th className="px-4 py-2 border-r border-primary/15 w-1/3">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar max-h-72">
+                      <Table className="w-full text-xs text-left">
+                        <TableHeader className="bg-primary/6 sticky top-0 z-10 border-b border-primary/20 shadow-xs backdrop-blur-xs text-xs text-foreground font-bold">
+                          <TableRow className="h-10 hover:bg-transparent">
+                            <TableHead className="px-4 py-2 border-r border-primary/15 w-1/3 text-foreground font-bold">
                               CRM Field
-                            </th>
-                            <th className="px-4 py-2 border-r border-primary/15">
+                            </TableHead>
+                            <TableHead className="px-4 py-2 border-r border-primary/15 text-foreground font-bold">
                               File Column
-                            </th>
-                            <th className="px-4 py-2 text-center w-14">
+                            </TableHead>
+                            <TableHead className="px-4 py-2 text-center w-14 text-foreground font-bold">
                               Status
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/60">
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="divide-y divide-border/60">
                           {hasMissingRequired && (
-                            <tr>
-                              <td
+                            <TableRow className="hover:bg-transparent">
+                              <TableCell
                                 colSpan={3}
                                 className="px-4 py-2 bg-destructive/5 text-destructive text-xs font-semibold border-b border-destructive/10"
                               >
@@ -294,17 +302,17 @@ export function ImportMappingStep({
                                   fields are missing. Please map them to
                                   continue.
                                 </div>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           )}
 
                           {/* Unmapped Basic Fields */}
                           {unmappedBasic.map((field) => (
-                            <tr
+                            <TableRow
                               key={field.key}
                               className="bg-destructive/5 hover:bg-destructive/10 transition-colors"
                             >
-                              <td className="px-4 py-2">
+                              <TableCell className="px-4 py-2">
                                 <span className="font-semibold text-foreground">
                                   {field.label}
                                 </span>
@@ -313,8 +321,8 @@ export function ImportMappingStep({
                                     *
                                   </span>
                                 )}
-                              </td>
-                              <td className="px-4 py-2">
+                              </TableCell>
+                              <TableCell className="px-4 py-2">
                                 <Select
                                   value={mapping[field.key] || "__ignore__"}
                                   onValueChange={(val) =>
@@ -326,7 +334,7 @@ export function ImportMappingStep({
                                 >
                                   <SelectTrigger
                                     size="sm"
-                                    className="w-full max-w-[200px] border-destructive/40 rounded-lg px-2.5 text-xs font-medium shadow-2xs"
+                                    className="w-full max-w-50 border-destructive/40 rounded-lg px-2.5 text-xs font-medium shadow-2xs"
                                   >
                                     <SelectValue placeholder="-- Ignore Column --" />
                                   </SelectTrigger>
@@ -341,33 +349,33 @@ export function ImportMappingStep({
                                     ))}
                                   </SelectContent>
                                 </Select>
-                              </td>
-                              <td className="px-4 py-2 text-center">
+                              </TableCell>
+                              <TableCell className="px-4 py-2 text-center">
                                 <div className="w-2.5 h-2.5 rounded-full bg-destructive mx-auto shadow-2xs"></div>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           ))}
 
                           {/* Advanced Mapping Section */}
                           {showAdvancedMapping && (
                             <>
-                              <tr>
-                                <td
+                              <TableRow className="hover:bg-transparent">
+                                <TableCell
                                   colSpan={3}
                                   className="px-4 py-2 bg-muted/20 crm-type-overline text-muted-foreground border-y border-border/70"
                                 >
                                   Optional Mappings
-                                </td>
-                              </tr>
+                                </TableCell>
+                              </TableRow>
                               {CRM_FIELDS.filter(
                                 (f) =>
                                   f.advanced || (mapping[f.key] && !f.advanced),
                               ).map((field) => (
-                                <tr
+                                <TableRow
                                   key={field.key}
                                   className="hover:bg-muted/10 transition-colors"
                                 >
-                                  <td className="px-4 py-2">
+                                  <TableCell className="px-4 py-2">
                                     <span className="font-medium text-foreground">
                                       {field.label}
                                     </span>
@@ -376,8 +384,8 @@ export function ImportMappingStep({
                                         *
                                       </span>
                                     )}
-                                  </td>
-                                  <td className="px-4 py-2">
+                                  </TableCell>
+                                  <TableCell className="px-4 py-2">
                                     <Select
                                       value={mapping[field.key] || "__ignore__"}
                                       onValueChange={(val) =>
@@ -389,7 +397,7 @@ export function ImportMappingStep({
                                     >
                                       <SelectTrigger
                                         size="sm"
-                                        className={`w-full max-w-[200px] rounded-lg px-2.5 text-xs font-medium shadow-2xs ${!mapping[field.key] ? "border-border text-muted-foreground" : "border-primary/30 text-foreground"}`}
+                                        className={`w-full max-w-50 rounded-lg px-2.5 text-xs font-medium shadow-2xs ${!mapping[field.key] ? "border-border text-muted-foreground" : "border-primary/30 text-foreground"}`}
                                       >
                                         <SelectValue placeholder="-- Ignore Column --" />
                                       </SelectTrigger>
@@ -404,22 +412,22 @@ export function ImportMappingStep({
                                         ))}
                                       </SelectContent>
                                     </Select>
-                                  </td>
-                                  <td className="px-4 py-2 text-center">
+                                  </TableCell>
+                                  <TableCell className="px-4 py-2 text-center">
                                     {mapping[field.key] ? (
                                       <div className="w-2.5 h-2.5 rounded-full bg-success mx-auto shadow-2xs"></div>
                                     ) : (
                                       <div className="w-2.5 h-2.5 rounded-full bg-warning mx-auto shadow-2xs"></div>
                                     )}
-                                  </td>
-                                </tr>
+                                  </TableCell>
+                                </TableRow>
                               ))}
                             </>
                           )}
 
                           {!showAdvancedMapping && (
-                            <tr>
-                              <td
+                            <TableRow className="hover:bg-transparent">
+                              <TableCell
                                 colSpan={3}
                                 className="px-4 py-2 text-center border-t border-border/70 bg-card"
                               >
@@ -432,11 +440,11 @@ export function ImportMappingStep({
                                   <span>Show Advanced Mapping</span>
                                   <AppIcon name="chevronDown" size={12} />
                                 </Button>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           )}
-                        </tbody>
-                      </table>
+                        </TableBody>
+                      </Table>
                     </div>
                   );
                 })()}

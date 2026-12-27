@@ -177,7 +177,7 @@ export function ProjectPaymentsTab({
             <CardTitle className="text-base font-semibold tracking-tight text-foreground">
               Payment history
             </CardTitle>
-            <Badge variant="secondary" className="rounded-full px-2 py-0 text-[11px] font-medium tabular-nums">
+            <Badge variant="secondary" className="rounded-full px-2 py-0 crm-type-caption font-medium tabular-nums">
               {paymentsLoading ? <Skeleton className="h-3 w-4" /> : paymentData?.length ?? "—"}
             </Badge>
           </div>
@@ -229,7 +229,7 @@ export function ProjectPaymentsTab({
                         <TableCell className="pl-5 py-3.5 whitespace-nowrap font-medium text-foreground">
                           {formatShortDate(p.paymentDate)}
                           {p.reversedAt && (
-                            <p className="text-[11px] font-normal text-muted-foreground">
+                            <p className="crm-type-caption font-normal text-muted-foreground">
                               Reversed {formatShortDate(p.reversedAt)}
                             </p>
                           )}
@@ -237,7 +237,7 @@ export function ProjectPaymentsTab({
                         <TableCell className="py-3.5">
                           <p className="font-medium text-foreground">{typeLabel}</p>
                           {p.reversalReason && (
-                            <p className="mt-0.5 max-w-52 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 max-w-52 crm-type-caption text-muted-foreground">
                               {p.reversalReason}
                             </p>
                           )}

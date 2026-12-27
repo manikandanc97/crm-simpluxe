@@ -104,14 +104,14 @@ export function TagSelector({
               }
             }}
             placeholder={value.length === 0 ? placeholder : ""}
-            className="flex-1 min-w-[80px] bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
+            className="flex-1 min-w-20 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
           />
         )}
       </div>
 
       {availableSuggestions.length > 0 && !disabled && (
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[10px] uppercase font-bold text-muted-foreground/70 tracking-wider">
+          <span className="crm-type-overline uppercase font-bold text-muted-foreground/70 tracking-wider">
             Suggested:
           </span>
           {availableSuggestions.slice(0, 5).map((suggestion) => (
@@ -119,7 +119,7 @@ export function TagSelector({
               key={suggestion}
               type="button"
               onClick={() => handleAddTag(suggestion)}
-              className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border border-dashed border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
+              className="inline-flex items-center gap-1 crm-type-caption px-2 py-0.5 rounded-md border border-dashed border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
             >
               <Plus className="size-2.5" />
               {suggestion}

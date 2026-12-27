@@ -76,7 +76,7 @@ export function TaskRelatedRecordPicker({
 
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+      <Label className="crm-type-caption font-bold text-muted-foreground uppercase tracking-widest">
         Related Record
       </Label>
 

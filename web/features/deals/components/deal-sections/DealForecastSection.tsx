@@ -90,7 +90,7 @@ export function DealForecastSection({
                 <span className="font-semibold text-xs text-foreground">{cat.label}</span>
                 <Badge variant={cat.variant} className="text-[10px]">{cat.range}</Badge>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">{cat.desc}</p>
+              <p className="crm-type-caption text-muted-foreground leading-relaxed">{cat.desc}</p>
             </div>
           ))}
         </div>

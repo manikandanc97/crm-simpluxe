@@ -1,0 +1,15 @@
+---
+description: Mandatory Simpluxe CRM frontend engineering standards (component architecture, Tailwind v4, design system, code consistency, quality checks).
+alwaysApply: true
+---
+
+# Mandatory Frontend Engineering Standards
+
+Before making any frontend change (new features, bug fixes, refactoring, or UI improvements), read and strictly follow `AGENTS.md` and `web/docs/design-system/README.md`.
+
+Key non-negotiables:
+- Inspect `web/shared/ui/` and `web/shared/components/` before creating new components; reuse shadcn/ui primitives and the `cn()` utility in `web/shared/lib/utils.ts`.
+- Follow Tailwind CSS v4 conventions and semantic theme tokens in `web/app/globals.css` — no arbitrary values/px/hardcoded colors, inline static styles, or one-off CSS without approval.
+- Follow `web/eslint.config.mjs`, `web/.prettierrc`, and existing TypeScript conventions; no unsafe type assertions, duplicate logic, or unapproved dependencies.
+- Before completing any task, review changed files against these rules and run ESLint, formatting, TypeScript (`npx tsc --noEmit`), design system compliance checks, relevant tests, and production build when applicable. Never disable, weaken, bypass, or suppress checks.
+- If a requirement conflicts with these rules, stop and request explicit approval.

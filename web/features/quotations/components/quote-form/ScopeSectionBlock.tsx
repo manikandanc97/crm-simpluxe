@@ -68,7 +68,7 @@ export function ScopeSectionBlock({
                 name={`commonScope.sections.${sectionIndex}.items.${itemIndex}.title`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[11px] text-muted-foreground" required>
+                    <FormLabel className="crm-type-caption text-muted-foreground" required>
                       Item title
                     </FormLabel>
                     <FormControl>
@@ -89,7 +89,7 @@ export function ScopeSectionBlock({
                 name={`commonScope.sections.${sectionIndex}.items.${itemIndex}.description`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[11px] text-muted-foreground">
+                    <FormLabel className="crm-type-caption text-muted-foreground">
                       Description
                     </FormLabel>
                     <FormControl>

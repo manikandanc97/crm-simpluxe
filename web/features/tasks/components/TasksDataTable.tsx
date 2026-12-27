@@ -258,7 +258,7 @@ export function TasksDataTable({
             </div>
           );
         },
-        className: cn("min-w-[240px] px-4 font-medium overflow-hidden", cellPy),
+        className: cn("min-w-60 px-4 font-medium overflow-hidden", cellPy),
       },
 
       // 3. Status
@@ -318,7 +318,7 @@ export function TasksDataTable({
                   {date}
                 </p>
                 {overdue && (
-                  <span className="text-[10px] font-bold text-destructive uppercase tracking-tight">
+                  <span className="crm-type-overline font-bold text-destructive uppercase tracking-tight">
                     Overdue
                   </span>
                 )}
@@ -409,7 +409,7 @@ export function TasksDataTable({
       rowClassName={(task) =>
         cn(
           "group hover:bg-muted/30 transition-colors",
-          selectedTaskIds.includes(task.id) && "bg-primary/[0.04]"
+          selectedTaskIds.includes(task.id) && "bg-primary/4"
         )
       }
       emptyPage={emptyPage}

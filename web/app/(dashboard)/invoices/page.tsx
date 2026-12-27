@@ -252,7 +252,7 @@ export default function InvoicesPage() {
               >
                 <SelectTrigger
                   aria-label="Filter by status"
-                  className="h-9 w-full sm:w-[150px] px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="h-9 w-full sm:w-37.5 px-3 rounded-lg bg-background border-border/70 text-xs font-semibold text-foreground shadow-xs focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 >
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>

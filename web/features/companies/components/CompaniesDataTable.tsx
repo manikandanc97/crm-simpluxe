@@ -88,8 +88,8 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
             </div>
           );
         },
-        className: "w-[48px]",
-        headerClassName: "w-[48px] text-center",
+        className: "w-12",
+        headerClassName: "w-12 text-center",
       },
 
       // 2. Company Name & Avatar
@@ -132,7 +132,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
             </div>
           );
         },
-        className: "min-w-[240px]",
+        className: "min-w-60",
       },
 
       // 3. Status
@@ -146,7 +146,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
           const variant = statusVariantMap[rawStatus] || "neutral";
           return <StatusBadge status={rawStatus} variant={variant} />;
         },
-        className: "w-[130px]",
+        className: "w-32.5",
       },
 
       // 4. Deals Count
@@ -161,13 +161,13 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Briefcase className="h-3.5 w-3.5 text-primary shrink-0" />
               <span className="text-foreground font-bold">{dealsCount}</span>
-              <span className="text-[11px] font-normal text-muted-foreground">
+              <span className="crm-type-caption font-normal text-muted-foreground">
                 {dealsCount === 1 ? "deal" : "deals"}
               </span>
             </div>
           );
         },
-        className: "w-[140px]",
+        className: "w-35",
       },
 
       // 6. Created Date
@@ -185,7 +185,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
             </div>
           );
         },
-        className: "w-[160px]",
+        className: "w-40",
       },
 
       // 7. Actions Menu
@@ -261,7 +261,7 @@ export const CompaniesDataTable: React.FC<CompaniesDataTableProps> = ({
       rowClassName={(company) =>
         cn(
           "transition-colors",
-          selectedCompanyIds.includes(company.id) && "bg-primary/[0.04]"
+          selectedCompanyIds.includes(company.id) && "bg-primary/4"
         )
       }
       emptyPage={emptyPage}

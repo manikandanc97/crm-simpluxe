@@ -73,7 +73,7 @@ export function InvoiceReferencesSection({
                 variant="ghost"
                 size="sm"
                 onClick={onClearQuotation}
-                className="h-5 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                className="h-5 gap-1 px-1.5 crm-type-caption text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3 w-3" />
                 Clear
@@ -121,19 +121,19 @@ export function InvoiceReferencesSection({
       {hasAutoFilledDetails && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
           {selectedCustomer && (
-            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 text-[11px] font-medium">
+            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 crm-type-caption font-medium">
               <User className="h-3 w-3 shrink-0 text-primary" />
               <span className="truncate">{selectedCustomer.name}</span>
             </Badge>
           )}
           {selectedCompany && (
-            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 text-[11px] font-medium">
+            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 crm-type-caption font-medium">
               <Building2 className="h-3 w-3 shrink-0 text-primary" />
               <span className="truncate">{selectedCompany.name}</span>
             </Badge>
           )}
           {selectedDeal && (
-            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 text-[11px] font-medium">
+            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 crm-type-caption font-medium">
               <Sparkles className="h-3 w-3 shrink-0 text-primary" />
               <span className="truncate">
                 {selectedDeal.name}
@@ -142,7 +142,7 @@ export function InvoiceReferencesSection({
             </Badge>
           )}
           {selectedQuotation && !selectedDeal && selectedQuotation.dealName && (
-            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 text-[11px] font-medium">
+            <Badge variant="secondary" className="max-w-full gap-1.5 px-2.5 py-1 crm-type-caption font-medium">
               <Sparkles className="h-3 w-3 shrink-0 text-primary" />
               <span className="truncate">{selectedQuotation.dealName}</span>
             </Badge>

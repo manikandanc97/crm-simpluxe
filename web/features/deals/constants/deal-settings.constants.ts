@@ -102,7 +102,7 @@ export const COLOR_PRESETS: ColorPreset[] = [
       dot: "bg-primary",
       ring: "ring-primary/35",
       surface: "bg-primary/10",
-      header: "bg-primary/[0.06] border-primary/20",
+      header: "bg-primary/6 border-primary/20",
       badge: "bg-primary/15 text-primary border-primary/25",
       swatch: "bg-primary",
     },

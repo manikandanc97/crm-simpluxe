@@ -11,6 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { useCurrency } from "@/shared/hooks/use-currency";
 import { LineItemState, ItemCalculation } from "./invoice-types";
 
@@ -49,24 +57,24 @@ export function InvoiceLineItemsTable({
       </div>
 
       <div className="border border-border/80 rounded-xl overflow-x-auto overflow-y-hidden shadow-xs">
-        <table className="w-full min-w-[680px] text-xs">
-          <thead className="bg-muted border-b border-border text-foreground font-bold">
-            <tr className="h-10">
-              <th className="py-2 px-3 text-left w-[36%] border-r border-border/60 bg-muted">Item & Description</th>
-              <th className="py-2 px-2 text-center w-[12%] border-r border-border/60 bg-muted">Qty / Unit</th>
-              <th className="py-2 px-2 text-right w-[16%] border-r border-border/60 bg-muted">Unit Price (₹)</th>
-              <th className="py-2 px-2 text-right w-[12%] border-r border-border/60 bg-muted">Disc %</th>
-              <th className="py-2 px-2 text-right w-[10%] border-r border-border/60 bg-muted">GST %</th>
-              <th className="py-2 px-3 text-right w-[14%] border-r border-border/60 bg-muted">Total</th>
-              <th className="py-2 px-2 w-[4%] bg-muted"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+        <Table className="w-full min-w-170 text-xs">
+          <TableHeader className="bg-muted border-b border-border text-foreground font-bold">
+            <TableRow className="h-10 hover:bg-muted">
+              <TableHead className="py-2 px-3 text-left w-[36%] border-r border-border/60 bg-muted text-foreground font-bold">Item & Description</TableHead>
+              <TableHead className="py-2 px-2 text-center w-[12%] border-r border-border/60 bg-muted text-foreground font-bold">Qty / Unit</TableHead>
+              <TableHead className="py-2 px-2 text-right w-[16%] border-r border-border/60 bg-muted text-foreground font-bold">Unit Price (₹)</TableHead>
+              <TableHead className="py-2 px-2 text-right w-[12%] border-r border-border/60 bg-muted text-foreground font-bold">Disc %</TableHead>
+              <TableHead className="py-2 px-2 text-right w-[10%] border-r border-border/60 bg-muted text-foreground font-bold">GST %</TableHead>
+              <TableHead className="py-2 px-3 text-right w-[14%] border-r border-border/60 bg-muted text-foreground font-bold">Total</TableHead>
+              <TableHead className="py-2 px-2 w-[4%] bg-muted"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border/60">
             {items.map((item, idx) => {
               const itemCalc = itemCalculations[idx];
               return (
-                <tr key={item.id} className="bg-card hover:bg-muted/10 transition-colors">
-                  <td className="p-2.5 space-y-1">
+                <TableRow key={item.id} className="bg-card hover:bg-muted/10 transition-colors">
+                  <TableCell className="p-2.5 space-y-1">
                     <Input
                       placeholder="Product or Service Name"
                       value={item.name}
@@ -78,11 +86,11 @@ export function InvoiceLineItemsTable({
                       placeholder="Description (Optional)"
                       value={item.description}
                       onChange={(e) => onUpdateItem(idx, "description", e.target.value)}
-                      className="h-7 text-[11px] text-muted-foreground"
+                      className="h-7 crm-type-caption text-muted-foreground"
                       aria-label={`Item description, row ${idx + 1}`}
                     />
-                  </td>
-                  <td className="p-2">
+                  </TableCell>
+                  <TableCell className="p-2">
                     <div className="flex gap-1 items-center">
                       <Input
                         type="number"
@@ -96,12 +104,12 @@ export function InvoiceLineItemsTable({
                         placeholder="Unit"
                         value={item.unit}
                         onChange={(e) => onUpdateItem(idx, "unit", e.target.value)}
-                        className="h-8 text-[11px] text-center w-14 px-1"
+                        className="h-8 crm-type-caption text-center w-14 px-1"
                         aria-label={`Unit, row ${idx + 1}`}
                       />
                     </div>
-                  </td>
-                  <td className="p-2">
+                  </TableCell>
+                  <TableCell className="p-2">
                     <Input
                       type="number"
                       min="0"
@@ -111,8 +119,8 @@ export function InvoiceLineItemsTable({
                       className="h-8 text-xs text-right font-mono"
                       aria-label={`Unit price, row ${idx + 1}`}
                     />
-                  </td>
-                  <td className="p-2">
+                  </TableCell>
+                  <TableCell className="p-2">
                     <Input
                       type="number"
                       min="0"
@@ -122,13 +130,13 @@ export function InvoiceLineItemsTable({
                       className="h-8 text-xs text-right"
                       aria-label={`Discount, row ${idx + 1}`}
                     />
-                  </td>
-                  <td className="p-2">
+                  </TableCell>
+                  <TableCell className="p-2">
                     <Select
                       value={String(item.taxRate)}
                       onValueChange={(val) => onUpdateItem(idx, "taxRate", Number(val))}
                     >
-                      <SelectTrigger className="h-8 w-full min-w-[68px] text-xs text-right" aria-label={`Tax rate, row ${idx + 1}`}>
+                      <SelectTrigger className="h-8 w-full min-w-17 text-xs text-right" aria-label={`Tax rate, row ${idx + 1}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -139,25 +147,27 @@ export function InvoiceLineItemsTable({
                         <SelectItem value="28" className="text-xs">28%</SelectItem>
                       </SelectContent>
                     </Select>
-                  </td>
-                  <td className="p-2.5 text-right font-mono font-bold text-foreground">
+                  </TableCell>
+                  <TableCell className="p-2.5 text-right font-mono font-bold text-foreground">
                     {formatCurrency(itemCalc?.lineTotal || 0, currency)}
-                  </td>
-                  <td className="p-2 text-center">
-                    <button
+                  </TableCell>
+                  <TableCell className="p-2 text-center">
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => onRemoveItem(idx)}
                       aria-label="Delete line item"
-                      className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

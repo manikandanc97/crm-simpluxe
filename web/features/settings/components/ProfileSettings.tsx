@@ -245,7 +245,7 @@ const ProfileSettings = () => {
                 </Button>
               )}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="crm-type-caption text-muted-foreground">
               PNG, JPG, or WebP (max 5MB)
             </p>
           </div>

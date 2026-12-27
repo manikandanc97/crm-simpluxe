@@ -49,7 +49,7 @@ const CustomLeadSourceTooltip = ({ active, payload }: LeadSourceTooltipProps) =>
   const item = payload[0].payload as ChartEntry;
 
   return (
-    <div className="rounded-xl border border-border bg-popover/95 text-popover-foreground p-2.5 px-3 shadow-elevated backdrop-blur-md min-w-[148px] max-w-[220px] select-none z-50">
+    <div className="rounded-xl border border-border bg-popover/95 text-popover-foreground p-2.5 px-3 shadow-elevated backdrop-blur-md min-w-37 max-w-55 select-none z-50">
       <div className="flex items-center gap-2 mb-1">
         <span
           className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -68,7 +68,7 @@ const CustomLeadSourceTooltip = ({ active, payload }: LeadSourceTooltipProps) =>
       {item.isOther && item.groupedItems && item.groupedItems.length > 0 && (
         <div className="mt-2 pt-1.5 border-t border-border/60 space-y-1">
           {item.groupedItems.map((sub) => (
-            <div key={sub.name} className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div key={sub.name} className="flex items-center justify-between gap-2 crm-type-caption text-muted-foreground">
               <span className="truncate capitalize">{sub.name}</span>
               <span className="font-medium text-foreground tabular-nums shrink-0">{sub.value}</span>
             </div>
@@ -151,7 +151,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
       iconClassName="text-primary"
       headerRight={
         <div className="text-right shrink-0">
-          <p className="text-[11px] text-muted-foreground font-medium">Total Leads</p>
+          <p className="crm-type-caption text-muted-foreground font-medium">Total Leads</p>
           <p className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight tabular-nums">
             {total}
           </p>
@@ -172,7 +172,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
       ) : (
         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 w-full flex-1 min-w-0 my-auto">
           {/* Donut Chart with Center KPI */}
-          <div className="w-[168px] h-[168px] sm:w-[180px] sm:h-[180px] shrink-0 relative mx-auto sm:mx-0">
+          <div className="w-42 h-42 sm:w-45 sm:h-45 shrink-0 relative mx-auto sm:mx-0">
             <ChartContainer height={180} minHeight={168} skeletonType="donut" className="w-full h-full">
               <PieChart>
                 <Pie
@@ -211,7 +211,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
               <span className="text-xl font-extrabold text-foreground leading-none tabular-nums tracking-tight">
                 {activeEntry ? activeEntry.value : total}
               </span>
-              <span className="text-[11px] font-medium text-muted-foreground mt-1 truncate max-w-[84px] capitalize">
+              <span className="crm-type-caption font-medium text-muted-foreground mt-1 truncate max-w-21 capitalize">
                 {activeEntry ? activeEntry.percentage : "Total"}
               </span>
             </div>
@@ -223,7 +223,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
               <div
                 className={cn(
                   "space-y-1 min-w-0",
-                  showAll && sortedSources.length > 6 && "max-h-[192px] overflow-y-auto pr-1"
+                  showAll && sortedSources.length > 6 && "max-h-48 overflow-y-auto pr-1"
                 )}
               >
                 {chartData.map((entry, index) => {
@@ -266,10 +266,10 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
                                 }}
                               />
                             </div>
-                            <span className="text-foreground font-semibold tabular-nums min-w-[1.25rem] text-right">
+                            <span className="text-foreground font-semibold tabular-nums min-w-5 text-right">
                               {entry.value}
                             </span>
-                            <span className="text-muted-foreground font-medium tabular-nums min-w-[2.75rem] text-right">
+                            <span className="text-muted-foreground font-medium tabular-nums min-w-11 text-right">
                               {entry.percentage}
                             </span>
                           </div>
@@ -282,7 +282,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
                               Grouped sources (click to expand)
                             </p>
                             {entry.groupedItems.map((sub) => (
-                              <div key={sub.name} className="flex items-center justify-between gap-3 text-[11px]">
+                              <div key={sub.name} className="flex items-center justify-between gap-3 crm-type-caption">
                                 <span className="capitalize opacity-90">{sub.name}</span>
                                 <span className="font-bold tabular-nums">{sub.value}</span>
                               </div>
@@ -309,7 +309,7 @@ const LeadSourceChart = ({ data, loading }: LeadSourceChartProps) => {
                     setShowAll((prev) => !prev);
                     setActiveIndex(null);
                   }}
-                  className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                  className="crm-type-caption font-medium text-primary hover:underline cursor-pointer"
                 >
                   {showAll ? "Show top 5" : `View all ${sortedSources.length} sources`}
                 </button>

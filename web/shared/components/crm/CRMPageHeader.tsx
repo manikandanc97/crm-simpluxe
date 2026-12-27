@@ -77,12 +77,12 @@ export const CRMPageHeader = ({
                 {crumb.href && !isLast ? (
                   <Link
                     href={crumb.href}
-                    className="hover:text-foreground transition-colors truncate max-w-[140px] sm:max-w-none"
+                    className="hover:text-foreground transition-colors truncate max-w-35 sm:max-w-none"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className={cn("truncate max-w-[160px] sm:max-w-none", isLast && "font-medium text-foreground")}>
+                  <span className={cn("truncate max-w-40 sm:max-w-none", isLast && "font-medium text-foreground")}>
                     {crumb.label}
                   </span>
                 )}

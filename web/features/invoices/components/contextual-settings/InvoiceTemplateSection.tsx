@@ -100,7 +100,7 @@ export function InvoiceTemplateSection({
                   )}
                 </div>
                 <p className="font-bold text-xs text-foreground">{tmpl.name}</p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{tmpl.description}</p>
+                <p className="crm-type-caption text-muted-foreground leading-relaxed">{tmpl.description}</p>
               </div>
             );
           })}

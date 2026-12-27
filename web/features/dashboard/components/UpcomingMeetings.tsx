@@ -59,7 +59,7 @@ export default function UpcomingMeetings() {
       <CRMCard 
         animate={false}
         noPadding
-        className="h-[420px] flex flex-col"
+        className="h-105 flex flex-col"
       >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 py-5 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -110,13 +110,13 @@ export default function UpcomingMeetings() {
                 >
                   {/* Status Indicator Bar */}
                   {meeting.isToday && (
-                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-info/80 to-info shadow-[0_0_15px_rgba(14,165,233,0.3)]" />
+                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-info/80 to-info shadow-sm" />
                   )}
 
                   {/* Time Block - Modern Integrated Style */}
-                  <div className="flex flex-col items-start justify-center min-w-[100px] border-r border-border/30 pr-4 group-hover:border-info/20 transition-colors duration-500">
+                  <div className="flex flex-col items-start justify-center min-w-25 border-r border-border/30 pr-4 group-hover:border-info/20 transition-colors duration-500">
                     <div className="flex items-center gap-1.5 mb-1">
-                      <div className={`w-1.5 h-1.5 rounded-full ${meeting.isToday ? 'bg-info shadow-[0_0_8px_rgba(14,165,233,0.5)] animate-pulse' : 'bg-muted-foreground/30'}`} />
+                      <div className={`w-1.5 h-1.5 rounded-full ${meeting.isToday ? 'bg-info shadow-xs animate-pulse' : 'bg-muted-foreground/30'}`} />
                       <span className="crm-type-overline text-muted-foreground">
                         {meeting.isToday ? "Today" : "Scheduled"}
                       </span>
@@ -191,7 +191,7 @@ export default function UpcomingMeetings() {
                           variant="default"
                           size="sm"
                           onClick={(e) => handleJoin(e, meeting.title)}
-                          className="h-10 px-5 rounded-xl font-bold shadow-[0_8px_16px_-6px_rgba(16,185,129,0.3)] hover:shadow-[0_12px_20px_-8px_rgba(16,185,129,0.4)]"
+                          className="h-10 px-5 rounded-xl font-bold shadow-sm hover:shadow-md"
                         >
                           Join Now
                           <ExternalLink className="w-3.5 h-3.5 ml-1" />

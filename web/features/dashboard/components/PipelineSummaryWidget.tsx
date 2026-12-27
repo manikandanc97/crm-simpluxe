@@ -106,7 +106,7 @@ export default function PipelineSummaryWidget() {
     <Card className="bg-card border-border/80 rounded-2xl shadow-xs h-full flex flex-col overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between p-5 pb-3 gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="inline-flex size-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shrink-0 shadow-xs">
+          <div className="inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0 shadow-xs">
             <Kanban className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -160,7 +160,7 @@ export default function PipelineSummaryWidget() {
             {/* Proportional stage distribution bar */}
             <div className="space-y-1.5">
               <div
-                className="flex h-2 w-full overflow-hidden rounded-full bg-muted/70 gap-[2px]"
+                className="flex h-2 w-full overflow-hidden rounded-full bg-muted/70 gap-0.5"
                 aria-label="Pipeline stage distribution"
               >
                 {stages
@@ -221,7 +221,7 @@ export default function PipelineSummaryWidget() {
 
                       <span
                         className={cn(
-                          "inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums border shrink-0",
+                          "inline-flex items-center justify-center min-w-5.5 h-5 px-1.5 rounded-full crm-type-caption font-bold tabular-nums border shrink-0",
                           isActive
                             ? stage.badgeClass
                             : "bg-muted/60 text-muted-foreground border-border/60"
@@ -242,7 +242,7 @@ export default function PipelineSummaryWidget() {
                           <CurrencyValue value={stage.value} />
                         </p>
                         {isActive && (
-                          <span className="text-[11px] font-semibold text-muted-foreground tabular-nums shrink-0">
+                          <span className="crm-type-caption font-semibold text-muted-foreground tabular-nums shrink-0">
                             {stage.valueShare}%
                           </span>
                         )}

@@ -17,7 +17,7 @@ export function CompaniesSkeleton() {
       cols={6}
       selectable
       primaryColumnClassName="min-w-60"
-      toolbar={{ filterRows: [["sm:w-[130px]", "sm:w-[150px]"]], mobileExport: "filters" }}
+      toolbar={{ filterRows: [["sm:w-32.5", "sm:w-37.5"]], mobileExport: "filters" }}
     />
   );
 }

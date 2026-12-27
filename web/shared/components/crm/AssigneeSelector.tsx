@@ -122,7 +122,7 @@ export function AssigneeSelector({
           <ChevronsUpDown className="size-3.5 shrink-0 opacity-50 ml-2" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[280px] p-0 shadow-elevated border-border bg-popover" align="start">
+      <PopoverContent className="w-70 p-0 shadow-elevated border-border bg-popover" align="start">
         <div className="flex items-center border-b border-border px-2.5 py-1.5 gap-2">
           <Search className="size-3.5 text-muted-foreground shrink-0" />
           <input

@@ -21,7 +21,9 @@ import {
   DialogDescription,
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
 interface EnrollDataShape {
   factorId: string;
@@ -190,19 +192,18 @@ export function MfaEnrollModal({
             </div>
 
             <div className="flex items-center gap-2 p-2 bg-muted/20 rounded-lg border border-border/50">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="confirmSavedCodes"
                 checked={hasConfirmedSavedCodes}
-                onChange={(e) => setHasConfirmedSavedCodes(e.target.checked)}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-ring cursor-pointer"
+                onCheckedChange={(checked) => setHasConfirmedSavedCodes(Boolean(checked))}
+                className="cursor-pointer"
               />
-              <label
+              <Label
                 htmlFor="confirmSavedCodes"
                 className="text-xs font-medium text-foreground cursor-pointer select-none"
               >
                 I have safely stored these recovery codes
-              </label>
+              </Label>
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-1">
@@ -232,9 +233,9 @@ export function MfaEnrollModal({
         {enrollStep === "verify" && (
           <form onSubmit={handleConfirmEnrollment} className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">
+              <Label className="text-xs font-bold text-foreground">
                 Enter 6-digit confirmation code from your app
-              </label>
+              </Label>
               <Input
                 type="text"
                 inputMode="numeric"

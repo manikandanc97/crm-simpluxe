@@ -105,7 +105,7 @@ export function ContextualSettingsDrawer({
       <Dialog open={open} onOpenChange={handleRequestClose}>
         <DialogContent
           className={cn(
-            "w-full sm:max-w-4xl lg:max-w-5xl md:w-[860px] lg:w-[980px] h-[600px] max-h-[85vh] max-sm:h-[88dvh] max-sm:max-h-[92dvh] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none",
+            "w-full sm:max-w-4xl lg:max-w-5xl md:w-215 lg:w-245 h-150 max-h-[85vh] max-sm:h-[88dvh] max-sm:max-h-[92dvh] p-0 gap-0 overflow-hidden border border-border bg-card text-foreground shadow-lg rounded-2xl flex flex-col outline-none",
             className
           )}
           showCloseButton={false}
@@ -124,7 +124,7 @@ export function ContextualSettingsDrawer({
                   {badge && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 border-primary/30 bg-primary/10 text-primary shrink-0"
+                      className="crm-type-overline uppercase font-bold tracking-wider px-2 py-0.5 border-primary/30 bg-primary/10 text-primary shrink-0"
                     >
                       {badge}
                     </Badge>
@@ -213,7 +213,7 @@ export function ContextualSettingsDrawer({
                     ✓ Saved
                   </span>
                 ) : (
-                  <span className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
+                  <span className="text-muted-foreground flex items-center gap-1.5 crm-type-caption font-medium">
                     <AppIcon name="check" icon={Check} size={13} className="w-3.5 h-3.5 text-primary" />
                     ✓ Changes saved automatically
                   </span>
@@ -224,7 +224,7 @@ export function ContextualSettingsDrawer({
                   Unsaved changes
                 </span>
               ) : (
-                <span className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
+                <span className="text-muted-foreground flex items-center gap-1.5 crm-type-caption font-medium">
                   <AppIcon name="check" icon={Check} size={13} className="w-3.5 h-3.5 text-primary" />
                   All settings up to date
                 </span>

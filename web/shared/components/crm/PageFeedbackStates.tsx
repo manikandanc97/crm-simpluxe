@@ -96,7 +96,7 @@ export function PageLoadingState({
       <div
         role="status"
         aria-live="polite"
-        className={cn("flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center", className)}
+        className={cn("flex min-h-80 flex-col items-center justify-center gap-3 p-6 text-center", className)}
       >
         <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
         {displayMessage && (
@@ -167,7 +167,7 @@ export function PageErrorState({
   return (
     <div
       className={cn(
-        "flex flex-1 min-h-[420px] items-center justify-center px-4 py-12",
+        "flex flex-1 min-h-105 items-center justify-center px-4 py-12",
         className
       )}
       role="alert"
@@ -194,7 +194,7 @@ export function PageErrorState({
                 onClick={() => void onRetry()}
                 disabled={isRetrying}
                 size="sm"
-                className="h-9 min-w-[128px] gap-2 px-4 font-semibold shadow-xs cursor-pointer"
+                className="h-9 min-w-32 gap-2 px-4 font-semibold shadow-xs cursor-pointer"
               >
                 <RefreshCw
                   className={cn("size-3.5", isRetrying && "animate-spin")}

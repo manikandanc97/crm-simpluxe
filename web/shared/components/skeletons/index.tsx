@@ -19,7 +19,7 @@ export function DashboardWidgetSkeleton({
   className?: string;
 }) {
   return (
-    <CRMCard noPadding className={cn("h-full flex flex-col min-h-[260px]", className)}>
+    <CRMCard noPadding className={cn("h-full flex flex-col min-h-65", className)}>
       {showHeader && (
         <CardHeader className="flex flex-row items-center justify-between p-5 border-b border-border/40">
           <div className="flex min-w-0 items-center gap-3">
@@ -37,8 +37,8 @@ export function DashboardWidgetSkeleton({
           <div key={i} className="flex items-center gap-3.5">
             <Skeleton className="w-9 h-9 rounded-full shrink-0" />
             <div className="flex-1 space-y-1.5 min-w-0">
-              <Skeleton className="h-3.5 w-3/4 max-w-[200px]" />
-              <Skeleton className="h-2.5 w-1/2 max-w-[140px]" />
+              <Skeleton className="h-3.5 w-3/4 max-w-50" />
+              <Skeleton className="h-2.5 w-1/2 max-w-35" />
             </div>
             <Skeleton className="h-6 w-14 rounded-full shrink-0" />
           </div>
@@ -52,7 +52,7 @@ export function MetricCardSkeleton({ className }: { className?: string } = {}) {
   return (
     <div
       className={cn(
-        "p-4 sm:p-5 flex flex-col justify-between min-h-[140px] rounded-2xl border border-border/50 bg-card/60 relative overflow-hidden",
+        "p-4 sm:p-5 flex flex-col justify-between min-h-35 rounded-2xl border border-border/50 bg-card/60 relative overflow-hidden",
         className
       )}
     >
@@ -139,7 +139,7 @@ export function ChartSkeleton({
           {[45, 75, 55, 90, 65, 80, 40, 85, 60, 95, 70, 50].map((h, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
               <Skeleton
-                className="w-full max-w-[28px] rounded-t-md"
+                className="w-full max-w-7 rounded-t-md"
                 style={{ height: `${h}%` }}
               />
             </div>
@@ -478,7 +478,7 @@ export function KanbanSkeleton() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="flex h-full min-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-muted/40 lg:min-w-0"
+          className="flex h-full min-w-65 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-muted/40 lg:min-w-0"
         >
           <div className="shrink-0 border-b border-border/40 px-3.5 py-3">
             <div className="flex items-center justify-between gap-2">

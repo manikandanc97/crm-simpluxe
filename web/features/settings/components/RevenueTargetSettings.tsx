@@ -283,14 +283,14 @@ export default function RevenueTargetSettings({
                     <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0">
                       <div className="flex items-center gap-5">
                         <div className="text-left sm:text-right">
-                          <p className="text-[11px] font-medium text-muted-foreground">Current</p>
+                          <p className="crm-type-caption font-medium text-muted-foreground">Current</p>
                           <p className="text-base sm:text-lg font-bold tracking-tight text-foreground tabular-nums">
                             {formatCurrency(currentRev)}
                           </p>
                         </div>
                         <div className="h-8 w-px bg-border" />
                         <div className="text-left">
-                          <p className="text-[11px] font-medium text-muted-foreground">Target</p>
+                          <p className="crm-type-caption font-medium text-muted-foreground">Target</p>
                           <p className="text-base sm:text-lg font-bold tracking-tight text-muted-foreground tabular-nums">
                             {formatCurrency(targetVal)}
                           </p>

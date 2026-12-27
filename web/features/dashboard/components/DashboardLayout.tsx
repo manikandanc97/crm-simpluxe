@@ -15,12 +15,12 @@ export type DashboardWidgetId =
   | (typeof operationalRows)[number][number];
 
 export const dashboardTimeframeItemClass = "h-10 rounded-sm px-2 text-xs font-semibold tracking-wide sm:h-7 sm:px-3";
-export const dashboardHeroClass = "relative min-h-[140px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1329] p-5 shadow-xl sm:p-6 lg:p-7";
+export const dashboardHeroClass = "relative min-h-36 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-950 p-5 shadow-xl sm:p-6 lg:p-7";
 export const dashboardHeroContentClass = "relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center";
 
 export function DashboardRevenueChartFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-slot="dashboard-revenue-chart" className="flex min-h-[340px] w-full min-w-0 shrink-0 flex-col sm:h-[360px]">
+    <div data-slot="dashboard-revenue-chart" className="flex min-h-85 w-full min-w-0 shrink-0 flex-col sm:h-90">
       {children}
     </div>
   );

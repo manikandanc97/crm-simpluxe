@@ -235,7 +235,7 @@ export function DashboardMetricCard({
       {/* Bottom row: Label + Hero Value + Real Sparkline */}
       <div className="flex items-end justify-between gap-2 mt-3 sm:mt-5 z-10">
         <div className="flex-1 min-w-0 space-y-0.5">
-          <p className={cn("text-[11px] sm:text-sm font-semibold tracking-tight truncate", config.titleColor)}>
+          <p className={cn("crm-type-caption sm:text-sm font-semibold tracking-tight truncate", config.titleColor)}>
             {title}
           </p>
 

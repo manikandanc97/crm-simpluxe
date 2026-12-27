@@ -49,7 +49,7 @@ const iconBoxSizes = {
 
 const iconSizes = {
   inline: "size-3.5",
-  sm: "size-[18px]",
+  sm: "size-4.5",
   default: "size-5",
   lg: "size-6",
 };
@@ -128,7 +128,7 @@ export function EmptyState({
           <p
             className={cn(
               "mt-1 leading-relaxed text-muted-foreground",
-              size === "sm" ? "max-w-[260px] text-xs" : "max-w-xs text-xs",
+              size === "sm" ? "max-w-65 text-xs" : "max-w-xs text-xs",
               size === "lg" && "sm:text-sm"
             )}
           >

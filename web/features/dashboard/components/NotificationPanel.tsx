@@ -151,14 +151,14 @@ export default function NotificationPanel() {
             className="transition-transform duration-300 group-hover:rotate-[14deg] group-hover:scale-110" 
           />
           {unreadCount > 0 && (
-            <span className="-top-1 -right-1 absolute flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none ring-2 ring-background shadow-sm">
+            <span className="-top-1 -right-1 absolute flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none ring-2 ring-background shadow-sm">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-50" />
               <span className="relative">{unreadCount > 9 ? "9+" : unreadCount}</span>
             </span>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-84 sm:w-[400px] rounded-2xl p-0 border border-border/75 bg-popover shadow-[0_12px_32px_-6px_rgba(0,0,0,0.08),0_4px_12px_-2px_rgba(0,0,0,0.04)] overflow-hidden"align="end"sideOffset={8}>
+      <DropdownMenuContent className="w-84 sm:w-100 rounded-2xl p-0 border border-border/75 bg-popover shadow-[0_12px_32px_-6px_rgba(0,0,0,0.08),0_4px_12px_-2px_rgba(0,0,0,0.04)] overflow-hidden"align="end"sideOffset={8}>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--primary)_5.5%,transparent)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,color-mix(in_srgb,#ef4444_3.5%,transparent)_0%,transparent_45%)]">
           <div className="flex items-center gap-2">
@@ -210,7 +210,7 @@ export default function NotificationPanel() {
         </div>
         
         {/* Notification Items List */}
-        <div className="max-h-[380px] overflow-y-auto custom-scrollbar divide-y divide-border/20">
+        <div className="max-h-95 overflow-y-auto custom-scrollbar divide-y divide-border/20">
           {loading ? (
             <div className="p-4 space-y-3.5">
               {[1, 2, 3].map((i) => (

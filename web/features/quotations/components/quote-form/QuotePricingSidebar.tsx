@@ -59,7 +59,7 @@ export function QuotePricingSidebar({
               <p className="text-xs text-muted-foreground">Live calculation</p>
             </div>
           </div>
-          <Badge variant="outline" className="border-border bg-muted/40 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <Badge variant="outline" className="border-border bg-muted/40 crm-type-overline font-semibold uppercase tracking-wider text-muted-foreground">
             {QUOTE_CURRENCY}
           </Badge>
         </div>
@@ -107,7 +107,7 @@ export function QuotePricingSidebar({
                     type="button"
                     variant="outline"
                     size="xs"
-                    className="h-6 gap-1 px-2 text-[11px]"
+                    className="h-6 gap-1 px-2 crm-type-caption"
                     onClick={onSplitLeadBudget}
                   >
                     <SplitSquareHorizontal className="size-3" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function QuotePricingSidebar({
           <div className="rounded-xl border border-primary/20 bg-primary/10 p-4 sm:p-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+                <span className="crm-type-caption font-semibold uppercase tracking-widest text-primary">
                   Total Investment
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-2.5 py-0.5 text-[10px] font-semibold text-primary ring-1 ring-primary/15">
@@ -188,7 +188,7 @@ export function QuotePricingSidebar({
                 )}
               </output>
 
-              <div className="flex items-center justify-between gap-3 border-t border-primary/15 pt-2.5 text-[11px] text-primary/75">
+              <div className="flex items-center justify-between gap-3 border-t border-primary/15 pt-2.5 crm-type-caption text-primary/75">
                 <span className="truncate tabular-nums">
                   {projectCountLabel}
                   {discountPaise > BigInt(0)

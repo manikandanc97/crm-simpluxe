@@ -65,7 +65,7 @@ export function InvoiceNotesSection({
                   "Please make all cheques payable to the legal entity name. For RTGS/NEFT, kindly quote invoice reference number."
                 )
               }
-              className="text-[11px] h-7 font-semibold"
+              className="crm-type-caption h-7 font-semibold"
             >
               <Plus className="w-3 h-3" />
               Payment Clause
@@ -80,7 +80,7 @@ export function InvoiceNotesSection({
                   "Goods once sold are covered under standard 12-month manufacturer warranty. For RMA claims, contact support."
                 )
               }
-              className="text-[11px] h-7 font-semibold"
+              className="crm-type-caption h-7 font-semibold"
             >
               <Plus className="w-3 h-3" />
               Warranty Clause

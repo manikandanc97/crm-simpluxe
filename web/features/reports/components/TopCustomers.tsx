@@ -40,7 +40,7 @@ const TopCustomers = ({ data }: TopCustomersProps) => {
                 <p className="text-xs font-semibold text-foreground truncate">
                   {customer.name || customer.company || `Customer ${index + 1}`}
                 </p>
-                <p className="text-[11px] font-bold text-muted-foreground mt-0.5">
+                <p className="crm-type-caption font-bold text-muted-foreground mt-0.5">
                   <CurrencyValue value={customer.revenue || 0} />
                 </p>
               </div>

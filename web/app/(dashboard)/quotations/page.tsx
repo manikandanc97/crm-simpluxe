@@ -212,7 +212,7 @@ export default function QuotationsPage() {
             >
               <SelectTrigger
                 aria-label="Status filter"
-                className="w-full sm:w-[130px] border-border font-semibold shadow-none cursor-pointer"
+                className="w-full sm:w-32.5 border-border font-semibold shadow-none cursor-pointer"
               >
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>

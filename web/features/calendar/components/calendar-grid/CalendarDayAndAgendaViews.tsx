@@ -200,7 +200,7 @@ export function CalendarAgendaView({
               </div>
 
               <div className="flex-1 min-w-0 space-y-2.5 relative">
-                <div className="absolute left-[-12px] top-1 bottom-1 w-px bg-border" />
+                <div className="absolute -left-3 top-1 bottom-1 w-px bg-border" />
                 {dayEvents.map((ev) => (
                   <button
                     key={ev.id}

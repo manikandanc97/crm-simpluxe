@@ -188,7 +188,7 @@ export function QuotationsDataTable({
             <div className="flex items-center gap-2 min-w-0">
               <div
                 className={cn(
-                  "h-6 w-6 rounded-full border flex items-center justify-center text-[10px] font-bold shrink-0 uppercase",
+                  "h-6 w-6 rounded-full border flex items-center justify-center crm-type-overline font-bold shrink-0 uppercase",
                   color.bg,
                   color.text,
                   color.border

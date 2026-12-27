@@ -115,14 +115,14 @@ export function VerifyDocumentClient({ token }: { token: string }) {
             <img
               src={result.issuerLogo}
               alt={result.issuerName || "Simpluxe"}
-              className="h-8 w-auto max-w-[140px] object-contain"
+              className="h-8 w-auto max-w-35 object-contain"
             />
           ) : (
             <span className="text-base font-bold tracking-tight text-foreground">
               {result?.issuerName || "Simpluxe"}
             </span>
           )}
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="crm-type-caption font-semibold uppercase tracking-widest text-muted-foreground">
             Verification
           </span>
         </header>
@@ -193,7 +193,7 @@ export function VerifyDocumentClient({ token }: { token: string }) {
               </dl>
             )}
 
-            <p className="pt-2 text-center text-[11px] text-muted-foreground">
+            <p className="pt-2 text-center crm-type-caption text-muted-foreground">
               Compare these details against the document you received.
             </p>
           </div>

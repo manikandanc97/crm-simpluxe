@@ -29,7 +29,7 @@ export function TemplatePickerSection({
           size="sm"
           disabled={!canEdit}
           onClick={onReset}
-          className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+          className="h-6 px-2 crm-type-caption gap-1 text-muted-foreground hover:text-foreground"
         >
           <RotateCcw className="size-3" />
           Reset

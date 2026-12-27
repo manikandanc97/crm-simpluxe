@@ -15,7 +15,7 @@ export default function Loading() {
         icon={FolderKanban}
       />
       <CRMTableCard>
-        <ToolbarSkeleton filterRows={[["sm:w-[140px]", "sm:w-[150px]"], ["sm:w-[140px]"]]} />
+        <ToolbarSkeleton filterRows={[["sm:w-35", "sm:w-37.5"], ["sm:w-35"]]} />
         <TableSkeleton cols={7} primaryColumnClassName="min-w-80 px-5 py-3.5" showPagination={false} />
         <ProjectsSummaryFooter canViewFinancials loading />
         <PaginationSkeleton className="border-t-0" />

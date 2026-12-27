@@ -112,7 +112,7 @@ export function CompanyCustomFieldModal({
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <div className="space-y-0.5">
                 <Label className="text-xs font-semibold">Required Field</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="crm-type-caption text-muted-foreground">
                   Must be populated when creating a company
                 </p>
               </div>

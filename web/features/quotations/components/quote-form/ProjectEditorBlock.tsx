@@ -125,7 +125,7 @@ export function ProjectEditorBlock({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5">
           <div className="flex items-center gap-2">
             {isMultiProject && (
-              <span className="inline-flex h-5 items-center rounded-md border border-border bg-background px-1.5 font-mono text-[11px] font-semibold tabular-nums text-muted-foreground">
+              <span className="inline-flex h-5 items-center rounded-md border border-border bg-background px-1.5 font-mono crm-type-caption font-semibold tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
             )}
@@ -164,7 +164,7 @@ export function ProjectEditorBlock({
             required
           />
           {isZeroAmount && (
-            <p className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+            <p className="inline-flex items-center gap-1 crm-type-caption font-medium text-amber-600 dark:text-amber-400">
               <AlertTriangle className="size-3 shrink-0" aria-hidden="true" />
               Enter a project amount
             </p>
@@ -181,7 +181,7 @@ export function ProjectEditorBlock({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold text-foreground">Services &amp; deliverables</p>
-          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+          <span className="crm-type-caption font-medium text-muted-foreground tabular-nums">
             {serviceFields.length} {serviceFields.length === 1 ? "service" : "services"}
           </span>
         </div>
@@ -198,7 +198,7 @@ export function ProjectEditorBlock({
                   name={`projects.${index}.services.${serviceIndex}.name`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] text-muted-foreground" required>
+                      <FormLabel className="crm-type-caption text-muted-foreground" required>
                         Service name
                       </FormLabel>
                       <FormControl>
@@ -219,7 +219,7 @@ export function ProjectEditorBlock({
                   name={`projects.${index}.services.${serviceIndex}.description`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] text-muted-foreground">
+                      <FormLabel className="crm-type-caption text-muted-foreground">
                         Service description
                       </FormLabel>
                       <FormControl>

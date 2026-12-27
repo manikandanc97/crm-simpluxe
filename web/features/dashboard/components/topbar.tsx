@@ -34,7 +34,7 @@ export default function Topbar() {
       ref={headerRef}
       className="sticky top-0 z-30 w-full h-14 shrink-0 bg-background/95 backdrop-blur-md border-b border-border/60 text-sidebar-foreground px-4 sm:px-6 flex items-center"
     >
-      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4">
+      <div className="mx-auto flex w-full max-w-400 items-center justify-between gap-4">
         {/* Left: Search */}
         <div className="flex flex-1 min-w-0 items-center gap-2.5 max-w-full md:max-w-md">
           <GlobalSearch />

@@ -100,7 +100,7 @@ export function InvoiceIdentitySection({
             <p className="text-xs font-bold text-foreground">
               Branding Inherited from Workspace
             </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="crm-type-caption text-muted-foreground mt-0.5">
               Company logo and primary colors automatically apply to customer invoices.
             </p>
           </div>

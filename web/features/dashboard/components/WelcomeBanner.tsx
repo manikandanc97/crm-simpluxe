@@ -49,7 +49,7 @@ export default function WelcomeBanner() {
         <div className="flex-1 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-3">
             <div
-              className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 border shadow-xs text-emerald-300"
+              className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full crm-type-overline font-bold uppercase tracking-widest transition-all duration-300 border shadow-xs text-emerald-300"
               style={{
                 backgroundColor: "color-mix(in srgb, var(--primary) 18%, transparent)",
                 borderColor: "color-mix(in srgb, var(--primary) 40%, transparent)",
