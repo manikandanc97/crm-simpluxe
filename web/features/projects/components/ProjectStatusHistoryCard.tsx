@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import { Input } from "@/shared/ui/input";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
@@ -418,13 +418,12 @@ export function ProjectStatusHistoryCard({
 
               <div className="space-y-1.5">
                 <Label htmlFor="activity-effective-date">Stage start date</Label>
-                <Input
+                <DateInput
                   id="activity-effective-date"
-                  type="date"
                   value={editDate}
                   max={getTodayDateInputValue()}
-                  onChange={(e) => {
-                    setEditDate(e.target.value);
+                  onChange={(value) => {
+                    setEditDate(value);
                     if (editError) setEditError(null);
                   }}
                   required

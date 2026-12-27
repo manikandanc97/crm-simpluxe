@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { DateInput } from "@/shared/ui/date-picker";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
@@ -188,11 +189,10 @@ export function RecordPaymentModal({
             <Label htmlFor="payment-date" required className="text-xs font-semibold">
               Payment Date
             </Label>
-            <Input
+            <DateInput
               id="payment-date"
-              type="date"
               value={paymentDate}
-              onChange={(e) => setPaymentDate(e.target.value)}
+              onChange={(value) => setPaymentDate(value)}
               required
             />
           </div>

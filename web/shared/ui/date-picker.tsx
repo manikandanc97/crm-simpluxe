@@ -59,11 +59,22 @@ export function DateInput({
   readOnly,
   className,
   placeholder = "YYYY-MM-DD",
+  min,
+  max,
   ref,
   ...props
 }: DateInputProps) {
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? parseISO(value) : undefined;
   const selected = parsed && isValid(parsed) && parsed.getFullYear() > 0 ? parsed : undefined;
+  const minDate = typeof min === "string" && /^\d{4}-\d{2}-\d{2}$/.test(min) ? parseISO(min) : undefined;
+  const maxDate = typeof max === "string" && /^\d{4}-\d{2}-\d{2}$/.test(max) ? parseISO(max) : undefined;
+  const validMin = minDate && isValid(minDate) ? minDate : undefined;
+  const validMax = maxDate && isValid(maxDate) ? maxDate : undefined;
+  const isDateDisabled =
+    validMin || validMax
+      ? (date: Date) =>
+          Boolean((validMin && date < validMin) || (validMax && date > validMax))
+      : undefined;
 
   return (
     <div className="relative w-full min-w-0">
@@ -85,6 +96,7 @@ export function DateInput({
       />
       <CalendarPopover
         selected={selected}
+        disabled={isDateDisabled}
         onSelect={(date) => onChange(date ? format(date, "yyyy-MM-dd") : "")}
         required
         trigger={
