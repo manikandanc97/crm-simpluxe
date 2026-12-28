@@ -48,6 +48,7 @@ type AuthUser = {
   analyticsVisibility?: RoleAccess["analyticsVisibility"];
   description?: string;
   isSuperAdmin?: boolean;
+  isDemoAccount?: boolean;
   canManageDemoAccount?: boolean;
   isOrgOwner?: boolean;
   isOrgAdmin?: boolean;

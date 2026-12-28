@@ -3,6 +3,7 @@
 import React from "react";
 import Sidebar from "@/features/dashboard/components/sidebar";
 import Topbar from "@/features/dashboard/components/topbar";
+import { DemoModeBanner } from "@/features/dashboard/components/DemoModeBanner";
 import { MobileBottomNav } from "@/features/dashboard/components/MobileBottomNav";
 import { useSidebar } from "@/features/dashboard/components/SidebarContext";
 
@@ -25,6 +26,7 @@ export default function DashboardShell({
         }`}
       >
         <div className="shrink-0">
+          <DemoModeBanner />
           <Topbar />
         </div>
 

@@ -8,7 +8,15 @@
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn, AlertCircle, Eye, EyeOff, Loader2, RotateCcw } from "lucide-react";
+import {
+  LogIn,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 
 import { signInWithGoogle } from "@/shared/lib/api/auth";
 import { sanitizeRedirectPath } from "@/shared/lib/auth/redirect";
@@ -23,6 +31,8 @@ import { Separator } from "@/shared/ui/separator";
 import { toast } from "sonner";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEMO_EMAIL = "demo@simpluxe.in";
+const DEMO_PASSWORD = "demo@123";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,6 +59,16 @@ export default function LoginPage() {
     const oauthError = params.get("error");
     const reason = params.get("reason");
     const nextParam = params.get("next");
+    const demoParam = params.get("demo");
+
+    if (demoParam === "1" || demoParam === "true") {
+      queueMicrotask(() => {
+        setEmail(DEMO_EMAIL);
+        setPassword(DEMO_PASSWORD);
+        setGeneralError(null);
+        setErrorSource(null);
+      });
+    }
 
     if (nextParam) {
       nextPathRef.current = sanitizeRedirectPath(nextParam, "");
@@ -86,6 +106,14 @@ export default function LoginPage() {
       window.removeEventListener("pageshow", handleResetLoading);
     };
   }, []);
+
+  const handleTryDemo = () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    setGeneralError(null);
+    setErrorSource(null);
+    toast.info("Demo credentials filled. Click Sign in to explore.");
+  };
 
   const handleSignIn = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -334,6 +362,18 @@ export default function LoginPage() {
           <span className="text-foreground text-sm font-semibold">
             {googleLoading ? googleLoadingText : "Continue with Google"}
           </span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          data-testid="try-demo-btn"
+          disabled={isSubmitting}
+          onClick={handleTryDemo}
+          className="w-full h-10 text-sm font-semibold border-primary/30 text-primary hover:bg-primary/10 hover:text-primary"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Try demo
         </Button>
       </div>
     </>
