@@ -30,6 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <LazyMotion features={loadMotionFeatures}>
           {children}
           <Toaster
+            position="top-right"
             closeButton
             visibleToasts={4}
             duration={3500}
