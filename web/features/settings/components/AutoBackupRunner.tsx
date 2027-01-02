@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/components/auth-provider";
+import { getActiveTenantId } from "@/shared/lib/auth/tenant-context";
 import {
   checkFolderPermission,
   getBackupConfig,
@@ -19,26 +20,32 @@ export function AutoBackupRunner() {
   const checkedTenantRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isInitializing || !isAuthenticated || !user?.tenantId) {
+    const resolvedTenantId =
+      user?.tenantId ||
+      getActiveTenantId() ||
+      user?.ownCompanyWorkspace?.tenantId ||
+      "";
+
+    if (isInitializing || !isAuthenticated || !resolvedTenantId) {
       if (!isAuthenticated) {
         checkedTenantRef.current = null;
       }
       return;
     }
 
-    const roleUpper = user.role?.toUpperCase() ?? "";
+    const roleUpper = user?.role?.toUpperCase() ?? "";
     const canBackup =
       roleUpper === "ADMIN" ||
       roleUpper === "SUPER_ADMIN" ||
       roleUpper === "SUPERADMIN" ||
-      user.isSuperAdmin === true;
-    const isDemo = user.isDemoAccount === true;
+      user?.isSuperAdmin === true;
+    const isDemo = user?.isDemoAccount === true;
 
     if (!canBackup || isDemo) {
       return;
     }
 
-    const tenantId = user.tenantId;
+    const tenantId = resolvedTenantId;
     if (checkedTenantRef.current === tenantId) {
       return;
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -19,6 +19,10 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/components/auth-provider";
+import {
+  getActiveTenantId,
+  TENANT_CONTEXT_CHANGED_EVENT,
+} from "@/shared/lib/auth/tenant-context";
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -112,7 +116,21 @@ function getPermissionBadge(permission: FolderPermissionState, folderName: strin
 
 const BackupSettings = () => {
   const { user } = useAuth();
-  const tenantId = user?.tenantId ?? "";
+  const [activeTenantId, setActiveTenantId] = useState<string>(() => getActiveTenantId() ?? "");
+
+  useEffect(() => {
+    const syncTenant = () => {
+      setActiveTenantId(getActiveTenantId() ?? "");
+    };
+    syncTenant();
+    window.addEventListener(TENANT_CONTEXT_CHANGED_EVENT, syncTenant);
+    return () => {
+      window.removeEventListener(TENANT_CONTEXT_CHANGED_EVENT, syncTenant);
+    };
+  }, []);
+
+  const tenantId =
+    user?.tenantId || activeTenantId || user?.ownCompanyWorkspace?.tenantId || "";
   const isDemo = user?.isDemoAccount === true;
   const queryClient = useQueryClient();
   const folderSupported = isFolderPickerSupported();
