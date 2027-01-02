@@ -9,7 +9,6 @@ import {
   Download,
   FolderCheck,
   FolderOpen,
-  FolderX,
   HardDriveDownload,
   Loader2,
   RefreshCw,
@@ -87,19 +86,11 @@ function formatTimestamp(iso: string | null): string {
 }
 
 function getPermissionBadge(permission: FolderPermissionState, folderName: string | null) {
-  if (permission === "unsupported") {
+  if (permission === "unsupported" || !folderName || permission === "none") {
     return (
-      <Badge variant="outline" className="gap-1.5 text-muted-foreground">
-        <FolderX className="size-3.5" aria-hidden="true" />
-        Browser Unsupported
-      </Badge>
-    );
-  }
-  if (!folderName || permission === "none") {
-    return (
-      <Badge variant="outline" className="gap-1.5 text-muted-foreground">
-        <FolderOpen className="size-3.5" aria-hidden="true" />
-        Not Connected
+      <Badge variant="secondary" className="gap-1.5 text-muted-foreground">
+        <Download className="size-3.5" aria-hidden="true" />
+        Default: Downloads
       </Badge>
     );
   }
@@ -343,17 +334,17 @@ const BackupSettings = () => {
         </div>
       </CRMCard>
 
-      {/* Local PC Folder Card */}
+      {/* Local Backup Storage Card */}
       <CRMCard hoverable={false} className="p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <FolderOpen className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-foreground">Local PC Backup Folder</h2>
+              <h2 className="text-sm font-semibold text-foreground">Local Backup Storage</h2>
               {getPermissionBadge(permission, config.folderName)}
             </div>
             <p className="text-xs text-muted-foreground">
-              Connect a folder on your computer (Chrome / Edge) to save backups directly without browser download prompts.
+              Backups save to your browser&apos;s default Downloads folder automatically. Optionally connect a custom folder (Chrome / Edge) to save directly without download prompts.
             </p>
           </div>
 
@@ -414,13 +405,20 @@ const BackupSettings = () => {
             <p>
               Selected folder:{" "}
               <span className="font-medium text-foreground">{config.folderName}</span>
+              {permission !== "granted" && (
+                <span> (falls back to Browser Downloads until access is granted).</span>
+              )}
             </p>
           ) : (
-            <p>No local folder selected yet. You can still use manual ZIP download on any browser.</p>
+            <p>
+              Default location:{" "}
+              <span className="font-medium text-foreground">Browser Downloads</span>{" "}
+              (where files downloaded from this browser are saved).
+            </p>
           )}
           {!folderSupported && (
             <p>
-              Direct folder saving requires a Chromium browser (Google Chrome or Microsoft Edge).
+              Custom folder selection requires a Chromium browser (Google Chrome or Microsoft Edge). Backups will save to Browser Downloads automatically.
             </p>
           )}
         </div>
@@ -589,7 +587,9 @@ const BackupSettings = () => {
                       {formatTimestamp(entry.createdAt)}
                     </TableCell>
                     <TableCell className="text-xs capitalize">{entry.mode}</TableCell>
-                    <TableCell className="text-xs capitalize">{entry.destination}</TableCell>
+                    <TableCell className="text-xs">
+                      {entry.destination === "download" ? "Downloads" : "Folder"}
+                    </TableCell>
                     <TableCell className="text-xs text-right tabular-nums">
                       {entry.recordCount}
                     </TableCell>

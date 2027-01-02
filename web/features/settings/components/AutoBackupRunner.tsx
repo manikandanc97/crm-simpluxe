@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import {
@@ -11,11 +12,10 @@ import {
   performLocalBackup,
 } from "../lib/local-backup";
 
-const REMINDER_KEY_PREFIX = "simpluxe:backup-reminder:";
-
 export function AutoBackupRunner() {
   const { user, isAuthenticated, isInitializing } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const checkedTenantRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -56,40 +56,40 @@ export function AutoBackupRunner() {
         const permission = await checkFolderPermission(tenantId);
         if (cancelled) return;
 
-        if (permission === "granted") {
-          const result = await performLocalBackup({
-            tenantId,
-            mode: "auto",
-            destination: "folder",
+        const result = await performLocalBackup({
+          tenantId,
+          mode: "auto",
+          destination: "auto",
+        });
+
+        if (cancelled) return;
+
+        void queryClient.invalidateQueries({ queryKey: ["local-backup-state", tenantId] });
+
+        if (result.destination === "folder") {
+          toast.success("Auto backup saved to your local folder", {
+            description: result.fileName,
           });
-          if (!cancelled) {
-            toast.success("Auto backup saved to your local folder", {
-              description: result.fileName,
-            });
-          }
           return;
         }
 
-        const reminderKey = `${REMINDER_KEY_PREFIX}${tenantId}:${new Date().toISOString().slice(0, 10)}`;
-        if (typeof window !== "undefined" && window.sessionStorage.getItem(reminderKey)) {
+        if (permission === "prompt") {
+          toast.success("Auto backup saved to Downloads", {
+            description: `${result.fileName}. Re-authorize your custom folder to save there directly.`,
+            action: {
+              label: "Open Backup",
+              onClick: () => router.push("/settings?section=backup"),
+            },
+          });
           return;
         }
-        if (typeof window !== "undefined") {
-          window.sessionStorage.setItem(reminderKey, "1");
-        }
 
-        toast.info("Scheduled backup is due", {
-          description:
-            permission === "prompt"
-              ? "Re-authorize your local backup folder to save automatically."
-              : "Open Backup & Data settings to save a backup to your PC.",
-          action: {
-            label: "Open Backup",
-            onClick: () => router.push("/settings?section=backup"),
-          },
+        toast.success("Auto backup saved to Downloads", {
+          description: result.fileName,
         });
       } catch (err) {
         if (!cancelled) {
+          void queryClient.invalidateQueries({ queryKey: ["local-backup-state", tenantId] });
           const message = err instanceof Error ? err.message : "Auto backup failed.";
           toast.error("Auto backup failed", { description: message });
         }
@@ -104,7 +104,7 @@ export function AutoBackupRunner() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isAuthenticated, isInitializing, router, user]);
+  }, [isAuthenticated, isInitializing, queryClient, router, user]);
 
   return null;
 }

@@ -68,7 +68,7 @@ export const RETENTION_OPTIONS = [5, 7, 14, 30] as const;
 export function createDefaultBackupConfig(tenantId: string): LocalBackupConfig {
   return {
     tenantId,
-    autoBackupEnabled: false,
+    autoBackupEnabled: true,
     frequency: "daily",
     retentionCount: DEFAULT_RETENTION_COUNT,
     folderName: null,
