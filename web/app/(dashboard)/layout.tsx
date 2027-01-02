@@ -22,6 +22,11 @@ const MfaChallengeModal = dynamic(
   { ssr: false }
 );
 
+const AutoBackupRunner = dynamic(
+  () => import("@/features/settings/components/AutoBackupRunner").then((mod) => mod.AutoBackupRunner),
+  { ssr: false }
+);
+
 export default function DashboardLayout({
   children,
 }: {
@@ -98,6 +103,7 @@ export default function DashboardLayout({
           </DashboardShell>
           <DashboardCelebration />
           <GlobalModalManager />
+          <AutoBackupRunner />
           {showMfaModal && (
             <MfaChallengeModal
               open={showMfaModal}

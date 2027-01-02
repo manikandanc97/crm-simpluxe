@@ -39,7 +39,7 @@ const RevenueChart = ({ data, loading }: RevenueChartProps) => {
             </div>
             <div className="min-w-0">
               <CardTitle className="font-bold text-foreground text-base tracking-tight">Revenue Trend</CardTitle>
-              <CardDescription className="text-muted-foreground text-xs mt-0.5">Revenue for the selected dashboard period</CardDescription>
+              <CardDescription className="text-muted-foreground text-xs mt-0.5">Collected payments for the selected period</CardDescription>
             </div>
           </div>
         </CardHeader>

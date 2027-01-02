@@ -10,6 +10,7 @@ import {
   DemoSettingsSkeleton,
   NotificationSettingsSkeleton,
   CRMSettingsSkeleton,
+  BackupSettingsSkeleton,
 } from "@/features/settings/components/SettingsSkeletons";
 
 const ProfileSettings = dynamic(
@@ -35,6 +36,10 @@ const SecuritySettings = dynamic(
 const DemoManagementSettings = dynamic(
   () => import("@/features/settings/components/DemoManagementSettings"),
   { loading: () => <DemoSettingsSkeleton /> }
+);
+const BackupSettings = dynamic(
+  () => import("@/features/settings/components/BackupSettings"),
+  { loading: () => <BackupSettingsSkeleton /> }
 );
 
 import { m, AnimatePresence } from "framer-motion";
@@ -146,6 +151,8 @@ const SettingsPage = () => {
         return <WorkspaceSettings />;
       case "crm":
         return <CRMSettings />;
+      case "backup":
+        return <BackupSettings />;
       case "security-privacy":
         return <SecuritySettings />;
       case "demo-management":

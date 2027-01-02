@@ -6,7 +6,6 @@ import type { ReportsDataType } from "@/shared/types/report";
 import { useState, useMemo } from "react";
 import { escapeCsvValue, triggerBlobDownload } from "@/shared/utils/download";
 import {
-  CalendarCheck,
   CalendarRange,
   History,
   CalendarDays,
@@ -46,14 +45,12 @@ const RecentActivities = dynamic(() => import("@/features/reports/components/Rec
 const UpcomingFollowUps = dynamic(() => import("@/features/reports/components/UpcomingFollowUps"));
 const PerformanceTable = dynamic(() => import("@/features/reports/components/PerformanceTable"));
 
-type PeriodKey = "all" | "today" | "this_week" | "this_month" | "this_quarter" | "this_year";
+type PeriodKey = "all" | "this_week" | "this_month" | "this_year";
 
 const PERIOD_LABELS: Record<PeriodKey, string> = {
   all: "All Time",
-  today: "Today",
   this_week: "This Week",
   this_month: "This Month",
-  this_quarter: "This Quarter",
   this_year: "This Year",
 };
 
@@ -63,12 +60,6 @@ function getPeriodFilters(period: PeriodKey): { startDate?: string; endDate?: st
   const m = now.getUTCMonth();
   const d = now.getUTCDate();
   if (period === "all") return {};
-  if (period === "today") {
-    return {
-      startDate: new Date(Date.UTC(y, m, d)).toISOString(),
-      endDate: new Date(Date.UTC(y, m, d + 1) - 1).toISOString(),
-    };
-  }
   if (period === "this_week") {
     const startOfWeek = new Date(Date.UTC(y, m, d - now.getUTCDay()));
     const endOfWeek = new Date(startOfWeek.getTime() + 7 * 24 * 60 * 60 * 1000 - 1);
@@ -78,13 +69,6 @@ function getPeriodFilters(period: PeriodKey): { startDate?: string; endDate?: st
     return {
       startDate: new Date(Date.UTC(y, m, 1)).toISOString(),
       endDate: new Date(Date.UTC(y, m + 1, 1) - 1).toISOString(),
-    };
-  }
-  if (period === "this_quarter") {
-    const quarterMonth = Math.floor(m / 3) * 3;
-    return {
-      startDate: new Date(Date.UTC(y, quarterMonth, 1)).toISOString(),
-      endDate: new Date(Date.UTC(y, quarterMonth + 3, 1) - 1).toISOString(),
     };
   }
   if (period === "this_year") {
@@ -111,9 +95,9 @@ function hasPeriodData(data: ReportsDataType): boolean {
 
 const ReportsPage = () => {
   const { isHydrated, isAuthenticated, isInitializing } = useAuth();
-  const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("this_month");
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("all");
   const [filters, setFilters] = useState<{ startDate?: string; endDate?: string; assignedToId?: string }>(
-    () => getPeriodFilters("this_month")
+    () => getPeriodFilters("all")
   );
   const { data, isLoading: loading, isPending, error, refetch } = useReports(filters);
   const isPeriodEmpty = Boolean(data && !hasPeriodData(data));
@@ -240,12 +224,10 @@ const ReportsPage = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-36">
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_month")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Month</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("today")}><CalendarCheck className="size-3.5 shrink-0" aria-hidden="true" />Today</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_week")}><CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />This Week</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_quarter")}><CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />This Quarter</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handlePeriodSelect("this_year")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Year</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => handlePeriodSelect("all")}><History className="size-3.5 shrink-0" aria-hidden="true" />All Time</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_week")}><CalendarRange className="size-3.5 shrink-0" aria-hidden="true" />This Week</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_month")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Month</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handlePeriodSelect("this_year")}><CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />This Year</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

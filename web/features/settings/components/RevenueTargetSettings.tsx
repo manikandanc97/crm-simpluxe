@@ -73,6 +73,7 @@ export default function RevenueTargetSettings({
     queryClient.invalidateQueries({ queryKey: ["revenue-target"] });
     queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
     queryClient.invalidateQueries({ queryKey: ["reports"] });
+    queryClient.invalidateQueries({ queryKey: ["analytics"] });
   };
 
   const createTarget = useMutation({

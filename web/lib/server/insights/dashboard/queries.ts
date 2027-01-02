@@ -300,7 +300,7 @@ export async function fetchDashboardQueries({
             AND p."status" = 'SUCCESS'
             AND p."reversedAt" IS NULL
             AND p."paymentDate" >= t."startDate"
-            AND p."paymentDate" <= t."endDate"
+            AND p."paymentDate" < ((t."endDate" AT TIME ZONE 'UTC')::date + INTERVAL '1 day') AT TIME ZONE 'UTC'
         ), 0) AS actual_revenue
       FROM active_target t
     `,

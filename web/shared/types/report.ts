@@ -36,6 +36,21 @@ export interface RevenueTargetType {
   target: number;
   change: string;
   positive: boolean;
+  percentage?: number | null;
+  remaining?: number | null;
+  periodType?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+}
+
+export interface FinancialSummaryType {
+  wonDealValue: number;
+  collectedRevenue: number;
+  outstandingBalance: number;
+  overdueBalance: number;
+  outstandingCount: number;
+  pipelineValue: number;
+  weightedForecast: number;
 }
 
 export interface PerformanceType {
@@ -86,6 +101,7 @@ export interface SalesActivityType {
 }
 
 export interface ReportsDataType {
+  financialSummary?: FinancialSummaryType | null;
   stats: MetricCardType[];
   revenueChart: RevenueChartPointType[];
   conversionChart: ConversionChartPointType[];

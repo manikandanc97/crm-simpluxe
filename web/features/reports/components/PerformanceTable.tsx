@@ -84,7 +84,7 @@ const PerformanceTable = ({ performance, onViewAll }: PerformanceTableProps) => 
                   </CRMTableCell>
                 </CRMTableRow>
               ) : (
-                safeData.slice(0, 5).map((item) => (
+                (onViewAll ? safeData.slice(0, 5) : safeData).map((item) => (
                   <CRMTableRow key={item.id} className="hover:bg-muted/30 transition-colors h-14">
                     <CRMTableCell className="pl-5">
                       <div className="flex items-center gap-3">

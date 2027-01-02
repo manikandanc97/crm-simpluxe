@@ -37,6 +37,18 @@ async function handleUpdate(
       throw new ApiError(404, "Revenue target not found.");
     }
 
+    const nextStartDate = body.startDate ? new Date(body.startDate) : undefined;
+    const nextEndDate = body.endDate ? new Date(body.endDate) : undefined;
+    if (nextStartDate && Number.isNaN(nextStartDate.getTime())) {
+      throw new ApiError(400, "Invalid startDate.");
+    }
+    if (nextEndDate && Number.isNaN(nextEndDate.getTime())) {
+      throw new ApiError(400, "Invalid endDate.");
+    }
+    if (nextEndDate && body.endDate && /^\d{4}-\d{2}-\d{2}$/.test(body.endDate.trim())) {
+      nextEndDate.setUTCHours(23, 59, 59, 999);
+    }
+
     const target = await prisma.$transaction(async (tx) => {
       if (body.isActive) {
         await tx.revenueTarget.updateMany({
@@ -51,8 +63,8 @@ async function handleUpdate(
           ...(body.periodType ? { periodType: body.periodType } : {}),
           ...(body.value !== undefined ? { value: Number(body.value) } : {}),
           ...(body.currency ? { currency: body.currency } : {}),
-          ...(body.startDate ? { startDate: new Date(body.startDate) } : {}),
-          ...(body.endDate ? { endDate: new Date(body.endDate) } : {}),
+          ...(nextStartDate ? { startDate: nextStartDate } : {}),
+          ...(nextEndDate ? { endDate: nextEndDate } : {}),
           ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
         },
       });

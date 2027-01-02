@@ -52,14 +52,26 @@ export async function getAnalyticsData(tenantId: string, filter?: string) {
 
     prisma.deal.groupBy({
       by: ["stage"],
-      where: { tenantId, deletedAt: null },
+      where: {
+        tenantId,
+        deletedAt: null,
+        ...(hasPeriod
+          ? { createdAt: { gte: currentStart, lt: currentEnd } }
+          : {}),
+      },
       _count: { id: true },
       _sum: { value: true },
     }),
 
     prisma.lead.groupBy({
       by: ["stage"],
-      where: { tenantId, deletedAt: null },
+      where: {
+        tenantId,
+        deletedAt: null,
+        ...(hasPeriod
+          ? { createdAt: { gte: currentStart, lt: currentEnd } }
+          : {}),
+      },
       _count: { id: true },
     }),
 
@@ -254,11 +266,14 @@ export async function getAnalyticsData(tenantId: string, filter?: string) {
 export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
   const now = new Date();
   const bounds = resolvePeriodBounds(filter, now);
-  const startDate = bounds.start ?? new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const isAllTime = bounds.period === "all";
+  const startDate = bounds.start ?? new Date(Date.UTC(1970, 0, 1));
   const endDate = bounds.end ?? now;
-  const previousStartDate =
-    bounds.prevStart ?? new Date(Date.UTC(now.getUTCFullYear() - 1, 0, 1));
-  const previousEndDate = bounds.prevEnd ?? startDate;
+  const previousStartDate = isAllTime
+    ? null
+    : (bounds.prevStart ?? new Date(Date.UTC(now.getUTCFullYear() - 1, 0, 1)));
+  const previousEndDate = isAllTime ? null : (bounds.prevEnd ?? startDate);
+  const hasPreviousPeriod = previousStartDate !== null && previousEndDate !== null;
   const groupBy: "month" | "day" =
     bounds.period === "week" || bounds.period === "7d" || bounds.period === "month"
       ? "day"
@@ -297,15 +312,17 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
             AND "paymentDate" < ${endDate}
           GROUP BY TO_CHAR("paymentDate" AT TIME ZONE 'UTC', 'YYYY-MM-DD')
         `,
-    prisma.payment.aggregate({
-      where: {
-        tenantId,
-        status: "SUCCESS",
-        reversedAt: null,
-        paymentDate: { gte: previousStartDate, lt: previousEndDate },
-      },
-      _sum: { amount: true },
-    }),
+    hasPreviousPeriod
+      ? prisma.payment.aggregate({
+          where: {
+            tenantId,
+            status: "SUCCESS",
+            reversedAt: null,
+            paymentDate: { gte: previousStartDate, lt: previousEndDate },
+          },
+          _sum: { amount: true },
+        })
+      : Promise.resolve({ _sum: { amount: null } }),
     groupBy === "month"
       ? prisma.$queryRaw<Array<{ bucket_key: string; deal_count: number; total_value: number }>>`
           SELECT
@@ -333,16 +350,18 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
             AND "updatedAt" < ${endDate}
           GROUP BY TO_CHAR("updatedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD')
         `,
-    prisma.deal.aggregate({
-      where: {
-        tenantId,
-        deletedAt: null,
-        stage: "WON",
-        updatedAt: { gte: previousStartDate, lt: previousEndDate },
-      },
-      _sum: { value: true },
-      _count: { id: true },
-    }),
+    hasPreviousPeriod
+      ? prisma.deal.aggregate({
+          where: {
+            tenantId,
+            deletedAt: null,
+            stage: "WON",
+            updatedAt: { gte: previousStartDate, lt: previousEndDate },
+          },
+          _sum: { value: true },
+          _count: { id: true },
+        })
+      : Promise.resolve({ _sum: { value: null }, _count: { id: 0 } }),
     prisma.deal.count({
       where: {
         tenantId,
@@ -351,21 +370,25 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
         updatedAt: { gte: startDate, lt: endDate },
       },
     }),
-    prisma.deal.count({
-      where: {
-        tenantId,
-        deletedAt: null,
-        stage: "LOST",
-        updatedAt: { gte: previousStartDate, lt: previousEndDate },
-      },
-    }),
+    hasPreviousPeriod
+      ? prisma.deal.count({
+          where: {
+            tenantId,
+            deletedAt: null,
+            stage: "LOST",
+            updatedAt: { gte: previousStartDate, lt: previousEndDate },
+          },
+        })
+      : Promise.resolve(0),
   ]);
 
   const currentRevenue = paymentBucketsRaw.reduce(
     (sum, row) => sum + Number(row.total || 0),
     0
   );
-  const previousRevenue = toNumber(previousPaymentsAgg._sum.amount);
+  const previousRevenue = hasPreviousPeriod
+    ? toNumber(previousPaymentsAgg._sum.amount)
+    : null;
   const currentWonValue = wonDealBucketsRaw.reduce(
     (sum, row) => sum + Number(row.total_value || 0),
     0
@@ -375,22 +398,24 @@ export async function getRevenueGrowthData(tenantId: string, filter = "Year") {
     (sum, row) => sum + Number(row.deal_count || 0),
     0
   );
-  const previousDeals = previousWonAgg._count.id;
+  const previousDeals = hasPreviousPeriod ? previousWonAgg._count.id : null;
 
   const revenueGrowthInfo = calculatePeriodChange(currentRevenue, previousRevenue);
   const dealsGrowthInfo = calculatePeriodChange(currentDeals, previousDeals);
 
   const averageDealSize = currentDeals > 0 ? currentWonValue / currentDeals : 0;
   const previousAvgDealSize =
-    previousDeals > 0 ? previousWonValue / previousDeals : 0;
+    previousDeals !== null && previousDeals > 0
+      ? previousWonValue / previousDeals
+      : 0;
   const avgDealSizeGrowthInfo = calculatePeriodChange(
     averageDealSize,
-    previousDeals > 0 ? previousAvgDealSize : null
+    previousDeals !== null && previousDeals > 0 ? previousAvgDealSize : null
   );
 
   const winRate = calculateWinRate(currentDeals, currentLostCount);
   const previousWinRate =
-    previousDeals + previousLostCount > 0
+    previousDeals !== null && previousDeals + previousLostCount > 0
       ? calculateWinRate(previousDeals, previousLostCount)
       : null;
   const winRateGrowthInfo = calculatePeriodChange(winRate, previousWinRate);

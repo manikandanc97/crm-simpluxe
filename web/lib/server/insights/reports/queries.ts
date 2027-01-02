@@ -7,6 +7,7 @@ import {
   joinConditions,
   type LeadSummaryRow,
   type TeamPerfRow,
+  type TopCustomerRow,
 } from "./types";
 
 export async function fetchReportQueries({
@@ -28,23 +29,21 @@ export async function fetchReportQueries({
   teamId: string | null;
   todayStart: Date;
 }) {
-  const taskWhere: Prisma.TaskWhereInput = { tenantId, deletedAt: null };
-  if (start || endExclusive) {
-    taskWhere.createdAt = {};
-    if (start) taskWhere.createdAt.gte = start;
-    if (endExclusive) taskWhere.createdAt.lt = endExclusive;
-  }
-  if (assignedToId) taskWhere.assignedToId = assignedToId;
-  if (teamId) taskWhere.teamId = teamId;
+  const upcomingTaskWhere: Prisma.TaskWhereInput = { tenantId, deletedAt: null };
+  if (assignedToId) upcomingTaskWhere.assignedToId = assignedToId;
+  if (teamId) upcomingTaskWhere.teamId = teamId;
 
-  const meetingWhere: Prisma.MeetingWhereInput = { tenantId };
+  const upcomingMeetingWhere: Prisma.MeetingWhereInput = { tenantId };
+  if (assignedToId) upcomingMeetingWhere.assignedToId = assignedToId;
+  if (teamId) upcomingMeetingWhere.teamId = teamId;
+
+  const timelineWhere: Prisma.TimelineEventWhereInput = { tenantId };
   if (start || endExclusive) {
-    meetingWhere.createdAt = {};
-    if (start) meetingWhere.createdAt.gte = start;
-    if (endExclusive) meetingWhere.createdAt.lt = endExclusive;
+    timelineWhere.createdAt = {};
+    if (start) timelineWhere.createdAt.gte = start;
+    if (endExclusive) timelineWhere.createdAt.lt = endExclusive;
   }
-  if (assignedToId) meetingWhere.assignedToId = assignedToId;
-  if (teamId) meetingWhere.teamId = teamId;
+  if (assignedToId) timelineWhere.userId = assignedToId;
 
   const leadFilterConditions = joinConditions([
     ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
@@ -75,9 +74,19 @@ export async function fetchReportQueries({
       ? Prisma.sql`COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" AND "updatedAt" >= ${prevStart} AND "updatedAt" < ${prevEndExclusive}), 0)::double precision`
       : Prisma.sql`NULL::double precision`;
 
+  const dealTotalPeriodConditions = joinConditions([
+    ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
+    ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
+  ]);
+
   const paymentDateConditions = joinConditions([
     ...(start ? [Prisma.sql`AND "paymentDate" >= ${start}`] : []),
     ...(endExclusive ? [Prisma.sql`AND "paymentDate" < ${endExclusive}`] : []),
+  ]);
+
+  const customerPaymentDateConditions = joinConditions([
+    ...(start ? [Prisma.sql`AND p."paymentDate" >= ${start}`] : []),
+    ...(endExclusive ? [Prisma.sql`AND p."paymentDate" < ${endExclusive}`] : []),
   ]);
 
   const taskConditions = joinConditions([
@@ -88,8 +97,9 @@ export async function fetchReportQueries({
   ]);
 
   const meetingConditions = joinConditions([
-    ...(start ? [Prisma.sql`AND "createdAt" >= ${start}`] : []),
-    ...(endExclusive ? [Prisma.sql`AND "createdAt" < ${endExclusive}`] : []),
+    Prisma.sql`AND "status" <> 'CANCELLED'`,
+    ...(start ? [Prisma.sql`AND "startTime" >= ${start}`] : []),
+    ...(endExclusive ? [Prisma.sql`AND "startTime" < ${endExclusive}`] : []),
     ...(assignedToId ? [Prisma.sql`AND "assignedToId" = ${assignedToId}`] : []),
     ...(teamId ? [Prisma.sql`AND "teamId" = ${teamId}`] : []),
   ]);
@@ -207,7 +217,7 @@ export async function fetchReportQueries({
     prisma.$queryRaw<TeamPerfRow[]>`
       SELECT
         "ownerId" AS user_id,
-        COUNT(*)::int AS total_deals,
+        COUNT(*) FILTER (WHERE true ${dealTotalPeriodConditions})::int AS total_deals,
         COUNT(*) FILTER (WHERE "stage" = 'WON'::"DealStage" ${dealClosedDateConditions})::int AS deals_closed,
         COUNT(*) FILTER (WHERE "stage" = 'LOST'::"DealStage" ${dealClosedDateConditions})::int AS lost_deals,
         COALESCE(SUM("value") FILTER (WHERE "stage" = 'WON'::"DealStage" ${dealClosedDateConditions}), 0)::double precision AS revenue_value,
@@ -267,18 +277,32 @@ export async function fetchReportQueries({
             AND p."status" = 'SUCCESS'
             AND p."reversedAt" IS NULL
             AND p."paymentDate" >= t."startDate"
-            AND p."paymentDate" <= t."endDate"
+            AND p."paymentDate" < ((t."endDate" AT TIME ZONE 'UTC')::date + INTERVAL '1 day') AT TIME ZONE 'UTC'
         ), 0) AS actual_revenue
       FROM active_target t
     `,
-    prisma.customer.findMany({
-      where: { tenantId, deletedAt: null },
-      orderBy: { revenue: "desc" },
-      take: 100,
-      select: { id: true, name: true, company: true, revenue: true },
-    }),
+    prisma.$queryRaw<TopCustomerRow[]>`
+      SELECT
+        c."id",
+        c."name",
+        c."company",
+        COALESCE(SUM(p."amount"), 0)::double precision AS revenue
+      FROM "Payment" p
+      LEFT JOIN "Invoice" i ON i."id" = p."invoiceId" AND i."tenantId" = p."tenantId"
+      LEFT JOIN "Project" pr ON pr."id" = p."projectId" AND pr."tenantId" = p."tenantId"
+      JOIN "Customer" c ON c."id" = COALESCE(i."customerId", pr."customerId") AND c."tenantId" = p."tenantId"
+      WHERE p."tenantId" = ${tenantId}
+        AND p."status" = 'SUCCESS'
+        AND p."reversedAt" IS NULL
+        AND c."deletedAt" IS NULL
+        ${customerPaymentDateConditions}
+      GROUP BY c."id", c."name", c."company"
+      HAVING COALESCE(SUM(p."amount"), 0) > 0
+      ORDER BY revenue DESC
+      LIMIT 100
+    `,
     prisma.timelineEvent.findMany({
-      where: { tenantId },
+      where: timelineWhere,
       orderBy: { createdAt: "desc" },
       take: 10,
       select: {
@@ -292,7 +316,7 @@ export async function fetchReportQueries({
     }),
     prisma.task.findMany({
       where: {
-        ...taskWhere,
+        ...upcomingTaskWhere,
         status: { notIn: ["COMPLETED", "CANCELLED"] },
         dueDate: { gt: new Date() },
       },
@@ -302,7 +326,7 @@ export async function fetchReportQueries({
     }),
     prisma.meeting.findMany({
       where: {
-        ...meetingWhere,
+        ...upcomingMeetingWhere,
         status: { notIn: ["COMPLETED", "CANCELLED"] },
         startTime: { gt: new Date() },
       },

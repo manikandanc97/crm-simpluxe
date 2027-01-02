@@ -13,6 +13,7 @@ function ensureArray<T>(value: T[] | null | undefined): T[] {
 
 function normalizeReportsData(data: ReportsDataType): ReportsDataType {
   return {
+    financialSummary: data?.financialSummary ?? null,
     stats: ensureArray(data?.stats),
     revenueChart: ensureArray(data?.revenueChart),
     conversionChart: ensureArray(data?.conversionChart),

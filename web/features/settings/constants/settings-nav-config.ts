@@ -5,6 +5,7 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   UserCog,
+  DatabaseBackup,
   type LucideIcon,
 } from "lucide-react";
 import { CRM_ROLES, normalizeRole, PERMISSIONS } from "@/shared/lib/auth/rbac";
@@ -80,6 +81,18 @@ export const SETTINGS_NAVIGATION: SettingsCategory[] = [
           const r = normalizeRole(role);
           if (r === CRM_ROLES.SUPER_ADMIN || r === CRM_ROLES.ADMIN) return true;
           return permissions.includes(PERMISSIONS.SETTINGS_MANAGE);
+        },
+      },
+      {
+        id: "backup",
+        label: "Backup & Data",
+        icon: DatabaseBackup,
+        description: "Download manual backups or configure automatic backups to a local PC folder.",
+        aliases: ["backups", "export", "data-backup"],
+        isAuthorized: ({ role, isSuperAdmin }) => {
+          if (isSuperAdmin) return true;
+          const r = normalizeRole(role);
+          return r === CRM_ROLES.SUPER_ADMIN || r === CRM_ROLES.ADMIN;
         },
       },
     ],

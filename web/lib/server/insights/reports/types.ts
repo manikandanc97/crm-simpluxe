@@ -53,6 +53,13 @@ export interface ActivityAndTargetRow {
   meetings_count: number;
 }
 
+export interface TopCustomerRow {
+  id: string;
+  name: string;
+  company: string;
+  revenue: number;
+}
+
 export function joinConditions(conditions: Prisma.Sql[]): Prisma.Sql {
   return conditions.length > 0 ? Prisma.join(conditions, " ") : Prisma.empty;
 }
