@@ -530,3 +530,88 @@ export function formatBackupBytes(bytes: number | null | undefined): string {
   const value = bytes / Math.pow(1024, exponent);
   return `${value >= 10 || exponent === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[exponent]}`;
 }
+
+export type RestoreMode = "merge" | "replace";
+
+export interface BackupPreviewModule {
+  key: string;
+  label: string;
+  backupCount: number;
+  currentCount: number;
+}
+
+export interface BackupPreviewResult {
+  canProceed: boolean;
+  checksumValid: boolean;
+  tenantMatch: boolean;
+  manifest: {
+    format: string;
+    schemaVersion: string;
+    createdAt: string;
+    tenantId: string;
+    tenantName: string | null;
+    tenantSlug: string | null;
+    exportedBy: { id?: string; name?: string; email?: string } | null;
+    totalRecords: number;
+    sha256: string;
+  };
+  fileSizeBytes: number;
+  modules: BackupPreviewModule[];
+  warnings: string[];
+}
+
+export interface BackupRestoreResult {
+  mode: RestoreMode;
+  totalRestored: number;
+  totalSkipped: number;
+  durationMs: number;
+  summary: Record<string, { label: string; restored: number; skipped: number }>;
+}
+
+export async function previewBackupArchive(file: File): Promise<BackupPreviewResult> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await apiClient.post<{ success: boolean; data: BackupPreviewResult }>(
+      "/crm/settings/backup/preview",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 60000,
+      }
+    );
+    return response.data.data;
+  } catch (error) {
+    const message = await extractApiErrorMessage(error);
+    throw new Error(message);
+  }
+}
+
+export async function restoreBackupArchive(options: {
+  file: File;
+  mode: RestoreMode;
+  confirmPhrase?: string;
+}): Promise<BackupRestoreResult> {
+  const formData = new FormData();
+  formData.append("file", options.file);
+  formData.append("mode", options.mode);
+  if (options.confirmPhrase) {
+    formData.append("confirmPhrase", options.confirmPhrase);
+  }
+
+  try {
+    const response = await apiClient.post<{ success: boolean; data: BackupRestoreResult }>(
+      "/crm/settings/backup/restore",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 120000,
+      }
+    );
+    return response.data.data;
+  } catch (error) {
+    const message = await extractApiErrorMessage(error);
+    throw new Error(message);
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   DatabaseBackup,
@@ -12,8 +13,11 @@ import {
   HardDriveDownload,
   Loader2,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   Trash2,
+  Upload,
+  X,
   XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -26,6 +30,15 @@ import {
 import { CRMCard } from "@/shared/components/crm/CRMCard";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import {
   Select,
@@ -55,12 +68,16 @@ import {
   isFolderPickerSupported,
   performLocalBackup,
   pickBackupFolder,
+  previewBackupArchive,
   requestFolderPermission,
+  restoreBackupArchive,
   RETENTION_OPTIONS,
   saveBackupConfig,
   type BackupFrequency,
+  type BackupPreviewResult,
   type FolderPermissionState,
   type LocalBackupConfig,
+  type RestoreMode,
 } from "../lib/local-backup";
 import { BackupSettingsSkeleton } from "./SettingsSkeletons";
 
@@ -135,6 +152,12 @@ const BackupSettings = () => {
   const queryClient = useQueryClient();
   const folderSupported = isFolderPickerSupported();
   const [activeAction, setActiveAction] = useState<"download" | "folder" | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [previewResult, setPreviewResult] = useState<BackupPreviewResult | null>(null);
+  const [restoreDialogOpen, setRestoreDialogOpen] = useState(false);
+  const [restoreMode, setRestoreMode] = useState<RestoreMode>("merge");
+  const [confirmPhrase, setConfirmPhrase] = useState("");
 
   const backupStateQuery = useQuery({
     queryKey: ["local-backup-state", tenantId],
@@ -238,6 +261,62 @@ const BackupSettings = () => {
     },
   });
 
+  const previewBackupMutation = useMutation({
+    mutationFn: (file: File) => previewBackupArchive(file),
+    onSuccess: (result, file) => {
+      setRestoreFile(file);
+      setPreviewResult(result);
+      setRestoreMode("merge");
+      setConfirmPhrase("");
+      setRestoreDialogOpen(true);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to inspect backup archive.");
+    },
+    onSettled: () => {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    },
+  });
+
+  const restoreBackupMutation = useMutation({
+    mutationFn: async () => {
+      if (!restoreFile) {
+        throw new Error("No backup archive selected.");
+      }
+      return restoreBackupArchive({
+        file: restoreFile,
+        mode: restoreMode,
+        confirmPhrase: restoreMode === "replace" ? confirmPhrase.trim() : undefined,
+      });
+    },
+    onSuccess: (result) => {
+      setRestoreDialogOpen(false);
+      setRestoreFile(null);
+      setPreviewResult(null);
+      setConfirmPhrase("");
+      void queryClient.invalidateQueries();
+      toast.success("Backup restored successfully", {
+        description: `${result.totalRestored} records restored${result.totalSkipped > 0 ? `, ${result.totalSkipped} skipped` : ""} in ${(result.durationMs / 1000).toFixed(1)}s.`,
+      });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to restore backup.");
+    },
+  });
+
+  const handleRestoreFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".zip")) {
+      toast.error("Please select a valid .zip backup archive.");
+      event.target.value = "";
+      return;
+    }
+    previewBackupMutation.mutate(file);
+  };
+
   if (backupStateQuery.isLoading) {
     return <BackupSettingsSkeleton />;
   }
@@ -246,7 +325,9 @@ const BackupSettings = () => {
     runBackupMutation.isPending ||
     pickFolderMutation.isPending ||
     grantPermissionMutation.isPending ||
-    disconnectFolderMutation.isPending;
+    disconnectFolderMutation.isPending ||
+    previewBackupMutation.isPending ||
+    restoreBackupMutation.isPending;
 
   return (
     <div className="space-y-4">
@@ -348,6 +429,63 @@ const BackupSettings = () => {
                 <span className="text-sm text-muted-foreground">—</span>
               )}
             </div>
+          </div>
+        </div>
+      </CRMCard>
+
+      {/* Restore from Backup Card */}
+      <CRMCard hoverable={false} className="p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <RotateCcw className="size-4 text-primary" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-foreground">Restore from Backup</h2>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Upload a Simpluxe CRM backup ZIP archive to verify its SHA-256 checksum, preview record counts, and restore safely in Merge or Full Replace mode.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".zip,application/zip"
+              className="hidden"
+              onChange={handleRestoreFileChange}
+              aria-label="Upload backup ZIP archive"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDemo || isBusy}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {previewBackupMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload className="size-4" aria-hidden="true" />
+              )}
+              <span>Upload Backup (.zip)</span>
+            </Button>
+          </div>
+        </div>
+
+        <Separator />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-muted-foreground">
+          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+            <p className="font-medium text-foreground">Merge Mode (Recommended)</p>
+            <p>
+              Safely adds only missing records from the archive. Existing CRM records are never overwritten or deleted.
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+            <p className="font-medium text-foreground">Full Replace Mode (Atomic)</p>
+            <p>
+              Replaces workspace CRM data with the backup snapshot inside a single rollback-safe database transaction. Requires typing RESTORE.
+            </p>
           </div>
         </div>
       </CRMCard>
@@ -634,6 +772,218 @@ const BackupSettings = () => {
           </div>
         )}
       </CRMCard>
+
+      {/* Restore Preview & Confirmation Dialog */}
+      <Dialog
+        open={restoreDialogOpen}
+        onOpenChange={(open) => {
+          if (restoreBackupMutation.isPending) return;
+          setRestoreDialogOpen(open);
+          if (!open) {
+            setConfirmPhrase("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl max-h-dvh overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="size-4 text-primary" aria-hidden="true" />
+              <span>Verify & Restore Backup</span>
+            </DialogTitle>
+            <DialogDescription>
+              Review archive integrity and record counts before restoring data into this workspace.
+            </DialogDescription>
+          </DialogHeader>
+
+          {previewResult && (
+            <div className="space-y-4">
+              {/* Integrity & Workspace Badges */}
+              <div className="flex flex-wrap items-center gap-2">
+                {previewResult.checksumValid ? (
+                  <Badge variant="secondary" className="gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                    SHA-256 Verified
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive" className="gap-1.5">
+                    <XCircle className="size-3.5" aria-hidden="true" />
+                    Checksum Failed
+                  </Badge>
+                )}
+                {previewResult.tenantMatch ? (
+                  <Badge variant="secondary" className="gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <ShieldCheck className="size-3.5" aria-hidden="true" />
+                    Workspace Match
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive" className="gap-1.5">
+                    <AlertTriangle className="size-3.5" aria-hidden="true" />
+                    Workspace Mismatch
+                  </Badge>
+                )}
+                <Badge variant="outline">
+                  Schema v{previewResult.manifest.schemaVersion}
+                </Badge>
+              </div>
+
+              {/* Warnings */}
+              {previewResult.warnings.length > 0 && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-1 text-xs text-destructive">
+                  {previewResult.warnings.map((warning) => (
+                    <div key={warning} className="flex items-start gap-2">
+                      <AlertTriangle className="size-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                      <span>{warning}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Metadata Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs">
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground">Backup Date</p>
+                  <p className="font-medium text-foreground">
+                    {formatTimestamp(previewResult.manifest.createdAt)}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground">Workspace</p>
+                  <p className="font-medium text-foreground truncate">
+                    {previewResult.manifest.tenantName || previewResult.manifest.tenantSlug || "—"}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground">Total Records</p>
+                  <p className="font-medium text-foreground tabular-nums">
+                    {previewResult.manifest.totalRecords}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground">Archive Size</p>
+                  <p className="font-medium text-foreground tabular-nums">
+                    {formatBackupBytes(previewResult.fileSizeBytes)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Module Comparison Table */}
+              <div className="rounded-lg border border-border overflow-hidden max-h-56 overflow-y-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Module</TableHead>
+                      <TableHead className="text-right">In Backup</TableHead>
+                      <TableHead className="text-right">Current Live</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {previewResult.modules.map((mod) => (
+                      <TableRow key={mod.key}>
+                        <TableCell className="text-xs font-medium">{mod.label}</TableCell>
+                        <TableCell className="text-xs text-right tabular-nums">
+                          {mod.backupCount}
+                        </TableCell>
+                        <TableCell className="text-xs text-right tabular-nums text-muted-foreground">
+                          {mod.currentCount}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Restore Mode Selection */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-foreground">Restore Mode</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={restoreBackupMutation.isPending}
+                    onClick={() => {
+                      setRestoreMode("merge");
+                      setConfirmPhrase("");
+                    }}
+                    className={`text-left rounded-lg border p-3 text-xs transition-colors ${
+                      restoreMode === "merge"
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted/40"
+                    }`}
+                  >
+                    <p className="font-semibold text-foreground">Merge (Recommended)</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      Adds only missing records. Existing data stays intact.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={restoreBackupMutation.isPending}
+                    onClick={() => setRestoreMode("replace")}
+                    className={`text-left rounded-lg border p-3 text-xs transition-colors ${
+                      restoreMode === "replace"
+                        ? "border-destructive bg-destructive/5"
+                        : "border-border hover:bg-muted/40"
+                    }`}
+                  >
+                    <p className="font-semibold text-destructive">Full Replace</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      Replaces workspace CRM data with this backup snapshot.
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              {restoreMode === "replace" && previewResult.canProceed && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-2">
+                  <Label htmlFor="restore-confirm-phrase" className="text-xs text-destructive">
+                    Type <span className="font-semibold">RESTORE</span> to confirm full workspace replacement. Users, roles, and sessions will be preserved.
+                  </Label>
+                  <Input
+                    id="restore-confirm-phrase"
+                    value={confirmPhrase}
+                    onChange={(e) => setConfirmPhrase(e.target.value)}
+                    placeholder="RESTORE"
+                    disabled={restoreBackupMutation.isPending}
+                    autoComplete="off"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={restoreBackupMutation.isPending}
+              onClick={() => setRestoreDialogOpen(false)}
+            >
+              <X className="size-4" aria-hidden="true" />
+              <span>Cancel</span>
+            </Button>
+            <Button
+              type="button"
+              variant={restoreMode === "replace" ? "destructive" : "default"}
+              size="sm"
+              disabled={
+                !previewResult?.canProceed ||
+                restoreBackupMutation.isPending ||
+                (restoreMode === "replace" && confirmPhrase.trim() !== "RESTORE")
+              }
+              onClick={() => restoreBackupMutation.mutate()}
+            >
+              {restoreBackupMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="size-4" aria-hidden="true" />
+              )}
+              <span>
+                {restoreMode === "replace" ? "Replace & Restore" : "Restore Missing Records"}
+              </span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
